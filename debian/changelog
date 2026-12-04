@@ -1,3 +1,12 @@
+raye-theme (1.0.8) resolute; urgency=medium
+
+  * Budgie is offered as a desktop of its own: the sign-in entry raye-
+    budgie.desktop and a top panel with Start, the open apps and the
+    clock, with the Raye wallpaper. The panel layout and the wallpaper
+    ship in a new raye-budgie package, built from the budgie/ tree.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 04 Dec 2026 17:30:00 +0000
+
 raye-theme (1.0.7) resolute; urgency=medium
 
   * Bluetooth: headsets, earbuds, mice, keyboards and other devices show

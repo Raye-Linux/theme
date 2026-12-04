@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Exec=/usr/bin/raye-budgie-session
+TryExec=/usr/bin/raye-budgie-session
+DesktopNames=Budgie
+Name=Raye (Budgie)
+Name[fr]=Raye (Budgie)
+Comment=The Raye desktop on Budgie
+Comment[fr]=Le bureau Raye sur Budgie
+Keywords=raye;budgie;wayland;

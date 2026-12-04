@@ -34,7 +34,8 @@ export PYTHONDONTWRITEBYTECODE = 1
 #   session/polkit  admin prompt                       -> raye-polkit-agent
 #   kwin/launchfeedback  ring beside the pointer while an app starts -> raye-shell
 #   hyprland      the Raye session on Hyprland             -> raye-hyprland
-RAYE_TREES := style qml shell session/polkit kwin/launchfeedback hyprland
+#   budgie         the Raye look on Budgie                  -> raye-budgie
+RAYE_TREES := style qml shell session/polkit kwin/launchfeedback hyprland budgie
 RAYE_TREES_NOT_READY ?=
 TREES := $(filter-out $(RAYE_TREES_NOT_READY),\
 	$(patsubst %/CMakeLists.txt,%,$(wildcard $(addsuffix /CMakeLists.txt,$(RAYE_TREES)))))
@@ -179,6 +180,12 @@ ifneq (,$(filter hyprland,$(TREES)))
 	ls debian/raye-hyprland/usr/bin/raye-hypr-shell
 	ls debian/raye-hyprland/usr/share/wayland-sessions/raye-hyprland.desktop
 	ls debian/raye-hyprland/usr/lib/*/qt6/plugins/wayland-decoration-client/rayetitlebar.so
+endif
+ifneq (,$(filter budgie,$(TREES)))
+	ls debian/raye-budgie/usr/bin/raye-budgie-session
+	ls debian/raye-budgie/usr/share/wayland-sessions/raye-budgie.desktop
+	ls debian/raye-budgie/etc/budgie-desktop/panel.ini
+	ls debian/raye-budgie/usr/share/glib-2.0/schemas/90_raye-budgie.gschema.override
 endif
 
 # raye-shell puts links to its OSD files in place of the stock ones; the

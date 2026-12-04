@@ -223,6 +223,23 @@ Description: Raye Linux desktop on Hyprland
  Windows float and open centred, as on the Plasma desktop, and Qt apps
  get the Raye title bar.
 
+Package: raye-budgie
+Architecture: any
+Depends: budgie-desktop (>= 10.10),
+         gnome-desktop3-data,
+         wlrctl,
+         raye-icon-theme,
+         raye-cursor-theme,
+         raye-sound-theme,
+         fonts-inter,
+         ${misc:Depends}
+Recommends: xdg-user-dirs
+Description: Raye Linux desktop on Budgie
+ The Budgie desktop with the Raye look, offered next to Plasma and
+ Hyprland at sign-in: the top panel with Start, the open apps and the
+ clock, and the Raye wallpaper. Budgie itself comes from the distro;
+ this package only shapes how it looks.
+
 Package: plymouth-theme-raye
 Architecture: all
 Depends: fonts-inter,

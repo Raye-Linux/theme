@@ -1,0 +1,7 @@
+#!/bin/sh
+# Raye's Budgie sign-in: the distro's Budgie session, with the Raye look
+# (the top panel and the wallpaper, installed by this package). The
+# session file of budgie-desktop itself is the one that knows how to
+# start Budgie on labwc, so it runs that, unchanged.
+set -u
+exec startbudgielabwc "$@"

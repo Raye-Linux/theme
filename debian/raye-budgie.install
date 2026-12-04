@@ -1,0 +1,8 @@
+#!/bin/sh
+# Raye on Budgie (budgie/): the session, the panel layout and the wallpaper.
+exec debian/install-built <<'LIST'
+usr/bin/raye-budgie-session
+usr/share/wayland-sessions/raye-budgie.desktop
+etc/budgie-desktop/panel.ini
+usr/share/glib-2.0/schemas/90_raye-budgie.gschema.override
+LIST
