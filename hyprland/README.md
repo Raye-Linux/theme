@@ -10,6 +10,7 @@ chosen at sign-in next to the Plasma one ("Raye (Hyprland)").
 | `session/raye-hyprland-start` | run once Hyprland is up: the shell, hypridle, the root prompt, autostart |
 | `config/hyprland.conf` | Raye's Hyprland settings: keys, window rules, motion, blur |
 | `config/hyprlock.conf`, `config/hypridle.conf` | the lock screen and when it comes up |
+| `config/dms.conf` | the keys of an account that uses DankMaterialShell instead of the Raye shell (`raye-hyprland-config shell dms`) |
 | `shell/` | `raye-hypr-shell`, the host of the Raye taskbar, Start, quick settings and toasts |
 | `tools/raye-hypr-screenshot` | Win+Shift+S |
 

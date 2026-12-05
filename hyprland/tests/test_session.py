@@ -785,6 +785,123 @@ def test_hypridle_finds_raye_settings():
     assert links[i + 1] == "etc/xdg/hypr/hypridle.conf"
 
 
+DMS_CONF = TOP / "config" / "dms.conf"
+
+def shell_tool(home, *args, dms=True, live=True):
+    bin_dir = home / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    names = ["hyprctl", "systemctl", "pkill"] + (["dms"] if dms else [])
+    for name in names:
+        tool = bin_dir / name
+        tool.write_text('#!/bin/sh\necho "$(basename "$0") $*" >> "$HOME/calls"\n')
+        tool.chmod(0o755)
+    if not dms and (bin_dir / "dms").exists():
+        (bin_dir / "dms").unlink()
+    (bin_dir / "pgrep").write_text("#!/bin/sh\nexit 1\n")
+    (bin_dir / "pgrep").chmod(0o755)
+    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+               RAYE_HYPRLAND_DATA=str(TOP / "config"), PATH=f"{bin_dir}:/usr/bin:/bin")
+    env.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
+    if live:
+        env["HYPRLAND_INSTANCE_SIGNATURE"] = "x"
+    (home / "calls").unlink(missing_ok=True)
+    run = subprocess.run(["sh", str(CONFIG_TOOL), "shell", *args], env=env, capture_output=True, text=True, timeout=30)
+    calls = (home / "calls").read_text().splitlines() if (home / "calls").exists() else []
+    return run, calls
+
+def test_the_raye_shell_is_the_default(tmp_path):
+    run, calls = shell_tool(tmp_path)
+    assert run.returncode == 0 and run.stdout.strip() == "raye"
+    assert calls == []
+    keys, _ = shell_tool(tmp_path, "--keys")
+    assert "source" not in keys.stdout
+
+def test_dms_is_used_now_and_at_the_next_sign_in(tmp_path):
+    run, calls = shell_tool(tmp_path, "dms")
+    assert run.returncode == 0, run.stderr
+    assert calls[:2] == ["pkill -x raye-hypr-shell", "systemctl --user start dms.service"], calls
+    assert "hyprctl reload" in calls
+    assert shell_tool(tmp_path)[0].stdout.strip() == "dms"
+    conf = tmp_path / ".config" / "raye-hyprland"
+    assert (conf / "shell.conf").read_text().splitlines()[-1] == f"source = {DMS_CONF}"
+    run_session(tmp_path)
+    main = [l for l in (conf / "hyprland.conf").read_text().splitlines() if l.startswith("source")]
+    assert main[-2].endswith("shell.conf") and main[-1].endswith("user.conf")
+
+def test_back_to_the_raye_shell(tmp_path):
+    shell_tool(tmp_path, "dms")
+    run, calls = shell_tool(tmp_path, "raye")
+    assert run.returncode == 0, run.stderr
+    assert calls[:2] == ["systemctl --user stop dms.service", "hyprctl dispatch exec raye-hypr-shell"], calls
+    assert shell_tool(tmp_path)[0].stdout.strip() == "raye"
+    assert "source" not in (tmp_path / ".config/raye-hyprland/shell.conf").read_text()
+
+def test_dms_cannot_be_chosen_when_it_is_not_installed(tmp_path):
+    run, calls = shell_tool(tmp_path, "dms", dms=False)
+    assert run.returncode != 0 and "not installed" in run.stderr
+    assert calls == []
+    assert shell_tool(tmp_path, dms=False)[0].stdout.strip() == "raye"
+
+def test_an_account_that_chose_dms_keeps_a_taskbar_when_the_package_goes(tmp_path):
+    shell_tool(tmp_path, "dms")
+    assert shell_tool(tmp_path, dms=False)[0].stdout.strip() == "raye"
+    assert "source" not in shell_tool(tmp_path, "--keys", dms=False)[0].stdout
+
+def test_outside_hyprland_only_the_next_sign_in_changes(tmp_path):
+    run, calls = shell_tool(tmp_path, "dms", live=False)
+    assert run.returncode == 0 and calls == []
+    assert shell_tool(tmp_path, live=False)[0].stdout.strip() == "dms"
+
+def start_with_shell(tmp_path, choice, dms_starts=True):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "calls"
+    for name in ("raye-hypr-shell", "hypridle", "dms"):
+        (bindir / name).write_text("#!/bin/sh\necho \"%s $*\" >> %s\n" % (name, log))
+        (bindir / name).chmod(0o755)
+    code = 0 if dms_starts else 1
+    (bindir / "systemctl").write_text(
+        "#!/bin/sh\necho \"systemctl $*\" >> %s\ncase \"$*\" in *dms.service*) exit %d ;; esac\nexit 0\n" % (log, code))
+    (bindir / "systemctl").chmod(0o755)
+    conf = tmp_path / ".config" / "raye-hyprland"
+    conf.mkdir(parents=True)
+    if choice:
+        (conf / "shell").write_text(choice + "\n")
+    env = dict(os.environ, HOME=str(tmp_path), XDG_CONFIG_HOME=str(tmp_path / ".config"),
+               RAYE_HYPRLAND_CONFIG_TOOL=str(CONFIG_TOOL), PATH="%s:%s" % (bindir, os.environ["PATH"]))
+    env.pop("PAM_KWALLET5_LOGIN", None)
+    env.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
+    subprocess.run(["sh", str(START)], env=env, timeout=30, check=True)
+    return log.read_text().splitlines()
+
+def test_the_session_starts_the_raye_shell_by_default(tmp_path):
+    calls = start_with_shell(tmp_path, None)
+    assert "raye-hypr-shell " in calls and not any("dms.service" in c for c in calls), calls
+
+def test_the_session_starts_dms_instead_of_the_raye_shell(tmp_path):
+    calls = start_with_shell(tmp_path, "dms")
+    assert "raye-hypr-shell " not in calls, calls
+    assert calls.index("systemctl --user start dms.service") > calls.index("systemctl --user start raye-hyprland-session.target")
+
+def test_never_a_session_without_a_taskbar(tmp_path):
+    calls = start_with_shell(tmp_path, "dms", dms_starts=False)
+    assert "raye-hypr-shell " in calls, calls
+
+def test_dms_keys_parse_after_rayes(tmp_path):
+    both = tmp_path / "both.conf"
+    both.write_text(f"source = {CONF}\nsource = {DMS_CONF}\n")
+    code, out = verify(both)
+    assert code == 0 and "config ok" in out, out
+
+def test_dms_keys_take_over_every_key_of_the_raye_shell():
+    def key(line):
+        mods, name = [p.strip() for p in line.split("=", 1)[1].split(",")[:2]]
+        return mods, name
+    raye = CONF.read_text().splitlines()
+    needs_shell = {key(l) for l in raye if re.match(r"bind\w*\s*=", l) and "$shell --" in l and "--launch" not in l}
+    unbound = {key(l) for l in DMS_CONF.read_text().splitlines() if l.startswith("unbind")}
+    assert needs_shell and needs_shell <= unbound, needs_shell - unbound
+
 # --- dots: someone else's Hyprland setup, tried with a way back -------------
 
 def make_dots_repo(tmp_path, installer="install.sh", body=None):

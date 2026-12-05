@@ -83,7 +83,7 @@ foreach(_view IN LISTS RAYE_HYPR_VIEWS)
             FILES_MATCHING PATTERN "*.qml" PATTERN "*.js")
 endforeach()
 
-install(FILES config/hyprland.conf config/hyprlock.conf config/hypridle.conf
+install(FILES config/hyprland.conf config/hyprlock.conf config/hypridle.conf config/dms.conf
         DESTINATION ${KDE_INSTALL_DATADIR}/raye/hyprland)
 install(FILES session/raye-hyprland.desktop DESTINATION ${KDE_INSTALL_DATADIR}/wayland-sessions)
 install(PROGRAMS session/raye-hyprland-session DESTINATION ${KDE_INSTALL_BINDIR})

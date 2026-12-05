@@ -235,7 +235,71 @@ dots() {
     esac
 }
 
+shell_file=$cfg/raye-hyprland/shell
+shell_conf=$cfg/raye-hyprland/shell.conf
+system=${RAYE_HYPRLAND_DATA:-/usr/share/raye/hyprland}
+
+shell_now() {
+    if [ "$(cat "$shell_file" 2>/dev/null)" = dms ] && command -v dms >/dev/null 2>&1; then
+        echo dms
+    else
+        echo raye
+    fi
+}
+
+shell_keys() {
+    if [ "$(shell_now)" = dms ]; then
+        printf '# Made by Raye: DankMaterialShell is the shell of this account.\n'
+        printf '# Back to Raye'"'"'s: raye-hyprland-config shell raye\n'
+        printf 'source = %s/dms.conf\n' "$system"
+    else
+        printf '# Made by Raye: the Raye shell is the shell of this account.\n'
+    fi
+}
+
+shell_live() {
+    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ ! -e "$marker" ]
+}
+
+shell_use() {
+    case "$1" in
+    dms)
+        command -v dms >/dev/null 2>&1 \
+            || die "DankMaterialShell is not installed. Settings > Personalization > Desktop environment sets it up."
+        mkdir -p "$cfg/raye-hyprland"
+        echo dms > "$shell_file.new"
+        mv "$shell_file.new" "$shell_file"
+        ;;
+    raye)
+        rm -f "$shell_file"
+        ;;
+    esac
+    mkdir -p "$cfg/raye-hyprland"
+    shell_keys > "$shell_conf.new"
+    mv "$shell_conf.new" "$shell_conf"
+    shell_live || return 0
+    if [ "$1" = dms ]; then
+        pkill -x raye-hypr-shell 2>/dev/null || true
+        if ! systemctl --user start dms.service; then
+            hyprctl dispatch exec raye-hypr-shell >/dev/null 2>&1 || true
+            die "DankMaterialShell did not start, so the Raye shell is back. It is tried again at your next sign-in."
+        fi
+    else
+        systemctl --user stop dms.service 2>/dev/null || true
+        pgrep -x raye-hypr-shell >/dev/null 2>&1 || hyprctl dispatch exec raye-hypr-shell >/dev/null 2>&1 || true
+    fi
+    reload
+}
+
 case "${1:-open}" in
+shell)
+    case "${2:-}" in
+    "") shell_now ;;
+    --keys) shell_keys ;;
+    dms|raye) shell_use "$2" ;;
+    *) die "usage: raye-hyprland-config shell [dms|raye]" ;;
+    esac
+    ;;
 dots)
     shift
     dots "$@"
@@ -260,7 +324,7 @@ reset)
     reload
     ;;
 *)
-    echo "usage: raye-hyprland-config [open|reload|reset|dots]" >&2
+    echo "usage: raye-hyprland-config [open|reload|reset|dots|shell]" >&2
     exit 2
     ;;
 esac

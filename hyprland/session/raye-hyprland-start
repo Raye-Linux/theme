@@ -109,7 +109,8 @@ if [ -n "${PAM_KWALLET5_LOGIN:-}" ]; then
     done
 fi
 
-run raye-hypr-shell
+shell=$("${RAYE_HYPRLAND_CONFIG_TOOL:-/usr/bin/raye-hyprland-config}" shell 2>/dev/null) || shell=raye
+[ "$shell" = dms ] || run raye-hypr-shell
 # the screen dims, locks and sleeps with Raye's settings; an account with
 # its own hypridle file gets it from hypridle's own unit instead
 [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hypridle.conf" ] \
@@ -145,5 +146,8 @@ EOF2
 autostart_skip
 if command -v systemctl >/dev/null 2>&1; then
     systemctl --user start raye-hyprland-session.target 2>/dev/null || true
+fi
+if [ "$shell" = dms ]; then
+    systemctl --user start dms.service 2>/dev/null || run raye-hypr-shell
 fi
 wait

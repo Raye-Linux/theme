@@ -20,6 +20,7 @@ if [ ! -e "$conf/hyprland.conf" ] || head -n 1 "$conf/hyprland.conf" | grep -q '
 source = $system/hyprland.conf
 source = $conf/keyboard.conf
 source = $conf/monitors.conf
+source = $conf/shell.conf
 source = $conf/user.conf
 CONF
     mv "$conf/hyprland.conf.new" "$conf/hyprland.conf"
@@ -30,6 +31,10 @@ if [ ! -e "$conf/user.conf" ]; then
         || printf '# Your Hyprland settings. They win over Raye'"'"'s.\n' > "$conf/user.conf.new"
     mv "$conf/user.conf.new" "$conf/user.conf"
 fi
+
+"${RAYE_HYPRLAND_CONFIG_TOOL:-/usr/bin/raye-hyprland-config}" shell --keys > "$conf/shell.conf.new" 2>/dev/null \
+    || printf '# The shell of this account could not be read.\n' > "$conf/shell.conf.new"
+mv "$conf/shell.conf.new" "$conf/shell.conf"
 
 # the keyboard the machine was set up with (the installer writes it there)
 "${RAYE_HYPRLAND_KEYBOARD:-/usr/libexec/raye-hyprland-start}" --keyboard \
