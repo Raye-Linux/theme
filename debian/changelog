@@ -1,3 +1,15 @@
+raye-theme (1.0.17) resolute; urgency=medium
+
+  * The on-screen keyboard works without a touch screen: it comes up for
+    a click in a text field too, and a keyboard button in the taskbar
+    opens and closes it while the keyboard is on in Settings.
+  * Raye on Hyprland has the same keyboard button in its taskbar, with
+    wvkbd as the keyboard.
+  * The keys of the sign-in screen's on-screen keyboard type into the
+    password field again.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 11 Dec 2026 03:52:19 +0000
+
 raye-theme (1.0.16) resolute; urgency=medium
 
   * The volume, brightness and other on-screen displays sit just above the

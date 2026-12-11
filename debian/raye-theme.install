@@ -52,6 +52,7 @@ config/sddm-raye.conf etc/sddm.conf.d
 config/kglobalshortcutsrc usr/share/raye
 config/raye-shortcut-defaults usr/libexec
 config/systemd/user/plasma-kglobalaccel.service.d usr/lib/systemd/user
+config/systemd/user/plasma-kwin_wayland.service.d usr/lib/systemd/user
 fetch/raye.txt usr/share/raye/fetch
 fetch/config.jsonc etc/xdg/fastfetch
 colors/RayeNight.colors usr/share/color-schemes

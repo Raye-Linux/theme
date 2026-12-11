@@ -1,0 +1,22 @@
+#!/bin/sh
+# raye-hypr-keyboard [toggle|show|hide]: the on-screen keyboard of Raye on
+# Hyprland, from the keyboard button of the taskbar. wvkbd draws it on
+# top of the windows and types through Wayland's virtual keyboard; it is
+# started the first time, then shown and hidden with signals (USR2 shows,
+# USR1 hides, RTMIN toggles).
+set -u
+kb=wvkbd-mobintl
+action=${1:-toggle}
+case "$action" in
+    toggle) sig=RTMIN ;;
+    show) sig=USR2 ;;
+    hide) sig=USR1 ;;
+    *) echo "usage: raye-hypr-keyboard [toggle|show|hide]" >&2; exit 2 ;;
+esac
+me=$(id -u)
+if pgrep -u "$me" -x "$kb" >/dev/null; then
+    exec pkill -"$sig" -u "$me" -x "$kb"
+fi
+[ "$action" = hide ] && exit 0
+# not running yet: it starts shown
+"$kb" >/dev/null 2>&1 &

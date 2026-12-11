@@ -353,6 +353,23 @@ private Q_SLOTS:
                  u"org.kde.plasma.volume,org.kde.plasma.devicenotifier"_s);
     }
 
+    void rayeKeyboardTakesThePlaceOfTheStockOne()
+    {
+        const QString scene = u"knownWidgetTypes.push('org.raye.touchkeyboard'); var m = __mainTaskbar();"
+                              "m.widgets('org.kde.plasma.systemtray')[0].set('General','extraItems','org.kde.plasma.volume,org.kde.plasma.manage-inputmethod');"_s;
+        QCOMPARE(run(scene, u"m.widgets('org.kde.plasma.systemtray')[0].get('General','extraItems')"_s),
+                 u"org.kde.plasma.volume,org.raye.touchkeyboard"_s);
+        QCOMPARE(run(scene, u"__log.join(';')"_s, 2), QString());
+        // a tray without the stock one gets it too
+        QCOMPARE(run(u"knownWidgetTypes.push('org.raye.touchkeyboard'); var m = __mainTaskbar(); m.widgets('org.kde.plasma.systemtray')[0].set('General','extraItems','org.kde.plasma.volume');"_s,
+                     u"m.widgets('org.kde.plasma.systemtray')[0].get('General','extraItems')"_s),
+                 u"org.kde.plasma.volume,org.raye.touchkeyboard"_s);
+        // not installed: the stock one stays
+        QCOMPARE(run(u"var m = __mainTaskbar(); m.widgets('org.kde.plasma.systemtray')[0].set('General','extraItems','org.kde.plasma.manage-inputmethod');"_s,
+                     u"m.widgets('org.kde.plasma.systemtray')[0].get('General','extraItems')"_s),
+                 u"org.kde.plasma.manage-inputmethod"_s);
+    }
+
     // Quick settings takes network, sound, battery... out of the tray and
     // sits between the tray and the clock
     void quickSettingsGoesBetweenTheTrayAndTheClock()

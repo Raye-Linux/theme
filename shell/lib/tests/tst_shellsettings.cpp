@@ -396,6 +396,27 @@ private Q_SLOTS:
     }
 
     // Raye Settings writes with KConfig::Notify: the shell follows at once
+    // Settings > Personalization > Text input writes kwinrc; Raye on
+    // Hyprland shows its keyboard button from the same switch
+    void onScreenKeyboardFollowsKwinrc()
+    {
+        const QString kwinrc = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/kwinrc"_s;
+        const auto write = [&](const QByteArray &text) {
+            QFile f(kwinrc);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(text);
+            f.close();
+            KSharedConfig::openConfig(u"kwinrc"_s)->reparseConfiguration();
+        };
+        m_files << kwinrc;
+        write("");
+        QVERIFY(!ShellSettings(config()).onScreenKeyboard());
+        write("[Wayland]\nInputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop\n");
+        QVERIFY(ShellSettings(config()).onScreenKeyboard());
+        write("[Wayland]\nInputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop\nVirtualKeyboardEnabled=false\n");
+        QVERIFY(!ShellSettings(config()).onScreenKeyboard());
+    }
+
     void followsChanges()
     {
         if (!QDBusConnection::sessionBus().isConnected())

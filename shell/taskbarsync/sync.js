@@ -33,6 +33,10 @@ var BELL_TAKEN = "BellTaken";
 // the Raye USB icon takes the place of Plasma's "Disks & Devices"
 var RAYE_DEVICES = "org.raye.devices";
 var STOCK_DEVICES = "org.kde.plasma.devicenotifier";
+// the Raye keyboard button takes the place of Plasma's "Virtual Keyboard",
+// which only opens the keyboard in tablet mode
+var RAYE_KEYBOARD = "org.raye.touchkeyboard";
+var STOCK_KEYBOARD = "org.kde.plasma.manage-inputmethod";
 // the Raye pill between the tray and the clock takes the place of these
 // tray items: their services (network, sound keys, power) do not need them
 var RAYE_QUICK_SETTINGS = "org.raye.quicksettings";
@@ -372,6 +376,29 @@ function useRayeDevices(panel) {
     }
 }
 
+// the Raye keyboard button in the tray in place of the stock one; without
+// it, the tray is left as it is
+function useRayeKeyboard(panel) {
+    if (typeof knownWidgetTypes == "undefined" || knownWidgetTypes.indexOf(RAYE_KEYBOARD) < 0)
+        return;
+    var trays = panel.widgets(TRAY);
+    for (var i = 0; i < trays.length; ++i) {
+        var box = trayBox(trays[i]);
+        if (!box)
+            continue;
+        box.currentConfigGroup = ["General"];
+        var items = listOf(box.readConfig("extraItems", ""));
+        // an empty list is the tray's own defaults: never written here
+        if (items.length == 0)
+            continue;
+        var out = items.filter(function (t) { return t != STOCK_KEYBOARD; });
+        if (out.indexOf(RAYE_KEYBOARD) < 0)
+            out.push(RAYE_KEYBOARD);
+        if (out.join(",") != items.join(","))
+            setConfig(box, ["General"], "extraItems", out);
+    }
+}
+
 // Puts the pill just before the clock in the bar's saved order. Plasma
 // lays a bar out from AppletOrder when it loads it, and the script API has
 // no way to move a widget in a bar already on screen. So nothing is made
@@ -576,6 +603,7 @@ function sync() {
         else
             restoreTrayBell(now[a]);
         useRayeDevices(now[a]);
+        useRayeKeyboard(now[a]);
     }
 
     for (var key in kept) {

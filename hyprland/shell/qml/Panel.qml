@@ -3,6 +3,7 @@
 // quick settings and the clock on the right.
 import QtQuick
 import QtQuick.Window
+import org.kde.kirigami as Kirigami
 import org.kde.layershell as LayerShell
 import org.raye.hypr
 import org.raye.shell
@@ -168,6 +169,26 @@ Window {
             x: panel.vertical ? Math.round((bar.width - width) / 2) : bar.width - width - ShellTokens.edgeMargin
             y: panel.vertical ? bar.height - height - ShellTokens.edgeMargin : Math.round((bar.height - height) / 2)
             spacing: 2
+
+            // the on-screen keyboard, while it is on in Settings
+            PanelButton {
+                id: keyboardButton
+                objectName: "keyboardButton"
+                visible: ShellSettings.onScreenKeyboard
+                implicitWidth: ShellTokens.buttonSize
+                implicitHeight: ShellTokens.buttonSize
+                toolTipText: i18nd("raye_shell_touchkeyboard", "On-screen keyboard")
+                Accessible.name: toolTipText
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+                    source: "input-keyboard-virtual"
+                    color: ShellTokens.taskbarText
+                    isMask: true
+                }
+                onClicked: Hyprland.request("dispatch exec raye-hypr-keyboard toggle")
+            }
 
             Loader {
                 id: pill

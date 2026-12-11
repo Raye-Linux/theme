@@ -227,6 +227,18 @@ void ShellSettings::watch()
                 notifyGroup(group.name());
                 Q_EMIT changed(group.name(), keys);
             });
+    m_kwin = KSharedConfig::openConfig(u"kwinrc"_s);
+    m_kwinWatcher = KConfigWatcher::create(m_kwin);
+    connect(m_kwinWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() == u"Wayland"_s)
+            Q_EMIT onScreenKeyboardChanged();
+    });
+}
+
+bool ShellSettings::onScreenKeyboard() const
+{
+    const KConfigGroup group = m_kwin->group(u"Wayland"_s);
+    return !group.readEntry("InputMethod", QString()).isEmpty() && group.readEntry("VirtualKeyboardEnabled", true);
 }
 
 void ShellSettings::notifyGroup(const QString &group)

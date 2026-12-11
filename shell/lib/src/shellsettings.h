@@ -83,6 +83,8 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool volumeChime READ volumeChime NOTIFY soundChanged)
     // [Search]
     Q_PROPERTY(QStringList searchRecent READ searchRecent NOTIFY searchChanged)
+    // kwinrc [Wayland]: the on-screen keyboard is on (Settings > Text input)
+    Q_PROPERTY(bool onScreenKeyboard READ onScreenKeyboard NOTIFY onScreenKeyboardChanged)
 
 public:
     // rayeshellrc of the session (system defaults and the user's file)
@@ -102,6 +104,7 @@ public:
     bool taskView() const;
     bool widgets() const;
     bool autoHide() const;
+    bool onScreenKeyboard() const;
     bool badges() const;
     bool flashing() const;
     bool allDisplays() const;
@@ -195,6 +198,7 @@ Q_SIGNALS:
     void jumpListsChanged();
     // any change, with the group and the keys the writer named
     void changed(const QString &group, const QStringList &keys);
+    void onScreenKeyboardChanged();
 
 private:
     void watch();
@@ -203,4 +207,6 @@ private:
 
     KSharedConfig::Ptr m_config;
     KConfigWatcher::Ptr m_watcher;
+    KSharedConfig::Ptr m_kwin;
+    KConfigWatcher::Ptr m_kwinWatcher;
 };

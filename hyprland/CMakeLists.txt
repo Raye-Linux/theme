@@ -96,7 +96,7 @@ install(PROGRAMS session/raye-hyprland-session DESTINATION ${KDE_INSTALL_BINDIR}
 install(PROGRAMS session/raye-hyprland-start DESTINATION libexec)
 install(FILES session/raye-hyprland-session.target DESTINATION ${KDE_INSTALL_SYSTEMDUSERUNITDIR})
 install(FILES session/hypridle.service.d/raye.conf DESTINATION ${KDE_INSTALL_SYSTEMDUSERUNITDIR}/hypridle.service.d)
-install(PROGRAMS tools/raye-hypr-screenshot tools/raye-hyprland-config DESTINATION ${KDE_INSTALL_BINDIR})
+install(PROGRAMS tools/raye-hypr-screenshot tools/raye-hyprland-config tools/raye-hypr-keyboard DESTINATION ${KDE_INSTALL_BINDIR})
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

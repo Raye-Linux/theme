@@ -1098,3 +1098,47 @@ def test_the_display_is_a_layer_against_the_bar():
     assert re.search(r"function onOsd\(what\)", shell)
     assert "void Osd(const QString &what)" in (TOP / "shell" / "src" / "shellbus.h").read_text()
     assert "OsdPopup.qml" in (TOP / "CMakeLists.txt").read_text()
+
+
+# --- the on-screen keyboard (Settings > Personalization > Text input) ---
+KEYBOARD = TOP / "tools/raye-hypr-keyboard"
+
+
+def run_keyboard(tmp_path, running):
+    """raye-hypr-keyboard toggle with stand-ins for pgrep, pkill and wvkbd"""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    log = tmp_path / "log"
+    for name, code in (("pgrep", 0 if running else 1), ("pkill", 0), ("wvkbd-mobintl", 0), ("setsid", None)):
+        body = 'exec "$@"' if code is None else f'echo "{name} $*" >> "{log}"\nexit {code}'
+        (bin_dir / name).write_text(f"#!/bin/sh\n{body}\n")
+        (bin_dir / name).chmod(0o755)
+    env = dict(os.environ, PATH=f"{bin_dir}:/usr/bin:/bin")
+    subprocess.run(["sh", str(KEYBOARD), "toggle"], env=env, check=True, timeout=10)
+    return log.read_text().splitlines() if log.exists() else []
+
+
+def test_keyboard_starts_when_not_running(tmp_path):
+    calls = run_keyboard(tmp_path, running=False)
+    assert any(c.startswith("wvkbd-mobintl") for c in calls), calls
+
+
+def test_keyboard_shows_or_hides_when_running(tmp_path):
+    calls = run_keyboard(tmp_path, running=True)
+    assert any(c.startswith("pkill") and "-RTMIN" in c for c in calls), calls
+    assert not any(c.startswith("wvkbd-mobintl") for c in calls), calls
+
+
+def test_keyboard_button_in_the_bar():
+    panel = (TOP / "shell/qml/Panel.qml").read_text()
+    assert 'objectName: "keyboardButton"' in panel
+    assert "ShellSettings.onScreenKeyboard" in panel
+    assert "raye-hypr-keyboard toggle" in panel
+
+
+def test_keyboard_is_installed_and_wvkbd_comes_with_it():
+    assert "tools/raye-hypr-keyboard" in (TOP / "CMakeLists.txt").read_text()
+    assert "usr/bin/raye-hypr-keyboard" in (TOP.parent / "debian/raye-hyprland.install").read_text()
+    control = (TOP.parent / "debian/control").read_text()
+    hypr = control.split("Package: raye-hyprland", 1)[1].split("\nPackage:", 1)[0]
+    assert "wvkbd" in hypr
