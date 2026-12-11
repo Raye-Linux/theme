@@ -1113,7 +1113,9 @@ def run_keyboard(tmp_path, running):
         body = 'exec "$@"' if code is None else f'echo "{name} $*" >> "{log}"\nexit {code}'
         (bin_dir / name).write_text(f"#!/bin/sh\n{body}\n")
         (bin_dir / name).chmod(0o755)
-    env = dict(os.environ, PATH=f"{bin_dir}:/usr/bin:/bin")
+    runtime = tmp_path / "run"
+    runtime.mkdir(exist_ok=True)
+    env = dict(os.environ, PATH=f"{bin_dir}:/usr/bin:/bin", XDG_RUNTIME_DIR=str(runtime))
     subprocess.run(["sh", str(KEYBOARD), "toggle"], env=env, check=True, timeout=10)
     return log.read_text().splitlines() if log.exists() else []
 
@@ -1123,10 +1125,23 @@ def test_keyboard_starts_when_not_running(tmp_path):
     assert any(c.startswith("wvkbd-mobintl") for c in calls), calls
 
 
-def test_keyboard_shows_or_hides_when_running(tmp_path):
+# wvkbd 0.15 ignores SIGRTMIN: the script keeps whether it is shown and
+# sends USR1 (hide) or USR2 (show)
+def test_keyboard_hides_then_shows_when_running(tmp_path):
+    (tmp_path / "run").mkdir()
+    (tmp_path / "run/raye-hypr-keyboard").write_text("shown\n")
     calls = run_keyboard(tmp_path, running=True)
-    assert any(c.startswith("pkill") and "-RTMIN" in c for c in calls), calls
+    assert any(c.startswith("pkill") and "-USR1" in c for c in calls), calls
     assert not any(c.startswith("wvkbd-mobintl") for c in calls), calls
+    (tmp_path / "log").unlink()
+    calls = run_keyboard_again(tmp_path)
+    assert any(c.startswith("pkill") and "-USR2" in c for c in calls), calls
+
+
+def run_keyboard_again(tmp_path):
+    env = dict(os.environ, PATH=f"{tmp_path / 'bin'}:/usr/bin:/bin", XDG_RUNTIME_DIR=str(tmp_path / "run"))
+    subprocess.run(["sh", str(KEYBOARD), "toggle"], env=env, check=True, timeout=10)
+    return (tmp_path / "log").read_text().splitlines()
 
 
 def test_keyboard_button_in_the_bar():
