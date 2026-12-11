@@ -289,7 +289,13 @@ FocusScope {
 
     OnScreenKeyboard {
         id: keyboard
+        objectName: "onScreenKeyboard"
         active: root.keyboardOn && root.view === "signin"
+        // turned on from the flyout, the focus is not in a field yet
+        onTouched: {
+            if (!nameField.activeFocus && !column.passwordField.inputItem.activeFocus)
+                root.focusInput()
+        }
     }
 
     CornerBar {

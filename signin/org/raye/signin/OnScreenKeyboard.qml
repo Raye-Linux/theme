@@ -12,6 +12,8 @@ Item {
     id: keyboard
 
     property bool active: false
+    // a key of the panel pressed: the screen puts the focus where it types
+    signal touched()
     readonly property bool available: loader.status !== Loader.Error
     readonly property real panelHeight: loader.item ? loader.item.height : 0
     // the space it takes at the bottom of the screen right now
@@ -40,6 +42,7 @@ Item {
         active: keyboard._wanted
         source: "KeyboardPanel.qml"
         onLoaded: {
+            item.touched.connect(keyboard.touched)
             // start below the edge so the first show slides in too
             item.y = keyboard.height
             item.y = Qt.binding(function () {

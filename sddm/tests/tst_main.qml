@@ -513,6 +513,20 @@ TestCase {
         verify(!bar.keyboardOn)
     }
 
+    // Turned on from the flyout, the keyboard's first key goes to the
+    // password field, not to the flyout that had the focus
+    function test_onScreenKeyboardTypesIntoTheField() {
+        var main = make({})
+        mouseClick(main, 600, 400)
+        var bar = part(main, "cornerBar")
+        bar.keyboardToggled(true)
+        bar.forceActiveFocus()
+        var field = part(main, "signInColumn").passwordField.inputItem
+        verify(!field.activeFocus)
+        part(main, "onScreenKeyboard").touched()
+        verify(field.activeFocus)
+    }
+
     function test_probesMissingAreHarmless() {
         var main = make({ statusProbes: true })
         // whatever the probes find (or not), the names are Raye icons or empty

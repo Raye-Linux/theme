@@ -21,10 +21,22 @@ Rectangle {
         color: RayePalette.flyoutBorder
     }
 
+    // a key pressed (a key types when let go)
+    signal touched()
+
     InputPanel {
         id: panel
         y: 12
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width, 960)
+    }
+
+    // over the keys without taking their presses: it only watches
+    Item {
+        anchors.fill: panel
+        TapHandler {
+            gesturePolicy: TapHandler.DragThreshold
+            onPressedChanged: if (pressed) frame.touched()
+        }
     }
 }
