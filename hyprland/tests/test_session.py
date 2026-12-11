@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -1122,6 +1123,13 @@ def run_keyboard(tmp_path, running):
 
 def test_keyboard_starts_when_not_running(tmp_path):
     calls = run_keyboard(tmp_path, running=False)
+    # the script starts the keyboard in the background and returns at once:
+    # on a busy machine its stand-in writes after the script has ended
+    log = tmp_path / "log"
+    deadline = time.monotonic() + 5
+    while not any(c.startswith("wvkbd-mobintl") for c in calls) and time.monotonic() < deadline:
+        time.sleep(0.05)
+        calls = log.read_text().splitlines() if log.exists() else []
     assert any(c.startswith("wvkbd-mobintl") for c in calls), calls
 
 
