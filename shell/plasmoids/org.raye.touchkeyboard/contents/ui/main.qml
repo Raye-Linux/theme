@@ -46,12 +46,28 @@ PlasmoidItem {
         Keyboards.KWinVirtualKeyboard.forceActivate()
     }
 
-    // the tray turns a click on its icon into "activated"; no popup
+    // A click reaches the button as "activated" (Raye's taskbar) or as
+    // "expanded" (Plasma's own icon in KDE Plasma standard): no popup either
+    // way, and one click never counts twice
     activationTogglesExpanded: false
+    property double lastToggle: 0
+    function clicked() {
+        const now = Date.now()
+        if (now - lastToggle < 300)
+            return
+        lastToggle = now
+        toggle(shown || justHidden)
+    }
+    onExpandedChanged: {
+        if (root.expanded) {
+            root.expanded = false
+            root.clicked()
+        }
+    }
     Connections {
         target: root.Plasmoid
         function onActivated() {
-            root.toggle(root.shown || root.justHidden)
+            root.clicked()
         }
     }
     fullRepresentation: Item {}
