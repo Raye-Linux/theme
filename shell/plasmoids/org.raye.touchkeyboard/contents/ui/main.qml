@@ -11,6 +11,21 @@ PlasmoidItem {
     id: root
 
     readonly property bool shown: Keyboards.KWinVirtualKeyboard.visible
+    // A press on the taskbar moves KWin's text focus there, and KWin hides
+    // the keyboard before the button hears the press: a keyboard that went
+    // away just now counts as still on screen
+    property bool justHidden: false
+    onShownChanged: {
+        if (!shown) {
+            justHidden = true
+            hiddenTimer.restart()
+        }
+    }
+    Timer {
+        id: hiddenTimer
+        interval: 400
+        onTriggered: root.justHidden = false
+    }
 
     Plasmoid.status: Keyboards.KWinVirtualKeyboard.available ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
     Plasmoid.hasConfigurationInterface: false
@@ -21,8 +36,8 @@ PlasmoidItem {
                           : i18nd("raye_shell_touchkeyboard", "Click to open it")
     preferredRepresentation: compactRepresentation
 
-    function toggle() {
-        if (shown) {
+    function toggle(wasShown) {
+        if (wasShown) {
             Keyboards.KWinVirtualKeyboard.active = false
             return
         }
@@ -31,12 +46,13 @@ PlasmoidItem {
         Keyboards.KWinVirtualKeyboard.forceActivate()
     }
 
-    // a click never takes the focus from the field being typed in
-    fullRepresentation: Item {}
-    onExpandedChanged: {
-        if (expanded) {
-            expanded = false
-            toggle()
+    // the tray turns a click on its icon into "activated"; no popup
+    activationTogglesExpanded: false
+    Connections {
+        target: root.Plasmoid
+        function onActivated() {
+            root.toggle(root.shown || root.justHidden)
         }
     }
+    fullRepresentation: Item {}
 }
