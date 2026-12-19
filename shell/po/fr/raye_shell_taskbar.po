@@ -48,3 +48,16 @@ msgstr "Gestionnaire des tâches"
 
 msgid "Taskbar settings"
 msgstr "Paramètres de la barre des tâches"
+
+msgid "Mute"
+msgstr "Couper le son"
+
+msgid "Unmute"
+msgstr "Rétablir le son"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr "%1%"

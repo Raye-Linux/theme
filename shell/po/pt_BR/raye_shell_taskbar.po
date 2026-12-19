@@ -49,3 +49,16 @@ msgstr "Gerenciador de Tarefas"
 msgid "Taskbar settings"
 msgstr "Configurações da barra de tarefas"
 
+
+msgid "Mute"
+msgstr "Mudo"
+
+msgid "Unmute"
+msgstr "Ativar som"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr "%1%"

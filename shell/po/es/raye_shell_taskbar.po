@@ -49,3 +49,16 @@ msgstr "Administrador de tareas"
 msgid "Taskbar settings"
 msgstr "Configuración de la barra de tareas"
 
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Unmute"
+msgstr "Reactivar sonido"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr "%1%"

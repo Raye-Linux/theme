@@ -192,6 +192,42 @@ PlasmoidItem {
         }
         function openUrls(i, urls) { tasksModel.requestOpenUrls(index(i), urls) }
 
+        readonly property int audioRevision: appAudio.item ? appAudio.item.revision : 0
+        property var pidMatched: ({})
+
+        function audioStreams(i) {
+            if (!appAudio.item || i < 0 || i >= tasksModel.count)
+                return []
+            const n = data(i, TaskManager.AbstractTasksModel.ChildCount) || 0
+            const pids = []
+            for (let c = -1; c < n; ++c) {
+                const pid = Number(tasksModel.data(windowIndex(i, c), TaskManager.AbstractTasksModel.AppPid) || 0)
+                if (pid > 0 && pids.indexOf(pid) < 0)
+                    pids.push(pid)
+            }
+            return Logic.streamsOf(appAudio.item.streams(), {
+                appId: String(data(i, TaskManager.AbstractTasksModel.AppId) || ""),
+                appName: String(data(i, TaskManager.AbstractTasksModel.AppName) || ""),
+                pids
+            }, pid => Launcher.parentPid(pid), pidMatched)
+        }
+        function audioOf(i) {
+            return appAudio.item ? Logic.audioState(audioStreams(i), appAudio.item.normalVolume) : null
+        }
+        function setVolume(i, percent) {
+            for (const stream of audioStreams(i)) {
+                stream.setVolume(Logic.streamVolume(percent, appAudio.item.normalVolume))
+                if (percent > 0 && stream.muted)
+                    stream.setMuted(false)
+            }
+        }
+        function toggleMute(i) {
+            const streams = audioStreams(i)
+            const muted = streams.every(s => s.muted)
+            for (const stream of streams)
+                stream.setMuted(!muted)
+        }
+
         function cycle(i) {
             const n = data(i, TaskManager.AbstractTasksModel.ChildCount) || 0
             let active = -1
@@ -225,6 +261,11 @@ PlasmoidItem {
             else
                 tasksModel.requestAddLauncher(url)
         }
+    }
+
+    Loader {
+        id: appAudio
+        source: "AppAudio.qml"
     }
 
     // --- badges: each app's own unread count ------------------------------

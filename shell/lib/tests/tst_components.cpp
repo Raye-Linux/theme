@@ -26,6 +26,7 @@
 #include <QTest>
 
 #include <cmath>
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -489,6 +490,17 @@ private Q_SLOTS:
         QVERIFY(!l.endProcess(1));
         QVERIFY(!l.endProcess(QCoreApplication::applicationPid()));
         QVERIFY(!l.endProcess(-5));
+    }
+
+    void parentOfAProcess()
+    {
+        QCOMPARE(Launcher::parentOf("4321 (firefox) S 1200 4321 4321 0 -1"), qint64(1200));
+        QCOMPARE(Launcher::parentOf("4321 (Web Content) x) S 77 4321"), qint64(77));
+        QCOMPARE(Launcher::parentOf(""), qint64(0));
+        Launcher l;
+        QCOMPARE(l.parentPid(QCoreApplication::applicationPid()), qint64(::getppid()));
+        QCOMPARE(l.parentPid(0), qint64(0));
+        QCOMPARE(l.parentPid(-5), qint64(0));
     }
 
     // what the Ctrl+Alt+Del screen starts must be a normal window

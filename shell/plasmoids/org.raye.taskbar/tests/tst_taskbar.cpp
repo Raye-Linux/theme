@@ -20,6 +20,7 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSignalSpy>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -785,6 +786,102 @@ private Q_SLOTS:
         QCOMPARE(button(v.get(), 0)->width(), 32.0);
         QCOMPARE(button(v.get(), 0)->height(), 32.0);
         QCOMPARE(button(v.get(), 0)->property("iconSize").toInt(), 16);
+    }
+
+    void audioStreamsOfAnApp()
+    {
+        const auto ids = [this](const QString &task, const QString &matched = u"{}"_s) {
+            const QJSValue r = m_js.evaluate(uR"((function(task, matched) {
+                const streams = [
+                    { id: "firefox", pid: 500, appName: "Firefox", portalAppId: "" },
+                    { id: "chromium", pid: 610, appName: "Chromium", portalAppId: "" },
+                    { id: "spotify", pid: 700, appName: "Spotify", portalAppId: "com.spotify.Client" },
+                    { id: "mpv", pid: 800, appName: "mpv", portalAppId: "" }
+                ]
+                const found = streamsOf(streams, task, pid => pid === 610 ? 600 : 1, matched)
+                return found.map(s => s.id).join(" ") + "|" + Object.keys(matched).join(" ")
+            }))"_s).call({m_js.evaluate(u"(" + task + u")"), m_js.evaluate(u"(" + matched + u")")});
+            return r.toString();
+        };
+        QCOMPARE(ids(u"{ appId: 'firefox', appName: 'Firefox', pids: [500] }"_s), u"firefox|Firefox"_s);
+        QCOMPARE(ids(u"{ appId: 'chromium', appName: 'Chromium', pids: [600] }"_s), u"chromium|Chromium"_s);
+        QCOMPARE(ids(u"{ appId: 'com.spotify.Client', appName: 'Spotify', pids: [9] }"_s), u"spotify|"_s);
+        QCOMPARE(ids(u"{ appId: 'mpv', appName: 'mpv', pids: [9] }"_s), u"mpv|"_s);
+        QCOMPARE(ids(u"{ appId: 'players', appName: 'Players', pids: [500, 800] }"_s), u"firefox mpv|Players"_s);
+        QCOMPARE(ids(u"{ appId: 'firefox', appName: 'Firefox', pids: [9] }"_s, u"{ Firefox: true }"_s), u"|Firefox"_s);
+        QCOMPARE(ids(u"{ appId: 'kate', appName: 'Kate', pids: [9] }"_s), u"|"_s);
+        QCOMPARE(ids(u"{ appId: '', appName: '', pids: [] }"_s), u"|"_s);
+    }
+
+    void audioStateOfAnApp()
+    {
+        const auto state = [this](const QString &streams) {
+            const QJSValue r = m_js.evaluate(u"JSON.stringify(audioState(" + streams + u", 65536))");
+            return r.toString();
+        };
+        QCOMPARE(state(u"[]"_s), u"null"_s);
+        QCOMPARE(state(u"[{ volume: 65536, muted: false, corked: true }]"_s), u"null"_s);
+        QCOMPARE(state(u"[{ volume: 26214, muted: false, corked: false }]"_s), u"{\"volume\":40,\"muted\":false}"_s);
+        QCOMPARE(state(u"[{ volume: 32768, muted: true, corked: false }, { volume: 65536, muted: false, corked: true }]"_s),
+                 u"{\"volume\":100,\"muted\":false}"_s);
+        QCOMPARE(state(u"[{ volume: 32768, muted: true, corked: false }, { volume: 6554, muted: true, corked: false }]"_s),
+                 u"{\"volume\":50,\"muted\":true}"_s);
+        QCOMPARE(state(u"[{ volume: 98304, muted: false, corked: false }]"_s), u"{\"volume\":150,\"muted\":false}"_s);
+        QCOMPARE(call("streamVolume", {50, 65536}).toInt(), 32768);
+        QCOMPARE(call("streamVolume", {100, 65536}).toInt(), 65536);
+        QCOMPARE(call("streamVolume", {150, 65536}).toInt(), 65536);
+        QCOMPARE(call("streamVolume", {-3, 65536}).toInt(), 0);
+    }
+
+    void volumeRow()
+    {
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(RAYE_THEME_QML_DIR));
+        engine.addImportPath(QStringLiteral(RAYE_SHELL_QML_DIR));
+        KLocalization::setupLocalizedContext(&engine);
+        QQmlComponent c(&engine, QUrl::fromLocalFile(QStringLiteral(RAYE_TASKBAR_DIR "/contents/ui/VolumeRow.qml")));
+        std::unique_ptr<QObject> o(c.create());
+        QVERIFY2(o, qPrintable(c.errorString()));
+        auto *row = qobject_cast<QQuickItem *>(o.get());
+        QVERIFY(row);
+        QQuickWindow window;
+        window.resize(200, 32);
+        row->setParentItem(window.contentItem());
+        row->setSize(QSizeF(200, 32));
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        auto *speaker = row->findChild<QQuickItem *>(u"muteApp"_s);
+        auto *slider = row->findChild<QQuickItem *>(u"appVolume"_s);
+        auto *percent = row->findChild<QQuickItem *>(u"appVolumePercent"_s);
+        QVERIFY(speaker && slider && percent);
+
+        row->setProperty("volume", 40);
+        QCOMPARE(slider->property("value").toReal(), 40.0);
+        QCOMPARE(percent->property("text").toString(), u"40%"_s);
+        QCOMPARE(speaker->property("toolTipText").toString(), u"Mute"_s);
+        row->setProperty("muted", true);
+        QCOMPARE(speaker->property("toolTipText").toString(), u"Unmute"_s);
+        QCOMPARE(percent->property("text").toString(), u"40%"_s);
+        row->setProperty("volume", 130);
+        QCOMPARE(slider->property("value").toReal(), 100.0);
+        QCOMPARE(percent->property("text").toString(), u"130%"_s);
+
+        QSignalSpy mute(row, SIGNAL(muteClicked()));
+        QTest::mouseClick(&window, Qt::LeftButton, {}, speaker->mapToScene(QPointF(16, 16)).toPoint());
+        QCOMPARE(mute.count(), 1);
+
+        QSignalSpy moved(row, SIGNAL(moved(int)));
+        const QPoint quarter = slider->mapToScene(QPointF(slider->width() / 4, slider->height() / 2)).toPoint();
+        QTest::mousePress(&window, Qt::LeftButton, {}, quarter);
+        QVERIFY(row->property("pressed").toBool());
+        QTRY_VERIFY(moved.count() > 0);
+        const int value = moved.last().at(0).toInt();
+        QVERIFY2(value > 10 && value < 40, qPrintable(QString::number(value)));
+        QCOMPARE(percent->property("text").toString(), QString::number(value) + u"%"_s);
+        QTest::mouseRelease(&window, Qt::LeftButton, {}, quarter);
+        QVERIFY(!row->property("pressed").toBool());
+        QCOMPARE(slider->property("value").toReal(), 100.0);
     }
 
     void french()

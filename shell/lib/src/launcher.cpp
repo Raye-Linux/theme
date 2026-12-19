@@ -21,6 +21,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QFile>
 #include <QProcess>
 #include <QRegularExpression>
 
@@ -181,5 +182,19 @@ bool Launcher::endProcess(qint64 pid)
     if (::stat(proc.constData(), &st) != 0 || !mayEnd(pid, st.st_uid, ::getuid()))
         return false;
     return ::kill(pid_t(pid), SIGKILL) == 0;
+}
+
+qint64 Launcher::parentOf(const QByteArray &stat)
+{
+    const QList<QByteArray> fields = stat.mid(stat.lastIndexOf(')') + 1).simplified().split(' ');
+    return fields.size() > 1 ? fields.at(1).toLongLong() : 0;
+}
+
+qint64 Launcher::parentPid(qint64 pid) const
+{
+    QFile stat(QStringLiteral("/proc/%1/stat").arg(pid));
+    if (pid <= 0 || !stat.open(QIODevice::ReadOnly))
+        return 0;
+    return parentOf(stat.readAll());
 }
 

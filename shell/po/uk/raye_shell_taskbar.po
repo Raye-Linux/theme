@@ -49,3 +49,16 @@ msgstr "Диспетчер завдань"
 
 msgid "Taskbar settings"
 msgstr "Налаштування панелі завдань"
+
+msgid "Mute"
+msgstr "Вимкнути звук"
+
+msgid "Unmute"
+msgstr "Увімкнути звук"
+
+msgid "Volume"
+msgstr "Гучність"
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr "%1%"

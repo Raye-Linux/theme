@@ -37,9 +37,11 @@ public:
     // "End task": stops one of the user's own processes at once (SIGKILL);
     // false for any other process
     Q_INVOKABLE bool endProcess(qint64 pid);
+    Q_INVOKABLE qint64 parentPid(qint64 pid) const;
 
     // a process the user may end: his own, never the session's first ones
     static bool mayEnd(qint64 pid, uint ownerUid, uint myUid);
+    static qint64 parentOf(const QByteArray &stat);
 
     // the checks and the command, shared with the tests
     static bool isPageId(const QString &page);

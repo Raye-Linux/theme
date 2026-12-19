@@ -49,3 +49,16 @@ msgstr "Task-Manager"
 msgid "Taskbar settings"
 msgstr "Taskleisteneinstellungen"
 
+
+msgid "Mute"
+msgstr "Stummschalten"
+
+msgid "Unmute"
+msgstr "Stummschaltung aufheben"
+
+msgid "Volume"
+msgstr "Lautstärke"
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr "%1%"

@@ -30,6 +30,13 @@ Item {
 
     readonly property int cardWidth: 200
     readonly property int pictureHeight: 112
+    readonly property var audio: {
+        if (!flyout.visible || !controller || !controller.audioOf)
+            return null
+        controller.audioRevision
+        windows
+        return controller.audioOf(index)
+    }
 
     function hover(index, button) {
         closeTimer.stop()
@@ -86,7 +93,7 @@ Item {
         const w = button.Window.window
         const p = button.mapToGlobal(0, 0)
         const width = cards.implicitWidth + 2 * frame.padding
-        const height = cards.implicitHeight + 2 * frame.padding
+        const height = cards.implicitHeight + frame.volumeHeight + 2 * frame.padding
         // a taskbar on another edge: centred on the button, off that edge
         if (BarEdge.normal(edge) !== "bottom" && w && w.screen) {
             const at = BarEdge.place(edge, Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height),
@@ -121,7 +128,7 @@ Item {
     Timer {
         id: closeTimer
         interval: 300
-        onTriggered: if (!flyoutHover.hovered) thumbnails.hide()
+        onTriggered: if (!flyoutHover.hovered && !volumeRow.pressed) thumbnails.hide()
     }
 
     // a window of its own, placed by hand: a popup of the panel window
@@ -138,8 +145,10 @@ Item {
         mainItem: Item {
             id: frame
             readonly property int padding: 8
+            readonly property int volumeHeight: volumeRow.visible ? volumeRow.height + 4 : 0
             implicitWidth: cards.implicitWidth + 2 * padding
-            implicitHeight: cards.implicitHeight + 2 * padding
+            implicitHeight: cards.implicitHeight + volumeHeight + 2 * padding
+            onVolumeHeightChanged: if (flyout.visible) thumbnails.place()
             width: implicitWidth
             height: implicitHeight
 
@@ -256,6 +265,21 @@ Item {
                         }
                     }
                 }
+            }
+
+            VolumeRow {
+                id: volumeRow
+                x: cards.x
+                y: cards.y + cards.height + 4
+                width: cards.width
+                height: implicitHeight
+                opacity: cards.opacity
+                visible: thumbnails.audio !== null
+                volume: thumbnails.audio ? thumbnails.audio.volume : 0
+                muted: thumbnails.audio ? thumbnails.audio.muted : false
+                onMoved: value => thumbnails.controller.setVolume(thumbnails.index, value)
+                onMuteClicked: thumbnails.controller.toggleMute(thumbnails.index)
+                onPressedChanged: if (!pressed && !flyoutHover.hovered) closeTimer.restart()
             }
 
             ParallelAnimation {

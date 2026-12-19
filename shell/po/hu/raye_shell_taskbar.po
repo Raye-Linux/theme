@@ -76,3 +76,16 @@ msgstr ""
 #, kde-format
 msgid "Taskbar settings"
 msgstr ""
+
+msgid "Mute"
+msgstr ""
+
+msgid "Unmute"
+msgstr ""
+
+msgid "Volume"
+msgstr ""
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr ""

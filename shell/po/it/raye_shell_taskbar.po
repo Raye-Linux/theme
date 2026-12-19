@@ -49,3 +49,16 @@ msgstr "Gestione attività"
 msgid "Taskbar settings"
 msgstr "Impostazioni della barra delle applicazioni"
 
+
+msgid "Mute"
+msgstr "Disattiva audio"
+
+msgid "Unmute"
+msgstr "Riattiva audio"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgctxt "volume in percent"
+msgid "%1%"
+msgstr "%1%"

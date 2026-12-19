@@ -389,3 +389,31 @@ function jumpListEntries(info) {
         out.push({ kind: "close" })
     return out
 }
+
+function streamsOf(streams, task, parentPid, pidMatched) {
+    const byId = streams.filter(s => s.portalAppId !== "" && s.portalAppId === task.appId)
+    if (byId.length > 0)
+        return byId
+    const own = streams.filter(s => s.portalAppId === "" && s.pid > 0)
+    let byPid = own.filter(s => task.pids.indexOf(s.pid) >= 0)
+    if (byPid.length === 0)
+        byPid = own.filter(s => task.pids.indexOf(parentPid(s.pid)) >= 0)
+    if (byPid.length > 0) {
+        pidMatched[task.appName] = true
+        return byPid
+    }
+    if (task.appName === "" || pidMatched[task.appName])
+        return []
+    return streams.filter(s => s.appName === task.appName)
+}
+
+function audioState(streams, normalVolume) {
+    if (!streams.some(s => !s.corked))
+        return null
+    const loudest = Math.max.apply(null, streams.map(s => s.volume))
+    return { volume: Math.round(loudest / normalVolume * 100), muted: streams.every(s => s.muted) }
+}
+
+function streamVolume(percent, normalVolume) {
+    return Math.round(Math.max(0, Math.min(100, percent)) / 100 * normalVolume)
+}
