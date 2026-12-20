@@ -139,6 +139,7 @@ FocusScope {
     function closeSignIn() {
         if (shared.unlocking)
             return
+        restart.stop()
         clearPassword()
         setKeyboard(false)
         shared.signingIn = false
@@ -314,6 +315,7 @@ FocusScope {
             if (ui.shared.responded)
                 ui.shared.tryError = ui.authenticator.errorMessage
         }
+
         function onFailed(kind) {
             // a reader that is not there, or a finger that did not match:
             // that is the method line's business, not the password's
@@ -326,7 +328,8 @@ FocusScope {
                 // start too soon after the last one, a PAM error): not a
                 // wrong password; start again a little later, the typed
                 // password still waits for the prompt
-                restart.restart()
+                if (st.signingIn)
+                    restart.restart()
                 return
             }
             var text = st.tryError
@@ -339,7 +342,8 @@ FocusScope {
             st.failRequested(text)
             // a new conversation for the next try, once the greeter has
             // closed this one (starting at once fails again, forever)
-            restart.restart()
+            if (st.signingIn)
+                restart.restart()
         }
         function onSucceeded() {
             if (ui.authenticator.hadPrompt) {

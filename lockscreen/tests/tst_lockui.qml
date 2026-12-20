@@ -257,6 +257,7 @@ TestCase {
         compare(ui.column.passwordField.text, "")
     }
 
+
     function test_passwordTypedBeforePamAsksIsSentWhenItDoes() {
         var ui = make()
         signIn(ui, "x")
@@ -349,6 +350,23 @@ TestCase {
         signIn(ui)
         ui.submit("now")
         compare(auth.responses, ["now"])
+    }
+
+    function test_suspendFailureDoesNotRestartAuthentication() {
+        var ui = make()
+        signIn(ui)
+        auth.askPassword()
+        ui.submit("secret")
+        var before = auth.starts
+
+        adapter.aboutToSuspend()
+        compare(ui.signingIn, false)
+
+        auth.failed(0, null)
+        var retry = findChild(ui, "restartTimer")
+        verify(retry)
+        verify(!retry.running)
+        compare(auth.starts, before)
     }
 
     function test_failedRestartIsDelayed() {
@@ -609,6 +627,24 @@ TestCase {
         compare(ui.signingIn, false)
         compare(ui.column.passwordField.text, "")
     }
+
+
+    function test_suspendStopsPendingAuthenticationRetry() {
+        var ui = make()
+        signIn(ui)
+        auth.askPassword()
+        ui.submit("nope")
+        auth.failed(0, null)
+
+        var retry = findChild(ui, "restartTimer")
+        verify(retry)
+        verify(retry.running)
+
+        adapter.aboutToSuspend()
+        compare(ui.signingIn, false)
+        verify(!retry.running)
+    }
+
 
     function test_noAdapterIsHarmless() {
         var ui = make({ adapter: null })
