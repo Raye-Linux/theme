@@ -309,3 +309,13 @@ function networkAction(connection, password) {
         return "password";
     return "connect";
 }
+
+// Plain text only: what an app sends is never read as markup, so it cannot
+// load anything (as the clock's toastlogic.js).
+function plain(text) {
+    return String(text === undefined || text === null ? "" : text)
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"")
+        .replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+}

@@ -8,20 +8,16 @@ import org.kde.notificationmanager as NotificationManager
 import org.raye.ui
 import org.raye.shell
 
+import "quicklogic.js" as Logic
+
 Item {
     id: area
     objectName: "actionCenterNotifications"
 
     signal openSettings(string page)
 
-    NotificationManager.Notifications {
-        id: notes
-        showExpired: true
-        showDismissed: true
-        showJobs: false
-        groupMode: NotificationManager.Notifications.GroupDisabled
-        sortMode: NotificationManager.Notifications.SortByDate
-    }
+    // the backend's list: one made here would miss what came before
+    property var notes: null
 
     AcrylicSurface { anchors.fill: parent }
 
@@ -36,7 +32,7 @@ Item {
     QQC2.AbstractButton {
         id: clearAll
         objectName: "clearAllNotifications"
-        visible: notes.count > 0
+        visible: !!area.notes && area.notes.count > 0
         anchors.right: parent.right
         anchors.rightMargin: 16
         anchors.verticalCenter: heading.verticalCenter
@@ -45,9 +41,9 @@ Item {
         Accessible.name: clearText.text
         // Plasma clears the expired ones only; the rest is closed one by one
         onClicked: {
-            notes.clear(NotificationManager.Notifications.ClearExpired)
-            for (let row = notes.count - 1; row >= 0; --row)
-                notes.close(notes.index(row, 0))
+            area.notes.clear(NotificationManager.Notifications.ClearExpired)
+            for (let row = area.notes.count - 1; row >= 0; --row)
+                area.notes.close(area.notes.index(row, 0))
         }
         contentItem: Text {
             id: clearText
@@ -64,7 +60,7 @@ Item {
                   topMargin: 12; bottomMargin: 8; leftMargin: 8; rightMargin: 8 }
         clip: true
         spacing: 4
-        model: notes
+        model: area.notes
         delegate: Rectangle {
             required property var model
             width: ListView.view.width
@@ -94,7 +90,7 @@ Item {
                 Text {
                     width: parent.width
                     visible: text !== ""
-                    text: model.body || ""
+                    text: Logic.plain(model.body)
                     textFormat: Text.PlainText
                     font: Tokens.body
                     color: Tokens.textSecondary
@@ -107,7 +103,7 @@ Item {
     }
     Text {
         objectName: "noNotifications"
-        visible: notes.count === 0
+        visible: !area.notes || area.notes.count === 0
         anchors.centerIn: list
         text: i18nd("raye_shell_quicksettings", "No new notifications")
         font: Tokens.body

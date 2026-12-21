@@ -5,7 +5,8 @@ raye-theme (1.0.31) resolute; urgency=medium
   * The taskbar hides a pinned app that is not installed, and shows it again
     once it is.
   * Taskbar menus no longer resize for ever when two sizes arrive at once.
-  * "Clear all" empties the Windows 10 Action Center.
+  * "Clear all" empties the Windows 10 Action Center, which also shows the
+    notifications from before it was first opened, as plain text.
   * The lock screen takes the password again after suspend.
   * A volume slider in the taskbar window previews.
   * The taskbar can show the battery percentage (off by default).

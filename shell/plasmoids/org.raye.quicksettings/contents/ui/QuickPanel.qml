@@ -335,6 +335,7 @@ FocusScope {
                 height: active ? Math.max(160, panel.availableHeight - panel.gap
                                           - (media.visible ? media.height + panel.gap : 0) - main.height) : 0
                 source: "ActionCenterNotifications.qml"
+                onLoaded: item.notes = Qt.binding(() => panel.backend && panel.backend.notifications || null)
                 Connections {
                     target: notesLoader.item
                     function onOpenSettings(page) { panel.openSettings(page) }

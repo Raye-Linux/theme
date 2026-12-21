@@ -202,23 +202,39 @@ private Q_SLOTS:
     void clearAllEmptiesTheActionCenter()
     {
         QQmlComponent c(m_engine.get(), QUrl::fromLocalFile(QStringLiteral(RAYE_QS_DIR "/contents/ui/ActionCenterNotifications.qml")));
-        std::unique_ptr<QObject> area(c.createWithInitialProperties({{u"width"_s, 360}, {u"height"_s, 600}}));
+        // the list lives with the backend, from the start of the session: the
+        // panel is made later and has to show what came before it
+        auto *notes = m_backend->property("notifications").value<QObject *>();
+        QVERIFY(notes);
+        QQmlExpression early(m_engine->rootContext(), notes, u"append({ applicationName: 'a', summary: 's', body: '<?xml version=\"1.0\"?><html>one &lt; <b>two</b></html>', expired: true })"_s);
+        early.evaluate();
+        QVERIFY2(!early.hasError(), qPrintable(early.error().toString()));
+        std::unique_ptr<QObject> area(c.createWithInitialProperties({{u"width"_s, 360}, {u"height"_s, 600}, {u"notes"_s, QVariant::fromValue(notes)}}));
         QVERIFY2(area, qPrintable(c.errorString()));
-        QObject *notes = nullptr;
+        QQuickItem *list = nullptr;
         QObject *clear = nullptr;
         const auto children = qobject_cast<QQuickItem *>(area.get())->childItems();
         for (QQuickItem *child : children) {
             if (child->inherits("QQuickListView"))
-                notes = child->property("model").value<QObject *>();
+                list = child;
             if (child->objectName() == u"clearAllNotifications"_s)
                 clear = child;
         }
-        QVERIFY(notes && clear);
+        QVERIFY(list && clear);
+        QCOMPARE(list->property("count").toInt(), 1);
+        QQuickItem *first = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, first), Q_ARG(int, 0)));
+        QVERIFY(first);
+        QStringList shown;
+        const auto lines = first->childItems().constFirst()->childItems();
+        for (QQuickItem *line : lines)
+            shown << line->property("text").toString();
+        QVERIFY2(shown.contains(u"one < two"_s), qPrintable(shown.join(u'|')));
         QQmlExpression fill(m_engine->rootContext(), notes,
                             u"for (const old of [true, false, false, true, false]) append({ applicationName: 'a', summary: 's', body: 'b', expired: old })"_s);
         fill.evaluate();
         QVERIFY2(!fill.hasError(), qPrintable(fill.error().toString()));
-        QCOMPARE(notes->property("count").toInt(), 5);
+        QCOMPARE(notes->property("count").toInt(), 6);
         QVERIFY(QMetaObject::invokeMethod(clear, "clicked"));
         QCOMPARE(notes->property("count").toInt(), 0);
     }

@@ -441,6 +441,17 @@ Item {
 
     // --- power -----------------------------------------------------------
     BatteryControlModel { id: batteryControl }
+
+    // the Action Center's (Windows 10 look). Here, and not in the panel,
+    // which is only made when first opened: a list made late stays empty
+    // until the next notification.
+    readonly property QtObject notifications: NotificationManager.Notifications {
+        showExpired: true
+        showDismissed: true
+        showJobs: false
+        groupMode: NotificationManager.Notifications.GroupDisabled
+        sortMode: NotificationManager.Notifications.SortByDate
+    }
     readonly property bool hasBattery: batteryControl.hasInternalBatteries
     readonly property int batteryPercent: batteryControl.percent
     readonly property bool charging: batteryControl.state === BatteryControlModel.Charging
