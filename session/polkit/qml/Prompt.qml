@@ -15,7 +15,7 @@ Item {
     readonly property var request: prompt ? prompt.request : null
 
     readonly property bool verified: prompt && prompt.publisher !== ""
-    readonly property var t: Object.assign({}, en, ({ fr: fr, es: es, de: de, pt_BR: pt_BR, it: it })[Strings.language] || {})
+    readonly property var t: Object.assign({}, en, ({ fr: fr, es: es, de: de, pt_BR: pt_BR, it: it, hu: hu, ru: ru, uk: uk })[Strings.language] || {})
 
     // words only this prompt uses; the rest comes from the sign-in module
     readonly property var en: ({
@@ -59,6 +59,28 @@ Item {
         program: "Percorso del programma",
         command: "Comando",
         account: "Account"
+    })
+    // Machine translation (2026-12), please review.
+    readonly property var hu: ({
+        action: "Művelet",
+        description: "Leírás",
+        program: "Program helye",
+        command: "Parancs",
+        account: "Fiók"
+    })
+    readonly property var ru: ({
+        action: "Действие",
+        description: "Описание",
+        program: "Расположение программы",
+        command: "Команда",
+        account: "Учётная запись"
+    })
+    readonly property var uk: ({
+        action: "Дія",
+        description: "Опис",
+        program: "Розташування програми",
+        command: "Команда",
+        account: "Обліковий запис"
     })
 
     function yes() {

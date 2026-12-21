@@ -2,6 +2,14 @@
 Name=Raye
 Comment=The sounds of Raye Linux
 Comment[fr]=Les sons de Raye Linux
+# Machine translation (2026-12), please review.
+Comment[de]=Die Klänge von Raye Linux
+Comment[es]=Los sonidos de Raye Linux
+Comment[hu]=A Raye Linux hangjai
+Comment[it]=I suoni di Raye Linux
+Comment[pt_BR]=Os sons do Raye Linux
+Comment[ru]=Звуки Raye Linux
+Comment[uk]=Звуки Raye Linux
 Inherits=freedesktop
 Directories=stereo
 Example=theme-demo

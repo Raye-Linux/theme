@@ -4,11 +4,25 @@
         "Authors": [ { "Name": "techoraye" } ],
         "Description": "A video or an animated GIF that rests when you can't see it",
         "Description[fr]": "Une vidéo ou un GIF animé qui s'arrête quand on ne le voit pas",
+        "Description[de]": "Ein Video oder animiertes GIF, das pausiert, wenn man es nicht sieht",
+        "Description[es]": "Un vídeo o un GIF animado que descansa cuando no se ve",
+        "Description[hu]": "Videó vagy animált GIF, amely megpihen, amikor nem látható",
+        "Description[it]": "Un video o una GIF animata che si ferma quando non è visibile",
+        "Description[pt_BR]": "Um vídeo ou GIF animado que para quando não está visível",
+        "Description[ru]": "Видео или анимированный GIF, который замирает, когда его не видно",
+        "Description[uk]": "Відео або анімований GIF, який завмирає, коли його не видно",
         "Icon": "preferences-desktop-wallpaper",
         "Id": "org.raye.animated",
         "License": "GPL-3.0-or-later",
         "Name": "Animated",
-        "Name[fr]": "Animé"
+        "Name[fr]": "Animé",
+        "Name[de]": "Animiert",
+        "Name[es]": "Animado",
+        "Name[hu]": "Animált",
+        "Name[it]": "Animato",
+        "Name[pt_BR]": "Animado",
+        "Name[ru]": "Анимированные",
+        "Name[uk]": "Анімовані"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell"
 }

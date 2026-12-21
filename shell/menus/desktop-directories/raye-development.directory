@@ -2,4 +2,12 @@
 Type=Directory
 Name=Development
 Name[fr]=Développement
+# Machine translation (2026-12), please review.
+Name[de]=Entwicklung
+Name[es]=Desarrollo
+Name[hu]=Fejlesztés
+Name[it]=Sviluppo
+Name[pt_BR]=Desenvolvimento
+Name[ru]=Разработка
+Name[uk]=Розробка
 Icon=applications-development

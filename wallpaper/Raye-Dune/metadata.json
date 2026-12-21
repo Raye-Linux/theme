@@ -8,6 +8,13 @@
         "Id": "Raye-Dune",
         "License": "CC-BY-SA-4.0",
         "Name": "Dune",
-        "Name[fr]": "Dune"
+        "Name[fr]": "Dune",
+        "Name[de]": "Düne",
+        "Name[es]": "Duna",
+        "Name[hu]": "Dűne",
+        "Name[it]": "Duna",
+        "Name[pt_BR]": "Duna",
+        "Name[ru]": "Дюна",
+        "Name[uk]": "Дюна"
     }
 }

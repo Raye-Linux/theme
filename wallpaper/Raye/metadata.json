@@ -8,6 +8,13 @@
         "Id": "Raye",
         "License": "CC-BY-SA-4.0",
         "Name": "Raye Night",
-        "Name[fr]": "Raye Nuit"
+        "Name[fr]": "Raye Nuit",
+        "Name[de]": "Raye Nacht",
+        "Name[es]": "Raye Noche",
+        "Name[hu]": "Raye Éjszaka",
+        "Name[it]": "Raye Notte",
+        "Name[pt_BR]": "Raye Noite",
+        "Name[ru]": "Raye Ночь",
+        "Name[uk]": "Raye Ніч"
     }
 }

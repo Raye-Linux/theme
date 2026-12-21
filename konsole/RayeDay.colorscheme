@@ -4,6 +4,14 @@
 [General]
 Description=Raye Day
 Description[fr]=Raye Jour
+# Machine translation (2026-12), please review.
+Description[de]=Raye Tag
+Description[es]=Raye Día
+Description[hu]=Raye Nappal
+Description[it]=Raye Giorno
+Description[pt_BR]=Raye Dia
+Description[ru]=Raye День
+Description[uk]=Raye День
 Opacity=0.96
 Blur=true
 Wallpaper=

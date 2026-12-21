@@ -15,7 +15,7 @@ HOOK = REPO / "initramfs" / "raye-plymouth"
 FPS = 60
 
 
-@pytest.fixture(scope="module", params=["en", "fr", "es", "de", "pt", "it"])
+@pytest.fixture(scope="module", params=["en", "fr", "es", "de", "pt", "it", "hu", "ru", "uk"])
 def script(request, tmp_path_factory):
     root = tmp_path_factory.mktemp("root")
     themes = root / "usr/share/plymouth/themes"
@@ -142,7 +142,7 @@ def test_the_slow_note_ends_with_the_install(script):
 
 
 def test_the_slow_note_tells_what_and_how_long():
-    for lang in ("en", "fr", "es", "de", "pt", "it"):
+    for lang in ("en", "fr", "es", "de", "pt", "it", "hu", "ru", "uk"):
         words = dict(l.split("=", 1) for l in (THEME / f"strings-{lang}").read_text()
                      .splitlines() if "=" in l and not l.startswith("#"))
         assert words["slow_step_note"].strip()

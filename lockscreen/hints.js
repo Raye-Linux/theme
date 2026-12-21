@@ -118,6 +118,34 @@ var WORDS = {
         play: "Riproduci",
         pause: "Pausa",
         noTitle: "Senza titolo"
+    },
+    // Machine translation (2026-12), please review.
+    hu: {
+        fingerprint: "Érintse ujját az ujjlenyomat-olvasóhoz",
+        fingerprintRetry: "Az ujjlenyomat nem ismerhető fel. Próbálja újra.",
+        previousTrack: "Előző szám",
+        nextTrack: "Következő szám",
+        play: "Lejátszás",
+        pause: "Szünet",
+        noTitle: "Nincs cím"
+    },
+    ru: {
+        fingerprint: "Приложите палец к сканеру отпечатков",
+        fingerprintRetry: "Отпечаток не распознан. Попробуйте ещё раз.",
+        previousTrack: "Предыдущая дорожка",
+        nextTrack: "Следующая дорожка",
+        play: "Воспроизвести",
+        pause: "Пауза",
+        noTitle: "Без названия"
+    },
+    uk: {
+        fingerprint: "Прикладіть палець до сканера відбитків",
+        fingerprintRetry: "Відбиток не розпізнано. Спробуйте ще раз.",
+        previousTrack: "Попередня доріжка",
+        nextTrack: "Наступна доріжка",
+        play: "Відтворити",
+        pause: "Пауза",
+        noTitle: "Без назви"
     }
 }
 

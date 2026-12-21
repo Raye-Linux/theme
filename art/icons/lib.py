@@ -43,11 +43,31 @@ THEMES = {
     "Raye": {
         "name": "Raye", "name_fr": "Raye",
         "comment": "Raye Linux icons, light", "comment_fr": "Icônes de Raye Linux, claires",
+        # Machine translation (2026-12), please review.
+        "more": {
+            "de": ("Raye", "Raye-Linux-Symbole, hell"),
+            "es": ("Raye", "Iconos de Raye Linux, claros"),
+            "hu": ("Raye", "Raye Linux ikonok, világos"),
+            "it": ("Raye", "Icone di Raye Linux, chiare"),
+            "pt_BR": ("Raye", "Ícones do Raye Linux, claros"),
+            "ru": ("Raye", "Значки Raye Linux, светлые"),
+            "uk": ("Raye", "Піктограми Raye Linux, світлі"),
+        },
         "inherits": "breeze,Papirus,hicolor",
     },
     "Raye-Dark": {
         "name": "Raye Dark", "name_fr": "Raye sombre",
         "comment": "Raye Linux icons, dark", "comment_fr": "Icônes de Raye Linux, sombres",
+        # Machine translation (2026-12), please review.
+        "more": {
+            "de": ("Raye Dunkel", "Raye-Linux-Symbole, dunkel"),
+            "es": ("Raye oscuro", "Iconos de Raye Linux, oscuros"),
+            "hu": ("Raye sötét", "Raye Linux ikonok, sötét"),
+            "it": ("Raye scuro", "Icone di Raye Linux, scure"),
+            "pt_BR": ("Raye escuro", "Ícones do Raye Linux, escuros"),
+            "ru": ("Raye тёмная", "Значки Raye Linux, тёмные"),
+            "uk": ("Raye темна", "Піктограми Raye Linux, темні"),
+        },
         "inherits": "breeze-dark,Papirus-Dark,hicolor",
     },
 }
@@ -450,6 +470,9 @@ def index_theme(theme: str, dirs: list[str]) -> str:
     t = THEMES[theme]
     out = ["[Icon Theme]", f"Name={t['name']}", f"Name[fr]={t['name_fr']}",
            f"Comment={t['comment']}", f"Comment[fr]={t['comment_fr']}",
+           "# Machine translation (2026-12), please review.",
+           *(f"{key}[{lang}]={word}" for lang, words in t["more"].items()
+             for key, word in zip(("Name", "Comment"), words)),
            f"Inherits={t['inherits']}", "Example=folder", "FollowsColorScheme=true",
            "DesktopDefault=48", "KDE-Extensions=.svg", f"Directories={','.join(dirs)}", ""]
     for d in dirs:

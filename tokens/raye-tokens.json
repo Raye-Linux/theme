@@ -2,8 +2,8 @@
   "about": "Raye design tokens: the one source for every colour, size, type style and timing of the Raye look. tokens/generate.py writes the colour schemes, the Konsole schemes and the QML Tokens singleton from this file. Colours are sRGB hex. A colour is either \"#RRGGBB\" (opaque) or {\"color\", \"alpha\", \"solid\"}: drawn as color at alpha over the base, stored as solid where KDE needs an opaque value (computed over bg.base when not given).",
 
   "modes": {
-    "night": { "scheme": "RayeNight", "name": "Raye Night", "name_fr": "Raye Nuit" },
-    "day":   { "scheme": "RayeDay",   "name": "Raye Day",   "name_fr": "Raye Jour" }
+    "night": { "scheme": "RayeNight", "name": "Raye Night", "name_fr": "Raye Nuit", "names": {"de": "Raye Nacht", "es": "Raye Noche", "hu": "Raye Éjszaka", "it": "Raye Notte", "pt_BR": "Raye Noite", "ru": "Raye Ночь", "uk": "Raye Ніч"} },
+    "day":   { "scheme": "RayeDay",   "name": "Raye Day",   "name_fr": "Raye Jour", "names": {"de": "Raye Tag", "es": "Raye Día", "hu": "Raye Nappal", "it": "Raye Giorno", "pt_BR": "Raye Dia", "ru": "Raye День", "uk": "Raye День"} }
   },
 
   "color": {

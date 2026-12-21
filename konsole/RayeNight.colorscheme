@@ -4,6 +4,14 @@
 [General]
 Description=Raye Night
 Description[fr]=Raye Nuit
+# Machine translation (2026-12), please review.
+Description[de]=Raye Nacht
+Description[es]=Raye Noche
+Description[hu]=Raye Éjszaka
+Description[it]=Raye Notte
+Description[pt_BR]=Raye Noite
+Description[ru]=Raye Ночь
+Description[uk]=Raye Ніч
 Opacity=0.92
 Blur=true
 Wallpaper=

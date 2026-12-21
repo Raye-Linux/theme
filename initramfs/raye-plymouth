@@ -3,7 +3,7 @@
 # first; this one then:
 #   - writes raye.script from raye.script.in with the words of the system
 #     language (strings-en, strings-fr, strings-es, strings-de,
-#     strings-pt for Brazilian Portuguese, strings-it) and the keyboard layout line,
+#     strings-pt for Brazilian Portuguese, strings-it, -hu, -ru, -uk) and the keyboard layout line,
 #   - copies Inter, so the script draws real text,
 #   - drops tpm.png when the TPM opens the disk (the script cannot read
 #     files, but it can tell whether a picture loads), and a boot script
@@ -11,7 +11,7 @@
 #   - adds a boot script that copies the theme to /run, where plymouthd
 #     looks first: the shutdown screen then speaks the same language.
 #
-#   raye-plymouth render <en|fr|es|de|pt|it> [keyboard name]
+#   raye-plymouth render <en|fr|es|de|pt|it|hu|ru|uk> [keyboard name]
 # prints the script for one language (the English one is shipped as the
 # fallback raye.script; the tests use it too).
 PREREQ="plymouth"
@@ -115,6 +115,9 @@ if [ -r "$root/etc/default/locale" ]; then
     de*) lang=de ;;
     pt*) lang=pt ;;
     it*) lang=it ;;
+    hu*) lang=hu ;;
+    ru*) lang=ru ;;
+    uk*) lang=uk ;;
     esac
 fi
 

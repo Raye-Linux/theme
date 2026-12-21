@@ -353,6 +353,9 @@ def colors_file(tokens, mode):
     general["ColorScheme"] = info["scheme"]
     general["Name"] = info["name"]
     general["Name[fr]"] = info["name_fr"]
+    # Machine translation (2026-12), please review.
+    for lang, word in info["names"].items():
+        general["Name[%s]" % lang] = word
     for k in sorted(general, key=lambda k: (k.lower(), k)):
         v = general[k]
         out.append("%s=%s" % (k, kde_value(tokens, v, mode) if not isinstance(v, str) else v))
@@ -373,6 +376,9 @@ def konsole_file(tokens, mode):
            "[General]",
            "Description=%s" % info["name"],
            "Description[fr]=%s" % info["name_fr"],
+           # Machine translation (2026-12), please review.
+           "# Machine translation (2026-12), please review.",
+           *("Description[%s]=%s" % item for item in info["names"].items()),
            "Opacity=%g" % term["opacity"],
            "Blur=%s" % ("true" if term["blur"] else "false"),
            "Wallpaper=", ""]

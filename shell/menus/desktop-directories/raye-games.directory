@@ -2,4 +2,12 @@
 Type=Directory
 Name=Games
 Name[fr]=Jeux
+# Machine translation (2026-12), please review.
+Name[de]=Spiele
+Name[es]=Juegos
+Name[hu]=Játékok
+Name[it]=Giochi
+Name[pt_BR]=Jogos
+Name[ru]=Игры
+Name[uk]=Ігри
 Icon=applications-games

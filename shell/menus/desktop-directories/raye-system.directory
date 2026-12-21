@@ -2,4 +2,12 @@
 Type=Directory
 Name=System
 Name[fr]=Système
+# Machine translation (2026-12), please review.
+Name[de]=System
+Name[es]=Sistema
+Name[hu]=Rendszer
+Name[it]=Sistema
+Name[pt_BR]=Sistema
+Name[ru]=Система
+Name[uk]=Система
 Icon=applications-system

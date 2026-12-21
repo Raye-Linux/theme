@@ -31,7 +31,7 @@ SCREENS = {
 }
 
 
-@pytest.fixture(scope="module", params=["en", "fr", "es", "de", "pt", "it"])
+@pytest.fixture(scope="module", params=["en", "fr", "es", "de", "pt", "it", "hu", "ru", "uk"])
 def script(request, tmp_path_factory):
     root = tmp_path_factory.mktemp("root")
     themes = root / "usr/share/plymouth/themes"

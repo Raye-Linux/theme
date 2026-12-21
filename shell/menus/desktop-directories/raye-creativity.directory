@@ -2,4 +2,12 @@
 Type=Directory
 Name=Creativity
 Name[fr]=Créativité
+# Machine translation (2026-12), please review.
+Name[de]=Kreativität
+Name[es]=Creatividad
+Name[hu]=Kreativitás
+Name[it]=Creatività
+Name[pt_BR]=Criatividade
+Name[ru]=Творчество
+Name[uk]=Творчість
 Icon=applications-graphics

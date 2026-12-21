@@ -137,7 +137,14 @@ ForegroundVisited=211,166,255
 accentActiveTitlebar=false
 ColorScheme=RayeNight
 Name=Raye Night
+Name[de]=Raye Nacht
+Name[es]=Raye Noche
 Name[fr]=Raye Nuit
+Name[hu]=Raye Éjszaka
+Name[it]=Raye Notte
+Name[pt_BR]=Raye Noite
+Name[ru]=Raye Ночь
+Name[uk]=Raye Ніч
 shadeSortColumn=true
 TitlebarIsAccentColored=false
 

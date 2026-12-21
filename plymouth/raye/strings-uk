@@ -1,0 +1,43 @@
+# Words of the Raye boot screen, Ukrainian.
+# Machine translation (2026-12), please review.
+# key=text. A {name} part is filled in when the screen is drawn.
+password_title=Введіть пароль цього диска
+recovery_hint=Забули? Введіть натомість ключ відновлення разом із дефісами.
+wrong_password=Пароль не підійшов. Спробуйте ще раз.
+wrong_tries=Пароль не підійшов (спроб: {n}). Спробуйте ще раз.
+typed_count=Введено символів: {n}
+show_password=Натисніть F2, щоб показати пароль
+hide_password=Натисніть F2, щоб приховати пароль
+caps_lock=Увімкнено Caps Lock
+keyboard=Клавіатура: {layout}
+tpm_title=Параметри безпеки цього комп'ютера змінилися
+tpm_line1=Введіть пароль диска або ключ відновлення, щоб запустити Raye.
+tpm_line2=Після наступного оновлення все знову запрацює саме.
+shutdown=Завершення роботи
+reboot=Перезавантаження
+updates=Встановлення оновлень  {n} %
+updates_note=Не вимикайте комп'ютер
+slow_step_note=Підготовка нової версії системи. Це може тривати кілька хвилин.
+finishing_updates=Завершення оновлень
+prepare_updates=Підготовка оновлень
+go_back=Повернення до попереднього стану
+go_back_failed=Не вдалося повернутися до точки відновлення. Звичайний запуск.
+firmware=Встановлення прошивки
+firmware_note=Не вимикайте комп'ютер. Це може тривати кілька хвилин.
+firmware_of=з
+upgrade=Оновлення Raye  {n} %
+remove_usb=Тепер можна витягти USB-накопичувач
+fsck=Перевірка та виправлення диска ({label})
+
+kernel_title=Raye Linux: останній крок — ядро Raye
+kernel_label=Ваш код:
+kernel_intro=Після перезавантаження на 10 секунд з'явиться синій екран:
+kernel_step1=1. Натисніть будь-яку клавішу.
+kernel_step2=2. Виберіть "Enroll MOK", потім "Continue", потім "Yes".
+kernel_step3=3. Введіть код, наведений вище, і натисніть Enter.
+kernel_step4=4. Виберіть "Reboot".
+kernel_missed=Якщо пропустите, нічого не зламається: Raye запуститься як зазвичай.
+kernel_restart=Натисніть будь-яку клавішу, щоб перезавантажити зараз.
+kernel_wait=Без натискання Raye продовжить через {minutes} хв і запитає знову під час наступного запуску.
+kernel_installed=Raye Linux: перехід на ядро Raye.
+kernel_restarting=Перезавантаження...

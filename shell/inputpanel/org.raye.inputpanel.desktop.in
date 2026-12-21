@@ -2,8 +2,24 @@
 Type=Application
 Name=Emoji and clipboard
 Name[fr]=Émojis et presse-papiers
+# Machine translation (2026-12), please review.
+Name[de]=Emoji und Zwischenablage
+Name[es]=Emoji y portapapeles
+Name[hu]=Emodzsik és vágólap
+Name[it]=Emoji e Appunti
+Name[pt_BR]=Emoji e área de transferência
+Name[ru]=Эмодзи и буфер обмена
+Name[uk]=Емодзі та буфер обміну
 Comment=Emoji, kaomoji, symbols and the clipboard history
 Comment[fr]=Émojis, kaomojis, symboles et historique du presse-papiers
+# Machine translation (2026-12), please review.
+Comment[de]=Emoji, Kaomoji, Symbole und der Zwischenablageverlauf
+Comment[es]=Emoji, kaomoji, símbolos y el historial del Portapapeles
+Comment[hu]=Emodzsik, kaomodzsik, szimbólumok és a vágólap előzményei
+Comment[it]=Emoji, kaomoji, simboli e la cronologia degli Appunti
+Comment[pt_BR]=Emoji, kaomoji, símbolos e o histórico da área de transferência
+Comment[ru]=Эмодзи, каомодзи, символы и журнал буфера обмена
+Comment[uk]=Емодзі, каомодзі, символи та журнал буфера обміну
 Exec=@KDE_INSTALL_FULL_BINDIR@/raye-inputpanel
 Icon=face-smile
 NoDisplay=true
@@ -14,9 +30,25 @@ X-KDE-Wayland-Interfaces=org_kde_kwin_fake_input,zwlr_layer_shell_v1
 [Desktop Action Emoji]
 Name=Emoji
 Name[fr]=Émojis
+# Machine translation (2026-12), please review.
+Name[de]=Emoji
+Name[es]=Emoji
+Name[hu]=Emodzsi
+Name[it]=Emoji
+Name[pt_BR]=Emoji
+Name[ru]=Эмодзи
+Name[uk]=Емодзі
 Exec=@KDE_INSTALL_FULL_BINDIR@/raye-inputpanel --emoji
 
 [Desktop Action Clipboard]
 Name=Clipboard history
 Name[fr]=Historique du presse-papiers
+# Machine translation (2026-12), please review.
+Name[de]=Zwischenablageverlauf
+Name[es]=Historial del Portapapeles
+Name[hu]=Vágólap előzményei
+Name[it]=Cronologia degli Appunti
+Name[pt_BR]=Histórico da área de transferência
+Name[ru]=Журнал буфера обмена
+Name[uk]=Журнал буфера обміну
 Exec=@KDE_INSTALL_FULL_BINDIR@/raye-inputpanel --clipboard

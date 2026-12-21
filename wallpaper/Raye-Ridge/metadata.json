@@ -8,6 +8,13 @@
         "Id": "Raye-Ridge",
         "License": "CC-BY-SA-4.0",
         "Name": "Ridge",
-        "Name[fr]": "Crêtes"
+        "Name[fr]": "Crêtes",
+        "Name[de]": "Grat",
+        "Name[es]": "Cresta",
+        "Name[hu]": "Gerinc",
+        "Name[it]": "Crinale",
+        "Name[pt_BR]": "Crista",
+        "Name[ru]": "Гряда",
+        "Name[uk]": "Хребет"
     }
 }

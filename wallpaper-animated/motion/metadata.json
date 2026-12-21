@@ -1,4 +1,4 @@
 {
-    "raye-strata": { "Name": "Strata in motion", "Name[fr]": "Strates en mouvement" },
-    "raye-paper": { "Name": "Paper tide", "Name[fr]": "Marée de papier" }
+    "raye-strata": { "Name": "Strata in motion", "Name[fr]": "Strates en mouvement", "Name[de]": "Schichten in Bewegung", "Name[es]": "Estratos en movimiento", "Name[hu]": "Mozgó rétegek", "Name[it]": "Strati in movimento", "Name[pt_BR]": "Estratos em movimento", "Name[ru]": "Пласты в движении", "Name[uk]": "Пласти в русі" },
+    "raye-paper": { "Name": "Paper tide", "Name[fr]": "Marée de papier", "Name[de]": "Papierflut", "Name[es]": "Marea de papel", "Name[hu]": "Papírár", "Name[it]": "Marea di carta", "Name[pt_BR]": "Maré de papel", "Name[ru]": "Бумажный прилив", "Name[uk]": "Паперовий приплив" }
 }

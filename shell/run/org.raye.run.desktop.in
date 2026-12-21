@@ -2,13 +2,37 @@
 Type=Application
 Name=Run
 Name[fr]=Exécuter
+# Machine translation (2026-12), please review.
+Name[de]=Ausführen
+Name[es]=Ejecutar
+Name[hu]=Futtatás
+Name[it]=Esegui
+Name[pt_BR]=Executar
+Name[ru]=Выполнить
+Name[uk]=Виконати
 Comment=Open a program, folder, document or website by its name
 Comment[fr]=Ouvrir un programme, un dossier, un document ou un site web par son nom
+# Machine translation (2026-12), please review.
+Comment[de]=Ein Programm, einen Ordner, ein Dokument oder eine Website über den Namen öffnen
+Comment[es]=Abrir un programa, carpeta, documento o sitio web por su nombre
+Comment[hu]=Program, mappa, dokumentum vagy webhely megnyitása név alapján
+Comment[it]=Apri un programma, una cartella, un documento o un sito web digitandone il nome
+Comment[pt_BR]=Abra um programa, pasta, documento ou site pelo nome
+Comment[ru]=Открыть программу, папку, документ или веб-сайт по имени
+Comment[uk]=Відкрити програму, теку, документ або вебсайт за назвою
 Exec=@KDE_INSTALL_FULL_BINDIR@/raye-run
 Icon=system-run
 Categories=Qt;KDE;System;
 Keywords=run;command;open;
 Keywords[fr]=exécuter;commande;ouvrir;
+# Machine translation (2026-12), please review.
+Keywords[de]=ausführen;befehl;öffnen;
+Keywords[es]=ejecutar;comando;abrir;
+Keywords[hu]=futtatás;parancs;megnyitás;
+Keywords[it]=esegui;comando;apri;
+Keywords[pt_BR]=executar;comando;abrir;
+Keywords[ru]=выполнить;команда;открыть;
+Keywords[uk]=виконати;команда;відкрити;
 StartupNotify=false
 X-KDE-Wayland-Interfaces=zwlr_layer_shell_v1
 # Win+R, like Windows. Found by the shortcut daemon in the applications

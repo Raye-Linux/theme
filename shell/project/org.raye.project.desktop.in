@@ -2,8 +2,24 @@
 Type=Application
 Name=Project
 Name[fr]=Projeter
+# Machine translation (2026-12), please review.
+Name[de]=Projizieren
+Name[es]=Proyectar
+Name[hu]=Kivetítés
+Name[it]=Proietta
+Name[pt_BR]=Projetar
+Name[ru]=Проецировать
+Name[uk]=Проєціювати
 Comment=Choose how to use your screens
 Comment[fr]=Choisir comment utiliser vos écrans
+# Machine translation (2026-12), please review.
+Comment[de]=Wählen Sie, wie Ihre Bildschirme verwendet werden
+Comment[es]=Elige cómo usar tus pantallas
+Comment[hu]=A képernyők használati módjának kiválasztása
+Comment[it]=Scegli come usare gli schermi
+Comment[pt_BR]=Escolha como usar suas telas
+Comment[ru]=Выберите, как использовать экраны
+Comment[uk]=Виберіть, як використовувати екрани
 Exec=@KDE_INSTALL_FULL_BINDIR@/raye-project
 Icon=video-display
 NoDisplay=true

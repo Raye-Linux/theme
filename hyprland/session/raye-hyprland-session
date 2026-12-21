@@ -72,6 +72,35 @@ fr*)
     lock_text='Code PIN ou mot de passe'
     lock_fail="Ce mot de passe n'est pas le bon"
     ;;
+# Machine translation (2026-12), please review.
+de*)
+    lock_text='PIN oder Kennwort'
+    lock_fail='Das Kennwort ist falsch'
+    ;;
+es*)
+    lock_text='PIN o contraseña'
+    lock_fail='La contraseña no es correcta'
+    ;;
+hu*)
+    lock_text='PIN-kód vagy jelszó'
+    lock_fail='Helytelen jelszó'
+    ;;
+it*)
+    lock_text='PIN o password'
+    lock_fail='La password non è corretta'
+    ;;
+pt*)
+    lock_text='PIN ou senha'
+    lock_fail='A senha está incorreta'
+    ;;
+ru*)
+    lock_text='PIN-код или пароль'
+    lock_fail='Неверный пароль'
+    ;;
+uk*)
+    lock_text='PIN-код або пароль'
+    lock_fail='Неправильний пароль'
+    ;;
 esac
 sed -e "s|PIN or password|$lock_text|" -e "s|That password is not right|$lock_fail|" \
     "$system/hyprlock.conf" > "$conf/hyprlock.conf"

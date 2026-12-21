@@ -287,6 +287,28 @@ WALLPAPERS = {
     "Raye-Dune": ("Dune", "Dune", dune),
     "Raye-Lumen": ("Lumen", "Lumen", lumen),
 }
+# Machine translation (2026-12), please review.
+# the names in the other languages
+MORE_NAMES = {
+    "Raye Night": {
+        "de": "Raye Nacht", "es": "Raye Noche", "hu": "Raye Éjszaka", "it": "Raye Notte",
+        "pt_BR": "Raye Noite", "ru": "Raye Ночь", "uk": "Raye Ніч"},
+    "Strata": {
+        "de": "Schichten", "es": "Estratos", "hu": "Rétegek", "it": "Strati",
+        "pt_BR": "Estratos", "ru": "Пласты", "uk": "Пласти"},
+    "Ridge": {
+        "de": "Grat", "es": "Cresta", "hu": "Gerinc", "it": "Crinale",
+        "pt_BR": "Crista", "ru": "Гряда", "uk": "Хребет"},
+    "Paper": {
+        "de": "Papier", "es": "Papel", "hu": "Papír", "it": "Carta",
+        "pt_BR": "Papel", "ru": "Бумага", "uk": "Папір"},
+    "Dune": {
+        "de": "Düne", "es": "Duna", "hu": "Dűne", "it": "Duna",
+        "pt_BR": "Duna", "ru": "Дюна", "uk": "Дюна"},
+    "Lumen": {
+        "de": "Lumen", "es": "Lumen", "hu": "Lumen", "it": "Lumen",
+        "pt_BR": "Lumen", "ru": "Lumen", "uk": "Lumen"},
+}
 SIZES = ((3840, 2160), (1920, 1080))
 
 
@@ -297,6 +319,7 @@ def metadata(folder, name, name_fr):
         "License": "CC-BY-SA-4.0",
         "Name": name,
         "Name[fr]": name_fr,
+        **{f"Name[{lang}]": word for lang, word in MORE_NAMES[name].items()},
     }}, indent=4, ensure_ascii=False) + "\n"
 
 

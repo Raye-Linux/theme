@@ -103,14 +103,14 @@ def initramfs(tmp_path: Path, theme: bool = True) -> Path:
 
 # ---- words ----
 
-LANGS = ["en", "fr", "es", "de", "pt", "it"]
+LANGS = ["en", "fr", "es", "de", "pt", "it", "hu", "ru", "uk"]
 
 
 def test_both_languages_have_the_same_keys():
     assert strings("en").keys() == strings("fr").keys()
 
 
-@pytest.mark.parametrize("lang", ["es", "de", "pt", "it"])
+@pytest.mark.parametrize("lang", ["es", "de", "pt", "it", "hu", "ru", "uk"])
 def test_more_languages_have_every_key_and_placeholder(lang):
     en, t = strings("en"), strings(lang)
     assert t.keys() == en.keys()
@@ -124,7 +124,10 @@ def test_more_languages_have_every_key_and_placeholder(lang):
 @pytest.mark.parametrize("locale,word", [("es_ES.UTF-8", "Escribe la contraseña de este disco"),
                                          ("de_DE.UTF-8", "Geben Sie das Kennwort für diesen Datenträger ein"),
                                          ("pt_BR.UTF-8", "Insira a senha deste disco"),
-                                         ("it_IT.UTF-8", "Immetti la password di questo disco")])
+                                         ("it_IT.UTF-8", "Immetti la password di questo disco"),
+                                         ("hu_HU.UTF-8", "Adja meg a lemez jelszavát"),
+                                         ("ru_RU.UTF-8", "Введите пароль этого диска"),
+                                         ("uk_UA.UTF-8", "Введіть пароль цього диска")])
 def test_system_language_picks_its_words(system, fakebin, tmp_path, locale, word):
     configure(system, locale)
     dest = initramfs(tmp_path)
