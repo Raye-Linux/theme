@@ -9,6 +9,8 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQmlExpression>
+#include <QQuickItem>
 #include <QStandardItemModel>
 #include <QTest>
 
@@ -193,6 +195,32 @@ private Q_SLOTS:
         QVERIFY(QMetaObject::invokeMethod(m_backend.get(), "setBrightness", Q_ARG(QVariant, 50)));
         QCOMPARE(screen->property("calls").toStringList(), QStringList{u"eDP-1=500"_s});
         QCOMPARE(s_roleWarnings, QStringList());
+    }
+
+    // "Clear all" empties the Action Center: what has expired and what has
+    // not. It used to pass a flag Plasma does not have, and nothing went.
+    void clearAllEmptiesTheActionCenter()
+    {
+        QQmlComponent c(m_engine.get(), QUrl::fromLocalFile(QStringLiteral(RAYE_QS_DIR "/contents/ui/ActionCenterNotifications.qml")));
+        std::unique_ptr<QObject> area(c.createWithInitialProperties({{u"width"_s, 360}, {u"height"_s, 600}}));
+        QVERIFY2(area, qPrintable(c.errorString()));
+        QObject *notes = nullptr;
+        QObject *clear = nullptr;
+        const auto children = qobject_cast<QQuickItem *>(area.get())->childItems();
+        for (QQuickItem *child : children) {
+            if (child->inherits("QQuickListView"))
+                notes = child->property("model").value<QObject *>();
+            if (child->objectName() == u"clearAllNotifications"_s)
+                clear = child;
+        }
+        QVERIFY(notes && clear);
+        QQmlExpression fill(m_engine->rootContext(), notes,
+                            u"for (const old of [true, false, false, true, false]) append({ applicationName: 'a', summary: 's', body: 'b', expired: old })"_s);
+        fill.evaluate();
+        QVERIFY2(!fill.hasError(), qPrintable(fill.error().toString()));
+        QCOMPARE(notes->property("count").toInt(), 5);
+        QVERIFY(QMetaObject::invokeMethod(clear, "clicked"));
+        QCOMPARE(notes->property("count").toInt(), 0);
     }
 };
 

@@ -43,7 +43,12 @@ Item {
         implicitWidth: clearText.implicitWidth
         implicitHeight: 24
         Accessible.name: clearText.text
-        onClicked: notes.clear(NotificationManager.Notifications.ClearHistory)
+        // Plasma clears the expired ones only; the rest is closed one by one
+        onClicked: {
+            notes.clear(NotificationManager.Notifications.ClearExpired)
+            for (let row = notes.count - 1; row >= 0; --row)
+                notes.close(notes.index(row, 0))
+        }
         contentItem: Text {
             id: clearText
             text: i18nd("raye_shell_quicksettings", "Clear all")
