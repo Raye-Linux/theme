@@ -70,3 +70,15 @@ def test_icons_that_carried_the_eye_hold_the_triangle():
                 "mimetypes/scalable/application-x-ms-dos-executable.svg"):
         text = (ROOT / "icons" / "Raye" / rel).read_text()
         assert "Q" not in text, rel + " still draws the almond of the old eye"
+
+
+def test_the_windows_folder_shows_the_logo_not_the_eye():
+    """Drawn by hand, so the change of logo in the drawing code missed it:
+    the little window on the folder held the old eye until 2026-12-21."""
+    import re
+    files = sorted((ROOT / "icons").glob("Raye*/places/*/folder-windows.svg"))
+    assert len(files) >= 9
+    for path in files:
+        text = path.read_text()
+        # the logo is four closed pieces of straight lines, one path
+        assert any(d.count("Z") == 4 and "C" not in d for d in re.findall(r' d="([^"]*)"', text)), path

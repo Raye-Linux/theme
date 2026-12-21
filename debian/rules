@@ -21,7 +21,7 @@ export QT_QPA_PLATFORM = offscreen
 export CTEST_NO_TESTS_ACTION = error
 # the token tests import tokens/generate.py: write no bytecode into the tree
 export PYTHONDONTWRITEBYTECODE = 1
-
+export LOCPATH = $(CURDIR)/debian/tmp/locale
 # Every CMake tree of the repo. A tree is built as soon as it has a
 # CMakeLists.txt, unless it is named in RAYE_TREES_NOT_READY: a tree goes
 # there while its own package is still being written, and comes out when
@@ -83,7 +83,8 @@ override_dh_auto_build:
 # they are current, so a value changed by hand in an output never ships.
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
-	localedef -i fr_FR -f UTF-8 fr_FR.UTF-8
+	mkdir -p debian/tmp/locale
+	localedef --no-archive -i fr_FR -f UTF-8 debian/tmp/locale/fr_FR.UTF-8
 	python3 -m pytest -q -p no:cacheprovider tokens/
 	# tests/ whole, never a list of folders. The list that used to be
 	# here named plymouth, apps, lookandfeel, colors and config -- and

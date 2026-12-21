@@ -96,7 +96,8 @@ TestCase {
             sessions: { lastIndex: 0 },
             themeConfig: { background: "" },
             primary: true,
-            statusProbes: false
+	    statusProbes: false,
+	    recoverySource: Qt.resolvedUrl("../../signin/tests/MissingRecovery.qml")
         }
         for (var k in extra)
             props[k] = extra[k]
