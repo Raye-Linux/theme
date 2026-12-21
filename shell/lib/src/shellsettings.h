@@ -39,6 +39,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY taskbarChanged)
     Q_PROPERTY(bool badges READ badges NOTIFY taskbarChanged)
+    Q_PROPERTY(bool batteryPercent READ batteryPercent NOTIFY taskbarChanged)
     Q_PROPERTY(bool flashing READ flashing NOTIFY taskbarChanged)
     Q_PROPERTY(bool allDisplays READ allDisplays NOTIFY taskbarChanged)
     Q_PROPERTY(QString multiDisplayApps READ multiDisplayApps NOTIFY taskbarChanged)
@@ -106,6 +107,7 @@ public:
     bool autoHide() const;
     bool onScreenKeyboard() const;
     bool badges() const;
+    bool batteryPercent() const;
     bool flashing() const;
     bool allDisplays() const;
     QString multiDisplayApps() const;

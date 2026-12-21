@@ -28,6 +28,8 @@ TaskView=true
 Widgets=false
 AutoHide=false
 Badges=true
+# the number next to the battery icon
+BatteryPercent=false
 Flashing=true
 AllDisplays=false
 # all, main-and-open, open
