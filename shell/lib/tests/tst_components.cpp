@@ -522,6 +522,13 @@ private Q_SLOTS:
         qunsetenv("QT_WAYLAND_SHELL_INTEGRATION");
     }
 
+    void missingAppIsNotInstalled()
+    {
+        Launcher l;
+        QVERIFY(!l.isInstalled(u"org.raye.no-such-app.desktop"_s));
+        QVERIFY(!l.isInstalled(u"../x.desktop"_s));
+    }
+
     void settingsPages()
     {
         QVERIFY(Launcher::isPageId(u"system/display"_s));

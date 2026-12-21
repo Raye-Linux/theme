@@ -251,6 +251,25 @@ private Q_SLOTS:
         QVERIFY(!call("sameList", {list({u"a"_s, u"b"_s}), list({u"b"_s, u"a"_s})}).toBool());
     }
 
+    // A pin whose app is not installed has no icon and no name: it is not
+    // shown, but stays saved, in its place, for when the app is back.
+    void pinsOfMissingApps()
+    {
+        const QStringList saved{u"gone1.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"b.desktop"_s, u"c.desktop"_s};
+        const QJSValue installed = m_js.evaluate(u"(function (id) { return id.indexOf('gone') !== 0 })"_s);
+        QCOMPARE(strings(call("shownPins", {list(saved), installed})), (QStringList{u"a.desktop"_s, u"b.desktop"_s, u"c.desktop"_s}));
+        const auto merged = [&](const QStringList &shown) {
+            return strings(call("withMissingPins", {list(shown), list(saved), installed}));
+        };
+        // nothing was changed: nothing is written
+        QCOMPARE(merged({u"a.desktop"_s, u"b.desktop"_s, u"c.desktop"_s}), saved);
+        // b unpinned, c moved first, d pinned
+        QCOMPARE(merged({u"c.desktop"_s, u"a.desktop"_s, u"d.desktop"_s}),
+                 (QStringList{u"gone1.desktop"_s, u"c.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"d.desktop"_s}));
+        // the last shown one unpinned
+        QCOMPARE(merged({}), (QStringList{u"gone1.desktop"_s, u"gone2.desktop"_s}));
+    }
+
     void webAppPinKeepsItsOwnEntry()
     {
         // a site a browser installed as an app: its entry, never the browser's

@@ -33,6 +33,7 @@ public:
     Q_INVOKABLE bool addToDesktop(const QString &desktopId);
     // the file of an installed app, for dragging it onto the desktop; empty when unknown
     Q_INVOKABLE QUrl desktopFileUrl(const QString &desktopId) const;
+    Q_INVOKABLE bool isInstalled(const QString &desktopId) const;
     static bool isDesktopId(const QString &id);
     // "End task": stops one of the user's own processes at once (SIGKILL);
     // false for any other process
@@ -56,4 +57,6 @@ public:
 Q_SIGNALS:
     // something did not start; what: the desktop id, URL, page or action
     void failed(const QString &what);
+    // apps were installed or removed
+    void appsChanged();
 };

@@ -14,6 +14,7 @@
 #include <KIO/OpenUrlJob>
 #include <KNotificationJobUiDelegate>
 #include <KService>
+#include <KSycoca>
 
 #include <PlasmaActivities/ResourceInstance>
 
@@ -30,6 +31,7 @@ using namespace Qt::StringLiterals;
 Launcher::Launcher(QObject *parent)
     : QObject(parent)
 {
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Launcher::appsChanged);
 }
 
 void Launcher::forgetShellIntegration()
@@ -132,6 +134,11 @@ QUrl Launcher::desktopFileUrl(const QString &desktopId) const
         return {};
     const KService::Ptr service = KService::serviceByStorageId(desktopId);
     return service && !service->entryPath().isEmpty() ? QUrl::fromLocalFile(service->entryPath()) : QUrl();
+}
+
+bool Launcher::isInstalled(const QString &desktopId) const
+{
+    return !desktopFileUrl(desktopId).isEmpty();
 }
 
 bool Launcher::addToDesktop(const QString &desktopId)

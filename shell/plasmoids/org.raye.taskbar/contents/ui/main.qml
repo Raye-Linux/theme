@@ -58,7 +58,13 @@ PlasmoidItem {
         onShowPinsChanged: if (ready) launcherList = wantedLaunchers()
 
         function wantedLaunchers() {
-            return showPins ? Logic.launchersForPinned(ShellSettings.taskbarPinned) : []
+            return showPins ? Logic.launchersForPinned(Logic.shownPins(ShellSettings.taskbarPinned, id => Launcher.isInstalled(id))) : []
+        }
+
+        function updateLaunchers() {
+            const urls = wantedLaunchers()
+            if (!Logic.sameList(urls, Logic.launchersForPinned(Logic.pinnedForLaunchers(launcherList))))
+                launcherList = urls
         }
 
         virtualDesktop: virtualDesktopInfo.currentDesktop
@@ -93,7 +99,8 @@ PlasmoidItem {
             // a taskbar without the pins never writes them
             if (!ready || !showPins)
                 return
-            const ids = Logic.pinnedForLaunchers(launcherList)
+            const ids = Logic.withMissingPins(Logic.pinnedForLaunchers(launcherList), ShellSettings.taskbarPinned,
+                                              id => Launcher.isInstalled(id))
             if (!Logic.sameList(ids, ShellSettings.taskbarPinned))
                 ShellSettings.taskbarPinned = ids
         }
@@ -106,9 +113,15 @@ PlasmoidItem {
     Connections {
         target: ShellSettings
         function onTaskbarChanged() {
-            const urls = tasksModel.wantedLaunchers()
-            if (!Logic.sameList(urls, Logic.launchersForPinned(Logic.pinnedForLaunchers(tasksModel.launcherList))))
-                tasksModel.launcherList = urls
+            tasksModel.updateLaunchers()
+        }
+    }
+
+    // an app installed or removed: its pin comes back or goes
+    Connections {
+        target: Launcher
+        function onAppsChanged() {
+            tasksModel.updateLaunchers()
         }
     }
 
