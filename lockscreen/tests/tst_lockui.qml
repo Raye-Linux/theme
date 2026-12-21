@@ -3,7 +3,7 @@ import QtTest
 import org.raye.signin
 import "../../signin/tests/Setup.js" as Setup
 import ".."
-import "../../signin/tests/fakes/org/raye/signin/recovery" as Fake
+import org.raye.signin.recovery as Fake
 
 TestCase {
     id: test
@@ -100,7 +100,8 @@ TestCase {
         LockUi {
             width: 1280
             height: 800
-            userName: "Anna Roy"
+	    userName: "Anna Roy"
+	    recoverySource: Qt.resolvedUrl("../../signin/tests/MissingRecovery.qml")
         }
     }
 
