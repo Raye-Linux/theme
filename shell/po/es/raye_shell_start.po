@@ -306,8 +306,3 @@ msgstr "Ancho"
 msgctxt "tile size"
 msgid "Large"
 msgstr "Grande"
-
-#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
-#, kde-format
-msgid "Add to desktop"
-msgstr ""
