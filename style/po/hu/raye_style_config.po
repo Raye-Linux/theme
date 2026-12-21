@@ -9,7 +9,120 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: style/kstyle/config/main.cpp:25 style/kstyle/config/main.cpp:29
 #, kde-format
 msgid "Raye Style Settings"
-msgstr ""
+msgstr "Raye stílusbeállítások"
+
+# Machine translation (2026-12), please review.
+msgid "General"
+msgstr "Általános"
+
+# Machine translation (2026-12), please review.
+msgid "W&indows' drag mode:"
+msgstr "Ablakok &húzási módja:"
+
+# Machine translation (2026-12), please review.
+msgid "Draw focus indicator in lists"
+msgstr "Fókuszjelző rajzolása a listákban"
+
+# Machine translation (2026-12), please review.
+msgid "&Keyboard accelerators visibility:"
+msgstr "&Billentyűbetűjelek láthatósága:"
+
+# Machine translation (2026-12), please review.
+msgid "Always hide"
+msgstr "Mindig rejtett"
+
+# Machine translation (2026-12), please review.
+msgid "Show when Alt key is pressed"
+msgstr "Megjelenítés az Alt lenyomásakor"
+
+# Machine translation (2026-12), please review.
+msgid "Always show"
+msgstr "Mindig látható"
+
+# Machine translation (2026-12), please review.
+msgid "Drag windows from titlebar only"
+msgstr "Ablakok húzása csak a címsornál fogva"
+
+# Machine translation (2026-12), please review.
+msgid "Drag windows from titlebar, menubar and toolbars"
+msgstr "Ablakok húzása a címsornál, a menüsornál és az eszköztáraknál fogva"
+
+# Machine translation (2026-12), please review.
+msgid "Drag windows from all empty areas"
+msgstr "Ablakok húzása bármely üres területnél fogva"
+
+# Machine translation (2026-12), please review.
+msgid "Center tabbar tabs"
+msgstr "Lapsáv füleinek középre igazítása"
+
+# Machine translation (2026-12), please review.
+msgid "Draw toolbar item separators"
+msgstr "Eszköztárelemek elválasztóinak rajzolása"
+
+# Machine translation (2026-12), please review.
+msgid "Draw slider tick marks"
+msgstr "Csúszka osztásjeleinek rajzolása"
+
+# Machine translation (2026-12), please review.
+msgid "Enable extended resize handles"
+msgstr "Kibővített átméretező fogantyúk engedélyezése"
+
+# Machine translation (2026-12), please review.
+msgid "Frames"
+msgstr "Keretek"
+
+# Machine translation (2026-12), please review.
+msgid "Draw frame around dockable panels"
+msgstr "Keret rajzolása a dokkolható panelek köré"
+
+# Machine translation (2026-12), please review.
+msgid "Draw frame around side panels"
+msgstr "Keret rajzolása az oldalpanelek köré"
+
+# Machine translation (2026-12), please review.
+msgid "Draw a thin line to indicate focus in menus and menubars"
+msgstr "Vékony vonal a fókusz jelzésére a menükben és menüsorokban"
+
+# Machine translation (2026-12), please review.
+msgid "Scrollbars"
+msgstr "Görgetősávok"
+
+# Machine translation (2026-12), please review.
+msgid "Bottom arrow button t&ype:"
+msgstr "Alsó nyílgomb &típusa:"
+
+# Machine translation (2026-12), please review.
+msgid "&Top arrow button type:"
+msgstr "&Felső nyílgomb típusa:"
+
+# Machine translation (2026-12), please review.
+msgid "No buttons"
+msgstr "Nincs gomb"
+
+# Machine translation (2026-12), please review.
+msgid "One button"
+msgstr "Egy gomb"
+
+# Machine translation (2026-12), please review.
+msgid "Two buttons"
+msgstr "Két gomb"
+
+# Machine translation (2026-12), please review.
+msgid "Transparency"
+msgstr "Átlátszóság"
+
+# Machine translation (2026-12), please review.
+msgid "Transparent"
+msgstr "Átlátszó"
+
+# Machine translation (2026-12), please review.
+msgid "Opaque"
+msgstr "Átlátszatlan"
+
+# Machine translation (2026-12), please review.
+msgid "Menu:"
+msgstr "Menü:"

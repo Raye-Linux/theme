@@ -48,3 +48,12 @@ msgctxt "@action:inmenu"
 msgid "Notification settings"
 msgstr "Configuración de notificaciones"
 
+# Machine translation (2026-12), please review.
+msgctxt "action:inmenu"
+msgid "&Pin to Task Manager"
+msgstr "&Anclar a la barra de tareas"
+
+# Machine translation (2026-12), please review.
+msgctxt "action:inmenu"
+msgid "Unpin from Task Manager"
+msgstr "Desanclar de la barra de tareas"

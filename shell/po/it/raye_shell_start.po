@@ -65,8 +65,9 @@ msgstr "Aggiungi alla barra delle applicazioni"
 msgid "Unpin from taskbar"
 msgstr "Rimuovi dalla barra delle applicazioni"
 
+# Machine translation (2026-12), please review.
 msgid "Add to desktop"
-msgstr ""
+msgstr "Aggiungi al desktop"
 
 msgid "Move to front"
 msgstr "Sposta all'inizio"

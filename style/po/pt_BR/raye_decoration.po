@@ -197,7 +197,8 @@ msgstr "Adicionar"
 msgid "Edit"
 msgstr "Editar"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeconfigwidget.cpp:56
 #, kde-format
 msgid "Show accent colour on window borders"
-msgstr ""
+msgstr "Mostrar a cor de destaque nas bordas das janelas"

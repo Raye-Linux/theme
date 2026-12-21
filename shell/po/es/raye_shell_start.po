@@ -65,8 +65,9 @@ msgstr "Anclar a la barra de tareas"
 msgid "Unpin from taskbar"
 msgstr "Desanclar de la barra de tareas"
 
+# Machine translation (2026-12), please review.
 msgid "Add to desktop"
-msgstr ""
+msgstr "Añadir al escritorio"
 
 msgid "Move to front"
 msgstr "Mover al principio"

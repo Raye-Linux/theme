@@ -9,117 +9,140 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:39
 #, kde-format
 msgid "Installed a&pps"
-msgstr ""
+msgstr "Telepített &alkalmazások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:40
 #, kde-format
 msgid "P&ower options"
-msgstr ""
+msgstr "E&nergiagazdálkodási lehetőségek"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:41
 #, kde-format
 msgid "System &log"
-msgstr ""
+msgstr "Rendszer&napló"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:42
 #, kde-format
 msgid "S&ystem"
-msgstr ""
+msgstr "&Rendszer"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:43
 #, kde-format
 msgid "De&vices"
-msgstr ""
+msgstr "&Eszközök"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:44
 #, kde-format
 msgid "Net&work connections"
-msgstr ""
+msgstr "&Hálózati kapcsolatok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:45
 #, kde-format
 msgid "Dis&k management"
-msgstr ""
+msgstr "Le&mezkezelés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:46
 #, kde-format
 msgid "Term&inal"
-msgstr ""
+msgstr "Term&inál"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:47
 #, kde-format
 msgid "Termin&al (root)"
-msgstr ""
+msgstr "Terminá&l (root)"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:48
 #, kde-format
 msgid "&Task manager"
-msgstr ""
+msgstr "&Feladatkezelő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:49
 #, kde-format
 msgid "Setti&ngs"
-msgstr ""
+msgstr "Beá&llítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:50
 #, kde-format
 msgid "Fil&es"
-msgstr ""
+msgstr "Fá&jlok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:51
 #, kde-format
 msgid "&Search"
-msgstr ""
+msgstr "&Keresés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:52
 #, kde-format
 msgid "&Run"
-msgstr ""
+msgstr "F&uttatás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:53
 #, kde-format
 msgid "Sh&ut down or sign out"
-msgstr ""
+msgstr "Leállítás vagy kije&lentkezés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:54
 #, kde-format
 msgid "&Desktop"
-msgstr ""
+msgstr "&Asztal"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:55
 #, kde-format
 msgid "&Back"
-msgstr ""
+msgstr "&Vissza"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:56
 #, kde-format
 msgid "S&ign out"
-msgstr ""
+msgstr "&Kijelentkezés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:57
 #, kde-format
 msgid "S&leep"
-msgstr ""
+msgstr "A&lvó állapot"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:58
 #, kde-format
 msgid "Shut d&own"
-msgstr ""
+msgstr "Leá&llítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:59
 #, kde-format
 msgid "&Restart"
-msgstr ""
+msgstr "Ú&jraindítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:97
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:95
 #, kde-format
 msgid "Start"
-msgstr ""
+msgstr "Start"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:153
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:181
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:200
@@ -127,414 +150,489 @@ msgstr ""
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:235
 #, kde-format
 msgid "Search"
-msgstr ""
+msgstr "Keresés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:181
 #, kde-format
 msgid "Type here to search"
-msgstr ""
+msgstr "Írja be ide a keresett szöveget"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:257
 #, kde-format
 msgid "Task view"
-msgstr ""
+msgstr "Feladatnézet"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/main.qml:199
 #, kde-format
 msgid "Open Search"
-msgstr ""
+msgstr "Keresés megnyitása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/main.qml:205
 #, kde-format
 msgid "Open Search (second shortcut)"
-msgstr ""
+msgstr "Keresés megnyitása (második billentyűparancs)"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/main.qml:211
 #, kde-format
 msgid "Open the quick link menu"
-msgstr ""
+msgstr "Gyorshivatkozások menüjének megnyitása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/main.qml:217
 #, kde-format
 msgid "Open Start"
-msgstr ""
+msgstr "Start megnyitása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:69
 #, kde-format
 msgid "Best match"
-msgstr ""
+msgstr "Legjobb találat"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:70
 #, kde-format
 msgid "Apps"
-msgstr ""
+msgstr "Alkalmazások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:71
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:206
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:213
 #, kde-format
 msgid "Settings"
-msgstr ""
+msgstr "Beállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:72
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:208
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:215
 #, kde-format
 msgid "Documents"
-msgstr ""
+msgstr "Dokumentumok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:73
 #, kde-format
 msgid "Get it from Raye Store"
-msgstr ""
+msgstr "Beszerzés a Raye Áruházból"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:74
 #, kde-format
 msgid "Calculations"
-msgstr ""
+msgstr "Számítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:75
 #, kde-format
 msgid "More results"
-msgstr ""
+msgstr "További találatok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:188
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:94
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:106
 #, kde-format
 msgid "Search for apps, settings and documents"
-msgstr ""
+msgstr "Alkalmazások, beállítások és dokumentumok keresése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:218
 #, kde-format
 msgid "Top apps"
-msgstr ""
+msgstr "Népszerű alkalmazások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:249
 #, kde-format
 msgid "Recent searches"
-msgstr ""
+msgstr "Legutóbbi keresések"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:303
 #, kde-format
 msgid "No results for “%1”"
-msgstr ""
+msgstr "Nincs találat erre: „%1”"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:438
 #, kde-format
 msgid "App"
-msgstr ""
+msgstr "Alkalmazás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:439
 #, kde-format
 msgid "Raye Settings"
-msgstr ""
+msgstr "Raye Beállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:440
 #, kde-format
 msgid "File"
-msgstr ""
+msgstr "Fájl"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:441
 #, kde-format
 msgid "Raye Store"
-msgstr ""
+msgstr "Raye Áruház"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:442
 #, kde-format
 msgid "Result"
-msgstr ""
+msgstr "Találat"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:452
 #, kde-format
 msgid "Get"
-msgstr ""
+msgstr "Beszerzés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:453
 #, kde-format
 msgid "Copy"
-msgstr ""
+msgstr "Másolás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:454
 #, kde-format
 msgid "Open"
-msgstr ""
+msgstr "Megnyitás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:460
 #, kde-format
 msgid "Open file location"
-msgstr ""
+msgstr "Fájl helyének megnyitása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:466
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:25
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:25
 #, kde-format
 msgid "Unpin from Start"
-msgstr ""
+msgstr "Rögzítés feloldása a Startról"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:466
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:25
 #, kde-format
 msgid "Pin to Start"
-msgstr ""
+msgstr "Rögzítés a Starton"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:472
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:31
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:63
 #, kde-format
 msgid "Unpin from taskbar"
-msgstr ""
+msgstr "Rögzítés feloldása a tálcáról"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:472
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:31
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:63
 #, kde-format
 msgid "Pin to taskbar"
-msgstr ""
+msgstr "Rögzítés a tálcán"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:478
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:46
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:69
 #, kde-format
 msgid "App settings"
-msgstr ""
+msgstr "Alkalmazásbeállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:484
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:54
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:76
 #, kde-format
 msgid "Uninstall"
-msgstr ""
+msgstr "Eltávolítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:13
 #, kde-format
 msgid "Change account settings"
-msgstr ""
+msgstr "Fiókbeállítások módosítása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:19
 #, kde-format
 msgid "Lock"
-msgstr ""
+msgstr "Zárolás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:25
 #, kde-format
 msgid "Sign out"
-msgstr ""
+msgstr "Kijelentkezés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:32
 #, kde-format
 msgid "Switch user"
-msgstr ""
+msgstr "Felhasználóváltás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AllCategories.qml:169
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:207
 #, kde-format
 msgid "Back"
-msgstr ""
+msgstr "Vissza"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
 #, kde-format
 msgid "Move to front"
-msgstr ""
+msgstr "Áthelyezés előre"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:111
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:142
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:183
 #, kde-format
 msgid "Power"
-msgstr ""
+msgstr "Energia"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:207
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:214
 #, kde-format
 msgid "Files"
-msgstr ""
+msgstr "Fájlok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:209
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:216
 #, kde-format
 msgid "Downloads"
-msgstr ""
+msgstr "Letöltések"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:210
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:217
 #, kde-format
 msgid "Music"
-msgstr ""
+msgstr "Zene"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:211
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:218
 #, kde-format
 msgid "Pictures"
-msgstr ""
+msgstr "Képek"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:212
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:219
 #, kde-format
 msgid "Videos"
-msgstr ""
+msgstr "Videók"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:213
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:220
 #, kde-format
 msgid "Network"
-msgstr ""
+msgstr "Hálózat"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:214
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:221
 #, kde-format
 msgid "Personal folder"
-msgstr ""
+msgstr "Saját mappa"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:16
 #, kde-format
 msgid "Sleep"
-msgstr ""
+msgstr "Alvó állapot"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:23
 #, kde-format
 msgid "Update and shut down"
-msgstr ""
+msgstr "Frissítés és leállítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:30
 #, kde-format
 msgid "Shut down"
-msgstr ""
+msgstr "Leállítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:36
 #, kde-format
 msgid "Update and restart"
-msgstr ""
+msgstr "Frissítés és újraindítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:43
 #, kde-format
 msgid "Restart"
-msgstr ""
+msgstr "Újraindítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:51
 #, kde-format
 msgid "Restart to Windows"
-msgstr ""
+msgstr "Újraindítás Windowsba"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/RecommendedList.qml:45
 #, kde-format
 msgid "Recently added"
-msgstr ""
+msgstr "Nemrég hozzáadott"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/RecommendedList.qml:79
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartView10.qml:195
 #, kde-format
 msgid "Most used"
-msgstr ""
+msgstr "Leggyakrabban használt"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/RecommendedList.qml:135
 #, kde-format
 msgid "Your recent files and new apps will show up here."
-msgstr ""
+msgstr "A legutóbbi fájljai és az új alkalmazások itt jelennek meg."
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:139
 #, kde-format
 msgid "Pinned"
-msgstr ""
+msgstr "Rögzített"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:140
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:206
 #, kde-format
 msgid "All apps"
-msgstr ""
+msgstr "Minden alkalmazás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:163
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:297
 #, kde-format
 msgid "Pin apps here: right-click an app in All apps and choose Pin to Start."
-msgstr ""
+msgstr "Itt rögzíthet alkalmazásokat: kattintson a jobb gombbal egy alkalmazásra a Minden alkalmazás listában, és válassza a Rögzítés a Starton lehetőséget."
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:175
 #, kde-format
 msgid "Recommended"
-msgstr ""
+msgstr "Ajánlott"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/ViewPicker.qml:20
 #, kde-format
 msgid "Category"
-msgstr ""
+msgstr "Kategória"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/ViewPicker.qml:21
 #, kde-format
 msgid "Grid"
-msgstr ""
+msgstr "Rács"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/ViewPicker.qml:22
 #, kde-format
 msgid "List"
-msgstr ""
+msgstr "Lista"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:96
 #, kde-format
 msgid "Collapse"
-msgstr ""
+msgstr "Összecsukás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:96
 #, kde-format
 msgid "Expand"
-msgstr ""
+msgstr "Kibontás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/StartView10.qml:177
 #, kde-format
 msgctxt "section of Start"
 msgid "Recently added"
-msgstr ""
+msgstr "Nemrég hozzáadott"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:66
 #, kde-format
 msgid "Productivity"
-msgstr ""
+msgstr "Hatékonyság"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:68
 #, kde-format
 msgid "Explore"
-msgstr ""
+msgstr "Felfedezés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:197
 #, kde-format
 msgid "Name group"
-msgstr ""
+msgstr "Csoport elnevezése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:286
 #, kde-format
 msgid "Drop here for a new group"
-msgstr ""
+msgstr "Húzza ide új csoporthoz"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:31
 #, kde-format
 msgid "Resize"
-msgstr ""
+msgstr "Átméretezés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:34
 #, kde-format
 msgctxt "tile size"
 msgid "Small"
-msgstr ""
+msgstr "Kicsi"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:41
 #, kde-format
 msgctxt "tile size"
 msgid "Medium"
-msgstr ""
+msgstr "Közepes"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:48
 #, kde-format
 msgctxt "tile size"
 msgid "Wide"
-msgstr ""
+msgstr "Széles"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:55
 #, kde-format
 msgctxt "tile size"
 msgid "Large"
-msgstr ""
+msgstr "Nagy"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
 #, kde-format
 msgid "Add to desktop"
-msgstr ""
+msgstr "Hozzáadás az asztalhoz"

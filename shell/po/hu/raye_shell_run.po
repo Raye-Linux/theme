@@ -9,67 +9,75 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:24 shell/run/qml/Main.qml:98
 #: shell/run/src/main.cpp:50
 #, kde-format
 msgid "Run"
-msgstr ""
+msgstr "Futtatás"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:111
 #, kde-format
 msgid "Close"
-msgstr ""
+msgstr "Bezárás"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:162
 #, kde-format
-msgid ""
-"Type the name of a program, folder, document or Internet resource, and Raye "
-"will open it for you."
-msgstr ""
+msgid "Type the name of a program, folder, document or Internet resource, and Raye will open it for you."
+msgstr "Írja be egy program, mappa, dokumentum vagy internetes erőforrás nevét, és a Raye megnyitja."
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:180 shell/run/qml/Main.qml:197
 #, kde-format
 msgid "Open:"
-msgstr ""
+msgstr "Megnyitás:"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:234
 #, kde-format
 msgid "Show recent"
-msgstr ""
+msgstr "Legutóbbiak megjelenítése"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:348
 #, kde-format
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:353
 #, kde-format
 msgid "Cancel"
-msgstr ""
+msgstr "Mégse"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:357
 #, kde-format
 msgid "Browse…"
-msgstr ""
+msgstr "Tallózás…"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:370
 #, kde-format
 msgid "Browse"
-msgstr ""
+msgstr "Tallózás"
 
+# Machine translation (2026-12), please review.
 #: shell/run/qml/Main.qml:372
 #, kde-format
 msgid "All files (*)"
-msgstr ""
+msgstr "Minden fájl (*)"
 
+# Machine translation (2026-12), please review.
 #: shell/run/src/runbox.cpp:79 shell/run/src/runbox.cpp:110
 #, kde-format
-msgid ""
-"Raye can't find \"%1\". Make sure you typed the name correctly, and then try "
-"again."
-msgstr ""
+msgid "Raye can't find \"%1\". Make sure you typed the name correctly, and then try again."
+msgstr "A Raye nem találja ezt: „%1”. Ellenőrizze, hogy helyesen írta-e be a nevet, majd próbálja újra."
 
+# Machine translation (2026-12), please review.
 #: shell/run/src/runbox.cpp:146
 #, kde-format
 msgid "Raye couldn't open \"%1\". %2"
-msgstr ""
+msgstr "A Raye nem tudta megnyitni ezt: „%1”. %2"

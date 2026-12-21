@@ -9,47 +9,56 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/Layouts.qml:42
 #, kde-format
 msgid "Snap layouts"
-msgstr ""
+msgstr "Igazítási elrendezések"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:260
 #, kde-format
 msgid "Open snap layouts"
-msgstr ""
+msgstr "Igazítási elrendezések megnyitása"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:266
 #, kde-format
 msgid "Open snap layouts under the pointer"
-msgstr ""
+msgstr "Igazítási elrendezések megnyitása a mutató alatt"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:272
 #, kde-format
 msgid "Snap the window to the left"
-msgstr ""
+msgstr "Ablak igazítása balra"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:278
 #, kde-format
 msgid "Snap the window to the right"
-msgstr ""
+msgstr "Ablak igazítása jobbra"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:284
 #, kde-format
 msgid "Maximize or snap the window up"
-msgstr ""
+msgstr "Ablak teljes méretre állítása vagy igazítása felülre"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:290
 #, kde-format
 msgid "Restore, minimize or snap the window down"
-msgstr ""
+msgstr "Ablak visszaállítása, kis méretre állítása vagy igazítása alulra"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:296
 #, kde-format
 msgid "Stretch the window to the full height"
-msgstr ""
+msgstr "Ablak nyújtása teljes magasságra"
 
+# Machine translation (2026-12), please review.
 #: shell/kwin/org.raye.snap/package/contents/ui/main.qml:302
 #, kde-format
 msgid "Minimize all but the active window"
-msgstr ""
+msgstr "Minden ablak kis méretre állítása az aktív kivételével"

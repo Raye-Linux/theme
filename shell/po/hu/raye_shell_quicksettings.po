@@ -9,41 +9,49 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:105
 #, kde-format
 msgid "Previous"
-msgstr ""
+msgstr "Előző"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:110
 #, kde-format
 msgid "Pause"
-msgstr ""
+msgstr "Szünet"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:111
 #, kde-format
 msgid "Play"
-msgstr ""
+msgstr "Lejátszás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:117
 #, kde-format
 msgid "Next"
-msgstr ""
+msgstr "Következő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/PageRow.qml:138
 #, kde-format
 msgid "Enter the network security key"
-msgstr ""
+msgstr "Írja be a hálózati biztonsági kulcsot"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/PageRow.qml:155
 #, kde-format
 msgid "Hide the key"
-msgstr ""
+msgstr "Kulcs elrejtése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/PageRow.qml:156
 #, kde-format
 msgid "Show the key"
-msgstr ""
+msgstr "Kulcs megjelenítése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:79
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:116
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:122
@@ -51,8 +59,9 @@ msgstr ""
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:665
 #, kde-format
 msgid "Ethernet"
-msgstr ""
+msgstr "Ethernet"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:80
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:611
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:23
@@ -60,60 +69,71 @@ msgstr ""
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:70
 #, kde-format
 msgid "Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:81
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:694
 #, kde-format
 msgid "Bluetooth"
-msgstr ""
+msgstr "Bluetooth"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:82
 #, kde-format
 msgid "Airplane mode"
-msgstr ""
+msgstr "Repülő üzemmód"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:83
 #, kde-format
 msgid "Energy saver"
-msgstr ""
+msgstr "Energiatakarékos mód"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:84
 #, kde-format
 msgid "Night light"
-msgstr ""
+msgstr "Éjszakai fény"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:85
 #, kde-format
 msgid "Accessibility"
-msgstr ""
+msgstr "Akadálymentesség"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:86
 #, kde-format
 msgid "Do not disturb"
-msgstr ""
+msgstr "Ne zavarjanak"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:87
 #, kde-format
 msgid "Mic off"
-msgstr ""
+msgstr "Mikrofon ki"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:88
 #, kde-format
 msgid "Project"
-msgstr ""
+msgstr "Kivetítés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:89
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:529
 #, kde-format
 msgid "VPN"
-msgstr ""
+msgstr "VPN"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:90
 #, kde-format
 msgid "Mobile hotspot"
-msgstr ""
+msgstr "Mobilhotspot"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:117
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:124
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:222
@@ -121,239 +141,284 @@ msgstr ""
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:721
 #, kde-format
 msgid "Connecting…"
-msgstr ""
+msgstr "Csatlakozás…"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:119
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:127
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:224
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:572
 #, kde-format
 msgid "Not connected"
-msgstr ""
+msgstr "Nincs csatlakozva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:219
 #, kde-format
 msgid "Connected · %1"
-msgstr ""
+msgstr "Csatlakozva · %1"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:220
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:571
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:717
 #, kde-format
 msgid "Connected"
-msgstr ""
+msgstr "Csatlakozva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:225
 #, kde-format
 msgid "Secured"
-msgstr ""
+msgstr "Védett"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:225
 #, kde-format
 msgid "Open"
-msgstr ""
+msgstr "Nyílt"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:460
 #, kde-format
 msgid "Add %1"
-msgstr ""
+msgstr "%1 hozzáadása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:476
 #, kde-format
 msgid "Brightness"
-msgstr ""
+msgstr "Fényerő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:486
 #, kde-format
 msgid "Unmute"
-msgstr ""
+msgstr "Némítás feloldása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:487
 #, kde-format
 msgid "Mute"
-msgstr ""
+msgstr "Némítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:488
 #, kde-format
 msgid "Volume"
-msgstr ""
+msgstr "Hangerő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:516
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/SubPage.qml:43
 #, kde-format
 msgid "Back"
-msgstr ""
+msgstr "Vissza"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:594
 #, kde-format
 msgid "No VPN connections yet"
-msgstr ""
+msgstr "Még nincs VPN-kapcsolat"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:614
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:133
 #, kde-format
 msgid "Network and internet settings"
-msgstr ""
+msgstr "Hálózati és internetbeállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:646
 #, kde-format
 msgid "No networks found"
-msgstr ""
+msgstr "Nem található hálózat"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:647
 #, kde-format
 msgid "Wi-Fi is turned off"
-msgstr ""
+msgstr "A Wi-Fi ki van kapcsolva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:649
 #, kde-format
 msgid "No cable plugged in"
-msgstr ""
+msgstr "Nincs csatlakoztatva kábel"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:671
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:722
 #, kde-format
 msgid "Disconnect"
-msgstr ""
+msgstr "Leválasztás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:672
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:723
 #, kde-format
 msgid "Connect"
-msgstr ""
+msgstr "Csatlakozás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:697
 #, kde-format
 msgid "More Bluetooth settings"
-msgstr ""
+msgstr "További Bluetooth-beállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:716
 #, kde-format
 msgid "Connection failed"
-msgstr ""
+msgstr "A csatlakozás nem sikerült"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:718
 #, kde-format
 msgid "Paired"
-msgstr ""
+msgstr "Párosítva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:742
 #, kde-format
 msgid "Bluetooth is turned off"
-msgstr ""
+msgstr "A Bluetooth ki van kapcsolva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:743
 #, kde-format
 msgid "No paired devices"
-msgstr ""
+msgstr "Nincs párosított eszköz"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:756
 #, kde-format
 msgid "Sound output"
-msgstr ""
+msgstr "Hangkimenet"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:757
 #, kde-format
 msgid "More volume settings"
-msgstr ""
+msgstr "További hangerő-beállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:779
 #, kde-format
 msgid "No sound outputs found"
-msgstr ""
+msgstr "Nem található hangkimenet"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:810
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:143
 #, kde-format
 msgid "Power and battery settings"
-msgstr ""
+msgstr "Energia- és akkumulátorbeállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:829
 #, kde-format
 msgid "%1%"
-msgstr ""
+msgstr "%1%"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:853
 #, kde-format
 msgid "Done"
-msgstr ""
+msgstr "Kész"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:871
 #, kde-format
 msgid "Edit quick settings"
-msgstr ""
+msgstr "Gyorsbeállítások szerkesztése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:888
 #, kde-format
 msgid "All settings"
-msgstr ""
+msgstr "Minden beállítás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:912
 #, kde-format
 msgid "Go to settings"
-msgstr ""
+msgstr "Ugrás a beállításokhoz"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:25
 #, kde-format
 msgid "Sound off"
-msgstr ""
+msgstr "Hang kikapcsolva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:26
 #, kde-format
 msgid "Volume: %1%"
-msgstr ""
+msgstr "Hangerő: %1%"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:27
 #, kde-format
 msgid "Battery: %1%"
-msgstr ""
+msgstr "Akkumulátor: %1%"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:29
 #, kde-format
 msgid "Quick settings"
-msgstr ""
+msgstr "Gyorsbeállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/TileCell.qml:89
 #, kde-format
 msgid "Remove %1"
-msgstr ""
+msgstr "%1 eltávolítása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:56
 #, kde-format
 msgid "On"
-msgstr ""
+msgstr "Be"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:56
 #, kde-format
 msgid "Off"
-msgstr ""
+msgstr "Ki"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:77
 #, kde-format
 msgid "Open quick settings"
-msgstr ""
+msgstr "Gyorsbeállítások megnyitása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:138
 #, kde-format
 msgid "Sound settings"
-msgstr ""
+msgstr "Hangbeállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:32
 #, kde-format
 msgid "Notifications"
-msgstr ""
+msgstr "Értesítések"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:49
 #, kde-format
 msgid "Clear all"
-msgstr ""
+msgstr "Az összes törlése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:107
 #, kde-format
 msgid "No new notifications"
-msgstr ""
+msgstr "Nincs új értesítés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:123
 #, kde-format
 msgid "Manage notifications"
-msgstr ""
+msgstr "Értesítések kezelése"

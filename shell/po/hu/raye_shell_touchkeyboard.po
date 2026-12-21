@@ -9,17 +9,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.touchkeyboard/contents/ui/main.qml:34
 #, kde-format
 msgid "On-screen keyboard"
-msgstr ""
+msgstr "Képernyő-billentyűzet"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.touchkeyboard/contents/ui/main.qml:36
 #, kde-format
 msgid "Click to close it"
-msgstr ""
+msgstr "Kattintson a bezárásához"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.touchkeyboard/contents/ui/main.qml:37
 #, kde-format
 msgid "Click to open it"
-msgstr ""
+msgstr "Kattintson a megnyitásához"

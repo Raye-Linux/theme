@@ -9,12 +9,119 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.devices/contents/ui/main.qml:18
 #, kde-format
 msgid "Safely Remove Hardware and Eject Media"
-msgstr ""
+msgstr "Hardver biztonságos eltávolítása és adathordozó kiadása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.devices/contents/ui/main.qml:87
 #, kde-format
 msgid "No devices to eject"
-msgstr ""
+msgstr "Nincs kiadható eszköz"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info a kind of device"
+msgid "USB drive"
+msgstr "USB-meghajtó"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info a kind of device"
+msgid "Memory card"
+msgstr "Memóriakártya"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info a kind of device"
+msgid "Disc"
+msgstr "Lemez"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info a kind of device"
+msgid "Removable drive"
+msgstr "Cserélhető meghajtó"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info size and kind of a device: 7.5 GB USB drive"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Eject %1"
+msgstr "%1 kiadása"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Open %1 in Files"
+msgstr "%1 megnyitása a Fájlokban"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Open in Files"
+msgstr "Megnyitás a Fájlokban"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification"
+msgid "Safe to remove hardware"
+msgstr "A hardver biztonságosan eltávolítható"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info notification"
+msgid "The '%1' device can now be safely removed from the computer."
+msgstr "A(z) „%1” eszköz most már biztonságosan eltávolítható a számítógépből."
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification"
+msgid "Problem ejecting USB device"
+msgstr "Hiba az USB-eszköz kiadásakor"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification"
+msgid "Problem ejecting memory card"
+msgstr "Hiba a memóriakártya kiadásakor"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification"
+msgid "Problem ejecting disc"
+msgstr "Hiba a lemez kiadásakor"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification"
+msgid "Problem ejecting device"
+msgstr "Hiba az eszköz kiadásakor"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info notification"
+msgid "This device is currently in use. Close any programs or windows that might be using the device, and then try again."
+msgstr "Ez az eszköz jelenleg használatban van. Zárja be az eszközt esetleg használó programokat és ablakokat, majd próbálja újra."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info notification: the apps keeping a device busy"
+msgid "In use by: %1"
+msgstr "Használja: %1"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification: a USB drive was plugged in"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info notification"
+msgid "Select to choose what happens with removable drives."
+msgstr "Válassza ki, mi történjen a cserélhető meghajtókkal."
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:button notification"
+msgid "Open folder to view files"
+msgstr "Mappa megnyitása a fájlok megtekintéséhez"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:button notification"
+msgid "Take no action"
+msgstr "Ne történjen semmi"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title notification source"
+msgid "Devices"
+msgstr "Eszközök"

@@ -9,83 +9,100 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:58
 #, kde-format
 msgid "Recent"
-msgstr ""
+msgstr "Legutóbbiak"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:59
 #, kde-format
 msgid "Tasks"
-msgstr ""
+msgstr "Feladatok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:80
 #, kde-format
 msgid "Pin to taskbar"
-msgstr ""
+msgstr "Rögzítés a tálcán"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:84
 #, kde-format
 msgid "Unpin from taskbar"
-msgstr ""
+msgstr "Rögzítés feloldása a tálcáról"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:88
 #, kde-format
 msgid "End task"
-msgstr ""
+msgstr "Feladat befejezése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:92
 #, kde-format
 msgid "Close all windows"
-msgstr ""
+msgstr "Az összes ablak bezárása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:93
 #: shell/plasmoids/org.raye.taskbar/contents/ui/ThumbnailFlyout.qml:216
 #, kde-format
 msgid "Close window"
-msgstr ""
+msgstr "Ablak bezárása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/TaskBar.qml:161
 #, kde-format
 msgid "Running apps"
-msgstr ""
+msgstr "Futó alkalmazások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/TaskBar.qml:352
 #, kde-format
 msgid "Show more apps"
-msgstr ""
+msgstr "További alkalmazások megjelenítése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/TaskButton.qml:73
 #, kde-format
 msgid "%1 new item"
 msgid_plural "%1 new items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 új elem"
+msgstr[1] "%1 új elem"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/main.qml:264
 #, kde-format
 msgid "Move the focus to the taskbar"
-msgstr ""
+msgstr "Fókusz áthelyezése a tálcára"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/main.qml:292
 #, kde-format
 msgid "Task Manager"
-msgstr ""
+msgstr "Feladatkezelő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.taskbar/contents/ui/main.qml:305
 #, kde-format
 msgid "Taskbar settings"
-msgstr ""
+msgstr "Tálca beállításai"
 
+# Machine translation (2026-12), please review.
 msgid "Mute"
-msgstr ""
+msgstr "Némítás"
 
+# Machine translation (2026-12), please review.
 msgid "Unmute"
-msgstr ""
+msgstr "Némítás feloldása"
 
+# Machine translation (2026-12), please review.
 msgid "Volume"
-msgstr ""
+msgstr "Hangerő"
 
+# Machine translation (2026-12), please review.
 msgctxt "volume in percent"
 msgid "%1%"
-msgstr ""
+msgstr "%1%"

@@ -9,67 +9,279 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeconfigwidget.cpp:56
 #, kde-format
 msgid "Show accent colour on window borders"
-msgstr ""
+msgstr "Kiemelőszín megjelenítése az ablakszegélyeken"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:88
 #, kde-format
 msgid "New Exception - Raye Style Settings"
-msgstr ""
+msgstr "Új kivétel – Raye stílusbeállítások"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:136
 #, kde-format
 msgid "Edit Exception - Raye Style Settings"
-msgstr ""
+msgstr "Kivétel szerkesztése – Raye stílusbeállítások"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:167
 #, kde-format
 msgid "Question - Raye Style Settings"
-msgstr ""
+msgstr "Kérdés – Raye stílusbeállítások"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:168
 #, kde-format
 msgid "Remove selected exception?"
-msgstr ""
+msgstr "Eltávolítja a kijelölt kivételt?"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:170
 #, kde-format
 msgid "Remove"
-msgstr ""
+msgstr "Eltávolítás"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:300
 #, kde-format
 msgid "Warning - Raye Style Settings"
-msgstr ""
+msgstr "Figyelmeztetés – Raye stílusbeállítások"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionlistwidget.cpp:300
 #, kde-format
 msgid "Regular Expression syntax is incorrect"
-msgstr ""
+msgstr "A reguláris kifejezés szintaxisa hibás"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionmodel.cpp:17
 #, kde-format
 msgid "Exception Type"
-msgstr ""
+msgstr "Kivétel típusa"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionmodel.cpp:17
 #, kde-format
 msgid "Regular Expression"
-msgstr ""
+msgstr "Reguláris kifejezés"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionmodel.cpp:36
 #, kde-format
 msgid "Window Title"
-msgstr ""
+msgstr "Ablakcím"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionmodel.cpp:40
 #, kde-format
 msgid "Window Class Name"
-msgstr ""
+msgstr "Ablakosztály neve"
 
+# Machine translation (2026-12), please review.
 #: style/kdecoration/config/rayeexceptionmodel.cpp:55
 #, kde-format
 msgid "Enable/disable this exception"
-msgstr ""
+msgstr "Kivétel engedélyezése/letiltása"
+
+# Machine translation (2026-12), please review.
+msgid "General"
+msgstr "Általános"
+
+# Machine translation (2026-12), please review.
+msgid "Tit&le alignment:"
+msgstr "&Cím igazítása:"
+
+# Machine translation (2026-12), please review.
+msgid "Left"
+msgstr "Balra"
+
+# Machine translation (2026-12), please review.
+msgid "Center"
+msgstr "Középre"
+
+# Machine translation (2026-12), please review.
+msgid "Center (Full Width)"
+msgstr "Középre (teljes szélesség)"
+
+# Machine translation (2026-12), please review.
+msgid "Right"
+msgstr "Jobbra"
+
+# Machine translation (2026-12), please review.
+msgid "B&utton size:"
+msgstr "&Gombméret:"
+
+# Machine translation (2026-12), please review.
+msgid "Tiny"
+msgstr "Apró"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Button size:"
+msgid "Small"
+msgstr "Kicsi"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Button size:"
+msgid "Medium"
+msgstr "Közepes"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Button size:"
+msgid "Large"
+msgstr "Nagy"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Button size:"
+msgid "Very Large"
+msgstr "Nagyon nagy"
+
+# Machine translation (2026-12), please review.
+msgid "Draw a circle around close button"
+msgstr "Kör rajzolása a bezárás gomb köré"
+
+# Machine translation (2026-12), please review.
+msgid "Draw border on maximized and tiled windows"
+msgstr "Szegély rajzolása a teljes méretű és csempézett ablakokra"
+
+# Machine translation (2026-12), please review.
+msgid "This setting will allow you to resize from window edges touching screen edges. Scrollbars and window close buttons will shift positions and will not touch screen edges."
+msgstr "Ezzel a beállítással az ablakok a képernyő szélét érintő oldalaiknál is átméretezhetők. A görgetősávok és az ablakbezáró gombok elmozdulnak, és nem érnek a képernyő széléig."
+
+# Machine translation (2026-12), please review.
+msgid "Draw titlebar background gradient"
+msgstr "Címsor hátterének színátmenete"
+
+# Machine translation (2026-12), please review.
+msgid "Round bottom corners of windows with no borders"
+msgstr "A szegély nélküli ablakok alsó sarkainak lekerekítése"
+
+# Machine translation (2026-12), please review.
+msgid "Shadows and Outline"
+msgstr "Árnyékok és körvonal"
+
+# Machine translation (2026-12), please review.
+msgid "Shadow size:"
+msgstr "Árnyék mérete:"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Button size:"
+msgid "None"
+msgstr "Nincs"
+
+# Machine translation (2026-12), please review.
+msgctxt "strength of the shadow (from transparent to opaque)"
+msgid "Shadow strength:"
+msgstr "Árnyék erőssége:"
+
+# Machine translation (2026-12), please review.
+msgid "%"
+msgstr "%"
+
+# Machine translation (2026-12), please review.
+msgid "Shadow color:"
+msgstr "Árnyék színe:"
+
+# Machine translation (2026-12), please review.
+msgid "Draw window outline"
+msgstr "Ablakkörvonal rajzolása"
+
+# Machine translation (2026-12), please review.
+msgid "Window-Specific Overrides"
+msgstr "Ablakonkénti felülbírálások"
+
+# Machine translation (2026-12), please review.
+msgid "Dialog"
+msgstr "Párbeszédablak"
+
+# Machine translation (2026-12), please review.
+msgid "Window Identification"
+msgstr "Ablak azonosítása"
+
+# Machine translation (2026-12), please review.
+msgid "&Matching window property: "
+msgstr "&Egyeztetendő ablaktulajdonság: "
+
+# Machine translation (2026-12), please review.
+msgid "Regular expression &to match: "
+msgstr "Egye&ztetendő reguláris kifejezés: "
+
+# Machine translation (2026-12), please review.
+msgid "Detect Window Properties…"
+msgstr "Ablaktulajdonságok felismerése…"
+
+# Machine translation (2026-12), please review.
+msgid "Decoration Options"
+msgstr "Dekorációs beállítások"
+
+# Machine translation (2026-12), please review.
+msgid "Border size:"
+msgstr "Szegélyméret:"
+
+# Machine translation (2026-12), please review.
+msgid "Hide window title bar"
+msgstr "Ablak címsorának elrejtése"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "No Border"
+msgstr "Nincs szegély"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "No Side Borders"
+msgstr "Nincs oldalszegély"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Tiny"
+msgstr "Apró"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Normal"
+msgstr "Normál"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Large"
+msgstr "Nagy"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Very Large"
+msgstr "Nagyon nagy"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Huge"
+msgstr "Hatalmas"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Very Huge"
+msgstr "Igen hatalmas"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox Border size:"
+msgid "Oversized"
+msgstr "Óriási"
+
+# Machine translation (2026-12), please review.
+msgid "Move Up"
+msgstr "Mozgatás fel"
+
+# Machine translation (2026-12), please review.
+msgid "Move Down"
+msgstr "Mozgatás le"
+
+# Machine translation (2026-12), please review.
+msgid "Add"
+msgstr "Hozzáadás"
+
+# Machine translation (2026-12), please review.
+msgid "Edit"
+msgstr "Szerkesztés"

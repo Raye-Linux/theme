@@ -9,12 +9,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/tabbox/raye/package/contents/ui/main.qml:112
 #, kde-format
 msgid "No open windows"
-msgstr ""
+msgstr "Nincs nyitott ablak"
 
+# Machine translation (2026-12), please review.
 #: shell/tabbox/raye/package/contents/ui/main.qml:211
 #, kde-format
 msgid "Close window"
-msgstr ""
+msgstr "Ablak bezárása"
