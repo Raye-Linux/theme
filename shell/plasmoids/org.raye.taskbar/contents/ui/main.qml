@@ -57,8 +57,12 @@ PlasmoidItem {
         readonly property bool showPins: Logic.showPins(ShellSettings.multiDisplayApps, mainScreen)
         onShowPinsChanged: if (ready) launcherList = wantedLaunchers()
 
+        // saved pins left out of the row: their app is not installed
+        property var missingPins: []
+
         function wantedLaunchers() {
-            return showPins ? Logic.launchersForPinned(Logic.shownPins(ShellSettings.taskbarPinned, id => Launcher.isInstalled(id))) : []
+            missingPins = Logic.missingPins(ShellSettings.taskbarPinned, id => Launcher.isInstalled(id), launcherList)
+            return showPins ? Logic.launchersForPinned(ShellSettings.taskbarPinned.filter(id => missingPins.indexOf(id) < 0)) : []
         }
 
         function updateLaunchers() {
@@ -99,8 +103,7 @@ PlasmoidItem {
             // a taskbar without the pins never writes them
             if (!ready || !showPins)
                 return
-            const ids = Logic.withMissingPins(Logic.pinnedForLaunchers(launcherList), ShellSettings.taskbarPinned,
-                                              id => Launcher.isInstalled(id))
+            const ids = Logic.withMissingPins(Logic.pinnedForLaunchers(launcherList), ShellSettings.taskbarPinned, missingPins)
             if (!Logic.sameList(ids, ShellSettings.taskbarPinned))
                 ShellSettings.taskbarPinned = ids
         }

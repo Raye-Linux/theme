@@ -62,17 +62,20 @@ function pinnedForLaunchers(urls) {
     return out
 }
 
-// The pins whose app is there: Plasma draws the others as a blank icon.
-function shownPins(ids, installed) {
-    return ids.filter(id => installed(id))
+// The pins whose app is not there: Plasma draws them as a blank icon.
+// One pinned from a file elsewhere (a file: launcher) has its icon.
+function missingPins(ids, installed, launchers) {
+    const fromFiles = launchers.filter(url => String(url).indexOf("applications:") !== 0).map(desktopIdForLauncher)
+    return ids.filter(id => !installed(id) && fromFiles.indexOf(id) < 0)
 }
 
-// What to save when the row shows `shown`: the saved pins of missing apps
-// stay, each after the pin that came before it.
-function withMissingPins(shown, saved, installed) {
+// What to save when the row shows `shown`: the pins it was not given
+// (`missing`) stay, each after the pin that came before it. Not asked again
+// here: an app installed a moment ago is not in the row yet.
+function withMissingPins(shown, saved, missing) {
     var out = shown.slice()
     for (var i = 0; i < saved.length; ++i) {
-        if (out.indexOf(saved[i]) >= 0 || installed(saved[i]))
+        if (out.indexOf(saved[i]) >= 0 || missing.indexOf(saved[i]) < 0)
             continue
         var before = -1
         for (var j = i - 1; j >= 0 && before < 0; --j)

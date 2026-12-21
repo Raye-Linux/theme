@@ -257,9 +257,14 @@ private Q_SLOTS:
     {
         const QStringList saved{u"gone1.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"b.desktop"_s, u"c.desktop"_s};
         const QJSValue installed = m_js.evaluate(u"(function (id) { return id.indexOf('gone') !== 0 })"_s);
-        QCOMPARE(strings(call("shownPins", {list(saved), installed})), (QStringList{u"a.desktop"_s, u"b.desktop"_s, u"c.desktop"_s}));
+        const QStringList missing{u"gone1.desktop"_s, u"gone2.desktop"_s};
+        QCOMPARE(strings(call("missingPins", {list(saved), installed, list({})})), missing);
+        // pinned from a file that is not among the apps: it has an icon
+        QCOMPARE(strings(call("missingPins", {list(saved), installed, list({u"file:///opt/x/gone1.desktop"_s, u"applications:gone2.desktop"_s})})),
+                 QStringList{u"gone2.desktop"_s});
+        // what the row left out stays, installed again or not
         const auto merged = [&](const QStringList &shown) {
-            return strings(call("withMissingPins", {list(shown), list(saved), installed}));
+            return strings(call("withMissingPins", {list(shown), list(saved), list(missing)}));
         };
         // nothing was changed: nothing is written
         QCOMPARE(merged({u"a.desktop"_s, u"b.desktop"_s, u"c.desktop"_s}), saved);

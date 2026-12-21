@@ -80,6 +80,9 @@ Item {
                    : Qt.rect(0, 0, 0, 0)
         // the window keeps the size of a longer menu shown before
         column.measure()
+        // and a late resize may have left its size on the rows
+        frame.width = Qt.binding(() => frame.implicitWidth)
+        frame.height = Qt.binding(() => frame.implicitHeight)
         window.width = frame.implicitWidth
         window.height = frame.implicitHeight
         place()
