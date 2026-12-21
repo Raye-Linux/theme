@@ -1,0 +1,3 @@
+module org.raye.shell
+singleton Launcher 1.0 Launcher.qml
+singleton UpdateState 1.0 UpdateState.qml
