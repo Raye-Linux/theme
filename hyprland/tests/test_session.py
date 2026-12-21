@@ -666,6 +666,7 @@ def run_start(tmp_path, extra_env):
     init.write_text("#!/bin/sh\necho \"pam_kwallet_init $PAM_KWALLET5_LOGIN\" >> %s\n" % log)
     init.chmod(0o755)
     env = dict(os.environ, HOME=str(tmp_path), RAYE_PAM_KWALLET_INIT=str(init),
+               RAYE_START_POLKIT_AGENT="0",
                PATH="%s:%s" % (bindir, os.environ["PATH"]))
     env.pop("PAM_KWALLET5_LOGIN", None)
     env.update(extra_env)
