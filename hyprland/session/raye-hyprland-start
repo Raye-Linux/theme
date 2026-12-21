@@ -116,12 +116,14 @@ shell=$("${RAYE_HYPRLAND_CONFIG_TOOL:-/usr/bin/raye-hyprland-config}" shell 2>/d
 [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hypridle.conf" ] \
     || run hypridle -c /usr/share/raye/hyprland/hypridle.conf
 # the Raye prompt that asks for the password when an app needs root
-for agent in /usr/lib/*/libexec/raye-polkit-agent /usr/libexec/raye-polkit-agent; do
-    if [ -x "$agent" ]; then
-        "$agent" &
-        break
-    fi
-done
+if [ "${RAYE_START_POLKIT_AGENT:-1}" != 0 ]; then
+    for agent in /usr/lib/*/libexec/raye-polkit-agent /usr/libexec/raye-polkit-agent; do
+        if [ -x "$agent" ]; then
+            "$agent" &
+            break
+        fi
+    done
+fi
 # apps that start with the session (~/.config/autostart, /etc/xdg/autostart).
 # xdg-desktop-autostart.target refuses a manual start: it comes in through
 # raye-hyprland-session.target, which raye-hyprland-session stops at the end.

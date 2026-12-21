@@ -53,7 +53,7 @@ FocusScope {
     // null: this view keeps its own (one screen, tests)
     property QtObject share: null
     property QtObject recovery: recoveryService.backend
-
+    property alias recoverySource: recoveryService.source
     readonly property QtObject shared: share ? share : ownState
     // this view answers the authenticator for all the screens
     readonly property bool driving: shared.driver === ui
@@ -490,6 +490,13 @@ FocusScope {
         onSwitchUserRequested: {
             if (ui.adapter)
                 ui.adapter.switchUser()
+	}
+}
+	Connections {
+        target: ui.shared
+
+        function onResetRequested() {
+            column.reset()
         }
     }
 
