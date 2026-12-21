@@ -1,3 +1,17 @@
+raye-theme (1.0.31) resolute; urgency=medium
+
+  * Raye 4.0: Start speaks German, Spanish, French, Italian, Brazilian
+    Portuguese, Russian and Ukrainian again.
+  * The taskbar hides a pinned app that is not installed, and shows it again
+    once it is.
+  * Taskbar menus no longer resize for ever when two sizes arrive at once.
+  * "Clear all" empties the Windows 10 Action Center.
+  * The lock screen takes the password again after suspend.
+  * A volume slider in the taskbar window previews.
+  * The taskbar can show the battery percentage (off by default).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Mon, 21 Dec 2026 22:39:22 +0000
+
 raye-theme (1.0.30) resolute; urgency=medium
 
   * Raye 3.0: Steam games show their own icon in the taskbar.
