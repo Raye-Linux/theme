@@ -47,3 +47,13 @@ msgstr "Paramètres d’exécution automatique"
 msgctxt "@action:inmenu"
 msgid "Notification settings"
 msgstr "Paramètres de notification"
+
+# Machine translation (2026-12), please review.
+msgctxt "action:inmenu"
+msgid "&Pin to Task Manager"
+msgstr "É&pingler à la barre des tâches"
+
+# Machine translation (2026-12), please review.
+msgctxt "action:inmenu"
+msgid "Unpin from Task Manager"
+msgstr "Détacher de la barre des tâches"

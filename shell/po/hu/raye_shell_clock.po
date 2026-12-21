@@ -9,305 +9,363 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:131
 #, kde-format
 msgid "Alarms & clock"
-msgstr ""
+msgstr "Ébresztők és óra"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:141
 #, kde-format
 msgid "Show the calendar"
-msgstr ""
+msgstr "Naptár megjelenítése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:141
 #, kde-format
 msgid "Hide the calendar"
-msgstr ""
+msgstr "Naptár elrejtése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:180
 #, kde-format
 msgid "Previous month"
-msgstr ""
+msgstr "Előző hónap"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:186
 #, kde-format
 msgid "Next month"
-msgstr ""
+msgstr "Következő hónap"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:296
 #, kde-format
 msgid "Today"
-msgstr ""
+msgstr "Ma"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:298
 #, kde-format
 msgid "Tomorrow"
-msgstr ""
+msgstr "Holnap"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:311
 #, kde-format
 msgid "Add an event"
-msgstr ""
+msgstr "Esemény hozzáadása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:322
 #, kde-format
 msgid "No events"
-msgstr ""
+msgstr "Nincs esemény"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:362
 #, kde-format
 msgid "All day"
-msgstr ""
+msgstr "Egész nap"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:388
 #, kde-format
 msgid "%1 more"
 msgid_plural "%1 more"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Még %1"
+msgstr[1] "Még %1"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:420
 #, kde-format
 msgid "Less time"
-msgstr ""
+msgstr "Kevesebb idő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:430
 #, kde-format
 msgid "%1 min"
 msgid_plural "%1 mins"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 perc"
+msgstr[1] "%1 perc"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:439
 #, kde-format
 msgid "More time"
-msgstr ""
+msgstr "Több idő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:447
 #, kde-format
 msgctxt "time left of a focus session"
 msgid "Focus, %1 left"
-msgstr ""
+msgstr "Fókusz, még %1"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:457
 #, kde-format
 msgid "End session"
-msgstr ""
+msgstr "Munkamenet befejezése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:457
 #, kde-format
 msgid "Focus"
-msgstr ""
+msgstr "Fókusz"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/ClockButton.qml:57
 #, kde-format
 msgid "%1 new notification"
 msgid_plural "%1 new notifications"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 új értesítés"
+msgstr[1] "%1 új értesítés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/ClockButton.qml:58
 #, kde-format
 msgid "Do not disturb is on"
-msgstr ""
+msgstr "A Ne zavarjanak mód be van kapcsolva"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:57
 #, kde-format
 msgid "Now"
-msgstr ""
+msgstr "Most"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:58
 #, kde-format
 msgctxt "minutes ago, short"
 msgid "%1m"
-msgstr ""
+msgstr "%1 p"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:60
 #, kde-format
 msgid "Yesterday"
-msgstr ""
+msgstr "Tegnap"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:91
 #, kde-format
 msgid "Clear these notifications"
-msgstr ""
+msgstr "Ezen értesítések törlése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:132
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:337
 #, kde-format
 msgid "Cancel"
-msgstr ""
+msgstr "Mégse"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:132
 #, kde-format
 msgid "Clear"
-msgstr ""
+msgstr "Törlés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:211
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:290
 #, kde-format
 msgctxt "progress of a file copy"
 msgid "%1%"
-msgstr ""
+msgstr "%1%"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:43
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:15
 #, kde-format
 msgid "Notifications"
-msgstr ""
+msgstr "Értesítések"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:53
 #, kde-format
 msgid "Clear all"
-msgstr ""
+msgstr "Az összes törlése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:61
 #, kde-format
 msgid "Turn off do not disturb"
-msgstr ""
+msgstr "Ne zavarjanak mód kikapcsolása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:62
 #, kde-format
 msgid "Turn on do not disturb"
-msgstr ""
+msgstr "Ne zavarjanak mód bekapcsolása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:104
 #, kde-format
 msgid "No new notifications"
-msgstr ""
+msgstr "Nincs új értesítés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/ShowDesktopCorner.qml:23
 #, kde-format
 msgid "Show desktop"
-msgstr ""
+msgstr "Asztal megjelenítése"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/main.qml:322
 #, kde-format
 msgid "Adjust date and time"
-msgstr ""
+msgstr "Dátum és idő módosítása"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/main.qml:327
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/Toasts.qml:340
 #, kde-format
 msgid "Notification settings"
-msgstr ""
+msgstr "Értesítési beállítások"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/main.qml:333
 #, kde-format
 msgid "Task Manager"
-msgstr ""
+msgstr "Feladatkezelő"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/main.qml:345
 #, kde-format
 msgid "Taskbar settings"
-msgstr ""
+msgstr "Tálca beállításai"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:187
 #, kde-format
 msgid "More options"
-msgstr ""
+msgstr "További lehetőségek"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:205
 #, kde-format
 msgid "Hide"
-msgstr ""
+msgstr "Elrejtés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:205
 #, kde-format
 msgid "Close"
-msgstr ""
+msgstr "Bezárás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:261
 #, kde-format
 msgid "See more"
-msgstr ""
+msgstr "Továbbiak"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:333
 #, kde-format
 msgid "Pause"
-msgstr ""
+msgstr "Szüneteltetés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:335
 #, kde-format
 msgid "Resume"
-msgstr ""
+msgstr "Folytatás"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:341
 #, kde-format
 msgid "Reply"
-msgstr ""
+msgstr "Válasz"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:403
 #, kde-format
 msgid "Write a reply"
-msgstr ""
+msgstr "Írjon választ"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:416
 #, kde-format
 msgid "Send"
-msgstr ""
+msgstr "Küldés"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:8
 #, kde-format
 msgid "System"
-msgstr ""
+msgstr "Rendszer"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:9
 #, kde-format
 msgid "Network"
-msgstr ""
+msgstr "Hálózat"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:10
 #, kde-format
 msgid "Devices"
-msgstr ""
+msgstr "Eszközök"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:11
 #, kde-format
 msgid "Storage"
-msgstr ""
+msgstr "Tárhely"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:12
 #, kde-format
 msgid "Power"
-msgstr ""
+msgstr "Energia"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:13
 #, kde-format
 msgid "Bluetooth"
-msgstr ""
+msgstr "Bluetooth"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:14
 #, kde-format
 msgid "Accessibility"
-msgstr ""
+msgstr "Akadálymentesség"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:16
 #, kde-format
 msgid "Passwords"
-msgstr ""
+msgstr "Jelszavak"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:17
 #, kde-format
 msgid "Security"
-msgstr ""
+msgstr "Biztonság"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:18
 #, kde-format
 msgid "Files"
-msgstr ""
+msgstr "Fájlok"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:24
 #, kde-format
 msgid "Connected to %1"
-msgstr ""
+msgstr "Csatlakozva: %1"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:25
 #, kde-format
 msgid "Disconnected from %1"
-msgstr ""
+msgstr "Leválasztva: %1"
 
+# Machine translation (2026-12), please review.
 #: shell/plasmoids/org.raye.clock/contents/ui/toasts/Toasts.qml:331
 #, kde-format
 msgid "Turn off notifications from %1"
-msgstr ""
+msgstr "%1 értesítéseinek kikapcsolása"

@@ -9,22 +9,26 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/osd/OsdItem.qml:223
 #, kde-format
 msgid "Previous track"
-msgstr ""
+msgstr "Előző szám"
 
+# Machine translation (2026-12), please review.
 #: shell/osd/OsdItem.qml:230
 #, kde-format
 msgid "Pause"
-msgstr ""
+msgstr "Szünet"
 
+# Machine translation (2026-12), please review.
 #: shell/osd/OsdItem.qml:230
 #, kde-format
 msgid "Play"
-msgstr ""
+msgstr "Lejátszás"
 
+# Machine translation (2026-12), please review.
 #: shell/osd/OsdItem.qml:237
 #, kde-format
 msgid "Next track"
-msgstr ""
+msgstr "Következő szám"

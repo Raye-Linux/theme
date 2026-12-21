@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_taskbarpins\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "&Pin to taskbar"
+msgstr "&Rögzítés a tálcán"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "&Unpin from taskbar"
+msgstr "Rög&zítés feloldása a tálcáról"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Network and Internet settings"
+msgstr "Hálózati és internetbeállítások"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Sound settings"
+msgstr "Hangbeállítások"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Power settings"
+msgstr "Energiabeállítások"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Night light settings"
+msgstr "Az éjszakai fény beállításai"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Bluetooth settings"
+msgstr "Bluetooth-beállítások"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Clipboard settings"
+msgstr "Vágólap beállításai"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "AutoPlay settings"
+msgstr "Automatikus lejátszás beállításai"
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:inmenu"
+msgid "Notification settings"
+msgstr "Értesítési beállítások"
+
+# Machine translation (2026-12), please review.
+msgctxt "action:inmenu"
+msgid "&Pin to Task Manager"
+msgstr "&Rögzítés a Feladatkezelőn"
+
+# Machine translation (2026-12), please review.
+msgctxt "action:inmenu"
+msgid "Unpin from Task Manager"
+msgstr "Rögzítés feloldása a Feladatkezelőről"

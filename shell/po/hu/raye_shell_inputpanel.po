@@ -9,284 +9,340 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:31
 #: shell/inputpanel/qml/ClipboardPage.qml:66 shell/inputpanel/qml/Main.qml:25
 #, kde-format
 msgid "Clipboard history"
-msgstr ""
+msgstr "Vágólap előzményei"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:40
 #, kde-format
 msgid "Clear all"
-msgstr ""
+msgstr "Az összes törlése"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:114
 #, kde-format
 msgid "Unpin"
-msgstr ""
+msgstr "Rögzítés feloldása"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:114
 #, kde-format
 msgid "Pin"
-msgstr ""
+msgstr "Rögzítés"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:152
 #, kde-format
 msgid "Delete"
-msgstr ""
+msgstr "Törlés"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:168
 #, kde-format
 msgid "Nothing here yet"
-msgstr ""
+msgstr "Itt még nincs semmi"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:169
 #, kde-format
 msgid "Clipboard history isn't available right now."
-msgstr ""
+msgstr "A vágólap előzményei most nem érhetők el."
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/ClipboardPage.qml:178
 #, kde-format
 msgid "Copy something and it will show up here."
-msgstr ""
+msgstr "Másoljon valamit, és itt fog megjelenni."
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:19
 #, kde-format
 msgid "Most recently used"
-msgstr ""
+msgstr "Legutóbb használtak"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:20
 #, kde-format
 msgid "Smileys and emotion"
-msgstr ""
+msgstr "Hangulatjelek és érzelmek"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:21
 #, kde-format
 msgid "People"
-msgstr ""
+msgstr "Emberek"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:22
 #, kde-format
 msgid "Animals and nature"
-msgstr ""
+msgstr "Állatok és természet"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:23
 #, kde-format
 msgid "Food and drink"
-msgstr ""
+msgstr "Étel és ital"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:24
 #, kde-format
 msgid "Travel and places"
-msgstr ""
+msgstr "Utazás és helyek"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:25
 #, kde-format
 msgid "Activities"
-msgstr ""
+msgstr "Tevékenységek"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:26
 #, kde-format
 msgid "Objects"
-msgstr ""
+msgstr "Tárgyak"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:27 shell/inputpanel/qml/Main.qml:24
 #, kde-format
 msgid "Symbols"
-msgstr ""
+msgstr "Szimbólumok"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:28
 #, kde-format
 msgid "Flags"
-msgstr ""
+msgstr "Zászlók"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:31
 #, kde-format
 msgid "Default"
-msgstr ""
+msgstr "Alapértelmezett"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:32
 #, kde-format
 msgid "Light"
-msgstr ""
+msgstr "Világos"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:33
 #, kde-format
 msgid "Medium-light"
-msgstr ""
+msgstr "Közepesen világos"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:34
 #, kde-format
 msgid "Medium"
-msgstr ""
+msgstr "Közepes"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:35
 #, kde-format
 msgid "Medium-dark"
-msgstr ""
+msgstr "Közepesen sötét"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:36
 #, kde-format
 msgid "Dark"
-msgstr ""
+msgstr "Sötét"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:56
 #, kde-format
 msgid "Search emoji"
-msgstr ""
+msgstr "Emoji keresése"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:74
 #, kde-format
 msgid "Results"
-msgstr ""
+msgstr "Találatok"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:88
 #, kde-format
 msgid "Skin tone"
-msgstr ""
+msgstr "Bőrtónus"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:203
 #, kde-format
 msgid "Emoji couldn't be loaded."
-msgstr ""
+msgstr "Az emojikat nem sikerült betölteni."
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:204
 #, kde-format
 msgid "No emoji found"
-msgstr ""
+msgstr "Nem található emoji"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/EmojiPage.qml:205
 #, kde-format
 msgid "Emoji you use show up here."
-msgstr ""
+msgstr "A használt emojik itt jelennek meg."
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:19 shell/inputpanel/src/fakeinput.cpp:34
 #: shell/inputpanel/src/main.cpp:46
 #, kde-format
 msgid "Emoji and clipboard"
-msgstr ""
+msgstr "Emoji és vágólap"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:22
 #, kde-format
 msgid "Emoji"
-msgstr ""
+msgstr "Emoji"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:23
 #, kde-format
 msgid "Kaomoji"
-msgstr ""
+msgstr "Kaomoji"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:91
 #, kde-format
 msgid "Close"
-msgstr ""
+msgstr "Bezárás"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:111
 #, kde-format
 msgid "Happy"
-msgstr ""
+msgstr "Vidám"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:112
 #, kde-format
 msgid "Greetings"
-msgstr ""
+msgstr "Üdvözlés"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:113
 #, kde-format
 msgid "Love"
-msgstr ""
+msgstr "Szerelem"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:114
 #, kde-format
 msgid "Sad"
-msgstr ""
+msgstr "Szomorú"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:115
 #, kde-format
 msgid "Angry"
-msgstr ""
+msgstr "Dühös"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:116
 #, kde-format
 msgid "Surprised"
-msgstr ""
+msgstr "Meglepett"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:117
 #, kde-format
 msgid "Shrug"
-msgstr ""
+msgstr "Vállrándítás"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:118
 #, kde-format
 msgid "Animals"
-msgstr ""
+msgstr "Állatok"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:119
 #, kde-format
 msgid "Classic"
-msgstr ""
+msgstr "Klasszikus"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:128
 #, kde-format
 msgid "Punctuation"
-msgstr ""
+msgstr "Írásjelek"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:129
 #, kde-format
 msgid "Currency"
-msgstr ""
+msgstr "Pénznemek"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:130
 #, kde-format
 msgid "Latin"
-msgstr ""
+msgstr "Latin"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:131
 #, kde-format
 msgid "Shapes"
-msgstr ""
+msgstr "Alakzatok"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:132
 #, kde-format
 msgid "Math"
-msgstr ""
+msgstr "Matematika"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:133
 #, kde-format
 msgid "Arrows"
-msgstr ""
+msgstr "Nyilak"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:134
 #, kde-format
 msgid "Greek"
-msgstr ""
+msgstr "Görög"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/qml/Main.qml:135
 #, kde-format
 msgid "Other"
-msgstr ""
+msgstr "Egyéb"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/src/fakeinput.cpp:35
 #, kde-format
 msgid "Paste what you picked into the window you were typing in"
-msgstr ""
+msgstr "A kiválasztott elem beillesztése abba az ablakba, amelyben éppen gépelt"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/src/main.cpp:51
 #, kde-format
 msgid "Open on the clipboard history"
-msgstr ""
+msgstr "Megnyitás a vágólap előzményeinél"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/src/main.cpp:52
 #, kde-format
 msgid "Open on the emoji"
-msgstr ""
+msgstr "Megnyitás az emojiknál"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/src/main.cpp:53
 #, kde-format
 msgid "Open on the kaomoji"
-msgstr ""
+msgstr "Megnyitás a kaomojiknál"
 
+# Machine translation (2026-12), please review.
 #: shell/inputpanel/src/main.cpp:54
 #, kde-format
 msgid "Open on the symbols"
-msgstr ""
+msgstr "Megnyitás a szimbólumoknál"
