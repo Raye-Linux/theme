@@ -5,6 +5,22 @@ TryExec=/usr/bin/raye-hyprland-session
 DesktopNames=Hyprland
 Name=Raye (Hyprland)
 Name[fr]=Raye (Hyprland)
+# Machine translation (2026-12), please review.
+Name[de]=Raye (Hyprland)
+Name[es]=Raye (Hyprland)
+Name[hu]=Raye (Hyprland)
+Name[it]=Raye (Hyprland)
+Name[pt_BR]=Raye (Hyprland)
+Name[ru]=Raye (Hyprland)
+Name[uk]=Raye (Hyprland)
 Comment=The Raye desktop on the Hyprland compositor
 Comment[fr]=Le bureau Raye sur le compositeur Hyprland
+# Machine translation (2026-12), please review.
+Comment[de]=Der Raye-Desktop mit dem Hyprland-Compositor
+Comment[es]=El escritorio Raye en el compositor Hyprland
+Comment[hu]=A Raye asztal a Hyprland kompozitoron
+Comment[it]=Il desktop Raye sul compositore Hyprland
+Comment[pt_BR]=A área de trabalho Raye no compositor Hyprland
+Comment[ru]=Рабочий стол Raye на композиторе Hyprland
+Comment[uk]=Стільниця Raye на композиторі Hyprland
 Keywords=raye;hyprland;wayland;

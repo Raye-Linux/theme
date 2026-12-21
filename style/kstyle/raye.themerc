@@ -1,8 +1,24 @@
 [Misc]
 Name=Raye
 Name[fr]=Raye
+# Machine translation (2026-12), please review.
+Name[de]=Raye
+Name[es]=Raye
+Name[hu]=Raye
+Name[it]=Raye
+Name[pt_BR]=Raye
+Name[ru]=Raye
+Name[uk]=Raye
 ConfigPage=kstyle_config/rayestyleconfig
 Comment=Widget style for KDE Frameworks
 Comment[fr]=Style de composants graphiques pour KDE
+# Machine translation (2026-12), please review.
+Comment[de]=Bedienelementstil für KDE Frameworks
+Comment[es]=Estilo de elementos gráficos para KDE Frameworks
+Comment[hu]=Felületstílus a KDE Frameworks számára
+Comment[it]=Stile degli oggetti per KDE Frameworks
+Comment[pt_BR]=Estilo de widgets para o KDE Frameworks
+Comment[ru]=Стиль элементов для KDE Frameworks
+Comment[uk]=Стиль елементів для KDE Frameworks
 [KDE]
 WidgetStyle=Raye

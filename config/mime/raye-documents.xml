@@ -5,10 +5,26 @@
   <!-- the stock list has no French name for this one -->
   <mime-type type="application/octet-stream">
     <comment xml:lang="fr">Fichier</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">Datei</comment>
+    <comment xml:lang="es">Archivo</comment>
+    <comment xml:lang="hu">Fájl</comment>
+    <comment xml:lang="it">File</comment>
+    <comment xml:lang="pt_BR">Arquivo</comment>
+    <comment xml:lang="ru">Файл</comment>
+    <comment xml:lang="uk">Файл</comment>
   </mime-type>
   <mime-type type="application/onenote">
     <comment>OneNote notebook</comment>
     <comment xml:lang="fr">Bloc-notes OneNote</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">OneNote-Notizbuch</comment>
+    <comment xml:lang="es">Bloc de notas de OneNote</comment>
+    <comment xml:lang="hu">OneNote-jegyzetfüzet</comment>
+    <comment xml:lang="it">Blocco appunti di OneNote</comment>
+    <comment xml:lang="pt_BR">Bloco de anotações do OneNote</comment>
+    <comment xml:lang="ru">Записная книжка OneNote</comment>
+    <comment xml:lang="uk">Записник OneNote</comment>
     <generic-icon name="x-office-document"/>
     <glob pattern="*.one"/>
     <glob pattern="*.onetoc2"/>
@@ -16,18 +32,42 @@
   <mime-type type="application/vnd.ms-access">
     <comment>Access database</comment>
     <comment xml:lang="fr">Base de données Access</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">Access-Datenbank</comment>
+    <comment xml:lang="es">Base de datos de Access</comment>
+    <comment xml:lang="hu">Access-adatbázis</comment>
+    <comment xml:lang="it">Database di Access</comment>
+    <comment xml:lang="pt_BR">Banco de dados do Access</comment>
+    <comment xml:lang="ru">База данных Access</comment>
+    <comment xml:lang="uk">База даних Access</comment>
     <generic-icon name="x-office-spreadsheet"/>
     <glob pattern="*.accdb"/>
   </mime-type>
   <mime-type type="application/vnd.ms-outlook">
     <comment>Outlook message</comment>
     <comment xml:lang="fr">Message Outlook</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">Outlook-Nachricht</comment>
+    <comment xml:lang="es">Mensaje de Outlook</comment>
+    <comment xml:lang="hu">Outlook-üzenet</comment>
+    <comment xml:lang="it">Messaggio di Outlook</comment>
+    <comment xml:lang="pt_BR">Mensagem do Outlook</comment>
+    <comment xml:lang="ru">Сообщение Outlook</comment>
+    <comment xml:lang="uk">Повідомлення Outlook</comment>
     <generic-icon name="x-office-document"/>
     <glob pattern="*.msg"/>
   </mime-type>
   <mime-type type="application/x-cmd">
     <comment>Windows command script</comment>
     <comment xml:lang="fr">Script de commandes Windows</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">Windows-Befehlsskript</comment>
+    <comment xml:lang="es">Script de comandos de Windows</comment>
+    <comment xml:lang="hu">Windows-parancsfájl</comment>
+    <comment xml:lang="it">Script di comandi di Windows</comment>
+    <comment xml:lang="pt_BR">Script de comandos do Windows</comment>
+    <comment xml:lang="ru">Командный сценарий Windows</comment>
+    <comment xml:lang="uk">Командний сценарій Windows</comment>
     <sub-class-of type="text/plain"/>
     <generic-icon name="text-x-script"/>
     <glob pattern="*.cmd"/>
@@ -35,12 +75,28 @@
   <mime-type type="application/x-webloc">
     <comment>Website link</comment>
     <comment xml:lang="fr">Lien vers un site web</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">Website-Verknüpfung</comment>
+    <comment xml:lang="es">Enlace a un sitio web</comment>
+    <comment xml:lang="hu">Webhelyhivatkozás</comment>
+    <comment xml:lang="it">Collegamento a un sito web</comment>
+    <comment xml:lang="pt_BR">Link de site</comment>
+    <comment xml:lang="ru">Ссылка на веб-сайт</comment>
+    <comment xml:lang="uk">Посилання на вебсайт</comment>
     <generic-icon name="text-html"/>
     <glob pattern="*.webloc"/>
   </mime-type>
   <mime-type type="application/x-maff">
     <comment>Saved web page</comment>
     <comment xml:lang="fr">Page web enregistrée</comment>
+    <!-- Machine translation (2026-12), please review. -->
+    <comment xml:lang="de">Gespeicherte Webseite</comment>
+    <comment xml:lang="es">Página web guardada</comment>
+    <comment xml:lang="hu">Mentett weboldal</comment>
+    <comment xml:lang="it">Pagina web salvata</comment>
+    <comment xml:lang="pt_BR">Página da web salva</comment>
+    <comment xml:lang="ru">Сохранённая веб-страница</comment>
+    <comment xml:lang="uk">Збережена вебсторінка</comment>
     <generic-icon name="text-html"/>
     <glob pattern="*.maff"/>
   </mime-type>

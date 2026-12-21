@@ -137,7 +137,14 @@ ForegroundVisited=138,53,200
 accentActiveTitlebar=false
 ColorScheme=RayeDay
 Name=Raye Day
+Name[de]=Raye Tag
+Name[es]=Raye Día
 Name[fr]=Raye Jour
+Name[hu]=Raye Nappal
+Name[it]=Raye Giorno
+Name[pt_BR]=Raye Dia
+Name[ru]=Raye День
+Name[uk]=Raye День
 shadeSortColumn=true
 TitlebarIsAccentColored=false
 

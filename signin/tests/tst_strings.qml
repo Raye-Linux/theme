@@ -21,11 +21,12 @@ TestCase {
         }
     }
 
-    // Spanish, German, Brazilian Portuguese and Italian: every word, the
+    // Spanish, German, Brazilian Portuguese, Italian, Hungarian, Russian and
+    // Ukrainian: every word, the
     // same %1, and a sentence never left in English
     function test_more_languages() {
         var en = Object.keys(Strings.en).sort()
-        var langs = ["es", "de", "pt_BR", "it"]
+        var langs = ["es", "de", "pt_BR", "it", "hu", "ru", "uk"]
         for (var l = 0; l < langs.length; ++l) {
             var table = Strings[langs[l]]
             verify(table !== undefined, langs[l] + " exists")
@@ -45,6 +46,9 @@ TestCase {
         compare(Strings.languageOf("de_AT"), "de")
         compare(Strings.languageOf("pt_PT"), "pt_BR")
         compare(Strings.languageOf("it_IT"), "it")
+        compare(Strings.languageOf("hu_HU"), "hu")
+        compare(Strings.languageOf("ru_RU"), "ru")
+        compare(Strings.languageOf("uk_UA"), "uk")
         compare(Strings.languageOf("fr_CA"), "fr")
         compare(Strings.languageOf("ja_JP"), "en")
         Strings.lang = "de"
@@ -55,7 +59,8 @@ TestCase {
 
     function test_no_foreign_names() {
         var bad = /\b(KDE|Plasma|Wine|Breeze|Kirigami|SDDM|PAM|polkit|Windows)\b/
-        var tables = [Strings.en, Strings.fr, Strings.es, Strings.de, Strings.pt_BR, Strings.it]
+        var tables = [Strings.en, Strings.fr, Strings.es, Strings.de, Strings.pt_BR, Strings.it,
+                      Strings.hu, Strings.ru, Strings.uk]
         for (var t = 0; t < tables.length; ++t)
             for (var k in tables[t])
                 // the one desktop that is KDE's own, named as the owner asked (2026-12-09),

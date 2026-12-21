@@ -1,8 +1,24 @@
 [SddmGreeterTheme]
 Name=Raye
 Name[fr]=Raye
+# Machine translation (2026-12), please review.
+Name[de]=Raye
+Name[es]=Raye
+Name[hu]=Raye
+Name[it]=Raye
+Name[pt_BR]=Raye
+Name[ru]=Raye
+Name[uk]=Raye
 Description=The Raye lock and sign-in screen
 Description[fr]=L'écran de verrouillage et de connexion de Raye
+# Machine translation (2026-12), please review.
+Description[de]=Der Sperr- und Anmeldebildschirm von Raye
+Description[es]=La pantalla de bloqueo e inicio de sesión de Raye
+Description[hu]=A Raye zárolási és bejelentkezési képernyője
+Description[it]=La schermata di blocco e di accesso di Raye
+Description[pt_BR]=A tela de bloqueio e de entrada do Raye
+Description[ru]=Экран блокировки и входа Raye
+Description[uk]=Екран блокування та входу Raye
 Author=techoraye
 License=GPL-3.0-or-later
 Type=sddm-theme

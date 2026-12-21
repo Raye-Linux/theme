@@ -1,0 +1,43 @@
+# Words of the Raye boot screen, Hungarian.
+# Machine translation (2026-12), please review.
+# key=text. A {name} part is filled in when the screen is drawn.
+password_title=Adja meg a lemez jelszavát
+recovery_hint=Elfelejtette? Írja be helyette a helyreállítási kulcsot, kötőjelekkel együtt.
+wrong_password=A jelszó nem volt jó. Próbálja újra.
+wrong_tries=A jelszó nem volt jó ({n} próbálkozás). Próbálja újra.
+typed_count=Beírt karakterek: {n}
+show_password=A jelszó megjelenítése: F2
+hide_password=A jelszó elrejtése: F2
+caps_lock=A Caps Lock be van kapcsolva
+keyboard=Billentyűzet: {layout}
+tpm_title=A számítógép biztonsági beállításai megváltoztak
+tpm_line1=A Raye indításához írja be a lemez jelszavát vagy a helyreállítási kulcsot.
+tpm_line2=A következő frissítés után magától újra működik.
+shutdown=Leállítás
+reboot=Újraindítás
+updates=Frissítések telepítése  {n}%
+updates_note=Ne kapcsolja ki a számítógépet
+slow_step_note=A rendszer új verziójának előkészítése. Ez eltarthat néhány percig.
+finishing_updates=Frissítések befejezése
+prepare_updates=Frissítések előkészítése
+go_back=Visszatérés korábbi állapotra
+go_back_failed=Nem sikerült visszatérni a visszaállítási ponthoz. Normál indítás.
+firmware=Firmware telepítése
+firmware_note=Ne kapcsolja ki a számítógépet. Ez eltarthat néhány percig.
+firmware_of=/
+upgrade=A Raye frissítése  {n}%
+remove_usb=Most már kiveheti az USB-meghajtót
+fsck=Meghajtó ellenőrzése és javítása ({label})
+
+kernel_title=Raye Linux: egy utolsó lépés, a Raye kernel
+kernel_label=Az Ön kódja:
+kernel_intro=Az újraindítás után 10 másodpercre megjelenik egy kék képernyő:
+kernel_step1=1. Nyomjon le egy billentyűt.
+kernel_step2=2. Válassza: "Enroll MOK", majd "Continue", majd "Yes".
+kernel_step3=3. Írja be a fenti kódot, és nyomja meg az Entert.
+kernel_step4=4. Válassza: "Reboot".
+kernel_missed=Ha lemarad róla, semmi sem romlik el: a Raye a szokásos módon indul.
+kernel_restart=Az azonnali újraindításhoz nyomjon le egy billentyűt.
+kernel_wait=Billentyű nélkül a Raye {minutes} perc múlva folytatja, és a következő indításkor újra megkérdezi.
+kernel_installed=Raye Linux: átváltás a Raye kernelre.
+kernel_restarting=Újraindítás...

@@ -3,9 +3,23 @@
         "Category": "Appearance",
         "Description": "A turning ring beside the pointer while an app starts",
         "Description[fr]": "Un anneau qui tourne à côté du pointeur pendant qu'une appli démarre",
+        "Description[de]": "Ein drehender Ring neben dem Zeiger, während eine App startet",
+        "Description[es]": "Un anillo giratorio junto al puntero mientras se inicia una aplicación",
+        "Description[hu]": "Forgó gyűrű a mutató mellett, amíg egy alkalmazás indul",
+        "Description[it]": "Un anello rotante accanto al puntatore mentre un'app si avvia",
+        "Description[pt_BR]": "Um anel giratório ao lado do ponteiro enquanto um aplicativo inicia",
+        "Description[ru]": "Вращающееся кольцо рядом с указателем, пока запускается приложение",
+        "Description[uk]": "Обертове кільце біля вказівника, поки запускається програма",
         "EnabledByDefault": true,
         "Name": "Launch feedback",
-        "Name[fr]": "Démarrage des applis"
+        "Name[fr]": "Démarrage des applis",
+        "Name[de]": "Startanzeige",
+        "Name[es]": "Indicador de inicio",
+        "Name[hu]": "Indítás jelzése",
+        "Name[it]": "Indicatore di avvio",
+        "Name[pt_BR]": "Indicador de abertura",
+        "Name[ru]": "Индикатор запуска",
+        "Name[uk]": "Індикатор запуску"
     },
     "org.kde.kwin.effect": {
         "internal": true

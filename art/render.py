@@ -37,6 +37,21 @@ PROMPTS = {
            "Your recovery key works here too"),
     "fr": ("Entrez le mot de passe du disque",
            "Votre clé de récupération fonctionne aussi"),
+    # Machine translation (2026-12), please review.
+    "de": ("Geben Sie das Kennwort für diesen Datenträger ein",
+           "Ihr Wiederherstellungsschlüssel funktioniert auch hier"),
+    "es": ("Escribe la contraseña de este disco",
+           "Tu clave de recuperación también funciona aquí"),
+    "hu": ("Adja meg a lemez jelszavát",
+           "A helyreállítási kulcs itt is működik"),
+    "it": ("Immetti la password di questo disco",
+           "Qui funziona anche la chiave di ripristino"),
+    "pt_BR": ("Insira a senha deste disco",
+              "Sua chave de recuperação também funciona aqui"),
+    "ru": ("Введите пароль этого диска",
+           "Ключ восстановления тоже подойдёт"),
+    "uk": ("Введіть пароль цього диска",
+           "Ключ відновлення теж підійде"),
 }
 ICON_SIZES = (16, 22, 24, 32, 48, 64, 96, 128, 256, 512)
 

@@ -2,4 +2,12 @@
 Type=Directory
 Name=Social
 Name[fr]=Réseaux sociaux
+# Machine translation (2026-12), please review.
+Name[de]=Soziales
+Name[es]=Redes sociales
+Name[hu]=Közösségi
+Name[it]=Social
+Name[pt_BR]=Redes sociais
+Name[ru]=Социальные сети
+Name[uk]=Соцмережі
 Icon=applications-internet

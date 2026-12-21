@@ -2,15 +2,36 @@
     "KPlugin": {
         "Description": "Modify the appearance of window decorations",
         "Description[fr]": "Modifier l'apparence des décorations de fenêtres",
+        "Description[de]": "Aussehen der Fensterdekorationen ändern",
+        "Description[es]": "Modificar la apariencia de la decoración de las ventanas",
+        "Description[hu]": "Az ablakdekorációk megjelenésének módosítása",
+        "Description[it]": "Modifica l'aspetto delle decorazioni delle finestre",
+        "Description[pt_BR]": "Modificar a aparência das decorações de janela",
+        "Description[ru]": "Изменение внешнего вида оформления окон",
+        "Description[uk]": "Змінити вигляд обрамлення вікон",
         "Icon": "preferences-system-windows",
         "Name": "Raye Window Decoration",
         "Name[fr]": "Décoration de fenêtre pour Raye",
+        "Name[de]": "Raye-Fensterdekoration",
+        "Name[es]": "Decoración de ventanas Raye",
+        "Name[hu]": "Raye ablakdekoráció",
+        "Name[it]": "Decorazione finestre Raye",
+        "Name[pt_BR]": "Decoração de janelas do Raye",
+        "Name[ru]": "Оформление окон Raye",
+        "Name[uk]": "Обрамлення вікон Raye",
         "ServiceTypes": [
             "KCModule"
         ]
     },
     "X-KDE-Keywords": "raye,decoration",
     "X-KDE-Keywords[fr]": "raye, décoration",
+    "X-KDE-Keywords[de]": "raye,dekoration",
+    "X-KDE-Keywords[es]": "raye,decoración",
+    "X-KDE-Keywords[hu]": "raye,dekoráció",
+    "X-KDE-Keywords[it]": "raye,decorazione",
+    "X-KDE-Keywords[pt_BR]": "raye,decoração",
+    "X-KDE-Keywords[ru]": "raye,оформление",
+    "X-KDE-Keywords[uk]": "raye,оформлення",
     "X-KDE-ParentApp": "kcontrol",
     "X-KDE-Weight": 60
 }

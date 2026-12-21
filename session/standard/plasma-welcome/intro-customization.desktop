@@ -2,7 +2,23 @@
 Type=Application
 Name=Raye Linux gives you KDE Plasma exactly as KDE makes it, on the same system as the Raye desktop. Switch between the two at the sign-in screen whenever you like.
 Name[fr]=Raye Linux vous donne KDE Plasma exactement comme KDE le fait, sur le même système que le bureau Raye. Passez de l'un à l'autre sur l'écran de connexion quand vous voulez.
+# Machine translation (2026-12), please review.
+Name[de]=Raye Linux bietet KDE Plasma genau so, wie KDE es macht, auf demselben System wie den Raye-Desktop. Wechseln Sie am Anmeldebildschirm jederzeit zwischen beiden.
+Name[es]=Raye Linux te ofrece KDE Plasma exactamente como lo hace KDE, en el mismo sistema que el escritorio Raye. Cambia entre los dos en la pantalla de inicio de sesión cuando quieras.
+Name[hu]=A Raye Linux a KDE Plasmát pontosan úgy adja, ahogy a KDE készíti, ugyanazon a rendszeren, mint a Raye asztal. A bejelentkezési képernyőn bármikor válthat a kettő között.
+Name[it]=Raye Linux ti offre KDE Plasma esattamente come lo crea KDE, sullo stesso sistema del desktop Raye. Passa dall'uno all'altro dalla schermata di accesso quando vuoi.
+Name[pt_BR]=O Raye Linux oferece o KDE Plasma exatamente como o KDE o faz, no mesmo sistema da área de trabalho Raye. Alterne entre os dois na tela de entrada quando quiser.
+Name[ru]=Raye Linux даёт вам KDE Plasma точно такой, какой её делает KDE, в той же системе, что и рабочий стол Raye. Переключайтесь между ними на экране входа в любое время.
+Name[uk]=Raye Linux дає вам KDE Plasma точно такою, якою її робить KDE, у тій самій системі, що й стільниця Raye. Перемикайтеся між ними на екрані входу будь-коли.
 Icon=file:/usr/share/raye/raye-logo.png
 Url=https://rayelinux.com
 Comment=Raye Linux: rayelinux.com
 Comment[fr]=Raye Linux : rayelinux.com
+# Machine translation (2026-12), please review.
+Comment[de]=Raye Linux: rayelinux.com
+Comment[es]=Raye Linux: rayelinux.com
+Comment[hu]=Raye Linux: rayelinux.com
+Comment[it]=Raye Linux: rayelinux.com
+Comment[pt_BR]=Raye Linux: rayelinux.com
+Comment[ru]=Raye Linux: rayelinux.com
+Comment[uk]=Raye Linux: rayelinux.com

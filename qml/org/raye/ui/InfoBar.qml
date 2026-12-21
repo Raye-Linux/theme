@@ -135,7 +135,9 @@ T.Control {
             hoverEnabled: true
             focusPolicy: Qt.StrongFocus
             // "Close" read to screen readers, in the system's language
-            Accessible.name: ({ fr: "Fermer", es: "Cerrar", de: "Schließen", pt: "Fechar", it: "Chiudi" })[Qt.locale().name.split("_")[0]] || "Close"
+            Accessible.name: ({ fr: "Fermer", es: "Cerrar", de: "Schließen", pt: "Fechar", it: "Chiudi",
+                               // Machine translation (2026-12), please review.
+                               hu: "Bezárás", ru: "Закрыть", uk: "Закрити" })[Qt.locale().name.split("_")[0]] || "Close"
             Accessible.role: Accessible.Button
             onClicked: bar.closeClicked()
             Keys.onReturnPressed: clicked()

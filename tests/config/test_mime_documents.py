@@ -34,7 +34,7 @@ def test_the_types_are_all_there():
 @pytest.mark.parametrize("mime", types(), ids=lambda t: t.get("type"))
 def test_each_type_says_what_it_is_in_english_and_french(mime):
     comments = mime.findall("m:comment", NS)
-    assert {c.get(LANG) for c in comments} == {None, "fr"}
+    assert {c.get(LANG) for c in comments} == {None, "fr", "de", "es", "hu", "it", "pt_BR", "ru", "uk"}
     assert all(c.text and c.text.strip() for c in comments)
 
 

@@ -2,9 +2,23 @@
     "KPlugin": {
         "Description": "Window decoration using the Raye visual style for the Plasma Desktop",
         "Description[fr]": "Décorations de fenêtres utilisant le style visuel Raye pour le bureau Plasma",
+        "Description[de]": "Fensterdekoration im Raye-Stil für den Plasma-Desktop",
+        "Description[es]": "Decoración de ventanas con el estilo visual Raye para el escritorio Plasma",
+        "Description[hu]": "Ablakdekoráció Raye stílusban a Plasma asztalhoz",
+        "Description[it]": "Decorazione delle finestre con lo stile Raye per il desktop Plasma",
+        "Description[pt_BR]": "Decoração de janelas com o estilo visual Raye para o Plasma",
+        "Description[ru]": "Оформление окон в стиле Raye для рабочего стола Plasma",
+        "Description[uk]": "Обрамлення вікон у стилі Raye для стільниці Plasma",
         "EnabledByDefault": true,
         "Name": "Raye",
-        "Name[fr]": "Raye"
+        "Name[fr]": "Raye",
+        "Name[de]": "Raye",
+        "Name[es]": "Raye",
+        "Name[hu]": "Raye",
+        "Name[it]": "Raye",
+        "Name[pt_BR]": "Raye",
+        "Name[ru]": "Raye",
+        "Name[uk]": "Raye"
     },
     "X-KDE-ConfigModule": "kcm_rayedecoration",
     "org.kde.kdecoration3": {

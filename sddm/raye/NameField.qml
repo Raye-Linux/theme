@@ -11,7 +11,10 @@ Basic.TextField {
 
     readonly property string placeholderWord: ({ fr: "Nom d'utilisateur", es: "Nombre de usuario",
                                                  de: "Benutzername", pt_BR: "Nome de usuário",
-                                                 it: "Nome utente" })[Strings.language] || "User name"
+                                                 it: "Nome utente",
+                                                 // Machine translation (2026-12), please review.
+                                                 hu: "Felhasználónév", ru: "Имя пользователя",
+                                                 uk: "Ім'я користувача" })[Strings.language] || "User name"
 
     implicitWidth: Math.round(300 * RayePalette.textScale)
     implicitHeight: Math.round(36 * RayePalette.textScale)

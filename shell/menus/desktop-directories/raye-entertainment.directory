@@ -2,4 +2,12 @@
 Type=Directory
 Name=Entertainment
 Name[fr]=Divertissement
+# Machine translation (2026-12), please review.
+Name[de]=Unterhaltung
+Name[es]=Entretenimiento
+Name[hu]=Szórakozás
+Name[it]=Intrattenimento
+Name[pt_BR]=Entretenimento
+Name[ru]=Развлечения
+Name[uk]=Розваги
 Icon=applications-multimedia

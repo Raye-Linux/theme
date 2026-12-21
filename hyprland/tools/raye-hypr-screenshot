@@ -29,6 +29,14 @@ wl-copy --type image/png < "$file"
 
 case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
 fr*) title='Capture copiée'; body="Elle est aussi dans ${pictures##*/} > Screenshots."; open='Ouvrir' ;;
+# Machine translation (2026-12), please review.
+de*) title='Bildschirmfoto kopiert'; body="Es liegt auch in ${pictures##*/} > Screenshots."; open='Öffnen' ;;
+es*) title='Captura copiada'; body="También está en ${pictures##*/} > Screenshots."; open='Abrir' ;;
+hu*) title='Képernyőkép a vágólapon'; body="Itt is megtalálható: ${pictures##*/} > Screenshots."; open='Megnyitás' ;;
+it*) title='Schermata copiata'; body="Si trova anche in ${pictures##*/} > Screenshots."; open='Apri' ;;
+pt*) title='Captura de tela copiada'; body="Ela também está em ${pictures##*/} > Screenshots."; open='Abrir' ;;
+ru*) title='Снимок экрана скопирован'; body="Он также сохранён в ${pictures##*/} > Screenshots."; open='Открыть' ;;
+uk*) title='Знімок екрана скопійовано'; body="Його також збережено в ${pictures##*/} > Screenshots."; open='Відкрити' ;;
 *) title='Screenshot copied'; body="It is also in ${pictures##*/} > Screenshots."; open='Open' ;;
 esac
 if command -v notify-send >/dev/null 2>&1; then

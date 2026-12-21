@@ -2,15 +2,36 @@
     "KPlugin": {
         "Description": "Modify the appearance of widgets",
         "Description[fr]": "Modifier l'apparence des composants graphiques",
+        "Description[de]": "Aussehen der Bedienelemente ändern",
+        "Description[es]": "Modificar la apariencia de los elementos gráficos",
+        "Description[hu]": "A felületi elemek megjelenésének módosítása",
+        "Description[it]": "Modifica l'aspetto degli oggetti grafici",
+        "Description[pt_BR]": "Modificar a aparência dos widgets",
+        "Description[ru]": "Изменение внешнего вида элементов интерфейса",
+        "Description[uk]": "Змінити вигляд елементів інтерфейсу",
         "Icon": "preferences-desktop-theme",
         "Name": "Raye Widget Style",
         "Name[fr]": "Style des composants graphiques de Raye",
+        "Name[de]": "Raye-Bedienelementstil",
+        "Name[es]": "Estilo de elementos gráficos Raye",
+        "Name[hu]": "Raye felületstílus",
+        "Name[it]": "Stile degli oggetti Raye",
+        "Name[pt_BR]": "Estilo de widgets do Raye",
+        "Name[ru]": "Стиль элементов Raye",
+        "Name[uk]": "Стиль елементів Raye",
         "ServiceTypes": [
             "KCModule"
         ]
     },
     "X-KDE-Keywords": "raye,widget,style",
     "X-KDE-Keywords[fr]": "raye, composant graphique, style",
+    "X-KDE-Keywords[de]": "raye,widget,stil",
+    "X-KDE-Keywords[es]": "raye,widget,estilo",
+    "X-KDE-Keywords[hu]": "raye,widget,stílus",
+    "X-KDE-Keywords[it]": "raye,widget,stile",
+    "X-KDE-Keywords[pt_BR]": "raye,widget,estilo",
+    "X-KDE-Keywords[ru]": "raye,виджет,стиль",
+    "X-KDE-Keywords[uk]": "raye,віджет,стиль",
     "X-KDE-ParentApp": "kcontrol",
     "X-KDE-Weight": 50
 }

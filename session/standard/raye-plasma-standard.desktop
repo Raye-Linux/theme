@@ -5,6 +5,22 @@ TryExec=/usr/bin/raye-plasma-standard-session
 DesktopNames=KDE
 Name=KDE Plasma (standard)
 Name[fr]=KDE Plasma (standard)
+# Machine translation (2026-12), please review.
+Name[de]=KDE Plasma (Standard)
+Name[es]=KDE Plasma (estándar)
+Name[hu]=KDE Plasma (szabványos)
+Name[it]=KDE Plasma (versione standard)
+Name[pt_BR]=KDE Plasma (padrão)
+Name[ru]=KDE Plasma (стандартный)
+Name[uk]=KDE Plasma (стандартна)
 Comment=KDE Plasma as KDE ships it, without Raye's look
 Comment[fr]=KDE Plasma tel que KDE le livre, sans l'apparence de Raye
+# Machine translation (2026-12), please review.
+Comment[de]=KDE Plasma, wie KDE es ausliefert, ohne den Raye-Stil
+Comment[es]=KDE Plasma tal como lo entrega KDE, sin el aspecto de Raye
+Comment[hu]=KDE Plasma, ahogy a KDE adja ki, a Raye megjelenése nélkül
+Comment[it]=KDE Plasma come lo distribuisce KDE, senza l'aspetto di Raye
+Comment[pt_BR]=KDE Plasma como o KDE entrega, sem o visual do Raye
+Comment[ru]=KDE Plasma в том виде, в каком её выпускает KDE, без оформления Raye
+Comment[uk]=KDE Plasma такою, якою її випускає KDE, без вигляду Raye
 Keywords=kde;plasma;standard;wayland;
