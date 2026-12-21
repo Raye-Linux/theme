@@ -88,7 +88,7 @@ FocusScope {
     // raye-settings, null when it is not installed (no link then). The
     // tests pass a stand-in.
     property QtObject recovery: recoveryService.backend
-
+    property alias recoverySource: recoveryService.source
     focus: true
     // the greeter runs as a user without any Plasma setting: never slow
     // the screens down
