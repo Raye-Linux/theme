@@ -83,8 +83,9 @@ override_dh_auto_build:
 # they are current, so a value changed by hand in an output never ships.
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
-	localedef -i fr_FR -f UTF-8 fr_FR.UTF-8
-	python3 -m pytest -q -p no:cacheprovider tokens/
+	mkdir -p debian/tmp/locale
+	localedef --no-archive -i fr_FR -f UTF-8 debian/tmp/locale/fr_FR.UTF-8
+	LOCPATH=$(CURDIR)/debian/tmp/locale python3 -m pytest -q -p no:cacheprovider tokens/
 	# tests/ whole, never a list of folders. The list that used to be
 	# here named plymouth, apps, lookandfeel, colors and config -- and
 	# tests/terminal/ existed, with 20 tests, named by nobody: the launcher
