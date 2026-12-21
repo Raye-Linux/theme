@@ -80,8 +80,8 @@ Item {
                    : Qt.rect(0, 0, 0, 0)
         // the window keeps the size of a longer menu shown before
         column.measure()
-        window.width = frame.width
-        window.height = frame.height
+        window.width = frame.implicitWidth
+        window.height = frame.implicitHeight
         place()
         window.visible = true
         window.requestActivate()
@@ -94,17 +94,17 @@ Item {
     function place() {
         if (BarEdge.normal(edge) !== "bottom" && screenRect.width > 0) {
             const at = BarEdge.place(edge, screenRect, ShellTokens.taskbarHeight, ShellTokens.flyoutGap,
-                                     frame.width, frame.height, fromLeft ? "anchorStart" : "anchor", anchorRect, 8)
-            window.x = Math.round(BarEdge.clamp(at.x, screenRect.x + 8, screenRect.x + screenRect.width - frame.width - 8))
-            window.y = Math.round(BarEdge.clamp(at.y, screenRect.y + 8, screenRect.y + screenRect.height - frame.height - 8))
+                                     frame.implicitWidth, frame.implicitHeight, fromLeft ? "anchorStart" : "anchor", anchorRect, 8)
+            window.x = Math.round(BarEdge.clamp(at.x, screenRect.x + 8, screenRect.x + screenRect.width - frame.implicitWidth - 8))
+            window.y = Math.round(BarEdge.clamp(at.y, screenRect.y + 8, screenRect.y + screenRect.height - frame.implicitHeight - 8))
             return
         }
-        let x = Math.round(fromLeft ? bottomCentre.x : bottomCentre.x - frame.width / 2)
-        let y = Math.round(bottomCentre.y - frame.height)
+        let x = Math.round(fromLeft ? bottomCentre.x : bottomCentre.x - frame.implicitWidth / 2)
+        let y = Math.round(bottomCentre.y - frame.implicitHeight)
         if (screenRect.width > 0)
-            x = Math.round(BarEdge.clamp(x, screenRect.x + 8, screenRect.x + screenRect.width - frame.width - 8))
+            x = Math.round(BarEdge.clamp(x, screenRect.x + 8, screenRect.x + screenRect.width - frame.implicitWidth - 8))
         if (screenRect.height > 0)
-            y = Math.round(BarEdge.clamp(y, screenRect.y + 8, screenRect.y + screenRect.height - frame.height - 8))
+            y = Math.round(BarEdge.clamp(y, screenRect.y + 8, screenRect.y + screenRect.height - frame.implicitHeight - 8))
         window.x = x
         window.y = y
     }
@@ -156,15 +156,18 @@ Item {
             width: implicitWidth
             height: implicitHeight
             onActiveFocusChanged: if (!activeFocus && window.visible) panelMenu.close()
-            onWidthChanged: {
+            // The window follows the size the rows ask for, never the one the
+            // window just gave: with two resizes on their way, each would
+            // answer the other for ever.
+            onImplicitWidthChanged: {
                 if (window.visible) {
-                    window.width = width
+                    window.width = implicitWidth
                     panelMenu.place()
                 }
             }
-            onHeightChanged: {
+            onImplicitHeightChanged: {
                 if (window.visible) {
-                    window.height = height
+                    window.height = implicitHeight
                     panelMenu.place()
                 }
             }

@@ -234,6 +234,40 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(menu, "close");
     }
 
+    // Two sizes in a row: the first one's resize arrives after the second is
+    // asked for. The menu used to answer each with the other, for ever.
+    void panelMenuSettlesAfterTwoSizes()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\nimport org.raye.ui\n"
+                              "Window {\n"
+                              "  width: 400; height: 300; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  property alias row: r\n"
+                              "  Item { id: anchor; y: 250; width: 40; height: 40 }\n"
+                              "  function show() { m.open(anchor, 20) }\n"
+                              "  PanelMenu { id: m; RayeMenuItem { id: r; text: 'A' } }\n"
+                              "}");
+        QVERIFY(o);
+        auto *menu = o->property("menu").value<QObject *>();
+        auto *row = o->property("row").value<QObject *>();
+        QVERIFY(menu && row);
+        QMetaObject::invokeMethod(o.get(), "show");
+        QTest::qWait(100);
+        auto *dialog = menu->findChild<QWindow *>();
+        QVERIFY(dialog);
+        dialog->resize(dialog->width() + 180, dialog->height());
+        row->setProperty("text", u"Network and internet settings, a long label"_s);
+        dialog->resize(dialog->width() + 40, dialog->height());
+        QTest::qWait(300);
+        int changes = 0;
+        connect(dialog, &QWindow::widthChanged, dialog, [&changes] { ++changes; });
+        QTest::qWait(200);
+        QCOMPARE(changes, 0);
+        QMetaObject::invokeMethod(menu, "close");
+    }
+
     // Plasma's Dialog::focusOutEvent leaves a hideOnWindowDeactivate dialog
     // open when focus moves to any Qt::Popup window in the same process
     // (such as a KDE system tray QMenu); a PanelMenu has no child popup
