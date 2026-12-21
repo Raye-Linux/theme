@@ -11,4 +11,4 @@ cd "$top"
 raye_find_qmltestrunner
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
     exec "$QMLTESTRUNNER" -import signin -import signin/tests/fakes \
-    -import lockscreen/tests/fakes -input signin/tests
+    -input signin/tests
