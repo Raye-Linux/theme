@@ -137,6 +137,21 @@ private Q_SLOTS:
         QCOMPARE(eleven.barHeight(), 48);
         ShellSettings tallSeven(config("[Appearance]\nLook=windows7\n[Taskbar]\nBarHeight=56\n"));
         QCOMPARE(tallSeven.barHeight(), 56);
+        // search is in Start: neither the box nor Task view on the bar,
+        // unless someone asked for them
+        QCOMPARE(seven.searchMode(), u"hidden"_s);
+        QVERIFY(!seven.taskView());
+        ShellSettings ownSeven(config("[Appearance]\nLook=windows7\n[Taskbar]\nSearch=icon\nTaskView=true\n"));
+        QCOMPARE(ownSeven.searchMode(), u"icon"_s);
+        QVERIFY(ownSeven.taskView());
+        QCOMPARE(eleven.searchMode(), u"box"_s);
+        QVERIFY(eleven.taskView());
+        ShellSettings autoSeven(config("[Appearance]\nLook=windows7\n[Taskbar]\nSearch=auto\nTaskView=auto\n"));
+        QCOMPARE(autoSeven.searchMode(), u"hidden"_s);
+        QVERIFY(!autoSeven.taskView());
+        ShellSettings autoEleven(config("[Taskbar]\nSearch=auto\nTaskView=auto\n"));
+        QCOMPARE(autoEleven.searchMode(), u"box"_s);
+        QVERIFY(autoEleven.taskView());
         ShellSettings shortSeven(config("[Appearance]\nLook=Win7\n"));
         QVERIFY(shortSeven.windows7());
         QVERIFY(!eleven.windows7());

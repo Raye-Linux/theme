@@ -207,6 +207,7 @@ Q_SIGNALS:
 private:
     void watch();
     void notifyGroup(const QString &group);
+    bool offInWindows7(const QString &key) const;
     void write(const QString &group, const QString &key, const QVariant &value);
 
     KSharedConfig::Ptr m_config;

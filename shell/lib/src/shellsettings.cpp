@@ -348,8 +348,6 @@ void ShellSettings::write(const QString &group, const QString &key, const QVaria
     QStringList ShellSettings::name() const { return value(u"" group ""_s, u"" key ""_s).toStringList(); }
 
 RAYE_STRING(look, "Appearance", "Look")
-RAYE_STRING(searchMode, "Taskbar", "Search")
-RAYE_BOOL(taskView, "Taskbar", "TaskView")
 RAYE_BOOL(widgets, "Taskbar", "Widgets")
 RAYE_BOOL(autoHide, "Taskbar", "AutoHide")
 RAYE_STRING(position, "Taskbar", "Position")
@@ -416,6 +414,26 @@ QString ShellSettings::alignment() const
 int ShellSettings::iconSize() const
 {
     return value(u"Taskbar"_s, u"IconSize"_s).toInt();
+}
+
+// The Windows 7 look has its search box in Start and no Task view button;
+// someone who chose one of them keeps it.
+bool ShellSettings::offInWindows7(const QString &key) const
+{
+    if (!windows7())
+        return false;
+    const QString own = m_config->group(u"Taskbar"_s).readEntry(key, QString()).trimmed();
+    return own.isEmpty() || own == u"auto"_s;
+}
+
+QString ShellSettings::searchMode() const
+{
+    return offInWindows7(u"Search"_s) ? u"hidden"_s : value(u"Taskbar"_s, u"Search"_s).toString();
+}
+
+bool ShellSettings::taskView() const
+{
+    return !offInWindows7(u"TaskView"_s) && value(u"Taskbar"_s, u"TaskView"_s).toBool();
 }
 
 int ShellSettings::barHeight() const
