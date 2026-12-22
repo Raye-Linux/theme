@@ -69,8 +69,9 @@ T.AbstractButton {
         Grid {
             id: row
             anchors.centerIn: parent
-            // one column on a side, else one row (never both set, so no step between)
-            columns: clock.vertical ? 1 : 100
+            // one column on a side, else one row of what shows (a Grid adds
+            // a spacing for a column it does not fill)
+            columns: clock.vertical ? 1 : (clock.bellShown ? 2 : 1)
             verticalItemAlignment: Grid.AlignVCenter
             horizontalItemAlignment: Grid.AlignHCenter
             spacing: clock.vertical ? 4 : 8

@@ -1118,6 +1118,8 @@ private Q_SLOTS:
         QVERIFY(text);
         // off unless asked for
         QVERIFY(!text->isVisible());
+        // three signs 8 px apart with 8 px around them, no space left over
+        QTRY_COMPARE(pill->implicitWidth(), qreal(3 * 16 + 2 * 8 + 2 * 8));
         const qreal narrow = pill->implicitWidth();
         pill->setProperty("showBatteryPercent", true);
         QTRY_VERIFY(text->isVisible());

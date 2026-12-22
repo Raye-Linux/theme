@@ -34,8 +34,9 @@ PanelButton {
     Grid {
         id: glyphs
         anchors.centerIn: parent
-        // one column on a side, else one row (never both set, so no step between)
-        columns: pill.vertical ? 1 : 100
+        // one column on a side, else one row of what shows (a Grid adds
+        // a spacing for a column it does not fill)
+        columns: pill.vertical ? 1 : Math.max(1, visibleChildren.length)
         spacing: 8
 
         Kirigami.Icon {
