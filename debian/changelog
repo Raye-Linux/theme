@@ -1,6 +1,12 @@
+raye-theme (1.0.32) resolute; urgency=medium
+
+  * The taskbar can show the battery percentage (off by default).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 00:20:00 +0000
+
 raye-theme (1.0.31) resolute; urgency=medium
 
-  * Raye 4.0: Start speaks German, Spanish, French, Italian, Brazilian
+  * Start speaks German, Spanish, French, Italian, Brazilian
     Portuguese, Russian and Ukrainian again.
   * The taskbar hides a pinned app that is not installed, and shows it again
     once it is.
@@ -9,7 +15,6 @@ raye-theme (1.0.31) resolute; urgency=medium
     notifications from before it was first opened, as plain text.
   * The lock screen takes the password again after suspend.
   * A volume slider in the taskbar window previews.
-  * The taskbar can show the battery percentage (off by default).
 
  -- techoraye <techoraye@users.noreply.github.com>  Mon, 21 Dec 2026 22:39:22 +0000
 
