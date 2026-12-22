@@ -45,6 +45,7 @@ set(_raye_shell_lib_qml
     RayeTooltip.qml
     TooltipWarmth.qml
     PanelMenu.qml
+    DesktopMenu.qml
     GlassPlate.qml
     StartOrb.qml
     BarBackground.qml

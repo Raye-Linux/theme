@@ -63,14 +63,30 @@ Item {
     property string edge: ShellTokens.barEdge
     property var anchorRect: ({ x: 0, y: 0, width: 0, height: 0 })
 
+    // opened at a point (the pointer on the desktop), not over the taskbar
+    property bool atPoint: false
+
     function open(item, at) {
-        currentIndex = -1
+        atPoint = false
         const xAt = at === undefined ? item.width / 2 : at
         const p = item.mapToGlobal(xAt, 0)
         bottomCentre = Qt.point(p.x, p.y - (ShellTokens.taskbarHeight - item.height) / 2 - ShellTokens.flyoutGap)
         const top = item.mapToGlobal(0, 0)
         anchorRect = BarEdge.vertical(edge) ? { x: top.x, y: top.y, width: item.width, height: item.height }
                                             : { x: p.x, y: top.y, width: 0, height: item.height }
+        show(item)
+    }
+
+    // the menu's corner at a point of the item, as a right-click opens it
+    function openAt(item, x, y) {
+        atPoint = true
+        const p = item.mapToGlobal(x, y)
+        anchorRect = { x: p.x, y: p.y, width: 0, height: 0 }
+        show(item)
+    }
+
+    function show(item) {
+        currentIndex = -1
         // the part of the screen panels leave free, so the menu never runs
         // past an edge or under the taskbar
         const area = ActiveOutput.availableArea(item)
@@ -95,6 +111,15 @@ Item {
     // the rows are laid out a moment after they are made: placed again
     // when the size is known
     function place() {
+        if (atPoint) {
+            const w = frame.implicitWidth, h = frame.implicitHeight, r = screenRect
+            // to the left of the point, or above it, where there is no room
+            const left = r.width > 0 && anchorRect.x + w > r.x + r.width ? anchorRect.x - w : anchorRect.x
+            const top = r.height > 0 && anchorRect.y + h > r.y + r.height ? anchorRect.y - h : anchorRect.y
+            window.x = Math.round(r.width > 0 ? BarEdge.clamp(left, r.x, r.x + r.width - w) : left)
+            window.y = Math.round(r.height > 0 ? BarEdge.clamp(top, r.y, r.y + r.height - h) : top)
+            return
+        }
         if (BarEdge.normal(edge) !== "bottom" && screenRect.width > 0) {
             const at = BarEdge.place(edge, screenRect, ShellTokens.taskbarHeight, ShellTokens.flyoutGap,
                                      frame.implicitWidth, frame.implicitHeight, fromLeft ? "anchorStart" : "anchor", anchorRect, 8)

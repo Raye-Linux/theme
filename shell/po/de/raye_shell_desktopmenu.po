@@ -65,3 +65,8 @@ msgstr "Task-Manager"
 msgid "Taskbar settings"
 msgstr "Taskleisteneinstellungen"
 
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Undo"
+msgstr "Rückgängig"

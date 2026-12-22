@@ -64,3 +64,9 @@ msgstr "Диспетчер задач"
 
 msgid "Taskbar settings"
 msgstr "Параметры панели задач"
+
+msgid "Paste"
+msgstr "Вставить"
+
+msgid "Undo"
+msgstr "Отменить"

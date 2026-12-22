@@ -127,6 +127,7 @@ private Q_SLOTS:
                                                  "RayeMenuItem { text: \"Pinned\"; checkable: true; checked: true } }");
         QTest::newRow("PanelMenu") << QByteArray("PanelMenu { RayeMenuItem { text: \"Task Manager\" } RayeMenuSeparator {} "
                                                   "RayeMenuItem { text: \"Taskbar settings\" } }");
+        QTest::newRow("DesktopMenu") << QByteArray("DesktopMenu { desktop: QtObject { property bool canPaste: true } }");
         QTest::newRow("RayeSlider") << QByteArray("RayeSlider { from: 0; to: 100; value: 40 }");
         QTest::newRow("RayeToggleTile") << QByteArray("RayeToggleTile { text: \"Wi-Fi\"; iconName: \"network-wireless\"; split: true; checked: true }");
         QTest::newRow("RayeTooltip") << QByteArray("RayeTooltip { text: \"Search\" }");
@@ -252,6 +253,124 @@ private Q_SLOTS:
         QTest::keyClick(dialog, Qt::Key_Return);
         QCOMPARE(o->property("chosen").toString(), u"C"_s);
         QTRY_VERIFY(!menu->property("opened").toBool());
+    }
+
+    // Opened at the pointer: its corner there, on the other side of the
+    // point where the screen ends
+    void panelMenuAtAPoint()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\n"
+                              "Window {\n"
+                              "  width: 800; height: 800; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  Item { id: desk; anchors.fill: parent }\n"
+                              "  function show(x, y) { m.openAt(desk, x, y) }\n"
+                              "  PanelMenu { id: m; RayeMenuItem { text: 'A' } RayeMenuItem { text: 'B' } }\n"
+                              "}");
+        QVERIFY(o);
+        auto *desk = qobject_cast<QWindow *>(o.get());
+        auto *menu = o->property("menu").value<QObject *>();
+        QVERIFY(desk && menu);
+        auto *dialog = menu->findChild<QWindow *>();
+        QVERIFY(dialog);
+        const auto at = [&](QPoint global) {
+            const QPoint p = desk->mapFromGlobal(global);
+            QMetaObject::invokeMethod(menu, "close");
+            QMetaObject::invokeMethod(o.get(), "show", Q_ARG(QVariant, p.x()), Q_ARG(QVariant, p.y()));
+            return dialog->position();
+        };
+        QCOMPARE(at({120, 90}), QPoint(120, 90));
+        const QRect screen = desk->screen()->availableGeometry();
+        const QSize size(menu->property("contentWidth").toInt(), menu->property("contentHeight").toInt());
+        const QPoint corner(screen.right() - 5, screen.bottom() - 5);
+        QCOMPARE(at(corner), corner - QPoint(size.width(), size.height()));
+        QMetaObject::invokeMethod(menu, "close");
+    }
+
+    // The menu of the desktop: what it shows, what each row does, and that
+    // what a desktop does not offer is not in it
+    void desktopMenu()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\n"
+                              "Window {\n"
+                              "  width: 800; height: 800; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  property var did: []\n"
+                              "  function note(what) { did = did.concat([what]) }\n"
+                              "  Item { id: desk; anchors.fill: parent }\n"
+                              "  function show() { m.openAt(desk, 10, 10) }\n"
+                              "  function rows() { return m.entries().map(r => r.separator ? '-' : r.text) }\n"
+                              "  function enabled(text) { return m.entries().find(r => r.text === text).enabled !== false }\n"
+                              "  function checked() { return m.entries().filter(r => r.checked).map(r => r.text) }\n"
+                              "  function pick(text) { m.pick(m.entries().find(r => r.text === text)) }\n"
+                              "  property QtObject full: QtObject {\n"
+                              "    property string iconSize: 'medium'; property bool autoArrange: false; property bool showIcons: true\n"
+                              "    property string sortBy: 'name'\n"
+                              "    property bool canPaste: false; property bool canUndo: true; property string undoText: 'Undo: Rename'\n"
+                              "    property var newItems: [{ id: '3', text: 'Folder', icon: 'folder-new' }]\n"
+                              "    function refresh() { note('refresh') }\n"
+                              "    function paste() { note('paste') }\n"
+                              "    function undo() { note('undo') }\n"
+                              "    function createNew(id) { note('new ' + id) }\n"
+                              "  }\n"
+                              "  property QtObject bare: QtObject { function refresh() {} }\n"
+                              "  DesktopMenu { id: m; desktop: full }\n"
+                              "}");
+        QVERIFY(o);
+        auto *menu = o->property("menu").value<QObject *>();
+        QVERIFY(menu);
+        const auto list = [&](const char *f) {
+            QVariant v;
+            QMetaObject::invokeMethod(o.get(), f, Q_RETURN_ARG(QVariant, v));
+            return v.toStringList();
+        };
+        const auto pick = [&](const QString &text) { QMetaObject::invokeMethod(o.get(), "pick", Q_ARG(QVariant, text)); };
+        const auto enabled = [&](const QString &text) {
+            QVariant v;
+            QMetaObject::invokeMethod(o.get(), "enabled", Q_RETURN_ARG(QVariant, v), Q_ARG(QVariant, text));
+            return v.toBool();
+        };
+        QMetaObject::invokeMethod(o.get(), "show");
+        QTRY_VERIFY(menu->property("opened").toBool());
+        QCOMPARE(list("rows"), (QStringList{u"View"_s, u"Sort by"_s, u"Refresh"_s, u"-"_s, u"Paste"_s, u"Undo: Rename"_s, u"-"_s,
+                                            u"New"_s, u"-"_s, u"Display settings"_s, u"Personalize"_s}));
+        QVERIFY(!enabled(u"Paste"_s));
+        QVERIFY(enabled(u"Undo: Rename"_s));
+        pick(u"Undo: Rename"_s);
+        pick(u"Refresh"_s);
+
+        // a level inside takes the menu's place, and stays open
+        pick(u"View"_s);
+        QTest::qWait(100);
+        QVERIFY(menu->property("opened").toBool());
+        QCOMPARE(list("rows"), (QStringList{u"View"_s, u"-"_s, u"Large icons"_s, u"Medium icons"_s, u"Small icons"_s, u"-"_s,
+                                            u"Auto arrange icons"_s, u"-"_s, u"Show desktop icons"_s}));
+        QCOMPARE(list("checked"), (QStringList{u"Medium icons"_s, u"Show desktop icons"_s}));
+        auto *full = o->property("full").value<QObject *>();
+        pick(u"Large icons"_s);
+        pick(u"Auto arrange icons"_s);
+        QCOMPARE(full->property("iconSize").toString(), u"large"_s);
+        QCOMPARE(full->property("autoArrange").toBool(), true);
+
+        pick(u"View"_s); // the first row goes back
+        QCOMPARE(list("rows").first(), u"View"_s);
+        QCOMPARE(list("rows").size(), 11);
+        pick(u"Sort by"_s);
+        pick(u"Item type"_s);
+        QCOMPARE(full->property("sortBy").toString(), u"type"_s);
+        QMetaObject::invokeMethod(o.get(), "show");
+        pick(u"New"_s);
+        pick(u"Folder"_s);
+        QCOMPARE(o->property("did").toStringList(), (QStringList{u"undo"_s, u"refresh"_s, u"new 3"_s}));
+
+        menu->setProperty("desktop", o->property("bare"));
+        QMetaObject::invokeMethod(o.get(), "show");
+        QCOMPARE(list("rows"), (QStringList{u"Refresh"_s, u"-"_s, u"Display settings"_s, u"Personalize"_s}));
+        QMetaObject::invokeMethod(menu, "close");
     }
 
     // A row whose label changes after it is added (a translation, a font

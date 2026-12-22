@@ -65,3 +65,8 @@ msgstr "Gestione attività"
 msgid "Taskbar settings"
 msgstr "Impostazioni della barra delle applicazioni"
 
+msgid "Paste"
+msgstr "Incolla"
+
+msgid "Undo"
+msgstr "Annulla"

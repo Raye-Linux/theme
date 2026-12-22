@@ -64,3 +64,9 @@ msgstr "Gestionnaire des tâches"
 
 msgid "Taskbar settings"
 msgstr "Paramètres de la barre des tâches"
+
+msgid "Paste"
+msgstr "Coller"
+
+msgid "Undo"
+msgstr "Annuler"

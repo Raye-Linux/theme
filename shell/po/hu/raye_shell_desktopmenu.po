@@ -82,3 +82,9 @@ msgstr "Feladatkezelő"
 # Machine translation (2026-12), please review.
 msgid "Taskbar settings"
 msgstr "Tálca beállításai"
+
+msgid "Paste"
+msgstr "Beillesztés"
+
+msgid "Undo"
+msgstr "Visszavonás"

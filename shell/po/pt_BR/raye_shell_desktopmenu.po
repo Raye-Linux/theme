@@ -65,3 +65,8 @@ msgstr "Gerenciador de Tarefas"
 msgid "Taskbar settings"
 msgstr "Configurações da barra de tarefas"
 
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Undo"
+msgstr "Desfazer"

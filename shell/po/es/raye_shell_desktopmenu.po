@@ -65,3 +65,8 @@ msgstr "Administrador de tareas"
 msgid "Taskbar settings"
 msgstr "Configuración de la barra de tareas"
 
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Undo"
+msgstr "Deshacer"

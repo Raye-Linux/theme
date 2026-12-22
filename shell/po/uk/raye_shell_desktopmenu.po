@@ -64,3 +64,9 @@ msgstr "Диспетчер завдань"
 
 msgid "Taskbar settings"
 msgstr "Налаштування панелі завдань"
+
+msgid "Paste"
+msgstr "Вставити"
+
+msgid "Undo"
+msgstr "Скасувати"
