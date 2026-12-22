@@ -127,6 +127,60 @@ private Q_SLOTS:
         QVERIFY(image.pixelColor(120, 0).alpha() > image.pixelColor(120, 12).alpha());
     }
 
+    void captionButtons()
+    {
+        const QRectF button(10, 0, CloseButtonWidth, ButtonHeight);
+        auto face = [&](bool close, bool hovered, bool pressed, bool active, bool plain) {
+            QImage image(70, 30, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            paintButton(&painter, button, close, hovered, pressed, active, plain);
+            painter.end();
+            return image;
+        };
+        // Close is red in the window in use, and not in the others until the pointer is on it
+        const QColor red = face(true, false, false, true, false).pixelColor(30, 14);
+        QVERIFY(red.red() > 150 && red.green() < 110 && red.blue() < 110);
+        const QColor quiet = face(true, false, false, false, true).pixelColor(30, 14);
+        QVERIFY(qAbs(quiet.red() - quiet.blue()) < 60);
+        const QColor woken = face(true, true, false, false, true).pixelColor(30, 14);
+        QVERIFY(woken.red() > woken.blue() + 60);
+        // hovered and pressed differ from rest
+        QVERIFY(face(false, true, false, true, false) != face(false, false, false, true, false));
+        QVERIFY(face(false, false, true, true, false) != face(false, false, false, true, false));
+        QVERIFY(face(false, false, true, true, false) != face(false, true, false, true, false));
+        // glass faces let the frame through, plain ones do not
+        QVERIFY(face(false, false, false, true, false).pixelColor(30, 14).alpha() < 255);
+        QCOMPARE(face(false, false, false, true, true).pixelColor(30, 14).alpha(), 255);
+        QCOMPARE(face(false, false, false, true, true).pixelColor(30, 4).alpha(), 255);
+        // nothing outside the button
+        QCOMPARE(face(true, true, false, true, false).pixelColor(5, 10).alpha(), 0);
+        QCOMPARE(face(true, true, false, true, false).pixelColor(30, 25).alpha(), 0);
+        QVERIFY(buttonGlyph(true).alpha() > buttonGlyph(false).alpha());
+        // plain: a pale face with dark ink by day, a dark face with white ink by night
+        QImage nightFace(70, 30, QImage::Format_ARGB32_Premultiplied);
+        nightFace.fill(Qt::transparent);
+        QPainter nightPainter(&nightFace);
+        paintButton(&nightPainter, button, false, false, false, true, true, true);
+        nightPainter.end();
+        QCOMPARE(nightFace.pixelColor(30, 14).alpha(), 255);
+        QVERIFY(nightFace.pixelColor(30, 14).lightnessF() < 0.4);
+        QVERIFY(face(false, false, false, true, true).pixelColor(30, 14).lightnessF() > 0.7);
+        QVERIFY(buttonGlyph(true, true).lightnessF() < 0.3);
+        QVERIFY(buttonGlyph(true, false).lightnessF() > 0.9);
+    }
+
+    void theButtonRowIsRoundAtTheBottomOnly()
+    {
+        const QRectF row(100, 0, 2 * ButtonWidth + CloseButtonWidth, ButtonHeight);
+        const QPainterPath shape = buttonsShape(row, ButtonsRadius);
+        QVERIFY(shape.contains(QPointF(100.5, 0.5)));
+        QVERIFY(shape.contains(QPointF(row.right() - 0.5, 0.5)));
+        QVERIFY(!shape.contains(QPointF(100.5, ButtonHeight - 0.5)));
+        QVERIFY(!shape.contains(QPointF(row.right() - 0.5, ButtonHeight - 0.5)));
+        QVERIFY(shape.contains(row.center()));
+    }
+
     void theShapeIsTheFrameWithoutTheWindow()
     {
         const QPainterPath shape = frameShape(frame, client, CornerRadius);

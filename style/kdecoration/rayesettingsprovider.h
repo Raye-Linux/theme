@@ -37,8 +37,11 @@ public:
     bool windows10() const;
     bool windows7() const;
 
+    //* kdeglobals [Raye] TransparencyEffects (Settings > Personalization > Colors), true when not set
+    bool transparencyEffects() const;
+
 Q_SIGNALS:
-    //* the look changed: every decoration reconfigures
+    //* the look or the transparency effects changed: every decoration reconfigures
     void lookChanged();
 
 public Q_SLOTS:
@@ -64,6 +67,12 @@ private:
     KConfigWatcher::Ptr m_shellWatcher;
     DecorationMetrics::Look m_look = DecorationMetrics::Look::Windows11;
     void readLook();
+
+    //* kdeglobals, for the transparency effects
+    KSharedConfigPtr m_globalConfig;
+    KConfigWatcher::Ptr m_globalWatcher;
+    bool m_transparencyEffects = true;
+    void readTransparencyEffects();
 
     //* singleton
     static SettingsProvider *s_self;

@@ -122,6 +122,69 @@ void paintFrame(QPainter *painter, const QRectF &frame, const QRectF &client, qr
     painter->restore();
 }
 
+QPainterPath buttonsShape(const QRectF &buttons, qreal radius)
+{
+    const qreal r = std::min(radius, std::min(buttons.width(), buttons.height()) / 2);
+    QPainterPath shape;
+    shape.moveTo(buttons.topLeft());
+    shape.lineTo(buttons.topRight());
+    shape.lineTo(buttons.right(), buttons.bottom() - r);
+    shape.arcTo(QRectF(buttons.right() - 2 * r, buttons.bottom() - 2 * r, 2 * r, 2 * r), 0, -90);
+    shape.lineTo(buttons.left() + r, buttons.bottom());
+    shape.arcTo(QRectF(buttons.left(), buttons.bottom() - 2 * r, 2 * r, 2 * r), 270, -90);
+    shape.closeSubpath();
+    return shape;
+}
+
+void paintButton(QPainter *painter, const QRectF &button, bool close, bool hovered, bool pressed, bool windowActive, bool plain, bool dark)
+{
+    // the face: a light upper half and a deeper lower half, as a glossy key
+    QColor top;
+    QColor upper;
+    QColor lower;
+    QColor bottom;
+    if (close && (windowActive || hovered || pressed)) {
+        top = QColor(0xF0, 0xA7, 0x9B);
+        upper = QColor(0xD6, 0x61, 0x4F);
+        lower = QColor(0xBB, 0x2E, 0x18);
+        bottom = QColor(0xD9, 0x69, 0x4E);
+    } else if (plain && dark) {
+        top = QColor(0x5A, 0x65, 0x78);
+        upper = QColor(0x42, 0x4C, 0x5E);
+        lower = QColor(0x2E, 0x37, 0x48);
+        bottom = QColor(0x3A, 0x44, 0x56);
+    } else {
+        const qreal solid = plain ? 1.0 : 0.0;
+        // over glass the face is mostly light; plain gives it a body
+        top = withAlpha(QColor(0xFF, 0xFF, 0xFF), 0.53 + 0.47 * solid);
+        upper = withAlpha(plain ? QColor(0xE3, 0xEA, 0xF4) : QColor(0xFF, 0xFF, 0xFF), 0.20 + 0.80 * solid);
+        lower = withAlpha(plain ? QColor(0xC9, 0xD4, 0xE4) : QColor(0x00, 0x00, 0x00), 0.11 + 0.89 * solid);
+        bottom = withAlpha(plain ? QColor(0xDD, 0xE6, 0xF2) : QColor(0xFF, 0xFF, 0xFF), 0.18 + 0.82 * solid);
+    }
+    QLinearGradient face(button.topLeft(), button.bottomLeft());
+    face.setColorAt(0.00, top);
+    face.setColorAt(0.48, upper);
+    face.setColorAt(0.50, lower);
+    face.setColorAt(1.00, bottom);
+    painter->fillRect(button, face);
+
+    if (pressed) {
+        painter->fillRect(button, withAlpha(Qt::black, 0.22));
+    } else if (hovered) {
+        // a glow from the bottom, in the colour of the face
+        QLinearGradient glow(button.topLeft(), button.bottomLeft());
+        const QColor light = close ? QColor(0xFF, 0xD0, 0x90) : QColor(0x9A, 0xDC, 0xFF);
+        glow.setColorAt(0.0, withAlpha(light, 0.10));
+        glow.setColorAt(1.0, withAlpha(light, 0.75));
+        painter->fillRect(button, glow);
+    }
+}
+
+QColor buttonGlyph(bool enabled, bool darkInk)
+{
+    return withAlpha(darkInk ? QColor(0x1B, 0x24, 0x30) : QColor(Qt::white), enabled ? 1.0 : 0.45);
+}
+
 QColor captionColor(bool dark)
 {
     return dark ? QColor(0xF4, 0xF7, 0xFB) : QColor(0x0C, 0x14, 0x22);

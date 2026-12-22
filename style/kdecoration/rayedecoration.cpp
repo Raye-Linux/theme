@@ -34,6 +34,8 @@
 #include <QTextStream>
 #include <QTimer>
 
+#include <cmath>
+
 K_PLUGIN_FACTORY_WITH_JSON(RayeDecoFactory, "raye.json", registerPlugin<Raye::Decoration>(); registerPlugin<Raye::Button>();)
 
 namespace Raye
@@ -111,6 +113,49 @@ QColor Decoration::titleBarColor() const
     } else {
         return window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::TitleBar);
     }
+}
+
+//________________________________________________________________
+bool Decoration::glassLook() const
+{
+    return SettingsProvider::self()->windows7();
+}
+
+//________________________________________________________________
+bool Decoration::glassPlain() const
+{
+    return !SettingsProvider::self()->transparencyEffects() || !settings()->isAlphaChannelSupported();
+}
+
+//________________________________________________________________
+qreal Decoration::glassRadius() const
+{
+    // one radius for the frame: square as soon as a side touches a screen edge
+    const auto c(corners());
+    return std::min(std::min(c.topLeft, c.topRight), std::min(c.bottomLeft, c.bottomRight));
+}
+
+//________________________________________________________________
+void Decoration::updateBlurRegion()
+{
+    // KWin blurs what is behind the glass: the frame without the window
+    if (!glassLook() || glassPlain()) {
+        setBlurRegion(QRegion());
+        return;
+    }
+    const QRectF frame(QPointF(0, 0), size());
+    QRegion region(Glass::frameShape(frame, QRectF(), glassRadius()).toFillPolygon().toPolygon());
+    if (!window()->isShaded()) {
+        region -= QRegion(frame.adjusted(borderLeft(), borderTop(), -borderRight(), -borderBottom()).toAlignedRect());
+    }
+    setBlurRegion(region);
+}
+
+//________________________________________________________________
+void Decoration::updateOpaque()
+{
+    // a maximized window hides what is behind it, except through glass
+    setOpaque(window()->isMaximized() && !(glassLook() && !glassPlain()));
 }
 
 //________________________________________________________________
@@ -243,6 +288,9 @@ void Decoration::init()
     connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, this, &Decoration::reconfigure);
     connect(SettingsProvider::self(), &SettingsProvider::lookChanged, this, [this]() {
         reconfigure();
+        updateOpaque();
+        // after the buttons took their new size
+        updateButtonsGeometryDelayed();
         update();
     });
     connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, this, &Decoration::updateButtonsGeometryDelayed);
@@ -268,7 +316,15 @@ void Decoration::init()
     connect(window(), &KDecoration3::DecoratedWindow::adjacentScreenEdgesChanged, this, &Decoration::updateTitleBar);
     connect(window(), &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::updateTitleBar);
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateTitleBar);
-    connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::setOpaque);
+    connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateOpaque);
+    connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, [this]() {
+        if (glassLook()) {
+            update();
+        }
+    });
+    connect(window(), &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::updateBlurRegion);
+    connect(window(), &KDecoration3::DecoratedWindow::heightChanged, this, &Decoration::updateBlurRegion);
+    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateBlurRegion);
 
     connect(window(), &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::updateButtonsGeometry);
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateButtonsGeometry);
@@ -279,6 +335,8 @@ void Decoration::init()
 
     createButtons();
     updateShadow();
+    updateOpaque();
+    updateBlurRegion();
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     return true;
 #endif
@@ -387,6 +445,18 @@ void Decoration::reconfigure()
 
 QMarginsF Decoration::bordersFor(qreal scale) const
 {
+    if (glassLook()) {
+        // the glass frame: 8 px at the sides and the bottom, a 30 px title bar
+        const qreal frame = KDecoration3::snapToPixelGrid(Glass::FrameWidth * unit(), scale);
+        qreal top = isTopEdge() ? 0 : frame;
+        if (!hideTitleBar()) {
+            QFontMetrics fm(settings()->font());
+            const qreal height = std::max<qreal>(Glass::TitleBarHeight * unit(), fm.height() + 8 * unit());
+            top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
+        }
+        return QMarginsF(isLeftEdge() ? 0 : frame, top, isRightEdge() ? 0 : frame, (window()->isShaded() || isBottomEdge()) ? 0 : frame);
+    }
+
     const qreal left = isLeftEdge() ? 0 : borderSize(false, scale);
     const qreal right = isRightEdge() ? 0 : borderSize(false, scale);
     const qreal bottom = (window()->isShaded() || isBottomEdge()) ? 0 : borderSize(true, scale);
@@ -412,7 +482,9 @@ void Decoration::recalculateBorders()
     qreal extSides = 0;
     qreal extTop = 0;
     qreal extBottom = 0;
-    if (hasNoBorders()) {
+    if (glassLook()) {
+        // the frame itself is the resize area
+    } else if (hasNoBorders()) {
         if (!isMaximizedHorizontally()) {
             extSides = extSize;
         }
@@ -434,14 +506,15 @@ void Decoration::recalculateBorders()
     // bar), the client surface extends to the top edge, so KWin must round the
     // top corners too or the square client covers the rounded outline arc.
     const auto c(corners());
-    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners());
-    const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners());
+    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook());
+    const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook());
     setBorderRadius(KDecoration3::BorderRadius(roundTop ? c.topLeft : 0,
                                                roundTop ? c.topRight : 0,
                                                roundBottom ? c.bottomRight : 0,
                                                roundBottom ? c.bottomLeft : 0));
 
-    if (isMaximized() || !outlinesEnabled()) {
+    if (isMaximized() || !outlinesEnabled() || glassLook()) {
+        // the glass frame draws its own edges
         setBorderOutline(KDecoration3::BorderOutline());
     } else {
         // 1 px stroke.surface outline, or the accent at 70 % with the accent border on
@@ -481,6 +554,10 @@ void Decoration::updateButtonsGeometry()
         auto btn = static_cast<Button *>(button);
         // as tall as the title bar, which grows only for very large fonts
         btn->setGeometry(QRectF(QPointF(0, 0), QSizeF(btn->preferredSize().width(), std::max<qreal>(borderTop(), btn->preferredSize().height()))));
+        if (glassLook() && btn->type() != KDecoration3::DecorationButtonType::Menu && btn->type() != KDecoration3::DecorationButtonType::Spacer) {
+            // the caption buttons of the glass look hang from the top edge at their own height
+            btn->setGeometry(QRectF(QPointF(0, 0), btn->preferredSize()));
+        }
         btn->setPadding(QMargins());
     }
 
@@ -491,7 +568,8 @@ void Decoration::updateButtonsGeometry()
 
     if (!m_rightButtons->buttons().isEmpty()) {
         m_rightButtons->setSpacing(0);
-        m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width(), 0));
+        const qreal margin = (glassLook() && !isRightEdge()) ? KDecoration3::snapToPixelGrid(Glass::ButtonsRightMargin * unit(), window()->scale()) : 0;
+        m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - margin, 0));
     }
 
     update();
@@ -501,6 +579,16 @@ void Decoration::updateButtonsGeometry()
 void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
 {
     auto s = settings();
+    if (glassLook()) {
+        const QRectF frame(QPointF(0, 0), size());
+        const QRectF client = window()->isShaded() ? QRectF() : frame.adjusted(borderLeft(), borderTop(), -borderRight(), -borderBottom());
+        const QColor accent = window()->palette().color(QPalette::Active, QPalette::Highlight);
+        Glass::paintFrame(painter, frame, client, glassRadius(), Glass::specFor(isDark(), window()->isActive(), glassPlain(), accent));
+        if (!hideTitleBar()) {
+            paintTitleBar(painter, repaintRegion);
+        }
+        return;
+    }
     // a window with borders (window rule) gets them filled with the title bar colour
     if (!window()->isShaded() && hasBorders()) {
         painter->save();
@@ -540,12 +628,14 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     }
 
     // the title bar continues the window: same colour active or not (Mica)
-    painter->save();
-    painter->setRenderHint(QPainter::Antialiasing);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(titleBarColor());
-    painter->drawPath(titleBarShape());
-    painter->restore();
+    if (!glassLook()) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(titleBarColor());
+        painter->drawPath(titleBarShape());
+        painter->restore();
+    }
 
     // the window icon, 16 px at 12 px from the left, when no button sits there
     if (m_leftButtons->buttons().isEmpty() && !window()->icon().isNull()) {
@@ -562,10 +652,46 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     painter->setPen(fontColor());
     const auto [captionRectangle, alignment] = captionRect();
     const QString caption = painter->fontMetrics().elidedText(window()->caption(), Qt::ElideRight, captionRectangle.width());
+    if (glassLook()) {
+        // on glass the title sits on a soft glow, so it reads over any wallpaper
+        painter->setPen(Glass::captionGlow(isDark()));
+        const qreal reach = unit();
+        for (const QPointF &offset : {QPointF(-reach, 0), QPointF(reach, 0), QPointF(0, -reach), QPointF(0, reach), QPointF(-reach, -reach),
+                                      QPointF(reach, -reach), QPointF(-reach, reach), QPointF(reach, reach)}) {
+            painter->drawText(captionRectangle.translated(offset), alignment | Qt::TextSingleLine, caption);
+        }
+        painter->setPen(Glass::captionColor(isDark()));
+    }
     painter->drawText(captionRectangle, alignment | Qt::TextSingleLine, caption);
 
     // draw all buttons
     m_leftButtons->paint(painter, repaintRegion);
+    if (glassLook() && !m_rightButtons->buttons().isEmpty()) {
+        // one row hanging from the top edge, round at the bottom, a line between the buttons
+        const QRectF row(m_rightButtons->geometry());
+        const qreal radius = Glass::ButtonsRadius * unit();
+        const Glass::Spec spec = Glass::specFor(isDark(), window()->isActive(), glassPlain(), QColor());
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setClipPath(Glass::buttonsShape(row, radius), Qt::IntersectClip);
+        m_rightButtons->paint(painter, repaintRegion);
+        painter->setPen(QPen(spec.outerEdge, 1));
+        const auto buttons = m_rightButtons->buttons();
+        for (int i = 1; i < buttons.size(); ++i) {
+            if (buttons.at(i)->isVisible()) {
+                const qreal x = std::floor(buttons.at(i)->geometry().left()) + 0.5;
+                painter->drawLine(QPointF(x, row.top()), QPointF(x, row.bottom()));
+            }
+        }
+        painter->restore();
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(spec.outerEdge, 1));
+        painter->drawPath(Glass::buttonsShape(row.adjusted(0.5, -1, -0.5, -0.5), radius));
+        painter->restore();
+        return;
+    }
     m_rightButtons->paint(painter, repaintRegion);
 }
 

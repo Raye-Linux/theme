@@ -41,6 +41,8 @@ Button::Button(DecorationButtonType type, Decoration *decoration, QObject *paren
 
     // connections
     connect(decoration, &Decoration::tabletModeChanged, this, &Button::reconfigure);
+    // the caption buttons of the Windows 7 look have their own size
+    connect(SettingsProvider::self(), &SettingsProvider::lookChanged, this, &Button::reconfigure);
     connect(decoration->window(), SIGNAL(iconChanged(QIcon)), this, SLOT(update()));
     connect(decoration->settings().get(), &KDecoration3::DecorationSettings::reconfigured, this, &Button::reconfigure);
     connect(this, &KDecoration3::DecorationButton::hoveredChanged, this, &Button::updateAnimationState);
@@ -158,7 +160,11 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
     // the window corners clip the backplate (the red close button follows the top right corner)
     painter->setClipPath(d->titleBarShape(), Qt::IntersectClip);
 
-    const QColor background(backgroundColor());
+    const bool glass(d->glassLook() && type() != KDecoration3::DecorationButtonType::Menu);
+    const QColor background(glass ? QColor() : backgroundColor());
+    if (glass) {
+        Glass::paintButton(painter, geometry(), type() == KDecoration3::DecorationButtonType::Close, isHovered(), isPressed(), d->window()->isActive(), d->glassPlain(), d->isDark());
+    }
     if (background.isValid()) {
         painter->setPen(Qt::NoPen);
         painter->setBrush(background);
@@ -335,6 +341,11 @@ QColor Button::foregroundColor() const
     if (!d) {
         return QColor();
     }
+    if (d->glassLook() && type() != DecorationButtonType::Menu) {
+        // white on glass and on red; dark ink on the pale plain face of the day
+        const bool red(type() == DecorationButtonType::Close && (d->window()->isActive() || isHovered() || isPressed()));
+        return Glass::buttonGlyph(isEnabled(), d->glassPlain() && !d->isDark() && !red);
+    }
     // white on the red close button; otherwise the title colour, which is
     // text.primary on the active window and text.tertiary on the others
     if (type() == DecorationButtonType::Close && (isHovered() || isPressed())) {
@@ -387,6 +398,11 @@ void Button::reconfigure()
         setPreferredSize(QSizeF((DecorationMetrics::IconSize + 2 * DecorationMetrics::IconMargin) * d->unit(), height));
         break;
     default:
+        if (d->glassLook()) {
+            const int width = type() == KDecoration3::DecorationButtonType::Close ? Glass::CloseButtonWidth : Glass::ButtonWidth;
+            setPreferredSize(QSizeF(width * d->unit(), Glass::ButtonHeight * d->unit()));
+            break;
+        }
         setPreferredSize(QSizeF(DecorationMetrics::ButtonWidth * d->unit(), height));
         break;
     }

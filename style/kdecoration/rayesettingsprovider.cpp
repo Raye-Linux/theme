@@ -20,7 +20,21 @@ SettingsProvider *SettingsProvider::s_self = nullptr;
 SettingsProvider::SettingsProvider()
     : m_config(KSharedConfig::openConfig(QStringLiteral("rayerc")))
     , m_shellConfig(KSharedConfig::openConfig(QStringLiteral("rayeshellrc"), KConfig::CascadeConfig))
+    , m_globalConfig(KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::CascadeConfig))
 {
+    // the glass frame of the Windows 7 look turns plain with the transparency effects off
+    m_globalWatcher = KConfigWatcher::create(m_globalConfig);
+    connect(m_globalWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() != QLatin1String("Raye")) {
+            return;
+        }
+        const bool was = m_transparencyEffects;
+        readTransparencyEffects();
+        if (was != m_transparencyEffects) {
+            Q_EMIT lookChanged();
+        }
+    });
+    readTransparencyEffects();
     // Raye Settings writes the look with KConfig::Notify: windows follow at once
     m_shellWatcher = KConfigWatcher::create(m_shellConfig);
     connect(m_shellWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
@@ -40,6 +54,18 @@ SettingsProvider::SettingsProvider()
 void SettingsProvider::readLook()
 {
     m_look = DecorationMetrics::lookFor(m_shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()));
+}
+
+//__________________________________________________________________
+void SettingsProvider::readTransparencyEffects()
+{
+    m_transparencyEffects = m_globalConfig->group(QStringLiteral("Raye")).readEntry("TransparencyEffects", true);
+}
+
+//__________________________________________________________________
+bool SettingsProvider::transparencyEffects() const
+{
+    return m_transparencyEffects;
 }
 
 //__________________________________________________________________
@@ -88,9 +114,12 @@ void SettingsProvider::reconfigure()
     m_defaultSettings->load();
 
     const DecorationMetrics::Look was = m_look;
+    const bool wasTransparent = m_transparencyEffects;
     m_shellConfig->reparseConfiguration();
     readLook();
-    if (was != m_look) {
+    m_globalConfig->reparseConfiguration();
+    readTransparencyEffects();
+    if (was != m_look || wasTransparent != m_transparencyEffects) {
         Q_EMIT lookChanged();
     }
 

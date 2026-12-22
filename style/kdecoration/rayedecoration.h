@@ -9,6 +9,7 @@
 
 #include "raye.h"
 #include "rayedecorationmetrics.h"
+#include "rayeglass.h"
 #include "rayesettings.h"
 
 #include <KDecoration3/DecoratedWindow>
@@ -70,6 +71,11 @@ public:
     //@{
     QColor titleBarColor() const;
     QColor fontColor() const;
+
+    //* the Windows 7 look: a glass frame around the window
+    bool glassLook() const;
+    //* its plain version: transparency effects off, or no alpha channel
+    bool glassPlain() const;
     //* true when the title bar is dark (Raye Night)
     bool isDark() const;
     //@}
@@ -121,6 +127,9 @@ private:
     void createButtons();
     void paintTitleBar(QPainter *painter, const QRectF &repaintRegion);
     void updateShadow();
+    void updateBlurRegion();
+    void updateOpaque();
+    qreal glassRadius() const;
     std::shared_ptr<KDecoration3::DecorationShadow> createShadowObject(qreal activeness);
     void setScaledCornerRadius();
 

@@ -298,7 +298,11 @@ class TestRayeDecorationRender : public QObject
         // client area, clipped to the bottom corners KWin rounds
         const auto radius = m_decoration->borderRadius();
         QPainterPath client;
-        const QRectF clientRect(margin, margin + m_decoration->borderTop(), size.width(), size.height() - m_decoration->borderTop());
+        // inside the borders, when the look has a frame around the window
+        const QRectF clientRect(margin + m_decoration->borderLeft(),
+                                margin + m_decoration->borderTop(),
+                                size.width() - m_decoration->borderLeft() - m_decoration->borderRight(),
+                                size.height() - m_decoration->borderTop() - m_decoration->borderBottom());
         client.addRoundedRect(clientRect.adjusted(0, -8, 0, 0), radius.bottomLeft(), radius.bottomLeft());
         p.setPen(Qt::NoPen);
         p.setBrush(m_bridge->state.scheme.client);
@@ -391,6 +395,88 @@ private Q_SLOTS:
         QTest::qWait(50);
         QCOMPARE(qAlpha(paint().pixel(0, 0)), 0);
         QCOMPARE(m_decoration->borderRadius().bottomLeft(), 8.0);
+    }
+
+    // [Appearance] Look=windows7 in rayeshellrc: a glass frame around the
+    // window, plain with the transparency effects off, and back again
+    void windows7LookIsAGlassFrame()
+    {
+        build(WindowState());
+        const QString dir = qEnvironmentVariable("XDG_CONFIG_HOME");
+        QVERIFY(!dir.isEmpty());
+        QDir().mkpath(dir);
+        QFile look(dir + QStringLiteral("/rayeshellrc"));
+        QVERIFY(look.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        look.write("[Appearance]\nLook=windows7\n");
+        look.close();
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+
+        // an 8 px frame and a 30 px title bar; the frame is the resize area
+        QCOMPARE(m_decoration->borderTop(), 30.0);
+        QCOMPARE(m_decoration->borderLeft(), 8.0);
+        QCOMPARE(m_decoration->borderRight(), 8.0);
+        QCOMPARE(m_decoration->borderBottom(), 8.0);
+        QCOMPARE(m_decoration->resizeOnlyBorders().left(), 0.0);
+        // the window inside the frame is square, and the frame draws its own edges
+        QCOMPARE(m_decoration->borderRadius().bottomLeft(), 0.0);
+        QCOMPARE(m_decoration->borderOutline().thickness(), 0.0);
+
+        const QPoint side(4, 100);
+        const QPoint inside(100, 100);
+        const QImage glass(paint());
+        QCOMPARE(qAlpha(glass.pixel(0, 0)), 0);
+        const int alpha = qAlpha(glass.pixel(side));
+        QVERIFY2(alpha > 0 && alpha < 255, qPrintable(QString::number(alpha)));
+        QCOMPARE(qAlpha(glass.pixel(inside)), 0);
+        // KWin blurs behind the frame only
+        QVERIFY(m_decoration->blurRegion().contains(side));
+        QVERIFY(!m_decoration->blurRegion().contains(inside));
+        QVERIFY(!m_decoration->blurRegion().contains(QPoint(0, 0)));
+        QVERIFY(!m_decoration->isOpaque());
+
+        // the caption buttons hang from the top edge, 7 px from the right
+        auto close = button(KDecoration3::DecorationButtonType::Close);
+        auto maximize = button(KDecoration3::DecorationButtonType::Maximize);
+        auto minimize = button(KDecoration3::DecorationButtonType::Minimize);
+        QVERIFY(close && maximize && minimize);
+        QCOMPARE(close->geometry().size(), QSizeF(46, 20));
+        QCOMPARE(maximize->geometry().size(), QSizeF(28, 20));
+        QCOMPARE(close->geometry().right(), m_decoration->size().width() - 7);
+        QCOMPARE(close->geometry().top(), 0.0);
+        QCOMPARE(maximize->geometry().right(), close->geometry().left());
+        QCOMPARE(minimize->geometry().right(), maximize->geometry().left());
+        // Close is red in the window in use
+        const QColor red(glass.pixelColor(close->geometry().center().toPoint() + QPoint(14, 4)));
+        QVERIFY2(red.red() > red.blue() + 60, qPrintable(red.name()));
+        shoot(QStringLiteral("night-100-windows7-glass"));
+
+        // the off switch: Settings > Personalization > Colors > Transparency effects
+        QFile globals(dir + QStringLiteral("/kdeglobals"));
+        QVERIFY(globals.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        globals.write("[Raye]\nTransparencyEffects=false\n");
+        globals.close();
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        const QImage plain(paint());
+        QCOMPARE(qAlpha(plain.pixel(side)), 255);
+        QCOMPARE(qAlpha(plain.pixel(240, 26)), 255);
+        QCOMPARE(qAlpha(plain.pixel(inside)), 0);
+        QVERIFY(m_decoration->blurRegion().isEmpty());
+        QCOMPARE(m_decoration->borderLeft(), 8.0);
+        shoot(QStringLiteral("night-100-windows7-plain"));
+
+        // and back to the Windows 11 look
+        QFile::remove(globals.fileName());
+        QFile::remove(look.fileName());
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        QCOMPARE(m_decoration->borderTop(), 32.0);
+        QCOMPARE(m_decoration->borderLeft(), 0.0);
+        QCOMPARE(m_decoration->resizeOnlyBorders().left(), 8.0);
+        QCOMPARE(m_decoration->borderRadius().bottomLeft(), 8.0);
+        QVERIFY(m_decoration->blurRegion().isEmpty());
+        QCOMPARE(button(KDecoration3::DecorationButtonType::Close)->geometry().size(), QSizeF(46, 32));
     }
 
     void maximizedIsSquare()
