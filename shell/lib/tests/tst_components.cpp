@@ -659,13 +659,18 @@ private Q_SLOTS:
                               " function colours(mode) { Tokens.forceMode = mode; return {"
                               " taskbarSolid: ShellTokens.taskbarSolid, taskbarText: ShellTokens.taskbarText,"
                               " text: ShellTokens.text, textSecondary: ShellTokens.textSecondary,"
-                              " acrylic: ShellTokens.acrylicSolid, tooltip: ShellTokens.tooltip,"
+                              " acrylic: ShellTokens.acrylicSolid, page: Tokens.bgBase, tooltip: ShellTokens.tooltip,"
                               " accent: ShellTokens.accent, textOnAccent: ShellTokens.textOnAccent } } }");
         QVERIFY(o);
         QVariant v;
         QMetaObject::invokeMethod(o.get(), "colours", Q_RETURN_ARG(QVariant, v), Q_ARG(QVariant, mode));
         const QVariantMap c = v.toMap();
         auto col = [&](const char *key) { return c.value(QString::fromLatin1(key)).value<QColor>(); };
+
+        // at night a flyout stands out from the window under it by its shade
+        // (by day both are nearly white, the outline and the shadow do it)
+        const qreal step = std::abs(luminance(col("acrylic")) - luminance(col("page")));
+        QVERIFY2(mode == u"day"_s || step >= 0.01, qPrintable(u"flyout %1 on a window %2"_s.arg(col("acrylic").name(), col("page").name())));
 
         const QColor panel = panelColour(mode);
         QVERIFY(panel.isValid());
