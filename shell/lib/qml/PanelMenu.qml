@@ -135,7 +135,11 @@ Item {
             return
         let at = rows.indexOf(column.children[currentIndex])
         at = at < 0 ? (step > 0 ? 0 : rows.length - 1) : (at + step + rows.length) % rows.length
-        currentIndex = Array.prototype.indexOf.call(column.children, rows[at])
+        // the list of children is not an array: indexOf() finds nothing in it
+        for (let i = 0; i < column.children.length; ++i) {
+            if (column.children[i] === rows[at])
+                currentIndex = i
+        }
     }
 
     PlasmaCore.Dialog {
