@@ -150,13 +150,16 @@ KWin.TabBoxSwitcher {
         Accessible.name: model.caption
         onClicked: box.model.activate(index)
 
-        // the light outline of the selected card
+        // the light outline of the selected card; a glass plate in the
+        // Windows 7 look
         Rectangle {
+            objectName: "cardHighlight"
             anchors.fill: parent
-            radius: Tokens.radiusOverlay
-            color: card.containsMouse || card.current ? Tokens.fillSubtleHover : "transparent"
-            border.width: card.current ? 2 : 0
-            border.color: Tokens.focusOuter
+            radius: Tokens.windows7 ? 3 : Tokens.radiusOverlay
+            color: !(card.containsMouse || card.current) ? "transparent"
+                 : Tokens.windows7 ? Qt.rgba(0.46, 0.63, 0.84, card.current ? 0.42 : 0.22) : Tokens.fillSubtleHover
+            border.width: !card.current ? 0 : Tokens.windows7 ? 1 : 2
+            border.color: Tokens.windows7 ? Qt.rgba(1, 1, 1, Tokens.night ? 0.45 : 0.75) : Tokens.focusOuter
         }
 
         Row {
