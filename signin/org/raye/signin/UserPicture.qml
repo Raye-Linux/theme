@@ -42,14 +42,17 @@ Item {
         width: root.size + 64
         height: root.size + 64
         onWidthChanged: requestPaint()
+        // the look changed
+        readonly property color tint: RayePalette.glow
+        onTintChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
             var c = width / 2
             var g = ctx.createRadialGradient(c, c, root.size / 2 - 8, c, c, c)
-            g.addColorStop(0.0, Qt.rgba(0xc0 / 255, 0x40 / 255, 1, 0.30))
-            g.addColorStop(0.45, Qt.rgba(0x7b / 255, 0x3c / 255, 1, 0.12))
-            g.addColorStop(1.0, Qt.rgba(0x7b / 255, 0x3c / 255, 1, 0))
+            g.addColorStop(0.0, Qt.alpha(RayePalette.glowCore, 0.30))
+            g.addColorStop(0.45, Qt.alpha(RayePalette.glow, 0.12))
+            g.addColorStop(1.0, Qt.alpha(RayePalette.glow, 0))
             ctx.fillStyle = g
             ctx.beginPath()
             ctx.arc(c, c, c, 0, Math.PI * 2)

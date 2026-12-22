@@ -19,6 +19,31 @@ TestCase {
     function cleanup() {
         RayePalette.highContrast = false
         RayePalette.largerText = false
+        RayePalette.forceLook = ""
+    }
+
+    // the Windows 7 look: Raye's blue instead of the violet, small corners
+    function test_windows7_look() {
+        compare(RayePalette.look, "windows11")
+        RayePalette.forceLook = "windows7"
+        compare(RayePalette.look, "windows7")
+        verify(RayePalette.windows7)
+        verify(Qt.colorEqual(RayePalette.accent, "#2f6fcf"))
+        verify(Qt.colorEqual(RayePalette.glow, RayePalette.accent))
+        verify(RayePalette.accentHover.b > RayePalette.accentHover.r)
+        verify(RayePalette.accentPressed.b > RayePalette.accentPressed.r)
+        compare(RayePalette.controlRadius, 3)
+        compare(RayePalette.fieldRadius, 3)
+        compare(RayePalette.flyoutRadius, 6)
+        // high contrast wins over any look
+        RayePalette.highContrast = true
+        verify(Qt.colorEqual(RayePalette.accent, "#ffd400"))
+        RayePalette.highContrast = false
+        // a value nobody knows is the default look
+        RayePalette.forceLook = "glass9"
+        compare(RayePalette.look, "windows11")
+        verify(Qt.colorEqual(RayePalette.accent, "#7b3cff"))
+        compare(RayePalette.fieldRadius, 6)
     }
 
     function test_colours() {

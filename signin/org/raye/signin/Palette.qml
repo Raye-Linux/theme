@@ -47,6 +47,28 @@ QtObject {
         return s === defaultPicture(1080) || s === defaultPicture(2160)
     }
 
+    // --- the look: rayeshellrc [Appearance] Look ------------------------
+    // The lock screen runs as the user and follows their look. The SDDM
+    // greeter has no user: it gets the system's look (/etc/xdg), or the
+    // default when the reader plugin is not there. forceLook pins it.
+    property string forceLook: ""
+    readonly property QtObject _lookReader: makeLookReader()
+    readonly property string look: knownLook(forceLook !== "" ? forceLook
+                                             : _lookReader ? _lookReader.look : "windows11")
+    readonly property bool windows7: look === "windows7"
+
+    function knownLook(value) {
+        return ["windows11", "windows10", "windows7"].indexOf(value) >= 0 ? value : "windows11"
+    }
+
+    function makeLookReader() {
+        try {
+            return Qt.createQmlObject("import org.raye.ui.effects\nLookReader {}", palette, "LookReader")
+        } catch (e) {
+            return null
+        }
+    }
+
     // --- accessibility ------------------------------------------------
     property bool highContrast: false
     property bool largerText: false
@@ -58,11 +80,13 @@ QtObject {
 
     readonly property color text: highContrast ? "#ffffff" : "#f1f0f4"
     readonly property color textSecondary: highContrast ? "#ffffff" : "#b5b3bc"
-    readonly property color accent: highContrast ? "#ffd400" : "#7b3cff"
-    readonly property color accentHover: highContrast ? "#ffe24d" : "#8950ff"
-    readonly property color accentPressed: highContrast ? "#e6bf00" : "#6a2fe6"
+    readonly property color accent: highContrast ? "#ffd400" : windows7 ? "#2f6fcf" : "#7b3cff"
+    readonly property color accentHover: highContrast ? "#ffe24d" : windows7 ? "#4a86e0" : "#8950ff"
+    readonly property color accentPressed: highContrast ? "#e6bf00" : windows7 ? "#255bb0" : "#6a2fe6"
     readonly property color textOnAccent: highContrast ? "#000000" : "#ffffff"
-    readonly property color glow: "#7b3cff"
+    readonly property color glow: windows7 ? "#2f6fcf" : "#7b3cff"
+    // the inner, lighter part of the glow behind the big account picture
+    readonly property color glowCore: windows7 ? "#6fb4ff" : "#c040ff"
     readonly property color error: "#ff7a9a"
     readonly property color warning: "#ffb84d"
     readonly property color warningBand: highContrast ? "#000000" : "#2effb84d"
@@ -95,9 +119,9 @@ QtObject {
     readonly property string family: "Inter"
 
     // --- shapes ------------------------------------------------------
-    readonly property int controlRadius: 4
-    readonly property int fieldRadius: 6
-    readonly property int flyoutRadius: 8
+    readonly property int controlRadius: windows7 ? 3 : 4
+    readonly property int fieldRadius: windows7 ? 3 : 6
+    readonly property int flyoutRadius: windows7 ? 6 : 8
     // distance of the corner bar and the user list from the screen edges
     readonly property int edge: 24
     readonly property int listEdge: 48
