@@ -149,13 +149,14 @@ private Q_SLOTS:
 
     void outline()
     {
-        // stroke.surface: white at 9 % on night, the dark ink at 10 % on day
-        QCOMPARE(outlineColor(true, QColor(0x1A, 0x10, 0x28), QColor(0x7B, 0x3C, 0xFF), false).alpha(), qRound(0.09 * 255));
-        QCOMPARE(outlineColor(false, QColor(0x1A, 0x10, 0x28), QColor(0x7B, 0x3C, 0xFF), false).alpha(), qRound(0.10 * 255));
-        // accent border: the accent at 70 %
-        const QColor accent(outlineColor(true, QColor(0x1A, 0x10, 0x28), QColor(0x7B, 0x3C, 0xFF), true));
-        QCOMPARE(accent.rgb(), QColor(0x7B, 0x3C, 0xFF).rgb());
-        QCOMPARE(accent.alpha(), qRound(0.70 * 255));
+        const QColor accent(0x7B, 0x3C, 0xFF);
+        const QColor ink(0x1A, 0x10, 0x28);
+        // stroke.surface over the title bar: white at 9 % on night, the dark ink at 10 % on day.
+        // Opaque: KWin adds a translucent outline at full strength, white at 9 % came out white.
+        QCOMPARE(outlineColor(QColor(0x14, 0x13, 0x18), true, ink, accent, false), QColor(0x29, 0x28, 0x2D));
+        QCOMPARE(outlineColor(QColor(0xF5, 0xF4, 0xF7), false, ink, accent, false), QColor(0xDF, 0xDD, 0xE2));
+        // accent border: the accent itself
+        QCOMPARE(outlineColor(QColor(0x14, 0x13, 0x18), true, ink, accent, true), accent);
     }
 
     void shadows()

@@ -370,8 +370,11 @@ private Q_SLOTS:
         // KWin rounds the bottom corners too
         QCOMPARE(m_decoration->borderRadius().bottomLeft(), 8.0);
         QCOMPARE(m_decoration->borderRadius().bottomRight(), 8.0);
-        // 1 px outline in stroke.surface
-        QCOMPARE(m_decoration->borderOutline().color().alpha(), qRound(0.09 * 255));
+        // a faint 1 px outline, opaque: KWin draws it without its alpha
+        const QColor outline(m_decoration->borderOutline().color());
+        QCOMPARE(outline.alpha(), 255);
+        QVERIFY(outline != night.title);
+        QVERIFY2(channelDistance(outline, night.title) <= 40, qPrintable(outline.name()));
     }
 
     // [Appearance] Look=windows10 in rayeshellrc: square corners and the

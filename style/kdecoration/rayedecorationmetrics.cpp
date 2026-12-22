@@ -118,17 +118,17 @@ QColor closeGlyphOnRed()
     return Qt::white;
 }
 
-QColor outlineColor(bool dark, const QColor &text, const QColor &accent, bool accentBorder)
+QColor outlineColor(const QColor &titleBar, bool dark, const QColor &text, const QColor &accent, bool accentBorder)
 {
-    QColor color;
     if (accentBorder) {
-        color = accent;
-        color.setAlpha(qRound(0.70 * 255));
-        return color;
+        return QColor(accent.rgb());
     }
-    color = dark ? QColor(Qt::white) : text;
-    color.setAlpha(qRound((dark ? 0.09 : 0.10) * 255));
-    return color;
+    const QColor stroke(dark ? QColor(Qt::white) : text);
+    const qreal share = dark ? 0.09 : 0.10;
+    const auto mix = [share](int under, int over) {
+        return qRound(under + (over - under) * share);
+    };
+    return QColor(mix(titleBar.red(), stroke.red()), mix(titleBar.green(), stroke.green()), mix(titleBar.blue(), stroke.blue()));
 }
 
 Shadow shadowFor(bool dark, qreal activeness, qreal strength)

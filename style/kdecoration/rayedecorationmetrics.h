@@ -70,8 +70,9 @@ QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &ti
 //* glyph colour on the red close button
 QColor closeGlyphOnRed();
 
-//* 1 px window outline: stroke.surface, or the accent at 70 % with the accent border on
-QColor outlineColor(bool dark, const QColor &text, const QColor &accent, bool accentBorder);
+//* 1 px window outline: stroke.surface over the title bar, or the accent with the accent
+//* border on. Always opaque: KWin adds a translucent outline at full strength.
+QColor outlineColor(const QColor &titleBar, bool dark, const QColor &text, const QColor &accent, bool accentBorder);
 
 struct Shadow {
     qreal radius = 0;

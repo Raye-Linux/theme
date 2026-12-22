@@ -519,10 +519,10 @@ void Decoration::recalculateBorders()
         // the glass frame draws its own edges
         setBorderOutline(KDecoration3::BorderOutline());
     } else {
-        // 1 px stroke.surface outline, or the accent at 70 % with the accent border on
+        // 1 px stroke.surface outline, or the accent with the accent border on
         // the Windows 10 look draws the accent around the window in use
         const bool accentBorder((m_internalSettings->accentBorder() || SettingsProvider::self()->windows10()) && window()->isActive());
-        const auto color = DecorationMetrics::outlineColor(isDark(),
+        const auto color = DecorationMetrics::outlineColor(window()->color(ColorGroup::Active, ColorRole::TitleBar), isDark(),
                                                            window()->color(ColorGroup::Active, ColorRole::Foreground),
                                                            window()->palette().color(QPalette::Active, QPalette::Highlight),
                                                            accentBorder);
