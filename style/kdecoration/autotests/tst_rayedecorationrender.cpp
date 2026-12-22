@@ -328,6 +328,11 @@ private Q_SLOTS:
     void initTestCase()
     {
         qRegisterMetaType<KDecoration3::DecorationBridge *>();
+        // a run that was stopped half way must not hand its look to this one
+        const QString dir = qEnvironmentVariable("XDG_CONFIG_HOME");
+        QVERIFY(!dir.isEmpty());
+        QFile::remove(dir + QStringLiteral("/rayeshellrc"));
+        QFile::remove(dir + QStringLiteral("/kdeglobals"));
     }
 
     void titleBarAndButtons()
