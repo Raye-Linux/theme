@@ -114,6 +114,7 @@ Item {
     FocusRing {
         radius: button.plateRadius
         shown: button.keyboardCurrent
+        says: button.title
     }
 
     // --- icon and title ----------------------------------------------------

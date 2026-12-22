@@ -193,6 +193,7 @@ FocusScope {
                             radius: ShellTokens.radiusButton
                             target: row
                             shown: row.keysHere && panel.activeFocus
+                            says: row.title
                         }
                         MouseArea {
                             id: rowArea

@@ -76,6 +76,8 @@ FocusScope {
             readonly property string name: modelData.name
             readonly property var preview: Menu.categoryPreview(modelData.apps, view.pins)
             objectName: "categoryTile"
+            Accessible.role: Accessible.Button
+            Accessible.name: name
             width: tiles.cellWidth
             height: tiles.cellHeight
 
@@ -91,6 +93,7 @@ FocusScope {
                 FocusRing {
                     radius: plate.radius
                     shown: view.keysUsed && tiles.activeFocus && tiles.currentIndex === cell.index
+                    says: cell.name
                 }
 
                 Grid {

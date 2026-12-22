@@ -149,6 +149,8 @@ FocusScope {
                 required property var modelData
                 objectName: "recommendedItem"
                 readonly property string name: modelData.name
+                Accessible.role: Accessible.Button
+                Accessible.name: name
                 width: list.width / 2
                 height: list.rowHeight
 
@@ -157,7 +159,7 @@ FocusScope {
                     radius: Tokens.radiusControl
                     color: rowMouse.pressed ? ShellTokens.pressFill : rowMouse.containsMouse ? ShellTokens.hoverFill : "transparent"
                     Behavior on color { ColorAnimation { duration: ShellTokens.durationFaster } }
-                    FocusRing { radius: Tokens.radiusControl; shown: list.activeFocus && list.keysUsed && list.currentIndex === row.index }
+                    FocusRing { radius: Tokens.radiusControl; shown: list.activeFocus && list.keysUsed && list.currentIndex === row.index; says: row.name }
                 }
                 Kirigami.Icon {
                     id: rowIcon

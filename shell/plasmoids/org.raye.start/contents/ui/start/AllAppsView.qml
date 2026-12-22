@@ -132,6 +132,9 @@ FocusScope {
             required property int index
             required property var modelData
             readonly property bool isHeader: modelData.header !== undefined
+            readonly property string name: isHeader ? modelData.header : modelData.app.name
+            Accessible.role: isHeader ? Accessible.Heading : Accessible.Button
+            Accessible.name: name
             width: ListView.view.width - 12
             height: isHeader ? 36 : 40
             objectName: isHeader ? "letterHeader" : "allAppsRow"
@@ -144,6 +147,7 @@ FocusScope {
                 FocusRing {
                     radius: view.rowRadius
                     shown: list.activeFocus && view.keysUsed && list.currentIndex === row.index
+                    says: row.name
                 }
             }
 

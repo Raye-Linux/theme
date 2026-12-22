@@ -96,6 +96,7 @@ Item {
             selected: row.expanded && row.mode === "start"
             toolTipText: row.expanded || row.quickLinksOpen ? "" : i18nd("raye_shell_start", "Start")
             Accessible.role: Accessible.ButtonMenu
+            Accessible.name: i18nd("raye_shell_start", "Start")
 
             function blink() {
                 blinkAnimation.restart()

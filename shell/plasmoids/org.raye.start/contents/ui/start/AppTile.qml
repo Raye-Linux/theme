@@ -32,6 +32,7 @@ Item {
         FocusRing {
             radius: Tokens.radiusControl
             shown: tile.current && tile.activeFocusShown
+            says: tile.name
         }
     }
     property bool activeFocusShown: false

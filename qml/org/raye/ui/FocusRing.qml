@@ -21,6 +21,16 @@ Item {
                                                                     : target.activeFocus)
                                 : false
 
+    // For a list that keeps the keys and only moves this ring: the item's
+    // name, which a screen reader would not hear of otherwise.
+    property string says: ""
+    function say() {
+        if (shown && says !== "")
+            Accessible.announce(says)
+    }
+    onShownChanged: say()
+    Component.onCompleted: say()
+
     readonly property int gap: Tokens.sizeFocusOuter + Tokens.sizeFocusInner
 
     anchors.fill: parent

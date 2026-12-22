@@ -31,6 +31,7 @@ Item {
         onTaskbar: false
         enabled: row.iconClickable
         toolTipText: row.iconTip
+        Accessible.name: row.iconTip || row.label
         onClicked: row.iconClicked()
         Kirigami.Icon {
             anchors.centerIn: parent

@@ -62,6 +62,7 @@ Item {
         FocusRing {
             radius: 0
             shown: tile.keyboardCurrent
+            says: tile.name
         }
 
         Kirigami.Icon {

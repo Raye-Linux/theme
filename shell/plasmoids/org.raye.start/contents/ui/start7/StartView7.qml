@@ -156,6 +156,7 @@ FocusScope {
             interactive: false
             model: view.programRows
             property bool keysUsed: false
+            onCurrentIndexChanged: if (keysUsed && activeFocus && currentIndex >= 0) Accessible.announce(view.programRows[currentIndex].name)
             Keys.onUpPressed: { keysUsed = true; decrementCurrentIndex() }
             Keys.onDownPressed: {
                 keysUsed = true
@@ -422,7 +423,9 @@ FocusScope {
             activeFocusOnTab: true
             model: Logic.sideLinks7()
             property bool keysUsed: false
-            onActiveFocusChanged: if (activeFocus) keysUsed = true
+            onActiveFocusChanged: if (activeFocus) { keysUsed = true; say() }
+            onCurrentIndexChanged: if (activeFocus) say()
+            function say() { Accessible.announce(view.linkName(model[currentIndex])) }
             Keys.onUpPressed: { keysUsed = true; step(-1) }
             Keys.onDownPressed: {
                 keysUsed = true

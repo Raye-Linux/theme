@@ -45,6 +45,15 @@ FocusScope {
     property int currentIndex: -1
     readonly property var current: currentIndex >= 0 && currentIndex < rows.length ? rows[currentIndex].item : null
 
+    // the keys stay in the field: a screen reader is told of the result
+    readonly property string currentName: current ? current.name : ""
+    onCurrentNameChanged: telling.restart()
+    Timer {
+        id: telling
+        interval: 250 // the results come in several steps
+        onTriggered: if (view.currentName !== "" && field.activeFocus) field.Accessible.announce(view.currentName)
+    }
+
     // "No results" waits a moment: runners answer one after the other
     property bool settled: false
     Timer {
@@ -178,6 +187,7 @@ FocusScope {
         T.TextField {
             id: field
             objectName: "searchField"
+            Accessible.name: placeholderText
             anchors { left: glass.right; leftMargin: 10; right: parent.right; rightMargin: 16; top: parent.top; bottom: parent.bottom }
             verticalAlignment: TextInput.AlignVCenter
             focus: true
@@ -326,6 +336,8 @@ FocusScope {
                 readonly property bool best: !isHeader && index === 1 && view.rows[0].header === "best"
                 width: ListView.view.width - 8
                 height: isHeader ? 32 : best ? 64 : 40
+                Accessible.role: isHeader ? Accessible.Heading : Accessible.Button
+                Accessible.name: isHeader ? view.title(modelData.header) : modelData.item.name
 
                 Text {
                     visible: row.isHeader
