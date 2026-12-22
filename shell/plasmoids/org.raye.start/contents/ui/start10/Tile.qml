@@ -46,10 +46,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0; color: Qt.lighter(ShellTokens.accent, 1.12) }
-                GradientStop { position: 1; color: ShellTokens.accent }
-            }
+            color: ShellTokens.accent
         }
         // the light frame of a tile under the pointer
         Rectangle {
