@@ -1,4 +1,4 @@
-// The lock view: the picture, the clock and date at the top, status icons
+// The lock view: the picture, the clock and date, status icons
 // at the bottom right, a media slot at the bottom centre, and after 4 s
 // without input a faint "Press a key or click to sign in" line.
 //
@@ -10,6 +10,8 @@
 //   shown         false slides the view up and fades it out (300 ms),
 //                 true brings it back; a hidden view takes no input
 //   fadeIn        fade in from black when created (Win+L, 200 ms)
+//   cornerClock   the clock and date large at the bottom left, as in the
+//                 Windows 10 look, instead of centred at the top
 //   showHint      allow the "Press a key" line
 //   networkIcon   batteryIcon   status icon names, empty = not shown
 //   statusSlot    more status items, left of those two
@@ -31,6 +33,7 @@ FocusScope {
     property bool showClock: true
     property bool showDate: true
     property bool clockRunning: true
+    property bool cornerClock: false
     property var locale: Strings.locale
     property bool shown: true
     property bool fadeIn: false
@@ -42,6 +45,11 @@ FocusScope {
     property alias mediaSlot: media.data
 
     readonly property bool hintVisible: hint.opacity > 0
+    // left of the corner clock
+    readonly property int cornerEdge: 44
+    // the other corner in a language read from right to left
+    readonly property bool mirrored: LayoutMirroring.enabled
+    function cornerX(textWidth) { return mirrored ? width - textWidth - cornerEdge : cornerEdge }
 
     signal dismissRequested(string text)
     signal activity()
@@ -137,10 +145,11 @@ FocusScope {
 
     // a faint dark gradient behind the clock
     Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        objectName: "clockShade"
+        width: parent.width
         height: Math.round(parent.height * 0.45)
+        y: view.cornerClock ? parent.height - height : 0
+        rotation: view.cornerClock ? 180 : 0
         visible: !RayePalette.highContrast
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(0x0e / 255, 0x0a / 255, 0x17 / 255, 0.30) }
@@ -180,18 +189,23 @@ FocusScope {
         font: date.font
     }
 
-    // the top of the digits at 11 % of the height
+    // the top of the digits at 11 % of the height, or both lines in the
+    // corner: the date's letters 80 px above the bottom, the clock on them
     ShadowText {
         id: clock
         objectName: "clock"
         visible: view.showClock
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(view.height * 0.11 - clockMetrics.ascent
-                      - clockMetrics.tightBoundingRect("0").y)
+        x: view.cornerClock ? view.cornerX(width) : Math.round((view.width - width) / 2)
+        y: view.cornerClock
+            ? Math.round((view.showDate ? date.y + date.baselineOffset + dateMetrics.tightBoundingRect("W").y - 28
+                                        : view.height - 80)
+                         - Math.max(0, clockMetrics.tightBoundingRect(clock.text).bottom) - baselineOffset)
+            : Math.round(view.height * 0.11 - clockMetrics.ascent
+                         - clockMetrics.tightBoundingRect("0").y)
         text: Strings.timeText(view.now, view.locale)
         font.family: RayePalette.displayFamily
-        font.weight: Font.DemiBold
-        font.pixelSize: 128
+        font.weight: view.cornerClock ? Font.Light : Font.DemiBold
+        font.pixelSize: view.cornerClock ? 112 : 128
         font.features: { "tnum": 1 }
         Accessible.role: Accessible.StaticText
         Accessible.name: text
@@ -202,17 +216,19 @@ FocusScope {
         id: date
         objectName: "date"
         visible: view.showDate
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(clock.y + clock.baselineOffset
-                      + Math.max(4, clockMetrics.tightBoundingRect(clock.text).bottom) + 18
-                      - dateMetrics.ascent - dateMetrics.tightBoundingRect("W").y)
+        x: view.cornerClock ? view.cornerX(width) : Math.round((view.width - width) / 2)
+        y: view.cornerClock
+            ? Math.round(view.height - 80 - baselineOffset)
+            : Math.round(clock.y + clock.baselineOffset
+                         + Math.max(4, clockMetrics.tightBoundingRect(clock.text).bottom) + 18
+                         - dateMetrics.ascent - dateMetrics.tightBoundingRect("W").y)
         text: {
             var s = Strings.dateText(view.now, view.locale)
             return s.charAt(0).toUpperCase() + s.slice(1)
         }
         font.family: RayePalette.displayFamily
-        font.weight: Font.DemiBold
-        font.pixelSize: 20
+        font.weight: view.cornerClock ? Font.Light : Font.DemiBold
+        font.pixelSize: view.cornerClock ? 48 : 20
         Accessible.role: Accessible.StaticText
         Accessible.name: text
     }

@@ -117,6 +117,7 @@ Item {
         + "}"
 
     readonly property string accountSource: "import org.kde.coreaddons\nKUser {}"
+    readonly property string looksSource: "import org.raye.ui.effects\nLookReader {}"
 
     property QtObject sessions: null
     property QtObject updates: null
@@ -128,6 +129,10 @@ Item {
     property QtObject kwinKeyboard: null
     property QtObject units: null
     property QtObject account: null
+    property QtObject looks: null
+
+    // the look the user chose in Settings; empty without Raye's module
+    readonly property string look: looks ? looks.look : ""
 
     function make(source) {
         try {
@@ -176,5 +181,6 @@ Item {
         units = make("import QtQuick\nimport org.kde.kirigami as K\n"
                      + "QtObject { readonly property bool reduced: K.Units.longDuration <= 1 }")
         account = make(accountSource)
+        looks = make(looksSource)
     }
 }

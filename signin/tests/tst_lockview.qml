@@ -113,6 +113,38 @@ TestCase {
         compare(clock.font.pixelSize, 128)
     }
 
+    function test_corner_clock_data() {
+        return [
+            { tag: "1366x768", width: 1366, height: 768, locale: Qt.locale("en_US") },
+            { tag: "1920x1080", width: 1920, height: 1080, locale: Qt.locale("fr_CA") },
+            { tag: "4K", width: 3840, height: 2160, locale: hangingLocale },
+            { tag: "upright", width: 720, height: 1280, locale: Qt.locale("de_DE") }
+        ]
+    }
+
+    // the Windows 10 look: large and light at the bottom left
+    function test_corner_clock(data) {
+        var v = make({ cornerClock: true, width: data.width, height: data.height, locale: data.locale })
+        var clock = findChild(v, "clock"), date = findChild(v, "date")
+        compare(clock.x, date.x)
+        compare(clock.x, 44)
+        verify(clock.y > v.height / 2)
+        verify(clock.y + clock.baselineOffset < date.y + date.baselineOffset - 40, "the clock is above the date")
+        fuzzyCompare(date.y + date.baselineOffset, v.height - 80, 1)
+        verify(date.x + date.width <= v.width, "the date fits")
+        // back to the other look, live
+        v.cornerClock = false
+        compare(clock.x, Math.round((v.width - clock.width) / 2))
+        verify(clock.y < v.height * 0.11)
+    }
+
+    function test_corner_clock_without_date() {
+        var v = make({ cornerClock: true, showDate: false })
+        var clock = findChild(v, "clock")
+        verify(clock.y + clock.baselineOffset <= v.height - 80)
+        verify(clock.y + clock.baselineOffset > v.height - 130)
+    }
+
     function test_printable_key_goes_through() {
         var v = make()
         keyClick(Qt.Key_A, Qt.NoModifier)

@@ -68,6 +68,7 @@ TestCase {
             property bool canShutDown: true
             property bool canRestart: true
             property bool capsLock: false
+            property string look: "windows11"
             property bool hasMultipleLayouts: false
             property string layoutShortName: "us"
             property bool hasBattery: true
@@ -150,6 +151,46 @@ TestCase {
         compare(ui.cornerBar.visible, false)
         // nothing is asked before the user wants to sign in
         compare(auth.starts, 0)
+    }
+
+    // the look can change while the screen is locked on another screen
+    function test_clockFollowsTheLook() {
+        var ui = make()
+        var clock = findChild(ui, "clock"), card = findChild(ui, "mediaCard")
+        verify(clock.y < 100)
+        compare(card.x, Math.round((ui.width - card.width) / 2))
+        adapter.look = "windows10"
+        compare(clock.x, 44)
+        verify(clock.y > ui.height / 2)
+        verify(card.x > ui.width / 2, "the media card leaves the corner to the clock")
+        adapter.look = ""
+        verify(clock.y < 100)
+    }
+
+    function test_mediaCardStaysClearOfTheCornerClock_data() {
+        return [
+            { tag: "wide", width: 1366, height: 768, mirrored: false },
+            { tag: "wide, right to left", width: 1366, height: 768, mirrored: true },
+            { tag: "1080p at 200 %", width: 960, height: 540, mirrored: false },
+            { tag: "1080p at 200 %, right to left", width: 960, height: 540, mirrored: true },
+            { tag: "upright", width: 720, height: 1280, mirrored: false }
+        ]
+    }
+    function test_mediaCardStaysClearOfTheCornerClock(data) {
+        var ui = make()
+        ui.LayoutMirroring.enabled = data.mirrored
+        ui.LayoutMirroring.childrenInherit = true
+        adapter.look = "windows10"
+        ui.width = data.width
+        ui.height = data.height
+        var card = findChild(ui, "mediaCard")
+        verify(card.x >= 0 && card.x + card.width <= ui.width)
+        for (const name of ["clock", "date"]) {
+            var line = findChild(ui, name)
+            verify(line.x >= 0 && line.x + line.width <= ui.width, name + " is on the screen")
+            tryVerify(() => line.x + line.width <= card.x || card.x + card.width <= line.x
+                            || card.y + card.height <= line.y, 2000, name + " is clear of the card")
+        }
     }
 
     // the key that lifts the curtain is not typed; the next ones are

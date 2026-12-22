@@ -47,6 +47,7 @@ FocusScope {
     property bool canHibernate: false
     property bool showClock: true
     property bool showDate: true
+    readonly property bool windows10: adapter && adapter.look === "windows10" ? true : false
     property bool showMedia: true
     property var adapter: null
     // the sign-in state shared with the other screens' views (a LockShare);
@@ -583,6 +584,7 @@ FocusScope {
         picture: ui.picture
         showClock: ui.showClock
         showDate: ui.showDate
+        cornerClock: ui.windows10
         networkIcon: Hints.networkIcon(ui.adapter ? ui.adapter.networkIconName : "")
         batteryIcon: ui.adapter ? Hints.batteryIcon(ui.adapter.hasBattery, ui.adapter.batteryPercent,
                                                     ui.adapter.pluggedIn) : ""
@@ -609,8 +611,14 @@ FocusScope {
         id: mediaCard
         objectName: "mediaCard"
         anchors.horizontalCenter: parent.horizontalCenter
+        // clear of the clock in the corner: across from it, and above it
+        // when the screen has no room for both side by side
+        readonly property bool cornerClock: ui.windows10 && !ui.shared.signingIn
+        readonly property bool overClock: cornerClock && ui.width - width - RayePalette.edge < 680
+        anchors.horizontalCenterOffset: cornerClock
+            ? Math.max(0, (parent.width - width) / 2 - RayePalette.edge) : 0
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: ui.shared.signingIn ? RayePalette.edge + 8 : 80
+        anchors.bottomMargin: ui.shared.signingIn ? RayePalette.edge + 8 : overClock ? 300 : 80
         model: ui.showMedia && ui.adapter ? ui.adapter.mediaModel : null
         visible: opacity > 0 && osk.occupied <= 0 && !ui.shared.unlocking
         onUsed: ui.poke()
