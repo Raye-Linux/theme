@@ -174,5 +174,18 @@ class Setting(unittest.TestCase):
             self.assertTrue(shortcut.read_enabled([rc]))
 
 
+class Watcher(unittest.TestCase):
+    """An upgrade changes the apps folder dozens of times in a few seconds."""
+
+    def test_a_burst_of_changes_never_stops_the_watcher(self):
+        with open(os.path.join(HERE, "..", "raye-desktop-shortcuts.service")) as f:
+            unit, service = f.read().split("[Service]")
+        self.assertIn("StartLimitIntervalSec=0", unit.splitlines())
+        # the wait gathers a burst; a sign-in has no TRIGGER_PATH and never waits
+        pre = [l for l in service.splitlines() if l.startswith("ExecStartPre=")]
+        self.assertEqual(len(pre), 1)
+        self.assertIn('[ -z "$$TRIGGER_PATH" ] || sleep 2', pre[0])
+
+
 if __name__ == "__main__":
     unittest.main()
