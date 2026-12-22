@@ -307,3 +307,13 @@ msgstr "Ancho"
 msgctxt "tile size"
 msgid "Large"
 msgstr "Grande"
+
+msgid "All programs"
+msgstr "Todos los programas"
+
+msgctxt "back to the pinned programs"
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Search programs and files"
+msgstr "Buscar programas y archivos"

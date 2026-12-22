@@ -306,3 +306,13 @@ msgstr "Широкий"
 msgctxt "tile size"
 msgid "Large"
 msgstr "Крупный"
+
+msgid "All programs"
+msgstr "Все программы"
+
+msgctxt "back to the pinned programs"
+msgid "Back"
+msgstr "Назад"
+
+msgid "Search programs and files"
+msgstr "Поиск программ и файлов"
