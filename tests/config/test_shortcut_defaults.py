@@ -113,6 +113,14 @@ def test_win_q_is_taken_back_for_search(tmp_path):
     assert read(user, "plasmashell", key="raye-search-q").split(",")[0] == "Meta+Q"
 
 
+def test_win_t_moves_to_the_taskbar_not_to_the_tile_editor(tmp_path):
+    # as an account that has signed in before holds them
+    user = run(tmp_path, "[kwin]\nEdit Tiles=Meta+T,Meta+T,Toggle Tiles Editor\n\n"
+                         "[plasmashell]\nraye-focus-taskbar=,Meta+T,Move the focus to the taskbar\n")
+    assert read(user, "kwin", key="Edit Tiles").split(",")[0] == "none"
+    assert read(user, "plasmashell", key="raye-focus-taskbar").split(",")[0] == "Meta+T"
+
+
 # a key the person gave the activity switcher themselves stays theirs
 def test_an_activity_key_the_person_picked_stays(tmp_path):
     user = run(tmp_path, "[plasmashell]\nnext activity=Meta+Alt+A,none,Walk through activities\n"
