@@ -9,7 +9,8 @@
 
 [kwin]
 Overview=Meta+W\tMeta+Tab,Meta+W,Toggle Overview
-# Win+T goes to the taskbar, as in Windows: KWin's tile editor held it
+# Win+T goes to the taskbar, as in Windows: KWin's tile editor held
+# it (a changed file is applied again, 1.0.33 and older could lose it)
 Edit Tiles=none,Meta+T,Toggle Tiles Editor
 
 [services][org.raye.settings.desktop]

@@ -151,3 +151,21 @@ def test_standard_plasma_keeps_kdes_own_shortcuts(tmp_path):
     subprocess.run(["sh", str(SCRIPT), str(DEFAULTS), str(user)], env=env, check=True, timeout=60)
     assert not user.exists()
     assert not (tmp_path / "state").exists()
+
+
+# On Wayland the window manager holds the shortcuts and starts together with
+# the shortcut service: what is written after that is lost
+@pytest.mark.parametrize("unit", ["plasma-kwin_wayland", "plasma-kglobalaccel"])
+def test_the_defaults_are_written_before_whoever_reads_them(unit):
+    dropin = TOP / f"config/systemd/user/{unit}.service.d/raye-shortcut-defaults.conf"
+    assert "ExecStartPre=-/usr/libexec/raye-shortcut-defaults" in dropin.read_text().splitlines()
+
+
+def test_a_second_run_waits_until_the_first_has_written(tmp_path):
+    lock = tmp_path / "state/raye/shortcut-defaults.lock"
+    lock.parent.mkdir(parents=True)
+    holder = subprocess.Popen(["flock", str(lock), "sh", "-c", "echo held; sleep 1.5"],
+                              stdout=subprocess.PIPE, text=True)
+    holder.stdout.readline()
+    run(tmp_path)
+    assert holder.poll() == 0

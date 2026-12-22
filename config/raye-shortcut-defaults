@@ -19,6 +19,12 @@ file=${2:-${XDG_CONFIG_HOME:-$HOME/.config}/kglobalshortcutsrc}
 stamp=${XDG_STATE_HOME:-$HOME/.local/state}/raye/shortcut-defaults
 [ -r "$defaults" ] || exit 0
 
+# started for the window manager and for the shortcut service at the same
+# moment: the second waits for the first, then has nothing left to do
+mkdir -p "$(dirname "$stamp")"
+exec 9>"$stamp.lock"
+flock -w 20 9
+
 version=$(md5sum "$defaults" | cut -d' ' -f1)
 [ "$(cat "$stamp" 2>/dev/null)" = "$version" ] && exit 0
 
@@ -70,5 +76,4 @@ awk '
     [ -n "$write" ] && kwriteconfig6 --file "$file" "$@" --key "$key" -- "$want"
 done
 
-mkdir -p "$(dirname "$stamp")"
 echo "$version" > "$stamp"
