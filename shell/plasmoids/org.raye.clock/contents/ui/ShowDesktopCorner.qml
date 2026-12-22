@@ -1,6 +1,7 @@
 // The far right of the taskbar: an 8 px strip that shows the desktop (or
 // brings the windows back) on a click. Nothing is drawn until the pointer
-// is on it; then a short vertical line fades in.
+// is on it; then a short vertical line fades in. In the Windows 7 look
+// it is a wider glass strip that is always drawn.
 import QtQuick
 import org.raye.shell
 
@@ -22,8 +23,35 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: i18nd("raye_shell_clock", "Show desktop")
 
+    // Windows 7 look: a glass strip, always there, that lights up
+    Item {
+        objectName: "showDesktopGlass"
+        anchors.fill: parent
+        visible: ShellTokens.windows7
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(1, 1, 1, press.pressed ? 0.10 : hover.hovered ? 0.28 : 0.06)
+            Behavior on color { ColorAnimation { duration: ShellTokens.durationFast } }
+        }
+        // the dark and the light line that part it from the clock
+        Rectangle {
+            width: corner.vertical ? parent.width : 1
+            height: corner.vertical ? 1 : parent.height
+            color: ShellTokens.glassRim
+        }
+        Rectangle {
+            x: corner.vertical ? 0 : 1
+            y: corner.vertical ? 1 : 0
+            width: corner.vertical ? parent.width : 1
+            height: corner.vertical ? 1 : parent.height
+            color: ShellTokens.glassEdge
+        }
+    }
+
     Rectangle {
         anchors.centerIn: parent
+        visible: !ShellTokens.windows7
         width: corner.vertical ? 16 : 1
         height: corner.vertical ? 1 : 16
         color: Qt.alpha(ShellTokens.taskbarText, 0.3)
@@ -33,6 +61,7 @@ Item {
 
     HoverHandler { id: hover }
     TapHandler {
+        id: press
         onTapped: Launcher.invokeShortcut("kwin", "Show Desktop")
     }
 }
