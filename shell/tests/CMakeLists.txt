@@ -54,3 +54,6 @@ add_test(NAME tree
 set_tests_properties(tree PROPERTIES ENVIRONMENT "${_raye_test_env}" TIMEOUT 600)
 
 add_test(NAME plasmoids-no-useless-menu-entries COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../plasmoids/tst_no_useless_menu_entries.sh ${CMAKE_CURRENT_SOURCE_DIR}/../plasmoids)
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME desktop-api COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/desktop_api.py ${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_CURRENT_SOURCE_DIR}/../../debian/control)

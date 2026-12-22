@@ -80,6 +80,7 @@ install(FILES
     DESTINATION ${KDE_INSTALL_QMLDIR}/org/raye/shell)
 
 install(FILES rayeshellrc DESTINATION ${KDE_INSTALL_CONFDIR})
+install(FILES data/desktop-api DESTINATION ${KDE_INSTALL_DATADIR}/raye/shell)
 # once per user: pin Raye Community next to Settings after the update
 install(FILES data/raye-taskbar-community-pin.upd DESTINATION ${KDE_INSTALL_KCONFUPDATEDIR})
 install(PROGRAMS data/raye-taskbar-community-pin.sh DESTINATION ${KDE_INSTALL_KCONFUPDATEDIR})

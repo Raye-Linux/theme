@@ -38,5 +38,6 @@ usr/lib/*/qt6/plugins/kwin/effects/plugins/raye_launchfeedback.so
 ? usr/lib/systemd/user/raye-app-icons.service
 ? usr/lib/systemd/user/raye-app-icons.path
 ? usr/share/raye/shell/osd/*
+usr/share/raye/shell/desktop-api
 ? usr/share/locale/*/LC_MESSAGES/raye_shell_*.mo
 LIST
