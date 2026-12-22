@@ -397,8 +397,10 @@ Item {
         onObjectRemoved: backend.readOutputs()
     }
 
-    readonly property var sink: PreferredDevice.sink
-    readonly property var source: PreferredDevice.source
+    readonly property var sink: PreferredDevice.sink || knownSinks.device
+    readonly property var source: PreferredDevice.source || knownSources.device
+    DefaultDevice { id: knownSinks; model: SinkModel {} }
+    DefaultDevice { id: knownSources; model: SourceModel {} }
     // what the sound server gives when there is no output at all
     readonly property bool volumeAvailable: !!sink && sink.name !== "auto_null"
     readonly property int volume: sink ? Math.round(sink.volume / PulseAudio.NormalVolume * 100) : 0
