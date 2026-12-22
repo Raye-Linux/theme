@@ -45,6 +45,7 @@ set(_raye_shell_lib_qml
     TooltipWarmth.qml
     PanelMenu.qml
     GlassPlate.qml
+    StartOrb.qml
     BarEdge.js)
 set(_raye_shell_lib_qml_files "")
 foreach(_file IN LISTS _raye_shell_lib_qml)

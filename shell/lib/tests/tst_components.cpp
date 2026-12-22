@@ -127,6 +127,7 @@ private Q_SLOTS:
         QTest::newRow("RayeTooltip") << QByteArray("RayeTooltip { text: \"Search\" }");
         QTest::newRow("GlassPlate") << QByteArray("GlassPlate { width: 60; height: 40; open: true; hovered: true; pointerX: 20 }");
         QTest::newRow("GlassPlate plain") << QByteArray("GlassPlate { width: 60; height: 40; current: true; plain: true; dark: true }");
+        QTest::newRow("StartOrb") << QByteArray("StartOrb { hovered: true; Rectangle { anchors.centerIn: parent; width: 16; height: 16 } }");
     }
 
     void components()
