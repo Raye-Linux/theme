@@ -74,4 +74,9 @@ if(BUILD_TESTING)
     add_subdirectory(autotests)
 endif()
 
+if(BUILD_TESTING)
+    include(${CMAKE_CURRENT_LIST_DIR}/../cmake/RayeTestsWithoutLto.cmake)
+    raye_tests_without_lto(${CMAKE_CURRENT_SOURCE_DIR})
+endif()
+
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

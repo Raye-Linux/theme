@@ -101,3 +101,8 @@ install(PROGRAMS tools/raye-hypr-screenshot tools/raye-hyprland-config tools/ray
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+
+if(BUILD_TESTING)
+    include(${CMAKE_CURRENT_LIST_DIR}/../cmake/RayeTestsWithoutLto.cmake)
+    raye_tests_without_lto(${CMAKE_CURRENT_SOURCE_DIR})
+endif()

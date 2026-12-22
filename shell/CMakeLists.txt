@@ -123,4 +123,9 @@ endif()
 
 message(STATUS "raye-shell applets: ${RAYE_SHELL_PLASMOID_IDS}")
 
+if(BUILD_TESTING)
+    include(${CMAKE_CURRENT_LIST_DIR}/../cmake/RayeTestsWithoutLto.cmake)
+    raye_tests_without_lto(${CMAKE_CURRENT_SOURCE_DIR})
+endif()
+
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)
