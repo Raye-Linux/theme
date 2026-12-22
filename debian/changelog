@@ -1,10 +1,21 @@
-raye-theme (1.0.32) resolute; urgency=medium
+raye-theme (1.0.33) resolute; urgency=medium
 
   * The taskbar can show the battery percentage (off by default).
   * New apps get their desktop shortcut also after an update installed while
     signed in.
 
- -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 00:20:00 +0000
+ -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 10:10:00 +0000
+
+raye-theme (1.0.32) resolute; urgency=medium
+
+  * A taskbar menu or window preview stays with its app when another app
+    closes: "End task", "Close window" and "Unpin" no longer hit the app next
+    to it, and the menu closes when its app is gone.
+  * "End task" first asks the app to stop, and ends it after five seconds or
+    when chosen again.
+  * The arrow keys move through the taskbar menus again.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 10:05:00 +0000
 
 raye-theme (1.0.31) resolute; urgency=medium
 
