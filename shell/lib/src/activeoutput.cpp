@@ -6,6 +6,7 @@
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QGuiApplication>
+#include <QQmlEngine>
 #include <QQuickWindow>
 
 using namespace Qt::StringLiterals;
@@ -40,6 +41,8 @@ QScreen *ActiveOutput::screen() const
         names << s->name();
     const int primary = int(screens.indexOf(QGuiApplication::primaryScreen()));
     const int at = ActiveOutputLogic::pick(names, kwinActiveOutput(), primary < 0 ? 0 : primary);
+    // QML would take a screen handed to it for its own, and delete it
+    QQmlEngine::setObjectOwnership(screens.at(at), QQmlEngine::CppOwnership);
     return screens.at(at);
 }
 
