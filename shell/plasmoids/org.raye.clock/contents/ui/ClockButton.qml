@@ -120,7 +120,6 @@ T.AbstractButton {
                     color: ShellTokens.taskbarText
                     font.family: "Inter"
                     font.pixelSize: 12
-                    font.features: { "tnum": 1 }
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 16
                     width: clock.vertical ? Math.min(implicitWidth, clock.lineRoom) : implicitWidth
