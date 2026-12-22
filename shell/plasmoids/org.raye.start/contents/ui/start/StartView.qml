@@ -28,11 +28,12 @@ FocusScope {
     property bool allWanted: false
     readonly property string layout: ShellSettings.startLayout
     readonly property int extraTileHeight: grid.cellHeight - Menu.cellHeight
-    readonly property int pinnedRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout)
+    readonly property int pinnedRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout, grid.count)
     // recent files, new apps and most used each have their own key; the
     // section goes when all three are off
     readonly property int recommendedCount: Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout,
-        ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed)
+        ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed,
+        grid.count)
     readonly property int sidePadding: 32
 
     // Start opens on Pinned, page one, every time

@@ -596,6 +596,13 @@ private Q_SLOTS:
         QCOMPARE(menu("recommendedCount", {600, u"pins"_s, true}).toInt(), 0);
         QCOMPARE(menu("recommendedCount", {720, u"recommendations"_s, true}).toInt(), 8);
         // a short screen: only what fits, never cut in half
+        // few pins: no empty row under them, and Recommended gets the room
+        QCOMPARE(menu("pinnedRows", {720, u"default"_s, 11}).toInt(), 2);
+        QCOMPARE(menu("pinnedRows", {720, u"default"_s, 0}).toInt(), 1);
+        QCOMPARE(menu("pinnedRows", {720, u"default"_s, 40}).toInt(), 3);
+        QCOMPARE(menu("recommendedCount", {720, u"default"_s, true, 11}).toInt(), 8);
+        QCOMPARE(menu("recommendedCount", {720, u"default"_s, true, 18}).toInt(), 6);
+        QCOMPARE(menu("recommendedCount", {720, u"default"_s, false, 11}).toInt(), 0);
         QCOMPARE(menu("pinnedRows", {440, u"default"_s}).toInt(), 2);
         QCOMPARE(menu("recommendedCount", {528, u"default"_s, true}).toInt(), 0);
         QCOMPARE(menu("recommendedCount", {440, u"recommendations"_s, true}).toInt(), 0);

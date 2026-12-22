@@ -127,20 +127,24 @@ var recommendedHeader = 56
 var recommendedRow = 56
 
 // Rows of the Pinned grid: 3, or 4 when the layout gives pins more room;
-// fewer on a screen too short for them.
-function pinnedRows(popupHeight, layout) {
+// fewer on a screen too short for them, and no more than `pins` apps fill
+// (all of them when not given), so Recommended follows the last row.
+function pinnedRows(popupHeight, layout, pins) {
     var most = layout === "pins" ? 4 : layout === "recommendations" ? 2 : 3
-    return Math.max(1, Math.min(most, Math.floor((popupHeight - fixedHeight) / cellHeight)))
+    var used = pins === undefined ? most : Math.ceil(pins / columns)
+    return Math.max(1, Math.min(most, used, Math.floor((popupHeight - fixedHeight) / cellHeight)))
 }
 
 // Recommended: 2 columns, as many rows as fit under the pins, up to 3 (1
 // when the layout favours pins, 4 when it favours these); none when it is
-// turned off.
-function recommendedCount(popupHeight, layout, shown) {
+// turned off. A row the pins leave free makes room for one more.
+function recommendedCount(popupHeight, layout, shown, pins) {
     if (!shown)
         return 0
     var most = layout === "pins" ? 1 : layout === "recommendations" ? 4 : 3
-    var room = popupHeight - fixedHeight - pinnedRows(popupHeight, layout) * cellHeight - recommendedHeader
+    var rows = pinnedRows(popupHeight, layout, pins)
+    most += pinnedRows(popupHeight, layout) - rows
+    var room = popupHeight - fixedHeight - rows * cellHeight - recommendedHeader
     return 2 * Math.max(0, Math.min(most, Math.floor(room / recommendedRow)))
 }
 
