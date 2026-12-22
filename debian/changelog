@@ -1,3 +1,27 @@
+raye-theme (1.1.0~dev2) resolute; urgency=medium
+
+  * Win+T and Win+Q work on accounts that existed before the update: Raye's
+    keys are in place before the window manager reads them.
+  * The volume keys make their sound after a slow start too.
+  * A screen reader says which app the arrow keys are on in Start, search and
+    the taskbar.
+  * The sign-in screen offers Raye Desktop when it is installed.
+  * The window in use has a faint outline instead of a bright white line, and
+    the account picture has no glow.
+  * The clock, the date and the tray icons sit in the middle of their buttons.
+  * Quick settings fills its panel, and Recommended in Start follows the last
+    row of pins.
+  * The Windows 11 look: a narrower Start and lighter glass at night.
+  * The Windows 10 look: flat Start tiles in three sizes, a 40 px taskbar with
+    its own notifications button, square menus and Alt+Tab, an upright volume
+    display, a one-sheet side panel and its own lock screen clock.
+  * The shell library has an interface number, and a shell shortcut can have
+    several default keys.
+  * Test programs are linked without link time optimisation, what ships is not
+    changed.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 22:30:00 +0000
+
 raye-theme (1.1.0~dev1) resolute; urgency=medium
 
   * First 4.0 build, for the Dev channel.
