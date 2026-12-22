@@ -1,9 +1,3 @@
-raye-theme (1.0.32) resolute; urgency=medium
-
-  * The taskbar can show the battery percentage (off by default).
-
- -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 00:20:00 +0000
-
 raye-theme (1.0.31) resolute; urgency=medium
 
   * Start speaks German, Spanish, French, Italian, Brazilian

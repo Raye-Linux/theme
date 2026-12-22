@@ -42,7 +42,6 @@ constexpr Key Table[] = {
     {"Taskbar", "Widgets", Kind::Bool, "false"},
     {"Taskbar", "AutoHide", Kind::Bool, "false"},
     {"Taskbar", "Badges", Kind::Bool, "true"},
-    {"Taskbar", "BatteryPercent", Kind::Bool, "false"},
     {"Taskbar", "Flashing", Kind::Bool, "true"},
     {"Taskbar", "AllDisplays", Kind::Bool, "false"},
     {"Taskbar", "MultiDisplayApps", Kind::Choice, "all", "all,main-and-open,open|mainandopen=main-and-open"},
@@ -351,7 +350,6 @@ RAYE_BOOL(widgets, "Taskbar", "Widgets")
 RAYE_BOOL(autoHide, "Taskbar", "AutoHide")
 RAYE_STRING(position, "Taskbar", "Position")
 RAYE_BOOL(badges, "Taskbar", "Badges")
-RAYE_BOOL(batteryPercent, "Taskbar", "BatteryPercent")
 RAYE_BOOL(flashing, "Taskbar", "Flashing")
 RAYE_BOOL(allDisplays, "Taskbar", "AllDisplays")
 RAYE_STRING(multiDisplayApps, "Taskbar", "MultiDisplayApps")

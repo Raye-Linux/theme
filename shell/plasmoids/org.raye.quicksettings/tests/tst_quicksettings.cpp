@@ -1088,31 +1088,6 @@ private Q_SLOTS:
         QTRY_VERIFY(!battery->isVisible());
     }
 
-    void batteryPercentOnTheTaskbar()
-    {
-        auto v = view();
-        QVERIFY(v);
-        QQmlComponent c(v->engine.get(), QUrl::fromLocalFile(QStringLiteral(RAYE_QS_TESTS "/../contents/ui/QuickPill.qml")));
-        std::unique_ptr<QObject> o(c.createWithInitialProperties({{u"backend"_s, QVariant::fromValue(v->backend)}}));
-        QVERIFY2(o, qPrintable(c.errorString()));
-        auto *pill = qobject_cast<QQuickItem *>(o.get());
-        pill->setParentItem(v->window->contentItem());
-        QQuickItem *text = item(pill, u"batteryText"_s);
-        QVERIFY(text);
-        // off unless asked for
-        QVERIFY(!text->isVisible());
-        const qreal narrow = pill->implicitWidth();
-        pill->setProperty("showBatteryPercent", true);
-        QTRY_VERIFY(text->isVisible());
-        QCOMPARE(text->property("text").toString(), u"82%"_s);
-        QTRY_VERIFY(pill->implicitWidth() > narrow);
-        pill->setProperty("vertical", true);
-        QTRY_VERIFY(text->width() <= 16);
-        QCOMPARE(text->property("text").toString(), u"82"_s);
-        v->backend->setProperty("hasBattery", false);
-        QTRY_VERIFY(!text->isVisible());
-    }
-
     void noScreenControlNoBrightnessSlider()
     {
         auto v = view();

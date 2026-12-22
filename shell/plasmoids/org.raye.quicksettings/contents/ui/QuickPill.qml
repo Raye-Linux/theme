@@ -17,8 +17,6 @@ PanelButton {
     readonly property string volumeIcon: Logic.volumeIcon(backend ? backend.volume : 0, backend ? backend.muted : true)
     readonly property string batteryIcon: backend ? Logic.batteryIcon(backend.batteryPercent, backend.charging) : ""
 
-    property bool showBatteryPercent: ShellSettings.batteryPercent
-
     implicitWidth: vertical ? ShellTokens.buttonSize : glyphs.implicitWidth + 2 * 8
     implicitHeight: vertical ? glyphs.implicitHeight + 2 * 8 : ShellTokens.buttonSize
     // no tooltip over the open panel
@@ -63,22 +61,6 @@ PanelButton {
             source: pill.batteryIcon
             color: ShellTokens.taskbarText
             isMask: true
-        }
-        Text {
-            objectName: "batteryText"
-            visible: pill.showBatteryPercent && !!pill.backend && pill.backend.hasBattery
-            // on a side there is only the button's width
-            width: pill.vertical ? 16 : implicitWidth
-            height: 16
-            fontSizeMode: pill.vertical ? Text.HorizontalFit : Text.FixedSize
-            minimumPointSize: 5
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: pill.backend ? pill.vertical ? pill.backend.batteryPercent
-                                               : i18nd("raye_shell_quicksettings", "%1%", pill.backend.batteryPercent) : ""
-            font: ShellTokens.caption
-            color: ShellTokens.taskbarText
-            Accessible.ignored: true
         }
     }
 

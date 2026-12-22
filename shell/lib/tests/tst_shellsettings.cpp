@@ -68,7 +68,6 @@ private Q_SLOTS:
         QVERIFY(!s.widgets());
         QVERIFY(!s.autoHide());
         QVERIFY(s.badges());
-        QVERIFY(!s.batteryPercent());
         QVERIFY(s.flashing());
         QVERIFY(!s.allDisplays());
         QCOMPARE(s.multiDisplayApps(), u"all"_s);
