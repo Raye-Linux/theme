@@ -1,12 +1,13 @@
 // Start in the Windows 7 look: two columns. On the left a panel with the
 // pinned programs, then the most used ones, "All programs" (the whole list,
-// A to Z, in the same panel) and the search box at the bottom. On the
-// right, on the glass: the picture and name of the person, their folders,
+// A to Z, in the same panel) and the search box at the bottom; what it
+// finds shows in the panel too, in the place of the list. On the right, on the glass: the picture and name of the person, their folders,
 // Settings, and Shut down with its menu.
 //
 // The frame (StartFrame.qml) uses the same names as start/StartView.qml:
 //   signal requestClose(), signal requestSearch(string),
-//   property string pendingText, property var backend, reset()
+//   property string pendingText, property var backend, reset();
+// it searches itself: search(text) puts the keys in the box and adds text
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.raye.ui
@@ -14,6 +15,7 @@ import org.raye.shell
 
 import ".."
 import "../start"
+import "../search"
 import "../menulogic.js" as Menu
 import "../startlogic.js" as Logic
 
@@ -27,6 +29,8 @@ FocusScope {
 
     // the whole list of programs instead of the pinned and most used ones
     property bool allPrograms: false
+    // what is typed in the box, and what it finds
+    readonly property bool searching: searchField.text.trim() !== ""
 
     readonly property var user: backend ? backend.user : null
     readonly property string fullName: user ? (user.fullName || user.loginName || "") : ""
@@ -46,6 +50,25 @@ FocusScope {
         programs.keysUsed = false
         searchField.text = ""
         programs.forceActiveFocus()
+    }
+    function search(text) {
+        searchField.forceActiveFocus()
+        searchField.text += text
+        searchField.cursorPosition = searchField.text.length
+    }
+
+    SearchResults {
+        id: found
+        query: searchField.text
+        backend: view.backend
+        // the keys stay in the box: a screen reader is told of the result
+        readonly property string currentName: current ? current.name : ""
+        onCurrentNameChanged: telling.restart()
+    }
+    Timer {
+        id: telling
+        interval: 250 // the results come in several steps
+        onTriggered: if (found.currentName !== "" && searchField.activeFocus) searchField.Accessible.announce(found.currentName)
     }
 
     function readRows(source) {
@@ -98,7 +121,7 @@ FocusScope {
 
     // Tab and Shift+Tab: the programs, the search box, the right column, Shut down
     function cycle(step) {
-        const chain = [view.allPrograms ? allLoader.item : programs, allButton, searchField, links, shutDown, powerArrow].filter(i => i)
+        const chain = [view.searching ? null : view.allPrograms ? allLoader.item : programs, view.searching ? null : allButton, searchField, links, shutDown, powerArrow].filter(i => i)
         let i = chain.findIndex(it => it.activeFocus)
         i = (i + step + chain.length) % chain.length
         chain[i].forceActiveFocus(Qt.TabFocusReason)
@@ -106,7 +129,10 @@ FocusScope {
     Keys.onTabPressed: cycle(1)
     Keys.onBacktabPressed: cycle(-1)
     Keys.onPressed: event => {
-        if (event.key === Qt.Key_Escape && view.allPrograms) {
+        if (event.key === Qt.Key_Escape && view.searching) {
+            searchField.text = ""
+            event.accepted = true
+        } else if (event.key === Qt.Key_Escape && view.allPrograms) {
             view.allPrograms = false
             programs.forceActiveFocus()
             event.accepted = true
@@ -150,7 +176,7 @@ FocusScope {
             id: programs
             objectName: "start7Programs"
             anchors { left: parent.left; right: parent.right; top: parent.top; bottom: allButton.top; margins: 5; bottomMargin: 4 }
-            visible: !view.allPrograms
+            visible: !view.allPrograms && !view.searching
             focus: !view.allPrograms
             clip: true
             interactive: false
@@ -227,7 +253,7 @@ FocusScope {
             id: allLoader
             anchors.fill: programs
             active: view.allPrograms
-            visible: active
+            visible: active && !view.searching
             focus: view.allPrograms
             sourceComponent: AllAppsView {
                 objectName: "allApps"
@@ -239,12 +265,85 @@ FocusScope {
             onLoaded: item.forceActiveFocus()
         }
 
+        // what the search box finds, in the place of the lists
+        Text {
+            objectName: "start7NoResults"
+            anchors { left: results.left; right: results.right; top: results.top; margins: 8 }
+            visible: view.searching && found.nothing
+            text: i18nd("raye_shell_start", "No results for “%1”", searchField.text.trim())
+            font: Tokens.body
+            color: ShellTokens.textSecondary
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+        }
+        ListView {
+            id: results
+            objectName: "start7Results"
+            anchors { left: parent.left; right: parent.right; top: parent.top; bottom: searchBox.top; margins: 5; bottomMargin: 6 }
+            visible: view.searching
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: view.searching ? found.rows : []
+            currentIndex: found.currentIndex
+            onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
+            delegate: Item {
+                id: hit
+                required property int index
+                required property var modelData
+                readonly property bool isHeader: modelData.header !== undefined
+                readonly property string name: isHeader ? found.title(modelData.header) : modelData.item.name
+                objectName: isHeader ? "start7ResultHeader" : "start7Result"
+                width: ListView.view.width
+                height: isHeader ? Logic.w7.resultHeaderHeight : Logic.w7.resultHeight
+                Accessible.role: isHeader ? Accessible.Heading : Accessible.MenuItem
+                Accessible.name: name
+
+                Highlight {
+                    anchors.fill: parent
+                    visible: !hit.isHeader && (hitMouse.containsMouse || found.currentIndex === hit.index)
+                    pressed: hitMouse.pressed
+                }
+                Kirigami.Icon {
+                    id: hitIcon
+                    visible: !hit.isHeader
+                    anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                    width: 16
+                    height: 16
+                    source: hit.isHeader ? "" : hit.modelData.item.icon
+                }
+                Text {
+                    anchors { left: hit.isHeader ? parent.left : hitIcon.right; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    text: hit.name
+                    font: hit.isHeader ? Tokens.caption : Tokens.body
+                    color: hit.isHeader ? ShellTokens.textSecondary : ShellTokens.text
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                }
+                MouseArea {
+                    id: hitMouse
+                    anchors.fill: parent
+                    enabled: !hit.isHeader
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
+                        found.currentIndex = hit.index
+                        const app = Menu.pinId(hit.modelData.item.favoriteId)
+                        if (mouse.button === Qt.LeftButton)
+                            found.open(hit.modelData.item)
+                        else if (app !== "")
+                            view.showMenu(app, mapToGlobal(mouse.x, mouse.y))
+                    }
+                }
+            }
+        }
+
         // "All programs", or "Back" while the whole list shows
         Item {
             id: allButton
             objectName: "start7AllPrograms"
             anchors { left: parent.left; right: parent.right; bottom: searchBox.top; margins: 5; bottomMargin: 5 }
             height: Logic.w7.allProgramsHeight
+            visible: !view.searching
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: allLabel.text
@@ -310,7 +409,7 @@ FocusScope {
             }
         }
 
-        // the search box: what is typed goes to Search, which opens in this place
+        // the search box
         Rectangle {
             id: searchBox
             objectName: "start7SearchBox"
@@ -333,14 +432,10 @@ FocusScope {
                 selectByMouse: true
                 Accessible.role: Accessible.EditableText
                 Accessible.name: hint.text
-                onTextEdited: {
-                    if (text === "")
-                        return
-                    const typed = text
-                    text = ""
-                    view.requestSearch(typed)
-                }
-                Keys.onUpPressed: allButton.forceActiveFocus(Qt.TabFocusReason)
+                Keys.onDownPressed: if (view.searching) found.step(1)
+                Keys.onUpPressed: view.searching ? found.step(-1) : allButton.forceActiveFocus(Qt.TabFocusReason)
+                Keys.onReturnPressed: found.open(found.current)
+                Keys.onEnterPressed: found.open(found.current)
                 Text {
                     id: hint
                     anchors.fill: parent

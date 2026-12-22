@@ -29,21 +29,14 @@ FocusScope {
     signal requestClose()
     signal requestStart()
 
-    readonly property var runner: backend ? backend.runner : null
-    // [{ group, items: [{ name, icon, sub, url, favoriteId, g, row }] }]
-    property var groups: []
-    // the same, one row per line: { header } or { item }
-    readonly property var rows: {
-        const out = []
-        for (let i = 0; i < groups.length; ++i) {
-            out.push({ header: groups[i].group })
-            for (let j = 0; j < groups[i].items.length; ++j)
-                out.push({ item: groups[i].items[j] })
-        }
-        return out
+    SearchResults {
+        id: found
+        query: view.query
+        backend: view.backend
     }
-    property int currentIndex: -1
-    readonly property var current: currentIndex >= 0 && currentIndex < rows.length ? rows[currentIndex].item : null
+    readonly property var rows: found.rows
+    readonly property int currentIndex: found.currentIndex
+    readonly property var current: found.current
 
     // the keys stay in the field: a screen reader is told of the result
     readonly property string currentName: current ? current.name : ""
@@ -54,47 +47,13 @@ FocusScope {
         onTriggered: if (view.currentName !== "" && field.activeFocus) field.Accessible.announce(view.currentName)
     }
 
-    // "No results" waits a moment: runners answer one after the other
-    property bool settled: false
-    Timer {
-        id: settle
-        interval: 600
-        onTriggered: view.settled = true
-    }
-
-    onQueryChanged: {
-        settled = false
-        settle.restart()
-        if (field.text !== query)
-            field.text = query
-        if (runner)
-            runner.query = query
-        currentIndex = -1
-    }
-    onRunnerChanged: if (runner) runner.query = query
-
-    function title(group) {
-        switch (group) {
-        case "best": return i18nd("raye_shell_start", "Best match")
-        case "apps": return i18nd("raye_shell_start", "Apps")
-        case "settings": return i18nd("raye_shell_start", "Settings")
-        case "files": return i18nd("raye_shell_start", "Documents")
-        case "store": return i18nd("raye_shell_start", "Get it from Raye Store")
-        case "answers": return i18nd("raye_shell_start", "Calculations")
-        default: return i18nd("raye_shell_start", "More results")
-        }
-    }
+    onQueryChanged: if (field.text !== query) field.text = query
 
     function focusField() {
         field.forceActiveFocus()
         field.cursorPosition = field.text.length
     }
 
-    function firstItem(from, step) {
-        for (let i = from; i >= 0 && i < rows.length; i += step)
-            if (rows[i].item) return i
-        return -1
-    }
     function kindOf(item) {
         if (!item) return ""
         const g = Menu.searchGroup(backend ? backend.runnerIds[item.g] : "")
@@ -102,68 +61,9 @@ FocusScope {
         if (g === "files") return "file"
         return g
     }
-    function open(item) {
-        if (!item || !runner)
-            return
-        if (query.trim() !== "" && ShellSettings.recentSearches)
-            ShellSettings.addRecentSearch(query.trim())
-        backend.trigger(runner.modelForRow(item.g), item.row)
-    }
     function folderOf(url) {
         const s = String(url)
         return s.substring(0, s.lastIndexOf("/") + 1)
-    }
-
-    // The matches, read out of the runner's groups (one per runner, in the
-    // order of backend.runnerIds) and put together again in Start's order.
-    Instantiator {
-        id: groupRows
-        model: view.runner
-        delegate: Instantiator {
-            id: inner
-            required property int index
-            readonly property int g: index
-            model: view.runner ? view.runner.modelForRow(index) : null
-            delegate: QtObject {
-                required property int index
-                required property var model
-                readonly property var entry: ({
-                    name: model.display || "",
-                    icon: model.decoration || "",
-                    sub: model.description || "",
-                    url: model.url ? model.url.toString() : "",
-                    favoriteId: model.favoriteId || "",
-                    g: inner.g,
-                    row: index
-                })
-            }
-            onObjectAdded: rebuild.restart()
-            onObjectRemoved: rebuild.restart()
-        }
-        onObjectAdded: rebuild.restart()
-        onObjectRemoved: rebuild.restart()
-    }
-    Timer {
-        id: rebuild
-        // matches arrive one by one in the same moment: one rebuild for
-        // all of them, before the next frame
-        interval: 0
-        onTriggered: {
-            const groups = []
-            for (let g = 0; g < groupRows.count; ++g) {
-                const inner = groupRows.objectAt(g)
-                const items = []
-                for (let i = 0; inner && i < inner.count; ++i) {
-                    const o = inner.objectAt(i)
-                    if (o && o.entry.name !== "")
-                        items.push(o.entry)
-                }
-                groups.push({ runner: view.backend.runnerIds[g], items: items })
-            }
-            view.groups = view.query.trim() === "" ? [] : Menu.groupResults(groups, 4)
-            if (view.currentIndex < 0 || !view.rows[view.currentIndex] || !view.rows[view.currentIndex].item)
-                view.currentIndex = view.firstItem(0, 1)
-        }
     }
 
     // the field, where Start's box is
@@ -202,16 +102,10 @@ FocusScope {
                 if (text === "")
                     view.requestStart()
             }
-            Keys.onDownPressed: {
-                const n = view.firstItem(view.currentIndex + 1, 1)
-                if (n >= 0) view.currentIndex = n
-            }
-            Keys.onUpPressed: {
-                const n = view.firstItem(view.currentIndex - 1, -1)
-                if (n >= 0) view.currentIndex = n
-            }
-            Keys.onReturnPressed: view.open(view.current)
-            Keys.onEnterPressed: view.open(view.current)
+            Keys.onDownPressed: found.step(1)
+            Keys.onUpPressed: found.step(-1)
+            Keys.onReturnPressed: found.open(view.current)
+            Keys.onEnterPressed: found.open(view.current)
         }
     }
 
@@ -309,7 +203,7 @@ FocusScope {
         Text {
             objectName: "noResults"
             anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 12; right: parent.right }
-            visible: view.rows.length === 0 && view.settled && view.runner && !view.runner.querying
+            visible: found.nothing
             text: i18nd("raye_shell_start", "No results for “%1”", view.query.trim())
             font: Tokens.body
             color: ShellTokens.textSecondary
@@ -337,12 +231,12 @@ FocusScope {
                 width: ListView.view.width - 8
                 height: isHeader ? 32 : best ? 64 : 40
                 Accessible.role: isHeader ? Accessible.Heading : Accessible.Button
-                Accessible.name: isHeader ? view.title(modelData.header) : modelData.item.name
+                Accessible.name: isHeader ? found.title(modelData.header) : modelData.item.name
 
                 Text {
                     visible: row.isHeader
                     anchors { left: parent.left; leftMargin: 12; bottom: parent.bottom; bottomMargin: 6 }
-                    text: row.isHeader ? view.title(row.modelData.header) : ""
+                    text: row.isHeader ? found.title(row.modelData.header) : ""
                     font: Tokens.bodyStrong
                     color: ShellTokens.text
                 }
@@ -400,9 +294,9 @@ FocusScope {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: mouse => {
-                        view.currentIndex = row.index
+                        found.currentIndex = row.index
                         if (mouse.button === Qt.LeftButton)
-                            view.open(row.modelData.item)
+                            found.open(row.modelData.item)
                     }
                 }
             }
@@ -465,7 +359,7 @@ FocusScope {
                         : card.kind === "answers" ? i18nd("raye_shell_start", "Copy")
                         : i18nd("raye_shell_start", "Open")
                     iconName: card.kind === "store" ? "download" : card.kind === "answers" ? "edit-copy" : "document-open"
-                    onClicked: view.open(card.item)
+                    onClicked: found.open(card.item)
                 }
                 CardAction {
                     visible: card.kind === "file"

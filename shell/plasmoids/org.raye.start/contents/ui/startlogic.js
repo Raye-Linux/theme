@@ -141,6 +141,8 @@ var w7 = {
     iconSize: 28,
     allProgramsHeight: 28,
     searchHeight: 26,
+    resultHeight: 28,       // something the search box found
+    resultHeaderHeight: 24,
     pictureSize: 64,
     linkHeight: 31,
     lineHeight: 11,

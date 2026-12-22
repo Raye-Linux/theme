@@ -1323,6 +1323,44 @@ private Q_SLOTS:
         QTRY_VERIFY(backendCalls(v.get()).contains(u"power shutdown"_s));
     }
 
+    // what is typed is found in Start itself: the lists make room for the
+    // results, Escape brings them back, Raye's Search is not made at all
+    void windows7Search()
+    {
+        StartConfig config(u"[Appearance]\nLook=windows7\n"_s);
+        auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+        QVERIFY(v);
+        QObject *backend = v->fixture->property("backend").value<QObject *>();
+        backend->setProperty("fakeSearch", true);
+        QTRY_COMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 3);
+        QTRY_COMPARE(child(v->item, u"startContent"_s)->opacity(), 1.0);
+        QQuickItem *field = child(v->item, u"start7SearchField"_s);
+
+        QTest::keyClick(v->window, Qt::Key_K);
+        QTRY_COMPARE(field->property("text").toString(), u"k"_s);
+        QVERIFY(field->hasActiveFocus());
+        QTRY_VERIFY(!visibleNamed(v->item, u"start7Result"_s).isEmpty());
+        QCOMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 0);
+        QVERIFY(!child(v->item, u"start7AllPrograms"_s)->isVisible());
+        QVERIFY(!loaderReady(v->item, u"searchLoader"_s));
+        // the first is chosen, and the second letter goes on in the box
+        QTRY_VERIFY(child(v->item, u"start7Results"_s)->property("currentIndex").toInt() >= 1);
+        QTest::keyClick(v->window, Qt::Key_O);
+        QTRY_COMPARE(field->property("text").toString(), u"ko"_s);
+        QTRY_COMPARE(visibleNamed(v->item, u"start7Result"_s).size(), 1);
+        QCOMPARE(visibleNamed(v->item, u"start7Result"_s).first()->property("name").toString(), u"Konsole"_s);
+
+        QTest::keyClick(v->window, Qt::Key_X);
+        QTRY_VERIFY(child(v->item, u"start7NoResults"_s)->isVisible());
+        QTest::keyClick(v->window, Qt::Key_Escape);
+        QTRY_COMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 3);
+
+        // Win+S: Start with the keys in the box
+        QMetaObject::invokeMethod(v->item, "reset", Q_ARG(QVariant, u"search"_s), Q_ARG(QVariant, u"ka"_s));
+        QTRY_VERIFY(field->hasActiveFocus());
+        QCOMPARE(field->property("text").toString(), u"ka"_s);
+    }
+
     // resize, move and name tiles: each ends up in [Start] Tiles
     void windows10TileEdits()
     {

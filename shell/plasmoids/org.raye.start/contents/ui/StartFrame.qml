@@ -49,9 +49,11 @@ FocusScope {
     readonly property var size: windows10 ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
                                 : windows7 ? Logic.popupSize7(screenWidth, screenHeight, panelHeight)
                                           : Logic.popupSize(screenWidth, screenHeight, panelHeight)
-    readonly property Item view: mode === "search" ? searchLoader.item : startLoader.item
+    // Search has its own view; the Windows 7 look's Start finds things itself
+    readonly property bool searchShows: mode === "search" && !windows7
+    readonly property Item view: searchShows ? searchLoader.item : startLoader.item
     // the view of the mode is made: the panel can show
-    readonly property bool ready: mode === "search" ? searchLoader.status === Loader.Ready
+    readonly property bool ready: searchShows ? searchLoader.status === Loader.Ready
                                                     : startLoader.status === Loader.Ready
 
     signal requestClose()
@@ -68,19 +70,21 @@ FocusScope {
             if (startLoader.item.reset)
                 startLoader.item.reset()
         }
-        if (mode === "search")
+        if (searchShows)
             searchLoader.setQuery(text || "")
         frame.forceActiveFocus()
         if (mode === "start" && startLoader.item)
             startLoader.item.forceActiveFocus()
-        else if (mode === "search")
+        else if (searchShows)
             focusSearch()
+        else if (startLoader.item)
+            startLoader.item.search(text || "")
     }
 
     // Make both views ahead of time, a little at a time, so the first
     // Start and the first key typed in it have nothing left to build.
     function prepare() {
-        if (startLoader.status === Loader.Ready && searchLoader.status === Loader.Ready)
+        if (startLoader.status === Loader.Ready && (windows7 || searchLoader.status === Loader.Ready))
             return
         preparing = true
         startWanted = true
@@ -147,6 +151,10 @@ FocusScope {
 
     function switchToSearch(text) {
         mode = "search"
+        if (windows7) {
+            startLoader.item.search(text)
+            return
+        }
         searchLoader.setQuery(text)
         focusSearch()
     }
@@ -169,7 +177,7 @@ FocusScope {
             event.accepted = true
             return
         }
-        if (frame.mode === "start"
+        if (!frame.searchShows
             && Logic.isTypedText(event.text, event.modifiers & Qt.ControlModifier,
                                  event.modifiers & Qt.AltModifier, event.modifiers & Qt.MetaModifier)) {
             frame.switchToSearch(event.text)
@@ -257,8 +265,8 @@ FocusScope {
                 if (item.tileColumns !== undefined)
                     item.tileColumns = Qt.binding(() => frame.tileColumns)
             }
-            focus: frame.mode === "start"
-            opacity: frame.mode === "start" ? 1 : 0
+            focus: !frame.searchShows
+            opacity: frame.searchShows ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint } }
 
@@ -274,11 +282,11 @@ FocusScope {
             id: searchLoader
             objectName: "searchLoader"
             anchors.fill: parent
-            active: wanted
+            active: wanted && !frame.windows7
             asynchronous: frame.preparing
             source: "search/SearchView.qml"
-            focus: frame.mode === "search"
-            opacity: frame.mode === "search" ? 1 : 0
+            focus: frame.searchShows
+            opacity: frame.searchShows ? 1 : 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint } }
 
