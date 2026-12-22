@@ -307,6 +307,27 @@ function appKey(launcherUrl, appId) {
     return id.toLowerCase()
 }
 
+// --- the app a menu or a preview was opened for --------------------------
+
+// A button's place changes while a menu or a preview is open: another app
+// closes, a new one starts. They keep taskAt() of the moment they opened,
+// { app, windows: [{ id, pid, child }] }, and look its button up again
+// before anything is done. null: that app or its windows are gone.
+// Otherwise its row now, and those of its windows that are still there.
+function findTask(target, controller) {
+    if (!target || !controller)
+        return null
+    var ids = target.windows.map(w => w.id).filter(id => id !== "")
+    for (var i = 0, task; (task = controller.taskAt(i)); ++i) {
+        var left = task.windows.filter(w => ids.indexOf(w.id) >= 0)
+        if (left.length > 0)
+            return { row: i, windows: left }
+        if (target.windows.length === 0 && target.app !== "" && target.app === task.app)
+            return { row: i, windows: [] }
+    }
+    return null
+}
+
 // --- moving a button by dragging it -------------------------------------
 
 // Where a dragged button goes, from where it is now (current, -1 at the

@@ -10,6 +10,7 @@
 #include "activeoutput.h"
 #include "launcher.h"
 #include "motion.h"
+#include "processender.h"
 
 #include <QElapsedTimer>
 #include <QFile>
@@ -21,6 +22,7 @@
 #include <QQuickWindow>
 #include <QScopeGuard>
 #include <QDir>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QSignalSpy>
 #include <QTest>
@@ -205,6 +207,48 @@ private Q_SLOTS:
         QTest::qWait(100);
         QCOMPARE(height(), three);
         QMetaObject::invokeMethod(menu, "close");
+    }
+
+    // Down and Up go from row to row, past separators and disabled rows and
+    // round the ends; Return does what the row says
+    void panelMenuKeys()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\nimport org.raye.ui\n"
+                              "Window {\n"
+                              "  width: 400; height: 300; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  property string chosen\n"
+                              "  Item { id: anchor; y: 250; width: 40; height: 40 }\n"
+                              "  function show() { m.open(anchor, 20) }\n"
+                              "  PanelMenu { id: m\n"
+                              "    RayeMenuItem { text: 'A'; onTriggered: chosen = text }\n"
+                              "    RayeMenuSeparator {}\n"
+                              "    RayeMenuItem { text: 'B'; enabled: false }\n"
+                              "    RayeMenuItem { text: 'C'; onTriggered: chosen = text }\n"
+                              "  }\n"
+                              "}");
+        QVERIFY(o);
+        auto *menu = o->property("menu").value<QObject *>();
+        QVERIFY(menu);
+        QMetaObject::invokeMethod(o.get(), "show");
+        auto *dialog = menu->findChild<QWindow *>();
+        QVERIFY(dialog);
+        QTRY_VERIFY(dialog->isActive());
+        const auto after = [&](Qt::Key key) {
+            QTest::keyClick(dialog, key);
+            return menu->property("currentIndex").toInt();
+        };
+        QCOMPARE(after(Qt::Key_Down), 0);
+        QCOMPARE(after(Qt::Key_Down), 3);
+        QCOMPARE(after(Qt::Key_Down), 0);
+        QCOMPARE(after(Qt::Key_Up), 3);
+        QCOMPARE(after(Qt::Key_Home), 0);
+        QCOMPARE(after(Qt::Key_End), 3);
+        QTest::keyClick(dialog, Qt::Key_Return);
+        QCOMPARE(o->property("chosen").toString(), u"C"_s);
+        QTRY_VERIFY(!menu->property("opened").toBool());
     }
 
     // A row whose label changes after it is added (a translation, a font
@@ -568,6 +612,46 @@ private Q_SLOTS:
         QVERIFY(!l.endProcess(1));
         QVERIFY(!l.endProcess(QCoreApplication::applicationPid()));
         QVERIFY(!l.endProcess(-5));
+    }
+
+    // the app is asked first and gets to save; one that does not listen is
+    // stopped after a while, or at once when it is chosen again
+    void endTaskAsksFirst_data()
+    {
+        QTest::addColumn<QString>("script");
+        QTest::addColumn<int>("grace");
+        QTest::addColumn<bool>("twice");
+        QTest::addColumn<bool>("saved");
+        const QString deaf = u"trap '' TERM; echo ready; while :; do sleep 0.1; done"_s;
+        QTest::newRow("saves and ends") << u"trap 'echo saved; exit 0' TERM; echo ready; while :; do sleep 0.1; done"_s << 20000 << false << true;
+        QTest::newRow("does not listen") << deaf << 500 << false << false;
+        QTest::newRow("chosen again") << deaf << 20000 << true << false;
+    }
+
+    void endTaskAsksFirst()
+    {
+        QFETCH(QString, script);
+        QFETCH(int, grace);
+        QFETCH(bool, twice);
+        QFETCH(bool, saved);
+        QProcess app;
+        app.start(u"sh"_s, {u"-c"_s, script});
+        QVERIFY(app.waitForReadyRead());
+        QCOMPARE(app.readAll().trimmed(), "ready");
+        ProcessEnder ender{std::chrono::milliseconds(grace)};
+        const qint64 pid = app.processId();
+        QVERIFY(ender.end(pid));
+        if (!saved) {
+            QTest::qWait(200);
+            QCOMPARE(app.state(), QProcess::Running);
+        }
+        if (twice)
+            QVERIFY(ender.end(pid));
+        QTRY_COMPARE_WITH_TIMEOUT(app.state(), QProcess::NotRunning, 10000);
+        QCOMPARE(app.exitStatus(), saved ? QProcess::NormalExit : QProcess::CrashExit);
+        QCOMPARE(app.readAll().trimmed(), saved ? QByteArray("saved") : QByteArray());
+        // gone: nothing is ended in its place
+        QVERIFY(!ender.end(pid));
     }
 
     void parentOfAProcess()

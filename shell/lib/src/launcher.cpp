@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "launcher.h"
+#include "processender.h"
 #include "stdioguard.h"
 
 #include <QCoreApplication>
 
-#include <csignal>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -27,9 +27,11 @@
 #include <QRegularExpression>
 
 using namespace Qt::StringLiterals;
+using namespace std::chrono_literals;
 
 Launcher::Launcher(QObject *parent)
     : QObject(parent)
+    , m_ender(new ProcessEnder(5s, this))
 {
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Launcher::appsChanged);
 }
@@ -188,7 +190,7 @@ bool Launcher::endProcess(qint64 pid)
     const QByteArray proc = "/proc/" + QByteArray::number(pid);
     if (::stat(proc.constData(), &st) != 0 || !mayEnd(pid, st.st_uid, ::getuid()))
         return false;
-    return ::kill(pid_t(pid), SIGKILL) == 0;
+    return m_ender->end(pid);
 }
 
 qint64 Launcher::parentOf(const QByteArray &stat)

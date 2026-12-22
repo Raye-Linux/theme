@@ -7,7 +7,7 @@
 //
 // The taskbar loads this file by name and talks to it through:
 //   available          true: the taskbar shows no tooltip for running apps
-//   controller         the taskbar's controller (windowsOf, activateWindow, closeWindow)
+//   controller         the taskbar's controller (taskAt, windowsOf, activateWindow, closeWindow)
 //   hover(index, button), leave(index, button), hide()
 import QtQuick
 import QtQuick.Templates as T
@@ -16,6 +16,8 @@ import org.kde.plasma.core as PlasmaCore
 import org.raye.ui
 import org.raye.shell
 
+import "taskbarlogic.js" as Logic
+
 Item {
     id: thumbnails
 
@@ -23,9 +25,12 @@ Item {
     property var controller
     // the screen edge the taskbar is on
     property string edge: ShellTokens.barEdge
-    // the button the cards belong to, and its row in the tasks model
+    // the button the cards belong to, and its app and windows: its row in
+    // the tasks model changes when another app closes
     property Item button: null
-    property int index: -1
+    // the row was made again: the cards have no place any more
+    onButtonChanged: if (!button) hide()
+    property var target: null
     property var windows: []
 
     readonly property int cardWidth: 200
@@ -35,7 +40,20 @@ Item {
             return null
         controller.audioRevision
         windows
-        return controller.audioOf(index)
+        const now = Logic.findTask(target, controller)
+        return now ? controller.audioOf(now.row) : null
+    }
+
+    // what a card does, on its own window wherever that is now
+    function onWindow(winId, what) {
+        const now = Logic.findTask({ app: "", windows: [{ id: String(winId) }] }, controller)
+        if (now)
+            controller[what](now.row, now.windows[0].child)
+    }
+    function onRow(what) {
+        const now = Logic.findTask(target, controller)
+        if (now)
+            what(now.row)
     }
 
     function hover(index, button) {
@@ -45,7 +63,7 @@ Item {
             return
         }
         pending = button
-        pendingIndex = index
+        pendingTarget = controller.taskAt(index)
         // already open over another button: swap without waiting
         if (flyout.visible)
             show()
@@ -67,18 +85,19 @@ Item {
     }
 
     property Item pending: null
-    property int pendingIndex: -1
+    property var pendingTarget: null
 
     function show() {
         if (!pending || !controller)
             return
-        const list = controller.windowsOf(pendingIndex)
+        const now = Logic.findTask(pendingTarget, controller)
+        const list = now ? controller.windowsOf(now.row) : []
         if (list.length === 0) {
             hide()
             return
         }
         button = pending
-        index = pendingIndex
+        target = controller.taskAt(now.row)
         windows = list
         place()
         if (!flyout.visible) {
@@ -90,6 +109,8 @@ Item {
 
     // centred over the button, the flyout gap above the taskbar, on screen
     function place() {
+        if (!button)
+            return
         const w = button.Window.window
         const p = button.mapToGlobal(0, 0)
         const width = cards.implicitWidth + 2 * frame.padding
@@ -112,12 +133,31 @@ Item {
 
     function refresh() {
         if (flyout.visible && controller) {
-            const list = controller.windowsOf(index)
-            if (list.length === 0)
+            const now = Logic.findTask(target, controller)
+            const list = now ? controller.windowsOf(now.row) : []
+            if (list.length === 0) {
                 hide()
-            else
+                return
+            }
+            // the same windows keep their cards
+            if (!Logic.sameList(list.map(w => String(w.winId)), windows.map(w => String(w.winId)))) {
+                target = controller.taskAt(now.row)
                 windows = list
+            }
         }
+    }
+
+    Connections {
+        target: thumbnails.controller || null
+        ignoreUnknownSignals: true
+        function onRevisionChanged() { if (flyout.visible) Qt.callLater(thumbnails.refresh) }
+    }
+
+    // the button slides when another app closes: the cards go with it
+    Connections {
+        target: flyout.visible ? thumbnails.button : null
+        function onXChanged() { thumbnails.place() }
+        function onYChanged() { thumbnails.place() }
     }
 
     Timer {
@@ -183,7 +223,7 @@ Item {
                         HoverHandler { id: cardHover }
                         TapHandler {
                             onTapped: {
-                                thumbnails.controller.activateWindow(thumbnails.index, card.modelData.child)
+                                thumbnails.onWindow(card.modelData.winId, "activateWindow")
                                 thumbnails.hide()
                             }
                         }
@@ -236,7 +276,7 @@ Item {
                                 color: ShellTokens.text
                             }
                             onClicked: {
-                                thumbnails.controller.closeWindow(thumbnails.index, card.modelData.child)
+                                thumbnails.onWindow(card.modelData.winId, "closeWindow")
                                 refreshTimer.restart()
                             }
                         }
@@ -277,8 +317,8 @@ Item {
                 visible: thumbnails.audio !== null
                 volume: thumbnails.audio ? thumbnails.audio.volume : 0
                 muted: thumbnails.audio ? thumbnails.audio.muted : false
-                onMoved: value => thumbnails.controller.setVolume(thumbnails.index, value)
-                onMuteClicked: thumbnails.controller.toggleMute(thumbnails.index)
+                onMoved: value => thumbnails.onRow(row => thumbnails.controller.setVolume(row, value))
+                onMuteClicked: thumbnails.onRow(row => thumbnails.controller.toggleMute(row))
                 onPressedChanged: if (!pressed && !flyoutHover.hovered) closeTimer.restart()
             }
 
