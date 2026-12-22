@@ -131,7 +131,7 @@ QtObject {
     readonly property color brandViolet: "#7b3cff"
 
     // --- the look: rayeshellrc [Appearance] Look ----------------------
-    // "windows11" (the default) or "windows10", the one switch every Raye
+    // "windows11" (the default), "windows10" or "windows7", the one switch every Raye
     // app follows. The plugin's LookReader follows the file live; without
     // the plugin (the source tree, a login screen) the look is the
     // default. forceLook pins it, like forceMode.
@@ -141,11 +141,12 @@ QtObject {
     readonly property string look: knownLook(forceLook !== "" ? forceLook
                                              : _lookReader ? _lookReader.look : "windows11")
     readonly property bool windows10: look === "windows10"
+    readonly property bool windows7: look === "windows7"
     // the mark of the selected row in a list: "pill" or "bar"
     readonly property string navIndicator: windows10 ? "bar" : "pill"
 
     function knownLook(value) {
-        return ["windows11", "windows10"].indexOf(value) >= 0 ? value : "windows11"
+        return ["windows11", "windows10", "windows7"].indexOf(value) >= 0 ? value : "windows11"
     }
 
     function makeLookReader() {

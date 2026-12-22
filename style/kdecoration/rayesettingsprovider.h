@@ -8,6 +8,7 @@
 
 #include "raye.h"
 #include "rayedecoration.h"
+#include "rayedecorationmetrics.h"
 #include "rayesettings.h"
 
 #include <KConfigWatcher>
@@ -31,8 +32,10 @@ public:
     //* internal settings for given decoration
     InternalSettingsPtr internalSettings(Decoration *) const;
 
-    //* [Appearance] Look of rayeshellrc is the Windows 10 look
+    //* [Appearance] Look of rayeshellrc
+    DecorationMetrics::Look look() const;
     bool windows10() const;
+    bool windows7() const;
 
 Q_SIGNALS:
     //* the look changed: every decoration reconfigures
@@ -59,7 +62,7 @@ private:
     //* the shell's options (rayeshellrc), for the look
     KSharedConfigPtr m_shellConfig;
     KConfigWatcher::Ptr m_shellWatcher;
-    bool m_windows10 = false;
+    DecorationMetrics::Look m_look = DecorationMetrics::Look::Windows11;
     void readLook();
 
     //* singleton

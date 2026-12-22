@@ -711,7 +711,7 @@ def qml_selection_seeds(tokens, mode):
 
 QML_LOOK = """\
     // --- the look: rayeshellrc [Appearance] Look ----------------------
-    // "windows11" (the default) or "windows10", the one switch every Raye
+    // "windows11" (the default), "windows10" or "windows7", the one switch every Raye
     // app follows. The plugin's LookReader follows the file live; without
     // the plugin (the source tree, a login screen) the look is the
     // default. forceLook pins it, like forceMode.
@@ -721,6 +721,7 @@ QML_LOOK = """\
     readonly property string look: knownLook(forceLook !== "" ? forceLook
                                              : _lookReader ? _lookReader.look : %(default)s)
     readonly property bool windows10: look === "windows10"
+    readonly property bool windows7: look === "windows7"
     // the mark of the selected row in a list: "pill" or "bar"
     readonly property string navIndicator: windows10 ? %(w10nav)s : %(w11nav)s
 

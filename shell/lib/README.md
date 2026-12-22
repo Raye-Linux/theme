@@ -41,7 +41,7 @@ is not allowed falls back to the default; a few values of Raye Settings'
 first plan are read too (`iconLabel`, `whenFull`, `mainAndOpen`,
 `morePins`, `moreRecommended`), but writers use the names in the file.
 
-`[Appearance] Look` is `windows11` or `windows10`: in the Windows 10 look
+`[Appearance] Look` is `windows11`, `windows10` or `windows7`: in the Windows 10 and 7 looks
 `alignment` answers `left` unless `[Taskbar] AlignIcons` is `center` (it is
 `auto` as shipped: follow the look; `left` and `center` are the person's own
 choice and hold for either look), and the shell's corners are square.

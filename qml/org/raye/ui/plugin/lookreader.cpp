@@ -24,6 +24,8 @@ QString LookReader::normalize(const QString &value)
     const QString v = value.trimmed().toLower();
     if (v == QLatin1String("windows10") || v == QLatin1String("10") || v == QLatin1String("win10"))
         return QStringLiteral("windows10");
+    if (v == QLatin1String("windows7") || v == QLatin1String("7") || v == QLatin1String("win7"))
+        return QStringLiteral("windows7");
     return QStringLiteral("windows11");
 }
 

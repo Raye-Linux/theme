@@ -41,6 +41,11 @@ struct Corners {
     qreal bottomLeft = 0;
 };
 
+//* the look [Appearance] Look of rayeshellrc names: "windows10", "win10" or
+//* "10"; "windows7", "win7" or "7"; anything else is the Windows 11 look
+enum class Look { Windows11, Windows10, Windows7 };
+Look lookFor(const QString &value);
+
 //* [Appearance] Look of rayeshellrc names the Windows 10 look ("windows10",
 //* "win10" or "10"); anything else is the Windows 11 look
 bool isWindows10Look(const QString &value);

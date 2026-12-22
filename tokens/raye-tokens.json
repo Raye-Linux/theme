@@ -237,14 +237,15 @@
   },
 
   "looks": {
-    "about": "The layout every Raye app follows: rayeshellrc [Appearance] Look, chosen in the first-run window or Settings > Personalization > Desktop style. windows10 squares every corner and marks the selected row with a bar instead of a pill; anything not listed keeps the windows11 value. The art is Raye's own.",
+    "about": "The layout every Raye app follows: rayeshellrc [Appearance] Look, chosen in the first-run window or Settings > Personalization > Desktop style. windows10 squares every corner and marks the selected row with a bar instead of a pill; windows7 has glass window frames (frame: glass), plain when the transparency effects are off; anything not listed keeps the windows11 value. The art is Raye's own.",
     "default": "windows11",
-    "names": ["windows11", "windows10"],
+    "names": ["windows11", "windows10", "windows7"],
     "windows10": {
       "radius": { "control": 0, "overlay": 0, "window": 0, "tooltip": 0, "small": 0 },
       "navIndicator": "bar"
     },
-    "windows11": { "navIndicator": "pill" }
+    "windows11": { "navIndicator": "pill" },
+    "windows7": { "navIndicator": "pill", "frame": "glass" }
   },
 
   "spacing": { "s1": 2, "s2": 4, "s3": 8, "s4": 12, "s5": 16, "s6": 20, "s7": 24, "s8": 32, "s9": 36, "s10": 48, "s11": 56 },

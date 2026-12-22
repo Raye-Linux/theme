@@ -27,9 +27,9 @@ SettingsProvider::SettingsProvider()
         if (group.name() != QLatin1String("Appearance")) {
             return;
         }
-        const bool was = m_windows10;
+        const DecorationMetrics::Look was = m_look;
         readLook();
-        if (was != m_windows10) {
+        if (was != m_look) {
             Q_EMIT lookChanged();
         }
     });
@@ -39,13 +39,25 @@ SettingsProvider::SettingsProvider()
 //__________________________________________________________________
 void SettingsProvider::readLook()
 {
-    m_windows10 = DecorationMetrics::isWindows10Look(m_shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()));
+    m_look = DecorationMetrics::lookFor(m_shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()));
+}
+
+//__________________________________________________________________
+DecorationMetrics::Look SettingsProvider::look() const
+{
+    return m_look;
 }
 
 //__________________________________________________________________
 bool SettingsProvider::windows10() const
 {
-    return m_windows10;
+    return m_look == DecorationMetrics::Look::Windows10;
+}
+
+//__________________________________________________________________
+bool SettingsProvider::windows7() const
+{
+    return m_look == DecorationMetrics::Look::Windows7;
 }
 
 //__________________________________________________________________
@@ -75,10 +87,10 @@ void SettingsProvider::reconfigure()
 
     m_defaultSettings->load();
 
-    const bool was = m_windows10;
+    const DecorationMetrics::Look was = m_look;
     m_shellConfig->reparseConfiguration();
     readLook();
-    if (was != m_windows10) {
+    if (was != m_look) {
         Q_EMIT lookChanged();
     }
 

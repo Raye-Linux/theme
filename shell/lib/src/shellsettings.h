@@ -25,9 +25,10 @@ class ShellSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [Appearance] "windows11" or "windows10"
+    // [Appearance] "windows11", "windows10" or "windows7"
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY lookChanged)
+    Q_PROPERTY(bool windows7 READ windows7 NOTIFY lookChanged)
     // [Taskbar]; the alignment in use: always "left" in the Windows 10 look
     Q_PROPERTY(QString alignment READ alignment NOTIFY taskbarChanged)
     Q_PROPERTY(int iconSize READ iconSize NOTIFY taskbarChanged)
@@ -99,6 +100,7 @@ public:
 
     QString look() const;
     bool windows10() const;
+    bool windows7() const;
 
     QString alignment() const;
     QString searchMode() const;

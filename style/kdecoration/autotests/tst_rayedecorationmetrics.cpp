@@ -62,6 +62,13 @@ private Q_SLOTS:
         QVERIFY(isWindows10Look(QStringLiteral("10")));
         QVERIFY(!isWindows10Look(QStringLiteral("windows11")));
         QVERIFY(!isWindows10Look(QString()));
+        QVERIFY(!isWindows10Look(QStringLiteral("windows7")));
+        QCOMPARE(lookFor(QStringLiteral("windows7")), Look::Windows7);
+        QCOMPARE(lookFor(QStringLiteral(" Win7 ")), Look::Windows7);
+        QCOMPARE(lookFor(QStringLiteral("7")), Look::Windows7);
+        QCOMPARE(lookFor(QStringLiteral("10")), Look::Windows10);
+        QCOMPARE(lookFor(QStringLiteral("windows11")), Look::Windows11);
+        QCOMPARE(lookFor(QStringLiteral("windows8")), Look::Windows11);
         QCOMPARE(cornerRadiusFor(true), 0.0);
         QCOMPARE(cornerRadiusFor(false), 8.0);
     }

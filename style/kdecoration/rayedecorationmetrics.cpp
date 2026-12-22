@@ -36,10 +36,21 @@ const QColor closeRedPressed(0xC2, 0x2A, 0x44);
 const QColor dayInk(0x1A, 0x10, 0x28);
 }
 
-bool isWindows10Look(const QString &value)
+Look lookFor(const QString &value)
 {
     const QString v = value.trimmed().toLower();
-    return v == QLatin1String("windows10") || v == QLatin1String("win10") || v == QLatin1String("10");
+    if (v == QLatin1String("windows10") || v == QLatin1String("win10") || v == QLatin1String("10")) {
+        return Look::Windows10;
+    }
+    if (v == QLatin1String("windows7") || v == QLatin1String("win7") || v == QLatin1String("7")) {
+        return Look::Windows7;
+    }
+    return Look::Windows11;
+}
+
+bool isWindows10Look(const QString &value)
+{
+    return lookFor(value) == Look::Windows10;
 }
 
 qreal cornerRadiusFor(bool windows10)

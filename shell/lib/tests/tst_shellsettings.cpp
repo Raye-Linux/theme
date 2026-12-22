@@ -128,6 +128,14 @@ private Q_SLOTS:
         QVERIFY(shortName.windows10());
         ShellSettings win(config("[Appearance]\nLook=Win10\n"));
         QVERIFY(win.windows10());
+        ShellSettings seven(config("[Appearance]\nLook=windows7\n[Taskbar]\nAlignment=center\n"));
+        QCOMPARE(seven.look(), u"windows7"_s);
+        QVERIFY(seven.windows7());
+        QVERIFY(!seven.windows10());
+        QCOMPARE(seven.alignment(), u"left"_s);
+        ShellSettings shortSeven(config("[Appearance]\nLook=Win7\n"));
+        QVERIFY(shortSeven.windows7());
+        QVERIFY(!eleven.windows7());
         ShellSettings odd(config("[Appearance]\nLook=vista\n"));
         QCOMPARE(odd.look(), u"windows11"_s);
     }

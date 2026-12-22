@@ -27,7 +27,7 @@ struct Key {
 // Every key of rayeshellrc. Keep it the same as shell/lib/rayeshellrc
 // (the tests check it) and as shell.md 3.21.
 constexpr Key Table[] = {
-    {"Appearance", "Look", Kind::Choice, "windows11", "windows11,windows10|11=windows11,10=windows10,win11=windows11,win10=windows10"},
+    {"Appearance", "Look", Kind::Choice, "windows11", "windows11,windows10,windows7|11=windows11,10=windows10,7=windows7,win11=windows11,win10=windows10,win7=windows7"},
     {"Taskbar", "Alignment", Kind::Choice, "center", "center,left"},
     // "auto" follows the look (centre for Windows 11, left for Windows 10);
     // the person's own choice then holds for either look
@@ -393,14 +393,19 @@ bool ShellSettings::windows10() const
     return look() == u"windows10"_s;
 }
 
+bool ShellSettings::windows7() const
+{
+    return look() == u"windows7"_s;
+}
+
 // AlignIcons says left or center, in either look; "auto" follows the
-// look (the Windows 10 one at the left edge, as Windows 10 does)
+// look (the Windows 10 and 7 ones at the left edge, as those do)
 QString ShellSettings::alignment() const
 {
     const QString own = value(u"Taskbar"_s, u"AlignIcons"_s).toString();
     if (own == u"center"_s || own == u"left"_s)
         return own;
-    if (windows10())
+    if (windows10() || windows7())
         return u"left"_s;
     return value(u"Taskbar"_s, u"Alignment"_s).toString();
 }

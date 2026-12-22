@@ -8,8 +8,9 @@
 # default.
 
 [Appearance]
-# windows11, windows10: the taskbar, Start, the corners of windows and
-# flyouts. windows10 keeps the taskbar on the left whatever Alignment says.
+# windows11, windows10, windows7: the taskbar, Start, the corners of windows
+# and flyouts. windows10 and windows7 keep the taskbar on the left whatever
+# Alignment says.
 Look=windows11
 
 [Taskbar]

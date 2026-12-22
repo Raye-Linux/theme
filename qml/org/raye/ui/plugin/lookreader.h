@@ -12,15 +12,15 @@
 class LookReader : public QObject
 {
     Q_OBJECT
-    // "windows11" or "windows10"
+    // "windows11", "windows10" or "windows7"
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
 
 public:
     explicit LookReader(QObject *parent = nullptr);
 
     QString look() const { return m_look; }
-    // the shell's table: windows10, 10 and win10 are Windows 10, anything
-    // else is Windows 11
+    // the shell's table: windows10, 10 and win10 are Windows 10; windows7,
+    // 7 and win7 are Windows 7; anything else is Windows 11
     static QString normalize(const QString &value);
 
 Q_SIGNALS:

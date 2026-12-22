@@ -845,10 +845,14 @@ def test_the_qt_style_carries_the_tables_default_shades():
 
 # --- the Windows 10 look: one switch for every Raye app -------------------
 
-def test_looks_name_the_two_layouts_and_square_the_windows10_corners():
+def test_looks_name_the_three_layouts_and_square_the_windows10_corners():
     looks = TOKENS["looks"]
     assert looks["default"] == "windows11"
-    assert set(looks["names"]) == {"windows11", "windows10"}
+    assert set(looks["names"]) == {"windows11", "windows10", "windows7"}
+    # every name has its block, and only the windows7 frame is glass
+    assert all(name in looks for name in looks["names"])
+    assert looks["windows7"]["frame"] == "glass"
+    assert "frame" not in looks["windows10"] and "frame" not in looks["windows11"]
     w10 = looks["windows10"]
     # only radii the tokens have, and every one of them square
     assert set(w10["radius"]) <= set(TOKENS["radius"]) - {"about"}
@@ -862,6 +866,7 @@ def test_looks_name_the_two_layouts_and_square_the_windows10_corners():
 def test_qml_tokens_follow_the_look():
     qml = g.tokens_qml(TOKENS)
     assert 'property string forceLook: ""' in qml
+    assert 'readonly property bool windows7: look === "windows7"' in qml
     assert "readonly property bool windows10: look === \"windows10\"" in qml
     # the reader is optional: the module also loads without its plugin
     assert "org.raye.ui.effects" in qml and "catch" in qml
