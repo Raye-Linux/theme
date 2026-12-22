@@ -78,7 +78,7 @@ static Entry separator()
     return e;
 }
 
-static QList<Entry> desktopEntries(const FolderSettings &folder)
+static QList<Entry> desktopEntries(const FolderSettings &folder, const EditState &edit)
 {
     QList<Entry> out;
     if (folder.available) {
@@ -107,6 +107,15 @@ static QList<Entry> desktopEntries(const FolderSettings &folder)
     }
     out << item(u"refresh"_s, i18n("Refresh"), u"view-refresh"_s);
     out << separator();
+    Entry paste = item(u"paste"_s, i18n("Paste"), u"edit-paste"_s);
+    paste.enabled = edit.canPaste;
+    out << paste;
+    Entry undo = item(u"undo"_s, i18n("Undo"), u"edit-undo"_s);
+    undo.enabled = edit.canUndo;
+    if (edit.canUndo && !edit.undoText.isEmpty())
+        undo.text = edit.undoText;
+    out << undo;
+    out << separator();
     Entry newMenu = item(u"new"_s, i18n("New"), u"list-add"_s);
     newMenu.newMenu = true;
     out << newMenu;
@@ -118,11 +127,11 @@ static QList<Entry> desktopEntries(const FolderSettings &folder)
     return out;
 }
 
-QList<Entry> entries(Kind kind, const FolderSettings &folder)
+QList<Entry> entries(Kind kind, const FolderSettings &folder, const EditState &edit)
 {
     switch (kind) {
     case Kind::Desktop:
-        return desktopEntries(folder);
+        return desktopEntries(folder, edit);
     case Kind::Panel:
         return {
             item(u"task-manager"_s, i18n("Task Manager"), u"utilities-system-monitor"_s),

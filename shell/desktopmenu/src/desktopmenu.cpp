@@ -6,17 +6,24 @@
 #include <KConfigLoader>
 #include <KDirNotify>
 #include <KIO/ApplicationLauncherJob>
+#include <KFileItem>
 #include <KIO/CommandLauncherJob>
+#include <KIO/FileUndoManager>
+#include <KIO/Paste>
+#include <KIO/PasteJob>
 #include <KLocalizedString>
 #include <KNewFileMenu>
 #include <KNotificationJobUiDelegate>
 #include <KPluginFactory>
 #include <KService>
+#include <KStandardShortcut>
 #include <KTerminalLauncherJob>
 #include <Plasma/Containment>
 
 #include <QAction>
 #include <QActionGroup>
+#include <QApplication>
+#include <QClipboard>
 #include <QIcon>
 #include <QMenu>
 #include <QStandardPaths>
@@ -108,6 +115,16 @@ QString DesktopMenu::localFolder() const
     return QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
 }
 
+RayeMenu::EditState DesktopMenu::editState() const
+{
+    RayeMenu::EditState edit;
+    if (const QMimeData *data = QApplication::clipboard()->mimeData())
+        KIO::pasteActionText(data, &edit.canPaste, KFileItem(QUrl::fromLocalFile(localFolder())));
+    edit.canUndo = KIO::FileUndoManager::self()->isUndoAvailable();
+    edit.undoText = KIO::FileUndoManager::self()->undoText();
+    return edit;
+}
+
 static void fill(QMenu *menu, QList<QAction *> *flat, QObject *holder, const QList<RayeMenu::Entry> &entries,
                  const std::function<QAction *(const RayeMenu::Entry &)> &make)
 {
@@ -140,7 +157,7 @@ void DesktopMenu::build()
     Plasma::Containment *c = containment();
     const RayeMenu::Kind kind = c ? RayeMenu::kindFor(c->containmentType(), c->formFactor()) : RayeMenu::Kind::None;
     const auto folder = RayeMenu::FolderSettings::fromMap(folderValues());
-    const QList<RayeMenu::Entry> entries = RayeMenu::entries(kind, folder);
+    const QList<RayeMenu::Entry> entries = RayeMenu::entries(kind, folder, kind == RayeMenu::Kind::Desktop ? editState() : RayeMenu::EditState());
 
     std::function<QAction *(const RayeMenu::Entry &)> make = [&](const RayeMenu::Entry &e) -> QAction * {
         if (e.separator) {
@@ -173,6 +190,11 @@ void DesktopMenu::build()
             a->setMenu(sub);
         } else {
             const QString id = e.id;
+            // shown beside the item; the keys themselves are the Folder view's
+            if (id == u"paste"_s || id == u"undo"_s) {
+                a->setShortcuts(id == u"paste"_s ? KStandardShortcut::paste() : KStandardShortcut::undo());
+                a->setShortcutContext(Qt::WidgetShortcut);
+            }
             connect(a, &QAction::triggered, this, [this, id] {
                 trigger(id);
             });
@@ -212,7 +234,17 @@ void DesktopMenu::trigger(const QString &id)
         return;
     }
 
-    if (id == u"refresh"_s) {
+    if (id == u"paste"_s) {
+        const QMimeData *data = QApplication::clipboard()->mimeData();
+        if (!data)
+            return; // emptied while the menu was open
+        KIO::PasteJob *job = KIO::paste(data, folderUrl());
+        job->setUiDelegate(new KNotificationJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled));
+    } else if (id == u"undo"_s) {
+        // the same list as the Folder view's, both are in the shell
+        if (KIO::FileUndoManager::self()->isUndoAvailable())
+            KIO::FileUndoManager::self()->undo();
+    } else if (id == u"refresh"_s) {
         // every view of the desktop folder reads it again
         OrgKdeKDirNotifyInterface::emitFilesAdded(folderUrl());
     } else if (id == u"terminal"_s) {

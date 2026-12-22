@@ -36,6 +36,13 @@ struct FolderSettings {
     static FolderSettings fromMap(const QVariantMap &values);
 };
 
+// what Paste and Undo can do at this moment
+struct EditState {
+    bool canPaste = false;
+    bool canUndo = false;
+    QString undoText; // what would be undone, in the user's language
+};
+
 // Folder view's sizes are an index; these are Windows' three
 constexpr int SmallIcons = 1; // 32 px
 constexpr int MediumIcons = 2; // 48 px
@@ -66,7 +73,7 @@ struct Entry {
 };
 
 // the items of the menu, in order (text in the user's language)
-QList<Entry> entries(Kind kind, const FolderSettings &folder);
+QList<Entry> entries(Kind kind, const FolderSettings &folder, const EditState &edit = {});
 
 // the Folder view settings an item changes; empty when it changes none
 QVariantMap changesFor(const QString &id, const FolderSettings &folder);

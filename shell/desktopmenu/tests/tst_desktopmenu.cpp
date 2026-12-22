@@ -20,9 +20,14 @@
 #include <Plasma/Corona>
 
 #include <QAction>
+#include <KIO/FileUndoManager>
+#include <QApplication>
+#include <QClipboard>
 #include <QFile>
 #include <QMenu>
+#include <QMimeData>
 #include <QRegularExpression>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -109,7 +114,7 @@ private Q_SLOTS:
         if (m_french)
             QSKIP("English run");
         const auto list = entries(Kind::Desktop, folder());
-        QCOMPARE(shape(list), (QStringList{u"view"_s, u"sort"_s, u"refresh"_s, u"-"_s, u"new"_s, u"-"_s,
+        QCOMPARE(shape(list), (QStringList{u"view"_s, u"sort"_s, u"refresh"_s, u"-"_s, u"paste"_s, u"undo"_s, u"-"_s, u"new"_s, u"-"_s,
                                            u"display-settings"_s, u"personalize"_s, u"-"_s, u"terminal"_s}));
         QCOMPARE(shape(find(list, u"view"_s)->children),
                  (QStringList{u"view-large"_s, u"view-medium"_s, u"view-small"_s, u"-"_s, u"auto-arrange"_s,
@@ -125,6 +130,60 @@ private Q_SLOTS:
             if (!e.separator)
                 QVERIFY2(!e.icon.isEmpty(), qPrintable(e.id));
         }
+    }
+
+    void pasteAndUndo()
+    {
+        if (m_french)
+            QSKIP("English run");
+        // nothing to paste nor undo: there, greyed out
+        auto list = entries(Kind::Desktop, folder());
+        QVERIFY(!find(list, u"paste"_s)->enabled);
+        QVERIFY(!find(list, u"undo"_s)->enabled);
+        QCOMPARE(find(list, u"undo"_s)->text, u"Undo"_s);
+        list = entries(Kind::Desktop, folder(), {true, true, u"&Undo: Copy"_s});
+        QVERIFY(find(list, u"paste"_s)->enabled);
+        QVERIFY(find(list, u"undo"_s)->enabled);
+        QCOMPARE(find(list, u"undo"_s)->text, u"&Undo: Copy"_s);
+        QVERIFY(!find(entries(Kind::Panel, folder()), u"paste"_s));
+    }
+
+    // a file on the clipboard lands on the desktop, and only then is there
+    // something to paste
+    void pastesOnTheDesktop()
+    {
+        if (m_french)
+            QSKIP("English run");
+        auto plugin = loadPlugin();
+        QVERIFY(plugin);
+        QTemporaryDir from, to;
+        QFile file(from.filePath(u"note.txt"_s));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        TestCorona corona;
+        Plasma::Containment *desk = corona.createContainment(u"org.kde.desktopcontainment"_s);
+        QVERIFY(desk && desk->configScheme());
+        desk->configScheme()->findItemByName(u"url"_s)->setProperty(QUrl::fromLocalFile(to.path()).toString());
+        plugin->setContainment(desk);
+        auto paste = [&plugin] {
+            for (QAction *a : plugin->contextualActions()) {
+                if (a->objectName() == u"paste"_s)
+                    return a;
+            }
+            return static_cast<QAction *>(nullptr);
+        };
+        QApplication::clipboard()->clear();
+        QVERIFY(paste());
+        QVERIFY(!paste()->isEnabled());
+        auto *data = new QMimeData;
+        data->setUrls({QUrl::fromLocalFile(file.fileName())});
+        QApplication::clipboard()->setMimeData(data);
+        QAction *now = paste();
+        QVERIFY(now->isEnabled());
+        now->trigger();
+        QTRY_VERIFY(QFile::exists(to.filePath(u"note.txt"_s)));
+        // and it can be taken back
+        QTRY_VERIFY(KIO::FileUndoManager::self()->isUndoAvailable());
     }
 
     void panelOrder()
@@ -246,7 +305,7 @@ private Q_SLOTS:
             QVERIFY2(m.hasMatch(), qPrintable(id));
             QVERIFY2(m.captured(1) != id, qPrintable(id));
         }
-        QCOMPARE(count, 19);
+        QCOMPARE(count, 21);
     }
 
     // --- the plugin on real containments --------------------------------------
@@ -266,7 +325,7 @@ private Q_SLOTS:
         // start from Raye's layout: medium icons, sorted by name
         QVERIFY(QMetaObject::invokeMethod(plugin.get(), "applyFolderValues", Q_ARG(QVariantMap, (QVariantMap{{u"iconSize"_s, 2}, {u"sortMode"_s, 0}}))));
         QList<QAction *> actions = plugin->contextualActions();
-        QCOMPARE(actionShape(actions), (QStringList{u"view"_s, u"sort"_s, u"refresh"_s, u"-"_s, u"new"_s, u"-"_s,
+        QCOMPARE(actionShape(actions), (QStringList{u"view"_s, u"sort"_s, u"refresh"_s, u"-"_s, u"paste"_s, u"undo"_s, u"-"_s, u"new"_s, u"-"_s,
                                                     u"display-settings"_s, u"personalize"_s, u"-"_s, u"terminal"_s}));
         QAction *view = actions.at(0);
         QVERIFY(view->menu());
@@ -303,10 +362,10 @@ private Q_SLOTS:
         QCOMPARE(desk->configScheme()->findItemByName(u"sortMode"_s)->property().toInt(), 2);
 
         // Settings pages travel with their action
-        QCOMPARE(actions.at(6)->data().toString(), u"system/display"_s);
-        QCOMPARE(actions.at(7)->data().toString(), u"personalization/background"_s);
+        QCOMPARE(actions.at(9)->data().toString(), u"system/display"_s);
+        QCOMPARE(actions.at(10)->data().toString(), u"personalization/background"_s);
         // "New" is KIO's own menu, pointed at the desktop
-        QVERIFY(actions.at(4)->menu());
+        QVERIFY(actions.at(7)->menu());
     }
 
     // Ctrl + wheel on the desktop, the Windows habit the owner asked for

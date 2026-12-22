@@ -4,7 +4,7 @@
 add_executable(tst_desktopmenu tst_desktopmenu.cpp ../src/menumodel.cpp)
 target_include_directories(tst_desktopmenu PRIVATE ../src)
 target_link_libraries(tst_desktopmenu PRIVATE Qt6::Test Qt6::Widgets Plasma::Plasma
-    KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::I18n)
+    KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::I18n KF6::KIOWidgets)
 target_compile_definitions(tst_desktopmenu PRIVATE
     TRANSLATION_DOMAIN="raye_shell_desktopmenu"
     RAYE_DESKTOPMENU_SRC="${CMAKE_CURRENT_SOURCE_DIR}/../src"

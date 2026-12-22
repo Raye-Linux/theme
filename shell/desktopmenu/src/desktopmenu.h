@@ -1,12 +1,14 @@
 // org.raye.desktopmenu: the right-click menu of the desktop and of the
-// taskbar, in place of Plasma's. Desktop: View, Sort by, Refresh, New,
-// Display settings, Personalize, Open in Terminal. Taskbar: Task Manager,
+// taskbar, in place of Plasma's. Desktop: View, Sort by, Refresh, Paste,
+// Undo, New, Display settings, Personalize, Open in Terminal. Taskbar: Task Manager,
 // Taskbar settings. View and Sort by write the desktop's Folder view
 // settings, which apply at once.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #pragma once
+
+#include "menumodel.h"
 
 #include <Plasma/ContainmentActions>
 
@@ -50,6 +52,7 @@ private:
     void trigger(const QString &id);
     QUrl folderUrl() const;
     QString localFolder() const;
+    RayeMenu::EditState editState() const;
 
     QObject *m_holder = nullptr;
     QList<QPointer<QMenu>> m_menus;
