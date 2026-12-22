@@ -206,6 +206,15 @@ TestCase {
         compare(Status.pickSession([], "raye-hyprland.desktop", 1), null)
     }
 
+    // Raye's own desktop, once installed: before KDE Plasma (standard)
+    function test_rayeDesktop() {
+        var c = Status.sessionChoices([
+            { file: "/usr/share/wayland-sessions/raye-plasma-standard.desktop", name: "KDE Plasma (standard)" },
+            { file: "/usr/share/wayland-sessions/raye-desktop.desktop", name: "Raye Desktop (preview)" }].concat(both))
+        compare(c.map(s => s.key), ["plasma", "hyprland", "raye-desktop", "plasma-standard"])
+        compare(Status.pickSession(c, "raye-desktop.desktop", 0).key, "raye-desktop")
+    }
+
     // KDE Plasma (standard), once installed: offered after the two Raye ones
     function test_standardPlasmaComesLast() {
         var c = Status.sessionChoices(both.concat([

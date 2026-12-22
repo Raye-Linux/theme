@@ -12,7 +12,7 @@
 //      picture (the lock picture from theme.conf, "" = the Raye one)
 //      busy (a sign-in runs), signedIn, message (from PAM)
 //      sessionChoices [{ key, index, file }] the Raye desktops ("plasma",
-//      "hyprland", "plasma-standard"), showSessions (more than one), sessionKey (the one the
+//      "hyprland", "raye-desktop", "plasma-standard"), showSessions (more than one), sessionKey (the one the
 //      account signs in to, "" = SDDM's last session)
 //      failed(), succeeded()
 // Do:  login(password), loginAs(name, password), sleep(), hibernate(),
