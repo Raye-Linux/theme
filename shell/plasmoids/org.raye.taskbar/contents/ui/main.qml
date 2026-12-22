@@ -160,7 +160,6 @@ PlasmoidItem {
         function newInstance(i) { tasksModel.requestNewInstance(index(i)) }
         function activate(i) { tasksModel.requestActivate(index(i)) }
         function minimize(i) { tasksModel.requestToggleMinimized(index(i)) }
-        function close(i) { tasksModel.requestClose(index(i)) }
         // where the button is on screen: minimizing a window shrinks it into
         // its taskbar button, restoring grows it back out of it
         function publishGeometry(i, item) {
@@ -173,6 +172,30 @@ PlasmoidItem {
         // the app's own .desktop id ("" for a window with none)
         function desktopId(i) {
             return Logic.desktopIdForLauncher(data(i, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon))
+        }
+
+        // the app of a button and its windows by their own ids, which stay
+        // the same wherever the button moves (null: no such button)
+        function taskAt(i) {
+            if (i < 0 || i >= tasksModel.count)
+                return null
+            const windows = []
+            const n = data(i, TaskManager.AbstractTasksModel.ChildCount) || 0
+            if (!data(i, TaskManager.AbstractTasksModel.IsLauncher) && !data(i, TaskManager.AbstractTasksModel.IsStartup)) {
+                for (let c = n > 0 ? 0 : -1; c < n; ++c) {
+                    const idx = windowIndex(i, c)
+                    windows.push({
+                        id: String((tasksModel.data(idx, TaskManager.AbstractTasksModel.WinIdList) || [])[0] || ""),
+                        pid: Number(tasksModel.data(idx, TaskManager.AbstractTasksModel.AppPid) || 0),
+                        child: c
+                    })
+                }
+            }
+            return {
+                app: Logic.appKey(data(i, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon),
+                                  data(i, TaskManager.AbstractTasksModel.AppId)),
+                windows
+            }
         }
 
         // the windows behind a button, for the hover preview:
@@ -201,8 +224,7 @@ PlasmoidItem {
         function activateWindow(i, child) { tasksModel.requestActivate(windowIndex(i, child)) }
         function closeWindow(i, child) { tasksModel.requestClose(windowIndex(i, child)) }
         // "End task": stop the app's process (only when Settings allows it)
-        function endTask(i) {
-            const pid = Number(data(i, TaskManager.AbstractTasksModel.AppPid) || 0)
+        function endTask(i, pid) {
             if (pid > 1 && ShellSettings.endTask)
                 Launcher.endProcess(pid)
         }

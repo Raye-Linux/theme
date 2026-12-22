@@ -58,13 +58,13 @@ Window {
         function activate(i) {}
         function minimize(i) {}
         function cycle(i) {}
-        function close(i) {}
+        function taskAt(i) { return null }
         function openUrls(i, urls) {}
         function desktopId(i) { return "" }
         function windowsOf(i) { return [] }
         function activateWindow(i, child) { }
         function closeWindow(i, child) { }
-        function endTask(i) { }
+        function endTask(i, pid) { }
         function move(from, to) {}
         function isPinned(i) { return true }
         function togglePin(i) {}

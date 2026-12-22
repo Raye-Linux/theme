@@ -11,6 +11,8 @@
 #include <QUrl>
 #include <qqmlregistration.h>
 
+class ProcessEnder;
+
 class Launcher : public QObject
 {
     Q_OBJECT
@@ -35,8 +37,9 @@ public:
     Q_INVOKABLE QUrl desktopFileUrl(const QString &desktopId) const;
     Q_INVOKABLE bool isInstalled(const QString &desktopId) const;
     static bool isDesktopId(const QString &id);
-    // "End task": stops one of the user's own processes at once (SIGKILL);
-    // false for any other process
+    // "End task": asks one of the user's own processes to end, and stops it
+    // when it has not after a few seconds or is ended a second time; false
+    // for any other process
     Q_INVOKABLE bool endProcess(qint64 pid);
     Q_INVOKABLE qint64 parentPid(qint64 pid) const;
 
@@ -59,4 +62,7 @@ Q_SIGNALS:
     void failed(const QString &what);
     // apps were installed or removed
     void appsChanged();
+
+private:
+    ProcessEnder *m_ender;
 };

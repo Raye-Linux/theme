@@ -142,10 +142,16 @@ Item {
         const active = r.windows.findIndex(w => w.active)
         send(Logic.activateCommands(r.windows[(active + 1) % r.windows.length], workspaceId))
     }
-    function close(i) {
+    // the app of a button and its windows by address (null: no such button)
+    function taskAt(i) {
         const r = row(i)
-        if (r)
-            send([].concat.apply([], r.windows.map(w => Logic.closeCommands(w))))
+        if (!r)
+            return null
+        return {
+            app: String(r.desktopId || r.AppId || ""),
+            windows: r.windows.map((w, c) => ({ id: String(w.address), pid: Number(w.pid || 0),
+                                                child: r.windows.length > 1 ? c : -1 }))
+        }
     }
     function desktopId(i) {
         const r = row(i)
@@ -168,10 +174,9 @@ Item {
         if (r)
             send(Logic.closeCommands(r.windows[Math.max(0, child)]))
     }
-    function endTask(i) {
-        const r = row(i)
-        if (r && r.AppPid > 1 && ShellSettings.endTask)
-            Launcher.endProcess(r.AppPid)
+    function endTask(i, pid) {
+        if (pid > 1 && ShellSettings.endTask)
+            Launcher.endProcess(pid)
     }
     // dropping files on a button: nothing on Hyprland yet
     function openUrls(i, urls) {}

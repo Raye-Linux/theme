@@ -23,6 +23,21 @@ Window {
         tasks.append(task)
         controller.revision++
     }
+    // an app closed
+    function remove(index) {
+        tasks.remove(index)
+        controller.revision++
+    }
+    // every button made again, as Hyprland's taskbar does
+    function remake() {
+        const all = []
+        for (let i = 0; i < tasks.count; ++i)
+            all.push(Object.assign({}, tasks.get(i)))
+        tasks.clear()
+        for (const t of all)
+            tasks.append(t)
+        controller.revision++
+    }
     function setOption(key, value) {
         settings[key] = value
     }
@@ -68,16 +83,25 @@ Window {
         function activate(i) { record("activate " + i) }
         function minimize(i) { record("minimize " + i) }
         function cycle(i) { record("cycle " + i) }
-        function close(i) { record("close " + i) }
         function openUrls(i, urls) { record("openUrls " + i) }
         function desktopId(i) { return "" }
-        function windowsOf(i) { return [] }
+        // one window per task, its id made from the app
+        function app(i) { return i >= 0 && i < tasks.count ? tasks.get(i).AppId : "nothing" }
+        function taskAt(i) {
+            if (i < 0 || i >= tasks.count)
+                return null
+            const t = tasks.get(i)
+            return { app: t.AppId, windows: t.IsLauncher ? [] : [{ id: "window of " + t.AppId, pid: 1000 + t.AppId.length, child: -1 }] }
+        }
+        function windowsOf(i) {
+            return taskAt(i) === null ? [] : taskAt(i).windows.map(w => ({ title: app(i), icon: "", winId: w.id, active: false, child: w.child }))
+        }
         function activateWindow(i, child) { record("activateWindow " + i + " " + child) }
-        function closeWindow(i, child) { record("closeWindow " + i + " " + child) }
-        function endTask(i) { record("endTask " + i) }
+        function closeWindow(i, child) { record("close " + app(i)) }
+        function endTask(i, pid) { record("endTask " + app(i)) }
         function move(from, to) { record("move " + from + " " + to); tasks.move(from, to, 1) }
         function isPinned(i) { return tasks.get(i).IsLauncher }
-        function togglePin(i) { record("togglePin " + i) }
+        function togglePin(i) { record("togglePin " + app(i)) }
     }
 
     Loader {

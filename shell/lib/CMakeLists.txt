@@ -18,6 +18,7 @@ set(_raye_shell_lib_sources
     src/updatestate.cpp
     src/recentlyadded.cpp
     src/launcher.cpp
+    src/processender.cpp
     src/globalshortcut.cpp
     src/motion.cpp
     src/blurbehind.cpp

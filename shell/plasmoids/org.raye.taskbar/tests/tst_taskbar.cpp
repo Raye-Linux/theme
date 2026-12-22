@@ -21,6 +21,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -139,6 +140,37 @@ private:
         return r.value<QQuickItem *>();
     }
 
+    static QQuickItem *itemWith(QQuickItem *root, const char *property, const QString &value)
+    {
+        if (root->property(property).toString() == value)
+            return root;
+        const auto children = root->childItems();
+        for (QQuickItem *c : children) {
+            if (QQuickItem *found = itemWith(c, property, value))
+                return found;
+        }
+        return nullptr;
+    }
+
+    // an item of the menu or the preview, which are windows of their own
+    static QQuickItem *popupItem(View *v, const char *property, const QString &value)
+    {
+        const auto windows = QGuiApplication::allWindows();
+        for (QWindow *w : windows) {
+            auto *q = qobject_cast<QQuickWindow *>(w);
+            if (!q || q == v->window || !q->isVisible())
+                continue;
+            if (QQuickItem *found = itemWith(q->contentItem(), property, value))
+                return found;
+        }
+        return nullptr;
+    }
+
+    static void closeApp(View *v, int index)
+    {
+        QMetaObject::invokeMethod(v->fixture.get(), "remove", Q_ARG(QVariant, index));
+    }
+
     QStringList calls(View *v)
     {
         return v->fixture->property("calls").toStringList();
@@ -148,6 +180,13 @@ private Q_SLOTS:
     void initTestCase()
     {
         s_self = this;
+        // "End task" is in the menu only when it is allowed
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        QVERIFY(QDir().mkpath(config));
+        QFile rc(config + u"/rayeshellrc"_s);
+        QVERIFY(rc.open(QIODevice::WriteOnly));
+        rc.write("[Taskbar]\nEndTask=true\n");
+        rc.close();
         QFile f(QStringLiteral(RAYE_TASKBAR_DIR "/contents/ui/taskbarlogic.js"));
         QVERIFY(f.open(QIODevice::ReadOnly));
         const QString code = QString::fromUtf8(f.readAll()).remove(u".pragma library"_s);
@@ -906,6 +945,137 @@ private Q_SLOTS:
         QTest::mouseRelease(&window, Qt::LeftButton, {}, quarter);
         QVERIFY(!row->property("pressed").toBool());
         QCOMPARE(slider->property("value").toReal(), 100.0);
+    }
+
+    // An app to the left closes while the menu is open: every entry still
+    // acts on the app the menu was opened for, not on its neighbour.
+    void menuKeepsItsApp_data()
+    {
+        QTest::addColumn<QString>("entry");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("end task") << u"End task"_s << u"endTask kate"_s;
+        QTest::newRow("close window") << u"Close window"_s << u"close kate"_s;
+    }
+
+    void menuKeepsItsApp()
+    {
+        QFETCH(QString, entry);
+        QFETCH(QString, expected);
+        auto v = view({}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s), app(u"Firefox"_s, u"firefox"_s)});
+        QVERIFY(v);
+        QMetaObject::invokeMethod(v->bar, "openJumpList", Q_ARG(QVariant, 1));
+        QTRY_VERIFY(popupItem(v.get(), "text", entry));
+        closeApp(v.get(), 0);
+        QTest::qWait(50);
+        QQuickItem *row = popupItem(v.get(), "text", entry);
+        QVERIFY2(row, "the menu closed although its app is still there");
+        QMetaObject::invokeMethod(row, "triggered");
+        QCOMPARE(calls(v.get()), QStringList{expected});
+    }
+
+    void menuUnpinsItsApp()
+    {
+        auto v = view({}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                           app(u"Firefox"_s, u"firefox"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}})});
+        QVERIFY(v);
+        QMetaObject::invokeMethod(v->bar, "openJumpList", Q_ARG(QVariant, 1));
+        QTRY_VERIFY(popupItem(v.get(), "text", u"Unpin from taskbar"_s));
+        closeApp(v.get(), 0);
+        QTest::qWait(50);
+        QQuickItem *row = popupItem(v.get(), "text", u"Unpin from taskbar"_s);
+        QVERIFY(row);
+        QMetaObject::invokeMethod(row, "triggered");
+        QCOMPARE(calls(v.get()), QStringList{u"togglePin kate"_s});
+    }
+
+    void menuClosesWithItsApp()
+    {
+        auto v = view({}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s), app(u"Firefox"_s, u"firefox"_s)});
+        QVERIFY(v);
+        QMetaObject::invokeMethod(v->bar, "openJumpList", Q_ARG(QVariant, 1));
+        QTRY_VERIFY(popupItem(v.get(), "text", u"Close window"_s));
+        QQuickItem *row = popupItem(v.get(), "text", u"Close window"_s);
+        closeApp(v.get(), 1);
+        // a click before the menu had time to go
+        QMetaObject::invokeMethod(row, "triggered");
+        QCOMPARE(calls(v.get()), QStringList());
+        QTRY_VERIFY(!v->bar->property("menuOpen").toBool());
+    }
+
+    void previewKeepsItsWindow()
+    {
+        auto v = view({}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s), app(u"Firefox"_s, u"firefox"_s)});
+        QVERIFY(v);
+        // the buttons slide to their places first
+        // on the button's left part: still over it once it has slid left
+        const QPointF kate((1000 - 3 * 44) / 2 + 44 + 12, 24);
+        QTRY_VERIFY(button(v.get(), 1)->contains(button(v.get(), 1)->mapFromScene(kate)));
+        QTest::qWait(300);
+        QTest::mouseMove(v->window, QPoint(2, 2));
+        QTest::mouseMove(v->window, kate.toPoint());
+        QTRY_VERIFY(popupItem(v.get(), "objectName", u"closeWindow"_s));
+        QVERIFY(popupItem(v.get(), "text", u"kate"_s));
+        // above its button, also once that has slid to its new place
+        const auto off = [&] {
+            QQuickItem *card = popupItem(v.get(), "text", u"kate"_s);
+            QQuickItem *b = nullptr;
+            for (int i = 0; !b && i < 3; ++i) {
+                QQuickItem *one = button(v.get(), i);
+                if (one && one->property("title").toString() == u"Kate"_s)
+                    b = one;
+            }
+            return card && b ? qRound(card->window()->x() - b->mapToGlobal(QPointF(0, 0)).x()) : -10000;
+        };
+        const int before = off();
+        QVERIFY(before != -10000);
+        closeApp(v.get(), 0);
+        QTest::qWait(400);
+        // the button may stand on half a pixel
+        QVERIFY2(qAbs(off() - before) <= 1, qPrintable(QString::number(off()) + u' ' + QString::number(before)));
+        QQuickItem *close = popupItem(v.get(), "objectName", u"closeWindow"_s);
+        QVERIFY(close);
+        QMetaObject::invokeMethod(close, "clicked");
+        QCOMPARE(calls(v.get()), QStringList{u"close kate"_s});
+    }
+
+    // the button under the preview is gone: the preview goes too
+    void previewClosesWithItsButton()
+    {
+        auto v = view({}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s), app(u"Firefox"_s, u"firefox"_s)});
+        QVERIFY(v);
+        // on the button's left part: still over it once it has slid left
+        const QPointF kate((1000 - 3 * 44) / 2 + 44 + 12, 24);
+        QTRY_VERIFY(button(v.get(), 1)->contains(button(v.get(), 1)->mapFromScene(kate)));
+        QTest::qWait(300);
+        QTest::mouseMove(v->window, QPoint(2, 2));
+        QTest::mouseMove(v->window, kate.toPoint());
+        QTRY_VERIFY(popupItem(v.get(), "objectName", u"closeWindow"_s));
+        QTest::mouseMove(v->window, QPoint(2, 2));
+        QMetaObject::invokeMethod(v->fixture.get(), "remake");
+        QTRY_VERIFY_WITH_TIMEOUT(!popupItem(v.get(), "objectName", u"closeWindow"_s), 200);
+    }
+
+    // the windows that opened after the menu are not in it
+    void findTask()
+    {
+        const QJSValue make = m_js.evaluate(u"(function(target, rows) { return findTask(target, { taskAt: i => rows[i] || null }) })"_s);
+        const auto find = [&](const char *target, const char *rows) {
+            const QJSValue r = make.call({m_js.evaluate(QString(u'(' + QLatin1String(target) + u')')), m_js.evaluate(QLatin1String(rows))});
+            if (r.isNull())
+                return u"gone"_s;
+            QStringList out{r.property(u"row"_s).toString()};
+            for (int i = 0; i < r.property(u"windows"_s).property(u"length"_s).toInt(); ++i)
+                out << r.property(u"windows"_s).property(i).property(u"id"_s).toString();
+            return out.join(u' ');
+        };
+        const char *two = "{ app: 'a', windows: [{ id: '1' }, { id: '2' }] }";
+        QCOMPARE(find(two, "[{ app: 'b', windows: [{ id: '9' }] }, { app: 'a', windows: [{ id: '1' }, { id: '2' }, { id: '3' }] }]"), u"1 1 2"_s);
+        QCOMPARE(find(two, "[{ app: 'a', windows: [{ id: '2' }] }]"), u"0 2"_s);
+        // the same app with other windows, or only its pin, is not it
+        QCOMPARE(find(two, "[{ app: 'a', windows: [{ id: '3' }] }, { app: 'a', windows: [] }]"), u"gone"_s);
+        QCOMPARE(find("{ app: 'a', windows: [] }", "[{ app: 'b', windows: [] }, { app: 'a', windows: [] }]"), u"1"_s);
+        QCOMPARE(find("{ app: '', windows: [] }", "[{ app: '', windows: [] }]"), u"gone"_s);
+        QCOMPARE(find("{ app: 'a', windows: [{ id: '' }] }", "[{ app: 'a', windows: [{ id: '' }] }]"), u"gone"_s);
     }
 
     void french()
