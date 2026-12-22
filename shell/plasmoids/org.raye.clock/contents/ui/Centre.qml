@@ -18,7 +18,7 @@ FocusScope {
     property bool calendarCollapsed: false
     // the Windows 10 look: the notifications are in the Action Center
     // (Win+A), so the clock's flyout is the calendar alone
-    property bool calendarOnly: ShellSettings.windows10
+    property bool calendarOnly: false
     property int focusRemaining: 0
     property int focusMinutes: 30
     // Raye Calendar: installed or not, and the events around the shown month

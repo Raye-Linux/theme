@@ -10,6 +10,8 @@ var labelMin = 160          // a button with its window title
 var labelMax = 200
 var labelGap = 4            // between two labelled buttons
 var overflowPitch = 44      // the "..." button
+var pitch10 = 48            // the Windows 10 look: 48 px buttons that touch
+var barHeights = [48, 40]   // what the two looks use when no height was chosen
 
 // --- pinned apps -------------------------------------------------------
 
@@ -107,7 +109,9 @@ function sameList(a, b) {
 //           width } where count is the number of buttons drawn (grouped
 // or not), visible how many fit before the "..." and width what the
 // row takes.
-function fit(combine, smallButtons, grouped, ungrouped, available) {
+//   windows10:    buttons side by side, pitch10 wide
+function fit(combine, smallButtons, grouped, ungrouped, available, windows10) {
+    var each10 = windows10 ? pitch10 : pitch
     available = Math.max(0, Math.floor(available))
     var labels = false
     if (combine === "never")
@@ -118,7 +122,7 @@ function fit(combine, smallButtons, grouped, ungrouped, available) {
 
     var small = smallButtons === "always"
     if (!small && smallButtons === "full" && !labels)
-        small = count * pitch > available
+        small = count * each10 > available
 
     var buttonWidth, step
     if (labels) {
@@ -127,8 +131,8 @@ function fit(combine, smallButtons, grouped, ungrouped, available) {
         buttonWidth = Math.max(labelMin, Math.min(labelMax, each))
         step = buttonWidth + labelGap
     } else {
-        buttonWidth = small ? smallPitch - 4 : pitch - 4
-        step = small ? smallPitch : pitch
+        step = small ? smallPitch : each10
+        buttonWidth = step - 4
     }
 
     var visible = count
@@ -142,6 +146,19 @@ function fit(combine, smallButtons, grouped, ungrouped, available) {
         labels: labels, small: small, count: count, buttonWidth: buttonWidth,
         pitch: step, visible: visible, overflow: overflow, width: width
     }
+}
+
+// The thickness Plasma's panel should have, or 0 to leave it alone.
+//   now:       what it is
+//   wanted:    ShellSettings.barHeight
+//   switched:  the look was just changed (else: the session starts)
+// At the start only a panel still as thick as the Windows 11 look's goes
+// to the Windows 10 one's; a panel made thicker or thinner in Plasma's own
+// edit mode is the user's and stays.
+function panelThickness(now, wanted, switched) {
+    if (now === wanted || barHeights.indexOf(now) < 0 || barHeights.indexOf(wanted) < 0)
+        return 0
+    return switched || wanted < now ? wanted : 0
 }
 
 // Where the row starts in the taskbar's own width: centred, or at the

@@ -52,6 +52,10 @@ private Q_SLOTS:
     {
         const QRect screen(0, 0, 1280, 800);
         const QSize panel(360, 460);
+        QCOMPARE(Placement::barThickness(QStringLiteral("auto"), QString()), 48);
+        QCOMPARE(Placement::barThickness(QString(), QStringLiteral("windows10")), 40);
+        QCOMPARE(Placement::barThickness(QStringLiteral("56"), QStringLiteral("windows10")), 56);
+        QCOMPARE(Placement::barThickness(QStringLiteral("500"), QString()), 72);
         QCOMPARE(Placement::freeArea(screen, QStringLiteral("bottom"), 48), QRect(0, 0, 1280, 752));
         QCOMPARE(Placement::freeArea(screen, QStringLiteral("nowhere"), 48), QRect(0, 0, 1280, 752));
         QCOMPARE(Placement::freeArea(screen, QStringLiteral("top"), 48), QRect(0, 48, 1280, 752));

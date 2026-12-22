@@ -22,6 +22,10 @@ QPoint near(const QRect &screen, const QPoint &pointer, const QSize &panel, int 
 // near() and corner() then take it with a taskbar height of 0.
 QRect freeArea(const QRect &screen, const QString &edge, int thickness);
 
+// How thick the taskbar is, from [Taskbar] BarHeight and [Appearance] Look
+// of rayeshellrc: a height someone chose, else the look's own.
+int barThickness(const QString &height, const QString &look);
+
 // Bottom right of the screen, above the taskbar (no pointer position).
 QPoint corner(const QRect &screen, const QSize &panel, int taskbarHeight);
 }

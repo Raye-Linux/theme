@@ -85,6 +85,9 @@ constexpr Key Table[] = {
     {"Search", "Recent", Kind::Strings, ""},
 };
 
+// the taskbar of the Windows 10 look, in pixels
+constexpr int BarHeight10 = 40;
+
 const Key *find(const QString &group, const QString &key)
 {
     for (const Key &k : Table) {
@@ -417,6 +420,12 @@ int ShellSettings::iconSize() const
 
 int ShellSettings::barHeight() const
 {
+    // a height someone chose holds in either look; "auto", or no key at
+    // all, is the look's own
+    bool chosen = false;
+    m_config->group(u"Taskbar"_s).readEntry("BarHeight", QString()).trimmed().toInt(&chosen);
+    if (!chosen && windows10())
+        return BarHeight10;
     return value(u"Taskbar"_s, u"BarHeight"_s).toInt();
 }
 

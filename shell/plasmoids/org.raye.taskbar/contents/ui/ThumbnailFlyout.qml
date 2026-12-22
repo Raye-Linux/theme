@@ -126,7 +126,7 @@ Item {
         }
         let x = Math.round(p.x + (button.width - width) / 2)
         if (w && w.screen)
-            x = Math.max(w.screen.virtualX + 8, Math.min(x, w.screen.virtualX + w.screen.width - width - 8))
+            x = Math.max(w.screen.virtualX + ShellTokens.screenGap, Math.min(x, w.screen.virtualX + w.screen.width - width - ShellTokens.screenGap))
         flyout.x = x
         flyout.y = Math.round(p.y - (ShellTokens.taskbarHeight - button.height) / 2 - ShellTokens.flyoutGap - height)
     }

@@ -36,7 +36,7 @@ FocusScope {
         return controller ? controller.counts() : ({ grouped: 0, ungrouped: 0 })
     }
     readonly property var layout: Logic.fit(vertical ? "always" : settings.combine, settings.smallButtons,
-                                            counts.grouped, counts.ungrouped, alongLength)
+                                            counts.grouped, counts.ungrouped, alongLength, windows10)
     readonly property bool labels: layout.labels
     readonly property bool small: layout.small
     readonly property bool overflowing: layout.overflow
@@ -341,8 +341,8 @@ FocusScope {
             visible: taskBar.overflowing && hiddenCount > 0
             x: taskBar.vertical ? Math.round((row.width - width) / 2) : taskBar.visibleCount * taskBar.layout.pitch
             y: taskBar.vertical ? taskBar.visibleCount * taskBar.layout.pitch : Math.round((row.height - height) / 2)
-            width: taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
-            height: width
+            width: taskBar.windows10 && !taskBar.vertical ? Logic.overflowPitch : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
+            height: taskBar.windows10 && !taskBar.vertical ? row.height : width
             readonly property real alongReach: Math.max(0, (taskBar.layout.pitch - width) / 2)
             reachLeft: taskBar.vertical ? ShellTokens.taskbarHeight : alongReach
             reachRight: reachLeft

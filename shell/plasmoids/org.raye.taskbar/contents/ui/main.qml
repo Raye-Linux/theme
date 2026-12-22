@@ -113,8 +113,22 @@ PlasmoidItem {
         onModelReset: taskController.revision++
     }
 
+    // Plasma's panel is the bar: it takes the thickness of the look, unless
+    // someone chose a height (Settings then sets it on the panel itself)
+    function matchPanel(switched) {
+        const panel = root.fullRepresentationItem ? root.fullRepresentationItem.Window.window : null
+        if (!panel || panel.thickness === undefined)
+            return
+        const wanted = Logic.panelThickness(panel.thickness, ShellSettings.barHeight, switched)
+        if (wanted > 0)
+            panel.thickness = wanted
+    }
+
     Connections {
         target: ShellSettings
+        function onLookChanged() {
+            Qt.callLater(root.matchPanel, true)
+        }
         function onTaskbarChanged() {
             tasksModel.updateLaunchers()
         }
@@ -390,15 +404,16 @@ PlasmoidItem {
 
     fullRepresentation: TaskBar {
         id: taskBarItem
+        Window.onWindowChanged: Qt.callLater(root.matchPanel, false)
         Layout.fillWidth: true
         Layout.fillHeight: true
         // on a side of the screen the panel stacks the applets: the same
         // sizes, down instead of across
-        Layout.minimumWidth: vertical ? 0 : ShellTokens.buttonPitch
-        Layout.minimumHeight: vertical ? ShellTokens.buttonPitch : 0
+        Layout.minimumWidth: vertical ? 0 : ShellTokens.taskPitch
+        Layout.minimumHeight: vertical ? ShellTokens.taskPitch : 0
         // not rowWidth: that one follows the width the panel gives
-        Layout.preferredWidth: vertical ? -1 : buttonCount * ShellTokens.buttonPitch
-        Layout.preferredHeight: vertical ? buttonCount * ShellTokens.buttonPitch : -1
+        Layout.preferredWidth: vertical ? -1 : buttonCount * ShellTokens.taskPitch
+        Layout.preferredHeight: vertical ? buttonCount * ShellTokens.taskPitch : -1
         edge: BarEdge.of(Plasmoid.location, ShellSettings.position)
 
         model: tasksModel

@@ -20,7 +20,10 @@ PlasmoidItem {
     Plasmoid.status: panelWindow.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
     // set up in Raye Settings, never in a Plasma dialog
     Plasmoid.hasConfigurationInterface: false
-    Component.onCompleted: Plasmoid.removeInternalAction("alternatives")
+    Component.onCompleted: {
+        Plasmoid.removeInternalAction("alternatives")
+        announce(actionCenterId)
+    }
     toolTipMainText: ""
     toolTipSubText: ""
 
@@ -68,6 +71,8 @@ PlasmoidItem {
         place()
         panelWindow.visible = true
         panelWindow.requestActivate()
+        if (panel.actionCenter)
+            ShellState.notificationsSeen()
     }
     function close() {
         if (panelWindow.visible && panel)
@@ -91,6 +96,23 @@ PlasmoidItem {
         function onActivated() { root.toggle() }
     }
 
+    // the clock's bell asks for the Action Center of its own screen
+    readonly property string actionCenterId: ShellSettings.windows10 && edge === "bottom" ? ShellState.screenId(screenRect) : ""
+    property string announcedId: ""
+    function announce(id) {
+        ShellState.moveActionCenter(announcedId, id)
+        announcedId = id
+    }
+    onActionCenterIdChanged: announce(actionCenterId)
+    Component.onDestruction: announce("")
+    Connections {
+        target: ShellState
+        function onActionCenterRequested(screen) {
+            if (screen === root.actionCenterId)
+                root.toggle()
+        }
+    }
+
     PlasmaCore.Dialog {
         id: panelWindow
         location: PlasmaCore.Types.Floating
@@ -101,6 +123,13 @@ PlasmoidItem {
         onVisibleChanged: {
             if (!visible && root.panel)
                 root.panel.shown = false
+            if (visible && root.panel.actionCenter)
+                ShellState.actionCenterScreen = root.actionCenterId
+            else if (ShellState.actionCenterScreen === root.actionCenterId)
+                ShellState.actionCenterScreen = ""
+            // what came in while it was open was seen too
+            if (!visible && root.actionCenterId !== "")
+                ShellState.notificationsSeen()
         }
 
         mainItem: PanelFrame {
@@ -172,7 +201,8 @@ PlasmoidItem {
             vertical: root.vertical
             anchors.centerIn: parent
             backend: system
-            selected: panelWindow.visible
+            // the Action Center belongs to the notifications button
+            selected: panelWindow.visible && !(root.panel && root.panel.actionCenter)
             onClicked: root.toggle()
 
             MouseArea {

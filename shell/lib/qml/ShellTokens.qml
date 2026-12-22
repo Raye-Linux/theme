@@ -30,6 +30,10 @@ QtObject {
     readonly property int iconSmallSize: 16
     // one button to the next
     readonly property int buttonPitch: buttonSize + 4
+    readonly property int taskPitch: windows10 ? 48 : buttonPitch
+    // the clock, the bell and the tray buttons: as tall as the bar in the
+    // Windows 10 look, a backplate inside it in the Windows 11 one
+    readonly property int trayButtonSize: windows10 ? taskbarHeight : buttonSize
     // a labelled button when apps are not combined
     readonly property int labelButtonMinWidth: 160
     readonly property int labelButtonMaxWidth: 200
@@ -45,17 +49,21 @@ QtObject {
     readonly property int badgeSize: 16
 
     // --- flyouts ----------------------------------------------------------
-    // space between the taskbar and a flyout
-    readonly property int flyoutGap: 12
-    readonly property int startWidth: 680
-    // Start on a screen at least wideStartScreen wide
-    readonly property int startWideWidth: 840
-    readonly property int wideStartScreen: 1600
-    readonly property int startMaxHeight: 760
+    // space between the taskbar and a flyout; in the Windows 10 look they
+    // sit on it
+    readonly property int flyoutGap: windows10 ? 0 : 12
+    // how close to the sides of the screen a menu may come
+    readonly property int screenGap: windows10 ? 0 : 8
+    readonly property int startWidth: 640
+    readonly property int startMaxHeight: 720
     readonly property int quickSettingsWidth: 360
     readonly property int toggleTileWidth: 96
     readonly property int toggleTileHeight: 48
     readonly property int splitTileArrowWidth: 32
+    // the panel and its tiles in the Windows 10 look, four to a row
+    readonly property int actionCenterWidth: 396
+    readonly property int squareTileWidth: 90
+    readonly property int squareTileHeight: 64
 
     // --- shape ------------------------------------------------------------
     // [Appearance] Look=windows10: every corner of the shell is square

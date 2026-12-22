@@ -18,9 +18,10 @@ Look=windows11
 Alignment=center
 # auto (follow the look), center, left
 AlignIcons=auto
-# icon size and bar height, in pixels
+# icon size, in pixels
 IconSize=24
-BarHeight=48
+# auto (follow the look: 48, or 40 in windows10), or 40 to 72 pixels
+BarHeight=auto
 # bottom, top, left, right: the screen edge the bar sits on
 Position=bottom
 # box, iconlabel, icon, hidden

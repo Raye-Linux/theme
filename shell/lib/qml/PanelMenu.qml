@@ -123,14 +123,14 @@ Item {
         if (BarEdge.normal(edge) !== "bottom" && screenRect.width > 0) {
             const at = BarEdge.place(edge, screenRect, ShellTokens.taskbarHeight, ShellTokens.flyoutGap,
                                      frame.implicitWidth, frame.implicitHeight, fromLeft ? "anchorStart" : "anchor", anchorRect, 8)
-            window.x = Math.round(BarEdge.clamp(at.x, screenRect.x + 8, screenRect.x + screenRect.width - frame.implicitWidth - 8))
+            window.x = Math.round(BarEdge.clamp(at.x, screenRect.x + ShellTokens.screenGap, screenRect.x + screenRect.width - frame.implicitWidth - ShellTokens.screenGap))
             window.y = Math.round(BarEdge.clamp(at.y, screenRect.y + 8, screenRect.y + screenRect.height - frame.implicitHeight - 8))
             return
         }
         let x = Math.round(fromLeft ? bottomCentre.x : bottomCentre.x - frame.implicitWidth / 2)
         let y = Math.round(bottomCentre.y - frame.implicitHeight)
         if (screenRect.width > 0)
-            x = Math.round(BarEdge.clamp(x, screenRect.x + 8, screenRect.x + screenRect.width - frame.implicitWidth - 8))
+            x = Math.round(BarEdge.clamp(x, screenRect.x + ShellTokens.screenGap, screenRect.x + screenRect.width - frame.implicitWidth - ShellTokens.screenGap))
         if (screenRect.height > 0)
             y = Math.round(BarEdge.clamp(y, screenRect.y + 8, screenRect.y + screenRect.height - frame.implicitHeight - 8))
         window.x = x

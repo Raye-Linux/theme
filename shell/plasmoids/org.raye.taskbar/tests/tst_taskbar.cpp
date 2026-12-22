@@ -602,20 +602,37 @@ private Q_SLOTS:
         auto v = view({{u"windows10"_s, true}, {u"alignment"_s, u"left"_s}},
                       {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
                        app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}}),
-                       app(u"Kate"_s, u"org.kde.kate"_s)});
+                       app(u"Kate"_s, u"org.kde.kate"_s, {{u"ChildCount"_s, 2}})});
         QVERIFY(v);
         QQuickItem *active = button(v.get(), 1);
-        QCOMPARE(active->width(), 44.0);
+        QCOMPARE(active->width(), 48.0);
         QCOMPARE(active->height(), 48.0);
         QCOMPARE(active->findChild<QQuickItem *>(u"backplate"_s)->property("radius").toReal(), 0.0);
-        QTRY_COMPARE(active->findChild<QQuickItem *>(u"pill"_s)->width(), 44.0);
+        QTRY_COMPARE(active->findChild<QQuickItem *>(u"pill"_s)->width(), 48.0);
         QCOMPARE(active->findChild<QQuickItem *>(u"pill"_s)->height(), 2.0);
-        QTRY_COMPARE(button(v.get(), 2)->findChild<QQuickItem *>(u"pill"_s)->width(), 32.0);
+        QTRY_COMPARE(button(v.get(), 2)->findChild<QQuickItem *>(u"pill"_s)->width(), 36.0);
         QCOMPARE(button(v.get(), 0)->findChild<QQuickItem *>(u"pill"_s)->opacity(), 0.0);
+        // two windows of one app show a second edge, one window does not
+        QVERIFY(button(v.get(), 2)->findChild<QQuickItem *>(u"groupEdge"_s)->isVisible());
+        QVERIFY(!active->findChild<QQuickItem *>(u"groupEdge"_s)->isVisible());
         // the line sits on the bottom edge
         QQuickItem *line = button(v.get(), 2)->findChild<QQuickItem *>(u"pill"_s);
         QCOMPARE(line->mapToScene(QPointF(0, line->height())).y(), 48.0);
-        QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 44.0);
+        QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 48.0);
+    }
+
+    // Plasma's panel follows the look, and keeps a thickness that is the user's
+    void panelThicknessFollowsTheLook()
+    {
+        QCOMPARE(call("panelThickness", {48, 40, true}).toInt(), 40);
+        QCOMPARE(call("panelThickness", {40, 48, true}).toInt(), 48);
+        QCOMPARE(call("panelThickness", {40, 40, true}).toInt(), 0);
+        // the session starts after the update: only 48 to 40
+        QCOMPARE(call("panelThickness", {48, 40, false}).toInt(), 40);
+        QCOMPARE(call("panelThickness", {40, 48, false}).toInt(), 0);
+        // made by hand, or chosen in Settings
+        QCOMPARE(call("panelThickness", {56, 40, true}).toInt(), 0);
+        QCOMPARE(call("panelThickness", {48, 60, true}).toInt(), 0);
     }
 
     // a taskbar on a side of the screen: the buttons stacked from the top,

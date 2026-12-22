@@ -26,6 +26,16 @@ QPoint near(const QRect &screen, const QPoint &pointer, const QSize &panel, int 
     return {x, y};
 }
 
+int barThickness(const QString &height, const QString &look)
+{
+    bool chosen = false;
+    const int pixels = height.trimmed().toInt(&chosen);
+    if (chosen)
+        return std::clamp(pixels, 40, 72);
+    const QString v = look.trimmed().toLower();
+    return v == QLatin1String("windows10") || v == QLatin1String("win10") || v == QLatin1String("10") ? 40 : 48;
+}
+
 QRect freeArea(const QRect &screen, const QString &edge, int thickness)
 {
     const int t = std::max(0, thickness);

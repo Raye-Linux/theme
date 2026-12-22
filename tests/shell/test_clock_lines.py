@@ -132,13 +132,17 @@ def button_height():
     m2 = re.search(r'property\s+\w+\s+%s:\s*(\d+)' % re.escape(token), text(TOKENS))
     if m2:
         return int(m2.group(1))
-    # the buttons follow the bar's height (BarHeight, 48 as shipped): the
-    # token is min(taskbarHeight - 8, 56)
-    m3 = re.search(r'property\s+\w+\s+%s:\s*Math\.min\(taskbarHeight - (\d+), (\d+)\)' % re.escape(token),
-                   text(TOKENS))
-    assert m3, "ShellTokens.%s is gone or is no longer a plain number" % token
-    shipped = int(re.search(r'^BarHeight=(\d+)', text(os.path.join(ROOT, "shell/lib/rayeshellrc")), re.M).group(1))
-    return min(shipped - int(m3.group(1)), int(m3.group(2)))
+    # trayButtonSize: the whole bar in the Windows 10 look, else buttonSize,
+    # which is min(taskbarHeight - 8, 56). The bar is as tall as each look
+    # makes it (BarHeight=auto); the smaller of the two is the room there is
+    assert re.search(r'property\s+\w+\s+%s:\s*windows10 \? taskbarHeight : buttonSize\b' % re.escape(token),
+                     text(TOKENS)), "ShellTokens.%s is gone or no longer follows the bar" % token
+    m3 = re.search(r'property\s+\w+\s+buttonSize:\s*Math\.min\(taskbarHeight - (\d+), (\d+)\)', text(TOKENS))
+    assert m3, "ShellTokens.buttonSize is no longer cut from the bar's height"
+    settings = text(os.path.join(ROOT, "shell/lib/src/shellsettings.cpp"))
+    eleven = int(re.search(r'"BarHeight", Kind::Int, "(\d+)"', settings).group(1))
+    ten = int(re.search(r'BarHeight10 = (\d+)', settings).group(1))
+    return min(ten, eleven - int(m3.group(1)), int(m3.group(2)))
 
 
 def designed_gap():

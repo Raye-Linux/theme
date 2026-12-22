@@ -4,7 +4,8 @@
 // for the window in use), the badge at the top right, the amber
 // backplate of an app asking for attention, the hop of an app starting.
 // In the Windows 10 look the button is a square as tall as the taskbar,
-// and a running app gets a line along its bottom edge instead of the pill.
+// and a running app gets a line along its bottom edge instead of the pill;
+// a second edge on the right says that it has several windows.
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.raye.ui
@@ -218,6 +219,26 @@ Item {
             Behavior on pillLength { NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint } }
             Behavior on color { ColorAnimation { duration: ShellTokens.durationFast } }
             Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast } }
+        }
+    }
+
+    // several windows of one app in the Windows 10 look: a second edge on
+    // the right, as if another button lay behind this one
+    Item {
+        objectName: "groupEdge"
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 4
+        visible: button.windows10 && button.childCount > 1
+        Rectangle {
+            width: 1
+            height: parent.height
+            color: ShellTokens.taskbarSolid
+        }
+        Rectangle {
+            x: 1
+            width: 3
+            height: parent.height
+            color: ShellTokens.taskbarHoverFill
         }
     }
 

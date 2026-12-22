@@ -24,7 +24,7 @@ def test_shipped_defaults_are_the_old_bar():
     text = rc()
     assert re.search(r"^AlignIcons=auto$", text, re.M)
     assert re.search(r"^IconSize=24$", text, re.M)
-    assert re.search(r"^BarHeight=48$", text, re.M)
+    assert re.search(r"^BarHeight=auto$", text, re.M)
     assert re.search(r"^AutoHide=false$", text, re.M)
 
 

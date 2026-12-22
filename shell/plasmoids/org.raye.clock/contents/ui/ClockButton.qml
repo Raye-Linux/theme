@@ -1,8 +1,6 @@
 // The clock on the taskbar: time over the short date, right aligned in
-// Caption type with figures of even width, and the bell after them (with
-// the unread count in an accent circle, or a "z" when Do not disturb is
-// on). One hover target, as in Windows. While a Focus session runs a
-// thin ring around the bell shows what is left of it.
+// Caption type with figures of even width, and the bell after them
+// (BellBadge.qml). One hover target, as in Windows.
 import QtQuick
 import QtQuick.Templates as T
 import org.raye.ui
@@ -21,6 +19,8 @@ T.AbstractButton {
     property bool doNotDisturb: false
     // 0 to 1 while a Focus session runs, -1 otherwise
     property real focusFraction: -1
+    // off when the bell has a button of its own (the Windows 10 look)
+    property bool bellShown: true
     property bool selected: false
     property string longDate: ""
     // room around the button that still takes its clicks (see EdgeReach)
@@ -39,10 +39,9 @@ T.AbstractButton {
 
     readonly property string timeText: Logic.timeText(now.getHours(), now.getMinutes(), now.getSeconds(), twentyFour, showSeconds)
     readonly property string dateText: now.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
-    readonly property string countText: Logic.countText(unreadCount)
 
     implicitWidth: vertical ? ShellTokens.buttonSize : row.implicitWidth + 2 * 8
-    implicitHeight: vertical ? row.implicitHeight + 2 * 8 : ShellTokens.buttonSize
+    implicitHeight: vertical ? row.implicitHeight + 2 * 8 : ShellTokens.trayButtonSize
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
     containmentMask: EdgeReach {
@@ -131,66 +130,11 @@ T.AbstractButton {
                 }
             }
 
-            // the bell, its count or its "z", and the Focus ring around it
-            Item {
-                id: bellHolder
-                width: 20
-                height: 20
-
-                Canvas {
-                    id: ring
-                    objectName: "focusRing"
-                    anchors.fill: parent
-                    visible: clock.focusFraction >= 0
-                    property real fraction: Math.max(0, clock.focusFraction)
-                    onFractionChanged: requestPaint()
-                    onVisibleChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d")
-                        ctx.reset()
-                        ctx.lineWidth = 1.5
-                        ctx.strokeStyle = Qt.alpha(ShellTokens.taskbarText, 0.2)
-                        ctx.beginPath()
-                        ctx.arc(width / 2, height / 2, width / 2 - 1, 0, 2 * Math.PI)
-                        ctx.stroke()
-                        ctx.strokeStyle = ShellTokens.accent
-                        ctx.lineCap = "round"
-                        ctx.beginPath()
-                        ctx.arc(width / 2, height / 2, width / 2 - 1, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * fraction)
-                        ctx.stroke()
-                    }
-                }
-
-                BellGlyph {
-                    objectName: "bell"
-                    anchors.centerIn: parent
-                    width: 16
-                    height: 16
-                    visible: clock.countText === ""
-                    color: ShellTokens.taskbarText
-                    sleeping: clock.doNotDisturb
-                    scale: clock.focusFraction >= 0 ? 0.8 : 1
-                }
-
-                Rectangle {
-                    objectName: "count"
-                    anchors.centerIn: parent
-                    visible: clock.countText !== ""
-                    width: Math.max(16, countLabel.implicitWidth + 6)
-                    height: 16
-                    radius: 8
-                    color: ShellTokens.accent
-                    Text {
-                        id: countLabel
-                        anchors.centerIn: parent
-                        text: clock.countText
-                        color: ShellTokens.textOnAccent
-                        font.family: "Inter"
-                        font.pixelSize: 10
-                        font.weight: Font.DemiBold
-                        font.features: { "tnum": 1 }
-                    }
-                }
+            BellBadge {
+                visible: clock.bellShown
+                unreadCount: clock.unreadCount
+                doNotDisturb: clock.doNotDisturb
+                focusFraction: clock.focusFraction
             }
         }
     }

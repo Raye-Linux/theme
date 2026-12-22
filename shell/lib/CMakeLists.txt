@@ -33,6 +33,7 @@ set(_raye_shell_lib_libs
 
 # Every file sits at the root of the module.
 set(_raye_shell_lib_qml
+    ShellState.qml
     ShellTokens.qml
     AcrylicSurface.qml
     PanelButton.qml
@@ -55,7 +56,7 @@ foreach(_file IN LISTS _raye_shell_lib_qml)
     set_source_files_properties(qml/${_file} PROPERTIES QT_RESOURCE_ALIAS ${_file})
     list(APPEND _raye_shell_lib_qml_files qml/${_file})
 endforeach()
-set_source_files_properties(qml/ShellTokens.qml qml/TooltipWarmth.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/ShellState.qml qml/ShellTokens.qml qml/TooltipWarmth.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_library(rayeshellplugin MODULE)
 # QML looks for lib<name>.so; KDE's settings drop the prefix of modules

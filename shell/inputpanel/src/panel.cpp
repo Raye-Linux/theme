@@ -25,7 +25,6 @@ constexpr int s_maxRecent = 24;
 constexpr int s_kwinWaitMs = 300;
 constexpr int s_restoreMs = 600; // then the clipboard gets its old text back
 constexpr int s_idleMs = 5 * 60 * 1000;
-constexpr int s_taskbarHeight = 48;
 const QSize s_panelSize(360, 460);
 const QString s_kwinScriptName = QStringLiteral("raye-inputpanel-query");
 
@@ -262,7 +261,8 @@ void Panel::showAt(const QPoint &pointer, bool known)
         KSharedConfigPtr shellrc = KSharedConfig::openConfig(QStringLiteral("rayeshellrc"));
         shellrc->reparseConfiguration();
         const KConfigGroup bar = shellrc->group(QStringLiteral("Taskbar"));
-        const int thickness = qBound(40, bar.readEntry("BarHeight", s_taskbarHeight), 72);
+        const int thickness = Placement::barThickness(bar.readEntry("BarHeight", QString()),
+                                                     shellrc->group(QStringLiteral("Appearance")).readEntry("Look", QString()));
         const QRect area = Placement::freeArea(screen->geometry(), bar.readEntry("Position", QStringLiteral("bottom")), thickness);
         const QPoint corner = known ? Placement::near(area, pointer, s_panelSize, 0)
                                     : Placement::corner(area, s_panelSize, 0);

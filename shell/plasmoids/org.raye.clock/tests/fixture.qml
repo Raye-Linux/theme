@@ -14,8 +14,8 @@ Window {
     property var calls: []
     readonly property date now: new Date(2026, 10, 1, 14, 5, 9)
     color: "#140f20"
-    width: what === "clock" ? 200 : 420
-    height: what === "clock" ? 48 : Math.max(900, room + 24)
+    width: what === "clock" || what === "area" ? 200 : 420
+    height: what === "clock" || what === "area" ? 48 : Math.max(900, room + 24)
     // for "toast": what the card shows
     property var toast
     // for "centre": that many plain notifications instead of the usual
@@ -61,7 +61,7 @@ Window {
 
     Loader {
         id: loader
-        source: fixture.uiDir + (fixture.what === "clock" ? "ClockButton.qml" : fixture.what === "toast" ? "toasts/ToastCard.qml" : "Centre.qml")
+        source: fixture.uiDir + (fixture.what === "clock" ? "ClockButton.qml" : fixture.what === "area" ? "ClockArea.qml" : fixture.what === "toast" ? "toasts/ToastCard.qml" : "Centre.qml")
         onLoaded: {
             if (fixture.what === "toast") {
                 for (const key in fixture.toast)
@@ -78,6 +78,11 @@ Window {
                 return
             }
             item.now = fixture.now
+            if (fixture.what === "area") {
+                item.height = 40
+                item.bellClicked.connect(() => fixture.record("bell"))
+                return
+            }
             if (fixture.what === "clock") {
                 item.twentyFour = true
                 item.width = Qt.binding(() => item.implicitWidth)

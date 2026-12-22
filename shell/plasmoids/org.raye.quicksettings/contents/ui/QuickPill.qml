@@ -20,7 +20,7 @@ PanelButton {
     property bool showBatteryPercent: ShellSettings.batteryPercent
 
     implicitWidth: vertical ? ShellTokens.buttonSize : glyphs.implicitWidth + 2 * 8
-    implicitHeight: vertical ? glyphs.implicitHeight + 2 * 8 : ShellTokens.buttonSize
+    implicitHeight: vertical ? glyphs.implicitHeight + 2 * 8 : ShellTokens.trayButtonSize
     // no tooltip over the open panel
     toolTipText: backend && !selected ? Logic.joinLines([
         backend.networkText,

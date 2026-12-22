@@ -1,6 +1,6 @@
 // org.raye.clock: the clock and the notification bell of the Raye
 // taskbar, and the notification centre with the calendar they open
-// (click, or the applet's Win+N). This applet starts the notification
+// (click, or Win+N). This applet starts the notification
 // server of the session, once per plasmashell. The clock of the main
 // screen also draws its pop-ups (toasts/Toasts.qml); raye-taskbar-sync takes
 // the stock notifications applet out of the tray so the two never compete.
@@ -219,9 +219,18 @@ PlasmoidItem {
         centreWindow.visible = true
         centre.animated = true
         centreWindow.requestActivate()
+        // the calendar alone (the Windows 10 look) shows no notification
+        if (!centre.calendarOnly)
+            markRead()
+        updateToasts()
+    }
+    function markRead() {
         notifications.lastRead = new Date()
         Plasmoid.configuration.lastRead = notifications.lastRead.toISOString()
-        updateToasts()
+    }
+    Connections {
+        target: ShellState
+        function onNotificationsSeen() { root.markRead() }
     }
     function placeCentre() {
         if (centre)
@@ -263,6 +272,16 @@ PlasmoidItem {
         target: Plasmoid
         function onActivated() { root.toggleCentre() }
     }
+    // the Windows 10 look has its notifications in the quick settings panel
+    readonly property string screenId: ShellState.screenId(screenRect)
+    readonly property bool hasActionCenter: Array.from(ShellState.actionCenters).includes(screenId)
+    // one clock answers the keys: the main screen's
+    GlobalShortcut {
+        name: Plasmoid.ownsToasts ? "raye-notifications" : ""
+        text: i18nd("raye_shell_clock", "Notifications")
+        sequence: "Meta+N"
+        onActivated: root.hasActionCenter ? ShellState.actionCenterRequested(root.screenId) : root.toggleCentre()
+    }
 
     PlasmaCore.Dialog {
         id: centreWindow
@@ -292,6 +311,7 @@ PlasmoidItem {
                 focus: true
                 active: false
                 sourceComponent: Centre {
+                    calendarOnly: root.hasActionCenter
                     model: notifications
                     edge: root.edge
                     controller: centreController
@@ -349,7 +369,7 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: Item {
+    fullRepresentation: ClockArea {
         id: clockFace
         Layout.minimumWidth: root.vertical ? 0 : implicitWidth
         Layout.preferredWidth: root.vertical ? -1 : implicitWidth
@@ -357,57 +377,23 @@ PlasmoidItem {
         Layout.minimumHeight: root.vertical ? implicitHeight : 0
         Layout.preferredHeight: root.vertical ? implicitHeight : -1
         Layout.fillWidth: root.vertical
-        // the corner strip ends the bar: after the clock, or under it on a side
-        implicitWidth: root.vertical ? clockButton.implicitWidth : clockButton.implicitWidth + (corner.visible ? corner.width : 0)
-        implicitHeight: root.vertical ? clockButton.implicitHeight + (corner.visible ? corner.height : 0) : clockButton.implicitHeight
-        // the clock tells the centre where the taskbar starts
-        readonly property alias button: clockButton
 
-        ClockButton {
-            id: clockButton
-            vertical: root.vertical
-            x: root.vertical ? Math.round((parent.width - width) / 2) : 0
-            y: root.vertical ? 0 : Math.round((parent.height - height) / 2)
-            now: root.now
-            twentyFour: root.twentyFour
-            showSeconds: ShellSettings.clockShowSeconds
-            showDate: ShellSettings.clockShowDate
-            unreadCount: centreWindow.visible ? 0 : notifications.unreadNotificationsCount
-            doNotDisturb: root.doNotDisturb
-            focusFraction: Logic.focusFraction(root.focusRemaining, Plasmoid.configuration.focusMinutes)
-            selected: centreWindow.visible || (clockMenuLoader.item !== null && clockMenuLoader.item.opened)
-            longDate: root.longDate
-            // the bottom edge of the screen, and the corner when the strip
-            // that shows the desktop is off
-            reachTop: root.vertical ? 0 : ShellTokens.taskbarHeight
-            reachBottom: root.vertical ? (corner.visible ? 0 : ShellTokens.taskbarHeight) : ShellTokens.taskbarHeight
-            reachLeft: root.vertical ? ShellTokens.taskbarHeight : 0
-            reachRight: root.vertical || !corner.visible ? ShellTokens.taskbarHeight : 0
-            onClicked: root.toggleCentre()
-
-            MouseArea {
-                anchors.fill: parent
-                anchors.topMargin: -clockButton.reachTop
-                anchors.bottomMargin: -clockButton.reachBottom
-                anchors.rightMargin: -clockButton.reachRight
-                acceptedButtons: Qt.RightButton
-                onClicked: {
-                    clockMenuLoader.active = true
-                    clockMenuLoader.item.open(clockButton, clockButton.width / 2)
-                }
-            }
-        }
-
-        // "Select the far corner of the taskbar to show the desktop": a
-        // thin strip at the very end, a line shows on hover
-        ShowDesktopCorner {
-            id: corner
-            visible: ShellSettings.showDesktopCorner
-            vertical: root.vertical
-            x: root.vertical ? 0 : clockButton.x + clockButton.width
-            y: root.vertical ? clockButton.y + clockButton.height : 0
-            width: root.vertical ? parent.width : ShellTokens.showDesktopWidth
-            height: root.vertical ? ShellTokens.showDesktopWidth : parent.height
+        vertical: root.vertical
+        now: root.now
+        twentyFour: root.twentyFour
+        unreadCount: notifications.unreadNotificationsCount
+        doNotDisturb: root.doNotDisturb
+        focusFraction: Logic.focusFraction(root.focusRemaining, Plasmoid.configuration.focusMinutes)
+        centreOpen: centreWindow.visible
+        bellApart: root.hasActionCenter
+        actionCenterOpen: root.hasActionCenter && ShellState.actionCenterScreen === root.screenId
+        menuOpen: clockMenuLoader.item !== null && clockMenuLoader.item.opened
+        longDate: root.longDate
+        onClockClicked: root.toggleCentre()
+        onBellClicked: ShellState.actionCenterRequested(root.screenId)
+        onMenuRequested: button => {
+            clockMenuLoader.active = true
+            clockMenuLoader.item.open(button, button.width / 2)
         }
     }
 }

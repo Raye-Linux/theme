@@ -207,9 +207,17 @@ private Q_SLOTS:
         // untouched: what the bar was before these keys existed
         ShellSettings d(config("[Appearance]\nLook=windows10\n"));
         QCOMPARE(d.iconSize(), 24);
-        QCOMPARE(d.barHeight(), 48);
+        QCOMPARE(d.barHeight(), 40);
         QCOMPARE(d.alignment(), u"left"_s);
         ShellSettings d11(config());
+        QCOMPARE(d11.barHeight(), 48);
+        // "auto" follows the look, a height someone chose does not
+        ShellSettings auto10(config("[Appearance]\nLook=windows10\n[Taskbar]\nBarHeight=auto\n"));
+        QCOMPARE(auto10.barHeight(), 40);
+        ShellSettings auto11(config("[Taskbar]\nBarHeight=auto\n"));
+        QCOMPARE(auto11.barHeight(), 48);
+        ShellSettings kept10(config("[Appearance]\nLook=windows10\n[Taskbar]\nBarHeight=48\n"));
+        QCOMPARE(kept10.barHeight(), 48);
         QCOMPARE(d11.alignment(), u"center"_s);
         // the choice holds for either look
         ShellSettings c10(config("[Appearance]\nLook=windows10\n[Taskbar]\nAlignIcons=center\n"));

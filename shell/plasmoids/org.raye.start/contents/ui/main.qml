@@ -95,8 +95,8 @@ PlasmoidItem {
     readonly property int popupMargin: Logic.flyoutGap
     // the Windows 10 Start sits on the taskbar against the left edge: room
     // for the shadow above and on the right only
-    readonly property int marginLeft: ShellSettings.windows10 ? 0 : popupMargin
-    readonly property int marginBottom: ShellSettings.windows10 ? 0 : popupMargin
+    readonly property int marginLeft: ShellTokens.flyoutGap
+    readonly property int marginBottom: ShellTokens.flyoutGap
 
     function openPopup(mode, text) {
         // finishes at once whatever is still being made in the background
@@ -118,9 +118,9 @@ PlasmoidItem {
             const g = b ? b.mapToGlobal(0, 0) : Qt.point(screenRect.x, screenRect.y)
             const button = { x: g.x, y: g.y, width: b ? b.width : 0, height: b ? b.height : 0 }
             const centred = !root.vertical && !ShellSettings.windows10 && ShellSettings.alignment !== "left"
-            const p = BarEdge.place(root.edge, screenRect, thickness, ShellSettings.windows10 ? 0 : popupMargin,
+            const p = BarEdge.place(root.edge, screenRect, thickness, ShellTokens.flyoutGap,
                                     frame.width, frame.height, centred ? "centre" : "anchorStart", button,
-                                    ShellSettings.windows10 ? 0 : popupMargin)
+                                    ShellTokens.flyoutGap)
             popup.x = p.x - root.marginLeft
             popup.y = p.y - popupMargin
         } else if (ShellSettings.windows10) {

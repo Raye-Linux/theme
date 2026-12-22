@@ -14,7 +14,7 @@ QtObject {
     property Item holder
     property Item centre
     // from the screen's right edge and from the taskbar
-    readonly property int edge: 12
+    readonly property int edge: ShellTokens.flyoutGap
     // the screen edge the taskbar is on, and how thick it is
     property string barEdge: "bottom"
     property int thickness: ShellTokens.taskbarHeight

@@ -403,7 +403,15 @@ private Q_SLOTS:
         v->item->setProperty("unreadCount", 12);
         QVERIFY(child(v->item, u"count"_s)->isVisible());
         QVERIFY(!child(v->item, u"bell"_s)->isVisible());
-        QCOMPARE(v->item->property("countText").toString(), u"9+"_s);
+        QCOMPARE(child(v->item, u"bellBadge"_s)->property("countText").toString(), u"9+"_s);
+        // the Windows 10 look: the bell is a button of its own, not in here
+        // (the row takes its new width one step after its parts)
+        const qreal alone = child(v->item, u"time"_s)->width() + 2 * 8;
+        QTRY_COMPARE(v->item->implicitWidth(), alone + 8 + 20);
+        v->item->setProperty("bellShown", false);
+        QVERIFY(!child(v->item, u"count"_s)->isVisible());
+        QTRY_COMPARE(v->item->implicitWidth(), alone);
+        v->item->setProperty("bellShown", true);
 
         v->item->setProperty("unreadCount", 0);
         v->item->setProperty("doNotDisturb", true);
@@ -481,6 +489,27 @@ private Q_SLOTS:
         QQuickItem *date = child(moved->item, u"date"_s);
         QVERIFY(date->mapToItem(moved->item, QPointF(date->width(), 0)).x()
                 < child(moved->item, u"bell"_s)->mapToItem(moved->item, QPointF()).x());
+    }
+
+    // the Windows 10 look: the bell is a button after the clock, on while
+    // the Action Center is open
+    void notificationsButtonOfWindows10()
+    {
+        auto v = view(u"area"_s);
+        QVERIFY(v);
+        v->item->setProperty("bellApart", false);
+        QTRY_VERIFY(!child(v->item, u"notificationsButton"_s));
+        const qreal together = v->item->implicitWidth();
+        v->item->setProperty("bellApart", true);
+        QTRY_VERIFY(child(v->item, u"notificationsButton"_s));
+        QQuickItem *button = child(v->item, u"notificationsButton"_s);
+        QCOMPARE(texts(v->item, u"bell"_s).size(), 1);
+        QTRY_VERIFY(v->item->implicitWidth() > together);
+        QVERIFY(!button->property("selected").toBool());
+        v->item->setProperty("actionCenterOpen", true);
+        QVERIFY(button->property("selected").toBool());
+        click(v.get(), button);
+        QCOMPARE(calls(v.get()).last(), u"bell"_s);
     }
 
     // --- Centre.qml -------------------------------------------------------
