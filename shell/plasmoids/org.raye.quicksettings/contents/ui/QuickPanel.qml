@@ -31,11 +31,13 @@ FocusScope {
     // the screen edge of the taskbar: the panel slides out of it
     property string edge: ShellTokens.barEdge
     readonly property var slideFrom: BarEdge.slide(actionCenter ? "right" : edge, ShellTokens.flyoutSlide)
-    readonly property int padding: 16
-    readonly property int gap: 12
-    readonly property int columns: 3
-    readonly property int cellWidth: ShellTokens.toggleTileWidth + 8
-    readonly property int cellHeight: ShellTokens.toggleTileHeight + 6 + 16 + 12
+    readonly property int cardWidth: actionCenter ? ShellTokens.actionCenterWidth : ShellTokens.quickSettingsWidth
+    readonly property int padding: actionCenter ? 12 : 16
+    readonly property int gap: actionCenter ? 0 : 12
+    readonly property int columns: actionCenter ? 4 : 3
+    readonly property int perPage: actionCenter ? 12 : Logic.PER_PAGE
+    readonly property int cellWidth: actionCenter ? ShellTokens.squareTileWidth + 4 : ShellTokens.toggleTileWidth + 8
+    readonly property int cellHeight: actionCenter ? ShellTokens.squareTileHeight + 4 : ShellTokens.toggleTileHeight + 6 + 16 + 12
 
     signal requestClose()
     signal openSettings(string page)
@@ -56,11 +58,11 @@ FocusScope {
         vpn: !!backend && backend.vpnAvailable,
     })
     property list<string> shownIds: Logic.shownTiles(Array.from(ShellSettings.quickSettingsTiles), available)
-    readonly property int pageCount: Logic.pageCount(shownIds.length)
+    readonly property int pageCount: Logic.pageCount(shownIds.length, perPage)
     readonly property int visiblePage: Math.min(currentPage, pageCount - 1)
     readonly property var addable: Logic.addableTiles(Array.from(shownIds), available)
 
-    width: 360 + 2 * margin
+    width: cardWidth + 2 * margin
     height: actionCenter && availableHeight > 0 ? availableHeight : content.height + 2 * margin
     // as tall as the panel gets on any of its pages: the window keeps this
     // size while it is open, so a page change never resizes it
@@ -277,7 +279,7 @@ FocusScope {
         y: target.y
         width: target.width
         height: target.height
-        visible: target.visible
+        visible: target.visible && !panel.actionCenter
         Repeater {
             model: 4
             Rectangle {
@@ -321,9 +323,16 @@ FocusScope {
         Shadow { target: media }
         Shadow { target: main }
 
+        // one sheet from the top to the taskbar
+        AcrylicSurface {
+            objectName: "actionCenterSheet"
+            anchors.fill: parent
+            visible: panel.actionCenter
+        }
+
         Column {
             id: content
-            width: 360
+            width: panel.cardWidth
             spacing: panel.gap
 
             // the Action Center's notifications take what the cards leave
@@ -361,6 +370,7 @@ FocusScope {
 
                 AcrylicSurface {
                     anchors.fill: parent
+                    visible: !panel.actionCenter
                     focused: panel.activeFocus
                 }
 
@@ -382,10 +392,10 @@ FocusScope {
                         Grid {
                             id: grid
                             columns: panel.columns
-                            columnSpacing: 8
-                            rowSpacing: 12
+                            columnSpacing: panel.actionCenter ? 4 : 8
+                            rowSpacing: panel.actionCenter ? 4 : 12
                             Repeater {
-                                model: Logic.page(Array.from(panel.shownIds), panel.visiblePage)
+                                model: Logic.page(Array.from(panel.shownIds), panel.visiblePage, panel.perPage)
                                 TileCell {
                                     id: tileCell
                                     required property string modelData
@@ -397,13 +407,14 @@ FocusScope {
                                     checked: panel.isOn(modelData)
                                     split: Logic.isSplit(modelData)
                                     editing: panel.editing
+                                    square: panel.actionCenter
                                     onToggled: panel.press(modelData)
                                     onExpandRequested: panel.expand(modelData)
                                     onMenuRequested: (x, y) => panel.showTileMenu(modelData, tileCell, x, y)
                                     onRemoveRequested: panel.removeTile(modelData)
                                     onDropped: (x, y) => panel.moveTile(
-                                        panel.visiblePage * Logic.PER_PAGE + index,
-                                        panel.visiblePage * Logic.PER_PAGE
+                                        panel.visiblePage * panel.perPage + index,
+                                        panel.visiblePage * panel.perPage
                                             + Logic.cellAt(x, y, panel.cellWidth, panel.cellHeight, panel.columns))
                                 }
                             }
@@ -685,7 +696,7 @@ FocusScope {
                         x: 8
                         topPadding: 8
                         bottomPadding: 8
-                        spacing: 8
+                        spacing: 4
                         Repeater {
                             model: panel.actionCenter ? ["wifi", "airplane", "hotspot"].filter(id => panel.available[id]) : []
                             TileCell {
@@ -695,6 +706,7 @@ FocusScope {
                                 iconName: panel.tileIcon(modelData)
                                 subtitle: panel.subtitle(modelData)
                                 checked: panel.isOn(modelData)
+                                square: true
                                 onToggled: panel.press(modelData)
                             }
                         }

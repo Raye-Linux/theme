@@ -647,6 +647,19 @@ private Q_SLOTS:
         QTRY_VERIFY2(t->mapToScene(QPointF(0, 0)).y() >= list->mapToScene(QPointF(0, 0)).y() + list->height() - 1,
                      qPrintable(u"tile y %1, list y %2 h %3, panel h %4"_s.arg(t->mapToScene(QPointF(0, 0)).y())
                                     .arg(list->mapToScene(QPointF(0, 0)).y()).arg(list->height()).arg(v->panel->height())));
+        // four square tiles to a row, the name inside; one sheet, no gap
+        QCOMPARE(v->panel->width(), 396.0);
+        QCOMPARE(QSizeF(t->implicitWidth(), t->implicitHeight()), QSizeF(90, 64));
+        QQuickItem *name = item(t, u"tileName"_s);
+        QVERIFY(name);
+        QVERIFY(name->y() + name->height() <= t->height());
+        QVERIFY(item(v->panel, u"actionCenterSheet"_s)->isVisible());
+        QSet<qreal> columns;
+        for (QQuickItem *cell : t->parentItem()->parentItem()->childItems()) {
+            if (cell->width() > 0 && cell->height() > 0)
+                columns.insert(cell->x());
+        }
+        QVERIFY2(columns.size() <= 4, qPrintable(QString::number(columns.size())));
         // the network flyout of that look: the networks, then the Wi-Fi tile
         // under them instead of a switch in the heading
         v->panel->setProperty("pageId", u"network"_s);
@@ -657,6 +670,8 @@ private Q_SLOTS:
         v->panel->setProperty("pageId", QString());
         v->panel->setProperty("actionCenter", false);
         QTRY_VERIFY(v->panel->property("margin").toInt() > 0);
+        QCOMPARE(v->panel->width(), 360.0 + 2 * v->panel->property("margin").toInt());
+        QCOMPARE(t->implicitWidth(), 96.0);
         QTRY_VERIFY(!item(v->panel, u"actionCenterNotifications"_s) || !item(v->panel, u"actionCenterNotifications"_s)->isVisible());
     }
 

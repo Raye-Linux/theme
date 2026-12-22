@@ -15,6 +15,7 @@ Item {
     property bool checked: false
     property bool split: false
     property bool editing: false
+    property bool square: false
 
     signal toggled()
     signal expandRequested()
@@ -33,6 +34,7 @@ Item {
         iconName: cell.iconName
         checked: cell.checked
         split: cell.split
+        square: cell.square
         opacity: cell.editing ? 0.85 : 1
         z: dragArea.drag.active ? 10 : 0
         onToggled: cell.toggled()
@@ -42,8 +44,8 @@ Item {
 
     AccessibilityGlyph {
         visible: cell.tileId === "accessibility"
-        x: tile.x + (ShellTokens.toggleTileWidth - width) / 2
-        y: tile.y + (ShellTokens.toggleTileHeight - height) / 2
+        x: tile.x + (tile.square ? tile.inset : (tile.plateWidth - width) / 2)
+        y: tile.y + (tile.square ? tile.inset : (tile.plateHeight - height) / 2)
         color: tile.ink
     }
 
@@ -66,7 +68,7 @@ Item {
     Rectangle {
         objectName: "unpin-" + cell.tileId
         visible: cell.editing
-        x: tile.x + ShellTokens.toggleTileWidth - width / 2 - 2
+        x: tile.x + tile.plateWidth - width / 2 - 2
         y: tile.y - height / 2 + 2
         width: 18
         height: 18

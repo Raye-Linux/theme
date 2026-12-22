@@ -1,6 +1,6 @@
 // The notifications of the Action Center, the Windows 10 look of quick
-// settings (Win+A): the newest first, "Clear all", and a line when there
-// is nothing. The toasts and the history stay the clock's; this is only
+// settings (Win+A): the link to their settings at the top, the newest
+// first, "Clear all" over the tiles, and a line when there is nothing. The toasts and the history stay the clock's; this is only
 // the list. Raye's own drawing.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -19,23 +19,14 @@ Item {
     // the backend's list: one made here would miss what came before
     property var notes: null
 
-    AcrylicSurface { anchors.fill: parent }
-
-    Text {
-        id: heading
-        x: 16
-        y: 14
-        text: i18nd("raye_shell_quicksettings", "Notifications")
-        font: Tokens.bodyStrong
-        color: Tokens.textPrimary
-    }
     QQC2.AbstractButton {
         id: clearAll
         objectName: "clearAllNotifications"
         visible: !!area.notes && area.notes.count > 0
         anchors.right: parent.right
         anchors.rightMargin: 16
-        anchors.verticalCenter: heading.verticalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 4
         implicitWidth: clearText.implicitWidth
         implicitHeight: 24
         Accessible.name: clearText.text
@@ -56,7 +47,7 @@ Item {
 
     ListView {
         id: list
-        anchors { left: parent.left; right: parent.right; top: heading.bottom; bottom: manage.top
+        anchors { left: parent.left; right: parent.right; top: manage.bottom; bottom: clearAll.top
                   topMargin: 12; bottomMargin: 8; leftMargin: 8; rightMargin: 8 }
         clip: true
         spacing: 4
@@ -113,10 +104,10 @@ Item {
     }
     QQC2.AbstractButton {
         id: manage
-        anchors.left: parent.left
-        anchors.leftMargin: 16
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 12
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        anchors.top: parent.top
+        anchors.topMargin: 12
         implicitWidth: manageText.implicitWidth
         implicitHeight: 24
         Accessible.name: manageText.text
