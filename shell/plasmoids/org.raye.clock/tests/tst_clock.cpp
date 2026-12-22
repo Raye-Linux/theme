@@ -459,6 +459,30 @@ private Q_SLOTS:
         QVERIFY(v->item->implicitHeight() > 48);
     }
 
+    // The taskbar moved from a side back to the bottom while the clock is
+    // shown: the same place for every line as in a clock that never moved
+    void clockBackFromASide()
+    {
+        auto fresh = view(u"clock"_s);
+        auto moved = view(u"clock"_s);
+        QVERIFY(fresh && moved);
+        moved->item->setProperty("vertical", true);
+        QTest::qWait(50);
+        moved->item->setProperty("vertical", false);
+        QTest::qWait(50);
+        QCOMPARE(moved->item->implicitWidth(), fresh->item->implicitWidth());
+        for (const QString name : {u"time"_s, u"date"_s, u"bell"_s}) {
+            QQuickItem *a = child(fresh->item, name);
+            QQuickItem *b = child(moved->item, name);
+            QVERIFY2(qAbs(a->width() - b->width()) < 0.5, qPrintable(name));
+            QVERIFY2(qAbs(a->mapToItem(fresh->item, QPointF()).x() - b->mapToItem(moved->item, QPointF()).x()) < 0.5, qPrintable(name));
+        }
+        // and the bell after the text, never on it
+        QQuickItem *date = child(moved->item, u"date"_s);
+        QVERIFY(date->mapToItem(moved->item, QPointF(date->width(), 0)).x()
+                < child(moved->item, u"bell"_s)->mapToItem(moved->item, QPointF()).x());
+    }
+
     // --- Centre.qml -------------------------------------------------------
 
     void centreEmpty()
