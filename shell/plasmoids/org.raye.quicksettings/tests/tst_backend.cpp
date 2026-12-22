@@ -227,8 +227,11 @@ private Q_SLOTS:
         QVERIFY(first);
         QStringList shown;
         const auto lines = first->childItems().constFirst()->childItems();
-        for (QQuickItem *line : lines)
+        for (QQuickItem *line : lines) {
             shown << line->property("text").toString();
+            // Text.PlainText: what an app sends is never read as HTML
+            QCOMPARE(line->property("textFormat").toInt(), int(Qt::PlainText));
+        }
         QVERIFY2(shown.contains(u"one < two"_s), qPrintable(shown.join(u'|')));
         QQmlExpression fill(m_engine->rootContext(), notes,
                             u"for (const old of [true, false, false, true, false]) append({ applicationName: 'a', summary: 's', body: 'b', expired: old })"_s);

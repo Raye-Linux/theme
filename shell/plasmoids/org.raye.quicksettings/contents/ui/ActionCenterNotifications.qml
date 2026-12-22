@@ -76,6 +76,7 @@ Item {
                 Text {
                     width: parent.width
                     text: model.applicationName || ""
+                    textFormat: Text.PlainText
                     font: Tokens.caption
                     color: Tokens.textSecondary
                     elide: Text.ElideRight
@@ -83,6 +84,7 @@ Item {
                 Text {
                     width: parent.width
                     text: model.summary || ""
+                    textFormat: Text.PlainText
                     font: Tokens.bodyStrong
                     color: Tokens.textPrimary
                     elide: Text.ElideRight
