@@ -247,6 +247,26 @@ private Q_SLOTS:
         QTRY_VERIFY(!menu->property("opened").toBool());
     }
 
+    // A screen given to QML stays Qt's: the garbage collector used to delete
+    // it, and the shell crashed at the next thing done with a screen
+    void theScreenIsNotGarbage()
+    {
+        QPointer<QScreen> screen = QGuiApplication::primaryScreen();
+        QVERIFY(screen);
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport org.raye.shell\n"
+                              "Item { function ask() { return ActiveOutput.screen().name !== undefined } }");
+        QVERIFY(o);
+        QVariant answered;
+        QMetaObject::invokeMethod(o.get(), "ask", Q_RETURN_ARG(QVariant, answered));
+        QVERIFY(answered.toBool());
+        QCOMPARE(QJSEngine::objectOwnership(screen), QJSEngine::CppOwnership);
+        engine.collectGarbage();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QVERIFY(screen);
+    }
+
     // A row whose label changes after it is added (a translation, a font
     // loaded late) widens the menu instead of being cut
     void panelMenuWidensForLateText()
