@@ -65,6 +65,9 @@ QtObject {
     // the glass is see-through: off with "Transparency effects" and by
     // itself where the compositor has no blur (AcrylicSurface.frosted)
     readonly property color glassTint: Tokens.night ? "#1B2B45" : "#76A0D6"
+    // this look paints the taskbar itself (BarBackground) instead of the
+    // desktop theme's picture
+    readonly property bool barPainted: windows7
     readonly property real glassBarAlpha: Tokens.night ? 0.62 : 0.50
     readonly property color glassEdge: Tokens.night ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.60)
     readonly property color glassRim: Tokens.night ? Qt.rgba(0, 0, 0, 0.60) : Qt.rgba(0.10, 0.17, 0.30, 0.55)

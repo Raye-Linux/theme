@@ -76,12 +76,16 @@ BlurBehind::BlurBehind(QObject *parent)
 {
     m_globals->reparseConfiguration();
     m_transparency = transparencyEffects(m_globals);
+    m_available = m_transparency && s_canBlur();
     m_watcher = KConfigWatcher::create(m_globals);
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == u"Raye"_s) {
             m_transparency = transparencyEffects(m_globals);
             m_again = true;
             schedule();
+            refreshAvailable();
+            // the compositor drops or loads its blur a moment later
+            QTimer::singleShot(500, this, &BlurBehind::refreshAvailable);
         }
     });
 }
@@ -90,6 +94,15 @@ BlurBehind::~BlurBehind()
 {
     if (m_window && shapes().contains(m_window) && shapes()[m_window].remove(this))
         tellWindow(m_window);
+}
+
+void BlurBehind::refreshAvailable()
+{
+    const bool available = m_transparency && s_canBlur();
+    if (available == m_available)
+        return;
+    m_available = available;
+    Q_EMIT availableChanged();
 }
 
 bool BlurBehind::transparencyEffects(const KSharedConfig::Ptr &config)

@@ -30,6 +30,9 @@ class BlurBehind : public QObject
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     // the blur is on: draw see-through; false: draw opaque
     Q_PROPERTY(bool active READ active NOTIFY activeChanged)
+    // blur can be had at all, with or without an item: the compositor
+    // has it and "Transparency effects" is on
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
 
 public:
     explicit BlurBehind(QObject *parent = nullptr);
@@ -42,6 +45,7 @@ public:
     bool enabled() const { return m_enabled; }
     void setEnabled(bool enabled);
     bool active() const { return m_active; }
+    bool available() const { return m_available; }
     // how many times the window was told to blur or not (tests read it)
     int requests() const { return m_requests; }
 
@@ -64,6 +68,7 @@ Q_SIGNALS:
     void radiusChanged();
     void enabledChanged();
     void activeChanged();
+    void availableChanged();
 
 private:
     void schedule();
@@ -71,6 +76,7 @@ private:
     void flush();
     void watchAncestors();
     void setActive(bool active);
+    void refreshAvailable();
 
     QPointer<QQuickItem> m_item;
     QPointer<QWindow> m_window;
@@ -78,6 +84,7 @@ private:
     qreal m_radius = 8;
     bool m_enabled = true;
     bool m_active = false;
+    bool m_available = false;
     bool m_pending = false;
     // the next apply() sends the shape even if it did not change
     bool m_again = true;

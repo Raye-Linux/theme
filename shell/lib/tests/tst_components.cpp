@@ -12,6 +12,9 @@
 #include "motion.h"
 #include "processender.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
 #include <QElapsedTimer>
 #include <QFile>
 #include <QRegularExpression>
@@ -1019,6 +1022,44 @@ private Q_SLOTS:
 
     // along the taskbar the second tooltip comes at once, then after a
     // pause the half second wait is back
+    // what a bar or a panel reads before it draws see-through: the
+    // compositor can blur and "Transparency effects" is on
+    void blurIsAvailable()
+    {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/kdeglobals"_s;
+        auto restore = qScopeGuard([&] {
+            BlurBehind::setCompositor(nullptr, nullptr);
+            QFile::remove(path);
+        });
+        QFile::remove(path);
+        BlurBehind::setCompositor(
+            [] {
+                return false;
+            },
+            [](QWindow *, bool, const QRegion &) { });
+        {
+            BlurBehind none;
+            QVERIFY(!none.available());
+        }
+        BlurBehind::setCompositor(
+            [] {
+                return true;
+            },
+            [](QWindow *, bool, const QRegion &) { });
+        {
+            BlurBehind blur;
+            QVERIFY(blur.available());
+        }
+
+        // "Transparency effects" turned off in Settings
+        QFile globals(path);
+        QVERIFY(globals.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        globals.write("[Raye]\nTransparencyEffects=false\n");
+        globals.close();
+        BlurBehind off;
+        QVERIFY(!off.available());
+    }
+
     void nextTooltipComesQuickly()
     {
         QQmlEngine engine;
