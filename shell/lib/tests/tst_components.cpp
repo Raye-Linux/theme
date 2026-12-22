@@ -876,6 +876,16 @@ private Q_SLOTS:
         QCOMPARE(s.component(), u"plasmashell"_s);
     }
 
+    void shortcutHoldsSeveralKeys()
+    {
+        const auto key = [](const char *text) { return QKeySequence::fromString(QLatin1String(text), QKeySequence::PortableText); };
+        QCOMPARE(GlobalShortcut::keysOf(QString()), QList<QKeySequence>());
+        QCOMPARE(GlobalShortcut::keysOf(u"Meta+A"_s), QList<QKeySequence>{key("Meta+A")});
+        QCOMPARE(GlobalShortcut::keysOf(u"Meta+;"_s), QList<QKeySequence>{key("Meta+;")});
+        QCOMPARE(GlobalShortcut::keysOf(u"Meta; Alt+F1"_s), (QList<QKeySequence>{key("Meta"), key("Alt+F1")}));
+        QVERIFY(!key("Meta").isEmpty());
+    }
+
     void blurShape()
     {
         const QRegion square = BlurBehind::roundedRegion(QRect(0, 0, 100, 50), 0);

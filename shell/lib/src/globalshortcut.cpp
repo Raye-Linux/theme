@@ -11,6 +11,12 @@ GlobalShortcut::GlobalShortcut(QObject *parent)
 {
 }
 
+QList<QKeySequence> GlobalShortcut::keysOf(const QString &sequence)
+{
+    // of an empty text Qt makes one empty key
+    return sequence.isEmpty() ? QList<QKeySequence>() : QKeySequence::listFromString(sequence, QKeySequence::PortableText);
+}
+
 GlobalShortcut::~GlobalShortcut()
 {
     // the action goes with the object; its keys stay saved for next time
@@ -41,8 +47,7 @@ void GlobalShortcut::registerAction()
             Q_EMIT activated();
     });
     m_action = action;
-    const QList<QKeySequence> keys = m_sequence.isEmpty() ? QList<QKeySequence>()
-                                                          : QList<QKeySequence>{QKeySequence::fromString(m_sequence, QKeySequence::PortableText)};
+    const QList<QKeySequence> keys = keysOf(m_sequence);
     KGlobalAccel::self()->setDefaultShortcut(action, keys);
     // Autoloading: what the user saved in Settings wins
     KGlobalAccel::self()->setShortcut(action, keys, KGlobalAccel::Autoloading);
@@ -100,11 +105,8 @@ void GlobalShortcut::setSequence(const QString &sequence)
         return;
     m_sequence = sequence;
     Q_EMIT sequenceChanged();
-    if (m_action) {
-        const QList<QKeySequence> keys = sequence.isEmpty() ? QList<QKeySequence>()
-                                                            : QList<QKeySequence>{QKeySequence::fromString(sequence, QKeySequence::PortableText)};
-        KGlobalAccel::self()->setDefaultShortcut(m_action, keys);
-    }
+    if (m_action)
+        KGlobalAccel::self()->setDefaultShortcut(m_action, keysOf(sequence));
 }
 
 void GlobalShortcut::setComponent(const QString &component)

@@ -27,7 +27,7 @@ class GlobalShortcut : public QObject, public QQmlParserStatus
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged)
     // what Settings shows for it
     Q_PROPERTY(QString text READ text WRITE setText NOTIFY textChanged)
-    // the default keys, "Meta+A"; empty for none
+    // the default keys, "Meta+A", or several: "Meta; Alt+F1"; empty for none
     Q_PROPERTY(QString sequence READ sequence WRITE setSequence NOTIFY sequenceChanged)
     Q_PROPERTY(QString component READ component WRITE setComponent NOTIFY componentChanged)
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
@@ -52,6 +52,8 @@ public:
 
     void classBegin() override;
     void componentComplete() override;
+
+    static QList<QKeySequence> keysOf(const QString &sequence);
 
     // registered with kglobalaccel (false until name is set and QML is done)
     bool isRegistered() const { return m_action != nullptr; }
