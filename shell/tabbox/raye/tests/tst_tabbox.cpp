@@ -206,6 +206,27 @@ private Q_SLOTS:
         QCOMPARE(run->dialog->property("backgroundHints").toInt(), standard);
     }
 
+    void windows7Plate()
+    {
+        auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s)}, 0);
+        QVERIFY(run && run->main && run->dialog);
+        QObject *tokens = run->engine->singletonInstance<QObject *>("org.raye.ui", "Tokens");
+        QVERIFY(tokens);
+        QQuickItem *plate = run->main->findChild<QQuickItem *>(u"glassPlate"_s);
+        QVERIFY(plate);
+        QVERIFY(!plate->property("visible").toBool());
+        tokens->setProperty("forceLook", u"windows7"_s);
+        QCOMPARE(run->dialog->property("backgroundHints").toInt(), 0);
+        QVERIFY(plate->property("visible").toBool());
+        QCOMPARE(plate->size(), run->main->size());
+        // blue, and solid enough to read on without blur
+        const QColor glass = plate->property("color").value<QColor>();
+        QVERIFY(glass.blue() > glass.red() + 25);
+        QVERIFY(glass.alphaF() > 0.9);
+        tokens->setProperty("forceLook", u"windows11"_s);
+        QVERIFY(!plate->property("visible").toBool());
+    }
+
     void deleteClosesTheSelected()
     {
         auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s), window(u"Three"_s, u"3"_s)}, 1);

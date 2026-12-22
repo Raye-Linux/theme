@@ -5,7 +5,8 @@
 // Rows wrap before the plate gets too wide for the screen. Tab, Shift+Tab
 // and the arrows move, a click picks, Delete closes the selected window,
 // letting go of Alt switches. In the Windows 10 look the plate is dark and
-// square, in the light mode too.
+// square, in the light mode too; in the Windows 7 look it is glass, solid
+// enough to need no blur.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -25,7 +26,7 @@ KWin.TabBoxSwitcher {
             location: PlasmaCore.Types.Floating
             visible: true
             flags: Qt.Popup | Qt.X11BypassWindowManagerHint
-            backgroundHints: Tokens.windows10 ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground
+            backgroundHints: Tokens.windows10 || Tokens.windows7 ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground
             // the plate's own size: the dialog adds its frame around it
             x: tabBox.screenGeometry.x + Math.round((tabBox.screenGeometry.width - switcher.width) / 2)
             y: tabBox.screenGeometry.y + Math.round((tabBox.screenGeometry.height - switcher.height) / 2)
@@ -68,6 +69,38 @@ KWin.TabBoxSwitcher {
             anchors.fill: parent
             visible: Tokens.windows10
             color: "#f01f1f1f"
+        }
+
+        // the glass: blue, light on the upper half, a dark rim with a light
+        // line in it
+        Rectangle {
+            objectName: "glassPlate"
+            anchors.fill: parent
+            visible: Tokens.windows7
+            radius: Tokens.radiusOverlay
+            color: Tokens.night ? "#f222324b" : "#f2a9c4e6"
+            border.width: 1
+            border.color: Tokens.night ? "#99000000" : "#8c1a2b4d"
+            Rectangle {
+                x: 1
+                y: 1
+                width: parent.width - 2
+                height: Math.min(48, (parent.height - 2) / 2)
+                topLeftRadius: parent.radius - 1
+                topRightRadius: parent.radius - 1
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Tokens.night ? 0.22 : 0.55) }
+                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, Tokens.night ? 0.04 : 0.12) }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: parent.radius - 1
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, Tokens.night ? 0.30 : 0.60)
+            }
         }
 
         // cuts what scrolls, with room for the outline of the selected card
