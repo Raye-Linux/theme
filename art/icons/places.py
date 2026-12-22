@@ -223,6 +223,7 @@ ICONS = IconSet(
             "media-flash-memory-stick": "media-flash-sd-mmc",
             "smartphone": "phone",
             "computer-laptop": "computer",
+            "video-display": "computer",
             "drive-harddisk-ssd": "drive-harddisk-solidstate",
             "drive-harddisk-nvme": "drive-harddisk-solidstate",
         },
