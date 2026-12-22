@@ -10,6 +10,7 @@
 // are logical pixels at 100 %; KWin scales them.
 
 #include <QColor>
+#include <QPainterPath>
 #include <QRectF>
 #include <QString>
 
@@ -58,6 +59,10 @@ Corners cornersFor(qreal radius, bool maximized, Qt::Edges adjacentScreenEdges);
 
 //* the 10 px glyph area centred in a caption button, on the device pixel grid
 QRectF glyphRect(const QRectF &buttonRect, qreal scale);
+
+//* the outline of the close cross in \a glyph, to be filled: Qt draws a thin
+//* diagonal line half a pixel off, which leaves the cross grey and crooked
+QPainterPath closeCross(const QRectF &glyph, qreal stroke);
 
 //* backplate of a caption button; invalid when nothing is drawn
 QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark);

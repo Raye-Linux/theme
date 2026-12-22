@@ -210,10 +210,7 @@ void Button::drawIcon(QPainter *painter) const
 
     switch (type()) {
     case DecorationButtonType::Close: {
-        pen.setCapStyle(Qt::RoundCap);
-        painter->setPen(pen);
-        painter->drawLine(glyph.topLeft() + QPointF(half, half), glyph.bottomRight() - QPointF(half, half));
-        painter->drawLine(glyph.topRight() + QPointF(-half, half), glyph.bottomLeft() + QPointF(half, -half));
+        painter->fillPath(DecorationMetrics::closeCross(glyph, stroke), foreground);
         break;
     }
 

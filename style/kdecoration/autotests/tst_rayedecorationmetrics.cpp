@@ -9,6 +9,8 @@
 
 #include "rayedecorationmetrics.h"
 
+#include <QImage>
+#include <QPainter>
 #include <QTest>
 
 using namespace Raye::DecorationMetrics;
@@ -84,6 +86,44 @@ private Q_SLOTS:
         const QRectF big(glyphRect(QRectF(0, 0, 46, 32), 1.5));
         QCOMPARE(big.width(), 10.0);
         QCOMPARE(qRound(big.left() * 1.5) / 1.5, big.left());
+    }
+
+    void closeCrossIsStraight_data()
+    {
+        QTest::addColumn<qreal>("scale");
+        QTest::newRow("100 %") << 1.0;
+        QTest::newRow("150 %") << 1.5;
+        QTest::newRow("200 %") << 2.0;
+    }
+
+    void closeCrossIsStraight()
+    {
+        QFETCH(qreal, scale);
+        QImage image(QSize(46, 32) * scale, QImage::Format_RGB32);
+        image.setDevicePixelRatio(scale);
+        image.fill(Qt::black);
+        const QRectF glyph(glyphRect(QRectF(0, 0, 46, 32), scale));
+        QPainter painter(&image);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.fillPath(closeCross(glyph, qRound(scale) / scale), Qt::white);
+        painter.end();
+
+        // the same left and right, up and down, and not one pixel outside
+        const QRect box(QPoint(qRound(glyph.left() * scale), qRound(glyph.top() * scale)), QSize(10, 10) * scale);
+        int brightest = 0;
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                const int grey(qGray(image.pixel(x, y)));
+                if (!box.contains(x, y)) {
+                    QCOMPARE(grey, 0);
+                    continue;
+                }
+                brightest = qMax(brightest, grey);
+                QVERIFY(qAbs(grey - qGray(image.pixel(box.left() + box.right() - x, y))) <= 4);
+                QVERIFY(qAbs(grey - qGray(image.pixel(x, box.top() + box.bottom() - y))) <= 4);
+            }
+        }
+        QVERIFY(brightest > 240);
     }
 
     void buttonColours()

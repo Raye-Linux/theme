@@ -5,6 +5,7 @@
 
 #include "rayedecorationmetrics.h"
 
+#include <QPainterPathStroker>
 #include <QtMath>
 
 namespace Raye
@@ -80,6 +81,22 @@ QRectF glyphRect(const QRectF &buttonRect, qreal scale)
     const QPointF centre(buttonRect.center());
     const qreal half(GlyphSize / 2.0);
     return QRectF(snap(centre.x() - half, scale), snap(centre.y() - half, scale), GlyphSize, GlyphSize);
+}
+
+QPainterPath closeCross(const QRectF &glyph, qreal stroke)
+{
+    const QRectF ends(glyph.adjusted(stroke / 2, stroke / 2, -stroke / 2, -stroke / 2));
+    QPainterPath lines;
+    lines.moveTo(ends.topLeft());
+    lines.lineTo(ends.bottomRight());
+    lines.moveTo(ends.topRight());
+    lines.lineTo(ends.bottomLeft());
+    QPainterPathStroker stroker;
+    stroker.setWidth(stroke);
+    stroker.setCapStyle(Qt::RoundCap);
+    QPainterPath outline(stroker.createStroke(lines));
+    outline.setFillRule(Qt::WindingFill);
+    return outline;
 }
 
 QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark)

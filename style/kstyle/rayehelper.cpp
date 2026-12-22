@@ -1681,8 +1681,16 @@ void Helper::renderDecorationButton(QPainter *painter, const QRectF &rect, const
 
     switch (buttonType) {
     case ButtonClose: {
-        painter->drawLine(QPointF(5, 5), QPointF(13, 13));
-        painter->drawLine(13, 5, 5, 13);
+        // filled, not drawn as lines: Qt puts a thin diagonal half a pixel off
+        QPainterPath cross;
+        cross.moveTo(5, 5);
+        cross.lineTo(13, 13);
+        cross.moveTo(13, 5);
+        cross.lineTo(5, 13);
+        QPainterPathStroker stroker(pen);
+        QPainterPath outline(stroker.createStroke(cross));
+        outline.setFillRule(Qt::WindingFill);
+        painter->fillPath(outline, pen.color());
         break;
     }
 
