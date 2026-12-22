@@ -2,9 +2,12 @@
 Description=Desktop shortcuts for newly installed apps
 ConditionUser=!@system
 ConditionEnvironment=!RAYE_PROFILE=standard
+# an upgrade changes the apps folder many times: that must not stop the watcher
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
+ExecStartPre=/bin/sh -c '[ -z "$$TRIGGER_PATH" ] || sleep 2'
 ExecStart=/usr/libexec/raye-desktop-shortcut sync
 
 [Install]
