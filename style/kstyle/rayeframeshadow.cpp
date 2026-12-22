@@ -237,7 +237,8 @@ void FrameShadow::updateGeometry(QRect rect)
     rect.adjust(1, 1, -1, -1);
 
     // adjust geometry
-    const int shadowSize(Metrics::Frame_FrameRadius);
+    // wide enough for the outline when the corners are square too
+    const int shadowSize(qMax(4, Metrics::Frame_FrameRadius));
     switch (_area) {
     case SideTop:
         rect.setHeight(shadowSize);

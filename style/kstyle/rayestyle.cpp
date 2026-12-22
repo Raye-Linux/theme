@@ -185,7 +185,7 @@ public:
             painter->setPen(c);
             c.setAlphaF(c.alphaF() * 0.3);
             painter->setBrush(c);
-            auto radius = Metrics::Frame_FrameRadius - (0.5 * PenWidth::Frame);
+            auto radius = qMax(Metrics::Frame_FrameRadius - (0.5 * PenWidth::Frame), 0.0);
             painter->drawRoundedRect(QRectF(option.rect).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
         }
 
@@ -323,6 +323,22 @@ Style::Style()
 #else
     connect(qApp, &QApplication::paletteChanged, this, &Style::configurationChanged);
 #endif
+
+    // the look changes while apps run: menus take their new row height, the rest is drawn again
+    connect(_helper->lookWatcher().data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() != QLatin1String("Appearance") || !_helper->loadLook()) {
+            return;
+        }
+        _shadowHelper->loadConfig();
+        const auto widgets = QApplication::allWidgets();
+        for (QWidget *widget : widgets) {
+            if (qobject_cast<QMenu *>(widget)) {
+                QEvent event(QEvent::StyleChange);
+                QApplication::sendEvent(widget, &event);
+            }
+            widget->update();
+        }
+    });
 
     // call the slot directly; this initial call will set up things that also
     // need to be reset when the system palette changes

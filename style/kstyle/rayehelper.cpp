@@ -73,6 +73,8 @@ Helper::Helper(KSharedConfig::Ptr config)
     : QObject()
     , _config(std::move(config))
     , _kwinConfig(KSharedConfig::openConfig("kwinrc"))
+    , _shellConfig(KSharedConfig::openConfig(QStringLiteral("rayeshellrc"), KConfig::CascadeConfig))
+    , _lookWatcher(KConfigWatcher::create(_shellConfig))
     , _decorationConfig(new InternalSettings())
     , _eventFilter(new PaletteChangedEventFilter(this))
 {
@@ -91,8 +93,23 @@ QSharedPointer<InternalSettings> Helper::decorationConfig() const
 }
 
 //____________________________________________________________________
+bool Helper::loadLook()
+{
+    const QString look = _shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()).trimmed().toLower();
+    const bool windows10 = look == QLatin1String("windows10") || look == QLatin1String("win10") || look == QLatin1String("10");
+    if (windows10 == _windows10) {
+        return false;
+    }
+    _windows10 = windows10;
+    Metrics::setWindows10(windows10);
+    return true;
+}
+
+//____________________________________________________________________
 void Helper::loadConfig()
 {
+    _shellConfig->reparseConfiguration();
+    loadLook();
     _viewFocusBrush = KStatefulBrush(KColorScheme::View, KColorScheme::FocusColor);
     _viewHoverBrush = KStatefulBrush(KColorScheme::View, KColorScheme::HoverColor);
     _buttonFocusBrush = KStatefulBrush(KColorScheme::Button, KColorScheme::FocusColor);
@@ -1036,7 +1053,7 @@ void Helper::renderCheckBoxBackground(QPainter *painter,
     // a 20 px box with 4 px corners
     const QRectF boxRect(centerRect(rect, Metrics::CheckBox_Size, Metrics::CheckBox_Size));
     const QRectF frameRect(strokedRect(boxRect));
-    const qreal radius(Metrics::CheckBox_Radius - 0.5);
+    const qreal radius(qMax(Metrics::CheckBox_Radius - 0.5, 0.0));
 
     // unchecked: a faint fill with a strong outline
     QColor fill;
@@ -1542,7 +1559,7 @@ void Helper::renderTabBarTab(QPainter *painter,
         frameRect.adjust(east ? -overlap : 0, south ? -overlap : 0, west ? overlap : 0, north ? overlap : 0);
 
         const QColor fill((documentMode && !isQtQuickControl && !hasAlteredBackground) ? palette.color(QPalette::Window) : palette.color(QPalette::Base));
-        const QPainterPath path(roundedPath(strokedRect(frameRect), corners, Metrics::Menu_Radius - 0.5));
+        const QPainterPath path(roundedPath(strokedRect(frameRect), corners, qMax(Metrics::Menu_Radius - 0.5, 0.0)));
         painter->setBrush(fill);
         painter->setPen(Qt::NoPen);
         painter->drawPath(path);

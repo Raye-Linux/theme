@@ -46,6 +46,14 @@ public:
     //* load configuration
     virtual void loadConfig();
 
+    //* the look chosen in Raye Settings; true when it changed the sizes
+    bool loadLook();
+    //* follows that choice while the app runs
+    KConfigWatcher::Ptr lookWatcher() const
+    {
+        return _lookWatcher;
+    }
+
     //* pointer to shared config
     KSharedConfig::Ptr config() const;
 
@@ -382,7 +390,7 @@ public:
     //@}
 
     //* frame radius
-    constexpr qreal frameRadius(const int penWidth = PenWidth::NoPen, const qreal bias = 0) const
+    qreal frameRadius(const int penWidth = PenWidth::NoPen, const qreal bias = 0) const
     {
         return qMax(Metrics::Frame_FrameRadius - (0.5 * penWidth) + bias, 0.0);
     }
@@ -427,6 +435,9 @@ private:
 
     //* KWin configuration
     KSharedConfig::Ptr _kwinConfig;
+    KSharedConfig::Ptr _shellConfig;
+    KConfigWatcher::Ptr _lookWatcher;
+    bool _windows10 = false;
 
     //* decoration configuration
     QSharedPointer<InternalSettings> _decorationConfig;

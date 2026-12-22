@@ -11,13 +11,17 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDir>
+#include <QFile>
 #include <QLineEdit>
 #include <QAbstractItemView>
 #include <QListWidget>
 #include <QMenu>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QScrollBar>
+#include <QStandardPaths>
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStyleOptionMenuItem>
@@ -112,6 +116,53 @@ private Q_SLOTS:
         option.menuItemType = QStyleOptionMenuItem::Separator;
         option.text.clear();
         QCOMPARE(menu.style()->sizeFromContents(QStyle::CT_MenuItem, &option, QSize(), &menu).height(), 9);
+    }
+
+    // the Windows 10 look: square corners, denser menus, and back, while the app runs
+    void followsTheLook()
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        QVERIFY(QDir().mkpath(dir));
+        const QString path = dir + QStringLiteral("/rayeshellrc");
+        const auto clean = qScopeGuard([path] {
+            QFile::remove(path);
+            QMetaObject::invokeMethod(QApplication::style(), "configurationChanged");
+        });
+        const auto choose = [path](const char *look) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            file.write(QByteArray("[Appearance]\nLook=") + look + '\n');
+            file.close();
+            QVERIFY(QMetaObject::invokeMethod(QApplication::style(), "configurationChanged"));
+        };
+        const auto rowHeight = [] {
+            QMenu menu;
+            QStyleOptionMenuItem option;
+            option.initFrom(&menu);
+            option.menuItemType = QStyleOptionMenuItem::Normal;
+            option.text = QStringLiteral("Copy");
+            option.maxIconWidth = 16;
+            return menu.style()->sizeFromContents(QStyle::CT_MenuItem, &option, QSize(), &menu).height();
+        };
+        // how far the corner pixel of an accent button is from the window
+        const auto cornerFilled = [] {
+            QPushButton button(QStringLiteral("OK"));
+            button.setPalette(nightPalette());
+            button.setDefault(true);
+            button.resize(80, 32);
+            const QColor corner(button.grab().toImage().pixelColor(0, 0));
+            return corner.blue() - nightPalette().color(QPalette::Window).blue();
+        };
+        QCOMPARE(rowHeight(), 32);
+        const int rounded = cornerFilled();
+        choose("windows10");
+        QCOMPARE(rowHeight(), 24);
+        QVERIFY2(cornerFilled() > rounded + 30, qPrintable(QString::number(cornerFilled()) + u' ' + QString::number(rounded)));
+        QMenu menu;
+        QCOMPARE(menu.style()->pixelMetric(QStyle::PM_MenuHMargin, nullptr, &menu), 2);
+        choose("windows11");
+        QCOMPARE(rowHeight(), 32);
+        QCOMPARE(cornerFilled(), rounded);
     }
 
     void listRowsAre32()

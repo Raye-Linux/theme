@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "rayetokens.h"
+
 #include <QtGlobal>
 
 namespace Raye
@@ -34,6 +36,8 @@ struct PenWidth {
 //* metrics, in pixels at 100 %. Raye follows the Windows 11 control
 //* sizes (theming spec 1.9 and 3.3): 32 px controls, 4 px corners on
 //* controls and 8 px on menus, thin scroll bars, 3 px progress bars.
+//* The Windows 10 look has square corners and denser menus: the sizes it
+//* changes are variables, set by setWindows10.
 struct Metrics {
     // general
     static constexpr int ArrowSize = 10;
@@ -41,7 +45,7 @@ struct Metrics {
 
     // frames
     static constexpr int Frame_FrameWidth = 2;
-    static constexpr int Frame_FrameRadius = 4;
+    static inline int Frame_FrameRadius = 4;
 
     // controls: buttons, fields and combo boxes are this tall
     static constexpr int Control_MinHeight = 32;
@@ -57,15 +61,15 @@ struct Metrics {
     // menu items
     static constexpr int Menu_FrameWidth = 0;
     static constexpr int MenuItem_MarginWidth = 4;
-    static constexpr int MenuItem_HighlightGap = 4;
+    static inline int MenuItem_HighlightGap = 4;
     static constexpr int MenuItem_ExtraLeftMargin = 4;
-    static constexpr int MenuItem_MarginHeight = 4;
-    static constexpr int MenuItem_MinHeight = 32;
+    static inline int MenuItem_MarginHeight = 4;
+    static inline int MenuItem_MinHeight = 32;
     // 8 px inside the item (+ 4 px menu padding = 12 px from the menu edge)
     static constexpr int MenuItem_ContentMargin = 8;
     static constexpr int MenuItem_ColumnSpacing = 12;
     static constexpr int MenuItem_GlyphSize = 16;
-    static constexpr int Menu_Radius = 8;
+    static inline int Menu_Radius = 8;
     static constexpr int MenuItem_ItemSpacing = 2;
     static constexpr int MenuItem_AcceleratorSpace = 16;
     static constexpr int MenuItem_TextLeftMargin = 8;
@@ -100,7 +104,7 @@ struct Metrics {
     static constexpr int CheckBox_Size = 20;
     static constexpr int CheckBox_FocusMarginWidth = 2;
     static constexpr int CheckBox_ItemSpacing = 8;
-    static constexpr int CheckBox_Radius = 4;
+    static inline int CheckBox_Radius = 4;
 
     // menubar items
     static constexpr int MenuBarItem_MarginWidth = 10;
@@ -163,7 +167,7 @@ struct Metrics {
     // tooltips
     // padding 8,5,8,7: the frame gives 5 all round, polish() adds the rest
     static constexpr int ToolTip_FrameWidth = 5;
-    static constexpr int ToolTip_Radius = 4;
+    static inline int ToolTip_Radius = 4;
 
     // list headers
     static constexpr int Header_MarginWidth = 6;
@@ -186,5 +190,18 @@ struct Metrics {
 
     // shadow dimensions
     static constexpr int Shadow_Overlap = 2;
+
+    static void setWindows10(bool on)
+    {
+        Frame_FrameRadius = on ? 0 : 4;
+        CheckBox_Radius = on ? 0 : 4;
+        ToolTip_Radius = on ? 0 : 4;
+        Menu_Radius = on ? 0 : 8;
+        MenuItem_HighlightGap = on ? 2 : 4;
+        MenuItem_MarginHeight = on ? 3 : 4;
+        MenuItem_MinHeight = on ? 24 : 32;
+        Tokens::ControlRadius = on ? 0 : 4;
+        Tokens::FocusRadius = Tokens::ControlRadius + Tokens::FocusMargin;
+    }
 };
 }

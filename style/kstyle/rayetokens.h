@@ -18,13 +18,13 @@ namespace Raye
 {
 namespace Tokens
 {
-//* corner radii at 100 % (theming spec 3.3)
-constexpr int ControlRadius = 4;
+//* corner radii at 100 % (theming spec 3.3); Metrics::setWindows10 squares the first
+inline int ControlRadius = 4;
 constexpr int OverlayRadius = 8;
 constexpr int SmallRadius = 2;
 //* the focus ring sits 3 px outside the control
 constexpr int FocusMargin = 3;
-constexpr int FocusRadius = ControlRadius + FocusMargin;
+inline int FocusRadius = ControlRadius + FocusMargin;
 
 //* true for a dark scheme (Raye Night), false for a light one (Raye Day)
 bool isDark(const QPalette &palette);
