@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// What the taskbar is painted with, per look: Raye's flat shade in the
+// Windows 11 and Windows 10 looks, blue glass with a light line along its
+// inner edge in the Windows 7 look. Without blur the shade is opaque.
+//
+//   BarBackground { anchors.fill: parent; edge: "bottom"; frosted: blur.active }
+import QtQuick
+import org.raye.shell
+
+Item {
+    id: bar
+
+    // the screen edge the bar sits on: "bottom", "top", "left" or "right"
+    property string edge: "bottom"
+    // the blur behind the bar is really there
+    property bool frosted: false
+
+    readonly property bool glass: ShellTokens.windows7
+    readonly property bool vertical: edge === "left" || edge === "right"
+    // the bar's inner edge is at the start (top or left) of the item
+    readonly property bool innerAtStart: edge === "bottom" || edge === "right"
+
+    Rectangle {
+        objectName: "barShade"
+        anchors.fill: parent
+        color: bar.glass ? (bar.frosted ? Qt.alpha(ShellTokens.glassTint, ShellTokens.glassBarAlpha) : ShellTokens.acrylicSolid)
+                         : (bar.frosted ? ShellTokens.taskbar : ShellTokens.taskbarSolid)
+    }
+
+    // the gloss: light on the half towards the desktop
+    Rectangle {
+        objectName: "barGloss"
+        visible: bar.glass && bar.frosted
+        x: bar.vertical && !bar.innerAtStart ? parent.width / 2 : 0
+        y: !bar.vertical && !bar.innerAtStart ? parent.height / 2 : 0
+        width: bar.vertical ? parent.width / 2 : parent.width
+        height: bar.vertical ? parent.height : parent.height / 2
+        gradient: Gradient {
+            orientation: bar.vertical ? Gradient.Horizontal : Gradient.Vertical
+            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, bar.innerAtStart ? 0.26 : 0.08) }
+            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, bar.innerAtStart ? 0.08 : 0.26) }
+        }
+    }
+
+    // the dark rim, then the light line, along the inner edge
+    Repeater {
+        model: bar.glass ? 2 : 0
+
+        Rectangle {
+            required property int index
+            objectName: index === 0 ? "barRim" : "barEdge"
+            color: index === 0 ? ShellTokens.glassRim : ShellTokens.glassEdge
+            x: !bar.vertical ? 0 : bar.innerAtStart ? index : bar.width - 1 - index
+            y: bar.vertical ? 0 : bar.innerAtStart ? index : bar.height - 1 - index
+            width: bar.vertical ? 1 : bar.width
+            height: bar.vertical ? bar.height : 1
+        }
+    }
+}
