@@ -276,6 +276,74 @@ def night(w, h, grain=1.8):
     return finish(vignette(img, 0.30), grain, seed=61)
 
 
+def ribbon(w, h, start, bend, end, width, t=None):
+    """Brightness of one soft band of light along a curve from `start` to
+    `end` through `bend` (fractions of the picture): 1 on the curve, falling
+    off as a bell `width` (a fraction of the height) wide."""
+    n = 160
+    s = np.linspace(0, 1, n, dtype=np.float32)[:, None]
+    p = ((1 - s) ** 2 * np.array(start, np.float32) + 2 * (1 - s) * s * np.array(bend, np.float32)
+         + s ** 2 * np.array(end, np.float32)) * np.array((w, h), np.float32)
+    # distance to the curve (its segments), on a grid fine enough for the band
+    sigma = width * h
+    k = int(max(1, min(8, sigma // 3)))
+    gh, gw = -(-h // k), -(-w // k)
+    y, x = np.mgrid[0:gh, 0:gw].astype(np.float32)
+    x = x * k + k / 2
+    y = y * k + k / 2
+    d2 = np.full((gh, gw), np.inf, np.float32)
+    for (ax, ay), (bx, by) in zip(p[:-1], p[1:]):
+        vx, vy = bx - ax, by - ay
+        u = np.clip(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy + 1e-6), 0, 1)
+        d2 = np.minimum(d2, (x - ax - u * vx) ** 2 + (y - ay - u * vy) ** 2)
+    band = np.exp(-d2 / (2 * sigma ** 2))
+    return np.asarray(Image.fromarray((band * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
+
+
+def aurora(w, h, grain=1.5):
+    """For the glass look: a deep blue sky, three soft bands of light that
+    rise from the lower right like rays, an indigo glow low on the left, and
+    the Raye logo large and faint on the right."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    x /= w
+    y /= h
+    a = np.zeros((h, w, 3), np.float32)
+    # the sky: darker at the corners, lighter along the diagonal
+    diag = np.clip(1 - np.abs((x * 0.55 + y * 0.45) - 0.52) * 1.9, 0, 1)
+    for c, (lo, hi) in enumerate(zip(rgb("#0B2A5C"), rgb("#1A6FC0"))):
+        a[..., c] = lo + (hi - lo) * diag
+
+    def glow(cx, cy, rx, ry, colour, amount):
+        m = np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2))[..., None] * amount
+        return a * (1 - m) + np.array(colour, np.float32) * m
+
+    a = glow(0.72, 0.58, 0.42, 0.44, rgb("#58C7F2"), 0.55)
+    # indigo, not the accent: violet stays a detail on every Raye wallpaper
+    a = glow(0.16, 0.90, 0.34, 0.40, rgb("#4656E8"), 0.50)
+    a = glow(0.88, 0.06, 0.36, 0.34, rgb("#2A9D8F"), 0.45)
+
+    for start, bend, end, width, colour, amount in (
+            ((1.10, 1.06), (0.62, 0.70), (0.14, -0.10), 0.050, rgb("#9FE8FF"), 0.42),
+            ((1.10, 0.94), (0.70, 0.56), (0.46, -0.10), 0.034, rgb("#B9C4FF"), 0.36),
+            ((1.10, 1.16), (0.50, 0.88), (-0.06, 0.38), 0.040, rgb("#7FF0D6"), 0.34)):
+        band = ribbon(w, h, start, bend, end, width)[..., None]
+        core = ribbon(w, h, start, bend, end, width / 9)[..., None]
+        a = a * (1 - band * amount) + np.array(colour, np.float32) * band * amount
+        a = a * (1 - core * 0.30) + 255.0 * core * 0.30
+
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+    # the logo, solid and faint
+    src = Image.open(os.path.join(ROOT, "art", "logo", "raye-logo-source.png")).convert("RGBA")
+    alpha = src.getchannel("A")
+    alpha = alpha.crop(alpha.point(lambda v: 255 if v > 8 else 0).getbbox())
+    mh = round(0.40 * h)
+    alpha = alpha.resize((max(1, round(alpha.width * mh / alpha.height)), mh), Image.LANCZOS)
+    mark = Image.new("RGBA", alpha.size, (255, 255, 255, 0))
+    mark.putalpha(alpha.point(lambda v: round(v * 0.13)))
+    img.alpha_composite(mark, (round(0.80 * w - mark.width / 2), round(0.36 * h - mark.height / 2)))
+    return finish(vignette(img.convert("RGB"), 0.28, rgb("#06183A")), grain, seed=71)
+
+
 # --- the packages ------------------------------------------------------
 
 # folder: (Name, Name[fr], draw)
@@ -286,6 +354,7 @@ WALLPAPERS = {
     "Raye-Paper": ("Paper", "Papier", paper),
     "Raye-Dune": ("Dune", "Dune", dune),
     "Raye-Lumen": ("Lumen", "Lumen", lumen),
+    "Raye-Aurora": ("Aurora", "Aurore", aurora),
 }
 # Machine translation (2026-12), please review.
 # the names in the other languages
@@ -308,6 +377,9 @@ MORE_NAMES = {
     "Lumen": {
         "de": "Lumen", "es": "Lumen", "hu": "Lumen", "it": "Lumen",
         "pt_BR": "Lumen", "ru": "Lumen", "uk": "Lumen"},
+    "Aurora": {
+        "de": "Aurora", "es": "Aurora", "hu": "Aurora", "it": "Aurora",
+        "pt_BR": "Aurora", "ru": "Аврора", "uk": "Аврора"},
 }
 SIZES = ((3840, 2160), (1920, 1080))
 
