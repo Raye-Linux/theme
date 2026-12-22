@@ -4,7 +4,8 @@
 // hover; the selected card gets a light outline.
 // Rows wrap before the plate gets too wide for the screen. Tab, Shift+Tab
 // and the arrows move, a click picks, Delete closes the selected window,
-// letting go of Alt switches.
+// letting go of Alt switches. In the Windows 10 look the plate is dark and
+// square, in the light mode too.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -24,6 +25,7 @@ KWin.TabBoxSwitcher {
             location: PlasmaCore.Types.Floating
             visible: true
             flags: Qt.Popup | Qt.X11BypassWindowManagerHint
+            backgroundHints: Tokens.windows10 ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground
             // the plate's own size: the dialog adds its frame around it
             x: tabBox.screenGeometry.x + Math.round((tabBox.screenGeometry.width - switcher.width) / 2)
             y: tabBox.screenGeometry.y + Math.round((tabBox.screenGeometry.height - switcher.height) / 2)
@@ -39,6 +41,15 @@ KWin.TabBoxSwitcher {
         }
     }
 
+    // what is written on the plate
+    component Ink: QtObject {
+        readonly property color text: Tokens.windows10 ? "#ffffff" : Tokens.textPrimary
+        readonly property color faint: Tokens.windows10 ? "#c8c8c8" : Tokens.textSecondary
+        readonly property color hover: Tokens.windows10 ? "#26ffffff" : Tokens.fillSubtleHover
+        readonly property color outline: Tokens.windows10 ? "#ffffff" : Tokens.focusOuter
+    }
+    readonly property Ink ink: Ink {}
+
     component Switcher: FocusScope {
         id: switcher
 
@@ -51,6 +62,13 @@ KWin.TabBoxSwitcher {
         width: count > 0 ? size.width + 2 * Layout.platePadding : empty.implicitWidth
         height: count > 0 ? size.height + 2 * Layout.platePadding : empty.implicitHeight
         Accessible.role: Accessible.List
+
+        Rectangle {
+            objectName: "darkPlate"
+            anchors.fill: parent
+            visible: Tokens.windows10
+            color: "#f01f1f1f"
+        }
 
         // cuts what scrolls, with room for the outline of the selected card
         Item {
@@ -104,14 +122,14 @@ KWin.TabBoxSwitcher {
                 width: 32
                 height: 32
                 source: "window"
-                color: Tokens.textSecondary
+                color: tabBox.ink.faint
                 isMask: true
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: i18nd("raye_shell_tabbox", "No open windows")
                 font: Tokens.body
-                color: Tokens.textSecondary
+                color: tabBox.ink.faint
                 textFormat: Text.PlainText
             }
         }
@@ -157,9 +175,9 @@ KWin.TabBoxSwitcher {
             anchors.fill: parent
             radius: Tokens.windows7 ? 3 : Tokens.radiusOverlay
             color: !(card.containsMouse || card.current) ? "transparent"
-                 : Tokens.windows7 ? Qt.rgba(0.46, 0.63, 0.84, card.current ? 0.42 : 0.22) : Tokens.fillSubtleHover
+                 : Tokens.windows7 ? Qt.rgba(0.46, 0.63, 0.84, card.current ? 0.42 : 0.22) : tabBox.ink.hover
             border.width: !card.current ? 0 : Tokens.windows7 ? 1 : 2
-            border.color: Tokens.windows7 ? Qt.rgba(1, 1, 1, Tokens.night ? 0.45 : 0.75) : Tokens.focusOuter
+            border.color: Tokens.windows7 ? Qt.rgba(1, 1, 1, Tokens.night ? 0.45 : 0.75) : tabBox.ink.outline
         }
 
         Row {
@@ -180,7 +198,7 @@ KWin.TabBoxSwitcher {
                 width: parent.width - 24
                 text: card.model.caption
                 font: Tokens.caption
-                color: Tokens.textPrimary
+                color: tabBox.ink.text
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
             }
@@ -201,7 +219,7 @@ KWin.TabBoxSwitcher {
                 width: 16
                 height: 16
                 source: "window-close-symbolic"
-                color: closeArea.containsMouse ? "#ffffff" : Tokens.textPrimary
+                color: closeArea.containsMouse ? "#ffffff" : tabBox.ink.text
                 isMask: true
             }
             MouseArea {

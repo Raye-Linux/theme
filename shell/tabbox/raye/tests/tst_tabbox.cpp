@@ -186,6 +186,26 @@ private Q_SLOTS:
         QCOMPARE(qRound(run->main->height()), 194 + 24);
     }
 
+    // Windows 10: a dark square plate instead of the dialog's own, and back
+    void windows10Plate()
+    {
+        auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s)}, 0);
+        QVERIFY(run && run->main && run->dialog);
+        QObject *tokens = run->engine->singletonInstance<QObject *>("org.raye.ui", "Tokens");
+        QVERIFY(tokens);
+        QQuickItem *plate = run->main->findChild<QQuickItem *>(u"darkPlate"_s);
+        QVERIFY(plate);
+        const int standard = run->dialog->property("backgroundHints").toInt();
+        QVERIFY(standard != 0);
+        QVERIFY(!plate->property("visible").toBool());
+        tokens->setProperty("forceLook", u"windows10"_s);
+        QCOMPARE(run->dialog->property("backgroundHints").toInt(), 0);
+        QCOMPARE(plate->size(), run->main->size());
+        QVERIFY(plate->property("visible").toBool());
+        tokens->setProperty("forceLook", u"windows11"_s);
+        QCOMPARE(run->dialog->property("backgroundHints").toInt(), standard);
+    }
+
     void deleteClosesTheSelected()
     {
         auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s), window(u"Three"_s, u"3"_s)}, 1);
