@@ -24,10 +24,17 @@ var gap = 4
 var groupWidth = groupCells * (cell + gap) - gap
 var groupGap = 32           // between two columns of groups
 
-// Raye's first tiles, before the person changes anything
+// Raye's first tiles, before the person changes anything: wide, medium and
+// small ones that fill two rows of each group
 var defaultSizes = {
     "org.kde.dolphin.desktop": "wide",
-    "org.raye.store.desktop": "wide"
+    "org.raye.settings.desktop": "wide",
+    "org.kde.konsole.desktop": "small",
+    "org.kde.kate.desktop": "small",
+    "org.kde.kcalc.desktop": "small",
+    "org.raye.taskmanager.desktop": "small",
+    "org.raye.store.desktop": "wide",
+    "org.kde.gwenview.desktop": "wide"
 }
 var exploreIds = ["org.raye.store.desktop", "org.kde.gwenview.desktop", "org.kde.haruna.desktop",
                   "org.kde.elisa.desktop"]

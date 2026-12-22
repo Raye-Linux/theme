@@ -1,4 +1,5 @@
-// A tile of the Windows 10 Start: the app's icon on the accent, its name
+// A tile of the Windows 10 Start: the app's icon on a quiet tone of the
+// accent, its name
 // at the bottom left (not on a small tile). A light frame on hover, a
 // little smaller while pressed. Dragged, it follows the pointer and the
 // tile area decides where it lands.
@@ -32,7 +33,7 @@ Item {
     Accessible.onPressAction: tile.launch()
     z: dragging ? 10 : 0
 
-    readonly property int iconSize: size === "small" ? 24 : size === "large" ? 72 : 40
+    readonly property int iconSize: size === "small" ? 32 : size === "large" ? 88 : 48
 
     Item {
         id: face
@@ -45,15 +46,16 @@ Item {
         Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint } }
 
         Rectangle {
+            objectName: "tileFace"
             anchors.fill: parent
-            color: ShellTokens.accent
+            color: ShellTokens.tileFill
         }
         // the light frame of a tile under the pointer
         Rectangle {
             anchors.fill: parent
             color: "transparent"
             border.width: 2
-            border.color: Qt.rgba(1, 1, 1, tile.hovered ? 0.45 : 0)
+            border.color: Qt.alpha(ShellTokens.text, tile.hovered ? 0.45 : 0)
             Behavior on border.color { ColorAnimation { duration: ShellTokens.durationFaster } }
         }
         FocusRing {
@@ -77,10 +79,16 @@ Item {
                       leftMargin: 8; rightMargin: 8; bottomMargin: 6 }
             text: tile.name
             elide: Text.ElideRight
-            color: ShellTokens.textOnAccent
+            color: ShellTokens.text
             font: Tokens.caption
             textFormat: Text.PlainText
         }
+    }
+
+    // a small tile has no name on it
+    RayeTooltip {
+        visible: tile.size === "small" && tile.hovered && !mouse.pressed
+        text: tile.name
     }
 
     MouseArea {

@@ -952,6 +952,19 @@ private Q_SLOTS:
         QCOMPARE(tiles(u"groups('', "_s + pins + u")[1].tiles.map(t => t.id + ' ' + t.size)"_s),
                  uR"(["org.raye.store.desktop wide","org.kde.elisa.desktop medium"])"_s);
         QCOMPARE(tiles(u"groups('', [])"_s), u"[]"_s);
+        // with the pins of a new account both groups are full rectangles,
+        // two medium tiles high: no hole, nothing hanging out
+        QFile conf(QStringLiteral(RAYE_START_DIR "/../../lib/rayeshellrc"));
+        QVERIFY(conf.open(QIODevice::ReadOnly));
+        const QString all = QString::fromUtf8(conf.readAll());
+        const QString start = all.mid(all.indexOf(u"[Start]"_s));
+        const QString line = start.mid(start.indexOf(u"\nPinned="_s) + 8).section(u'\n', 0, 0);
+        const QString list = u"['"_s + line.split(u',').join(u"','"_s) + u"']"_s;
+        for (int g = 0; g < 2; ++g) {
+            const QString group = u"groups('', "_s + list + u")["_s + QString::number(g) + u"].tiles"_s;
+            QCOMPARE(tiles(u"pack("_s + group + u").rows"_s), u"4"_s);
+            QCOMPARE(tiles(group + u".reduce((n, t) => n + spans[t.size].w * spans[t.size].h, 0)"_s), u"24"_s);
+        }
     }
 
     // the groups follow the pins: unpinned apps go, a new pin lands at the
@@ -1298,7 +1311,7 @@ private Q_SLOTS:
                                   Q_ARG(QVariant, u"medium"_s), Q_ARG(QVariant, QPointF(10, 10)));
         QMetaObject::invokeMethod(wide, "triggered");
         QVERIFY(backendCalls(v.get()).contains(
-            u"tiles %40productivity|org.kde.dolphin.desktop=wide,firefox.desktop=wide,org.kde.konsole.desktop=medium"_s));
+            u"tiles %40productivity|org.kde.dolphin.desktop=wide,firefox.desktop=wide,org.kde.konsole.desktop=small"_s));
         QMetaObject::invokeMethod(menu, "close");
 
         // dropped below the groups: a group of its own
@@ -1307,12 +1320,12 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(area, "dropTile", Q_ARG(QVariant, u"org.kde.konsole.desktop"_s),
                                   Q_ARG(QVariant, QPointF(10, bottom + 10)));
         QVERIFY(backendCalls(v.get()).contains(
-            u"tiles %40productivity|org.kde.dolphin.desktop=wide,firefox.desktop=medium;|org.kde.konsole.desktop=medium"_s));
+            u"tiles %40productivity|org.kde.dolphin.desktop=wide,firefox.desktop=medium;|org.kde.konsole.desktop=small"_s));
         // dropped on Files: in its place
         QMetaObject::invokeMethod(area, "dropTile", Q_ARG(QVariant, u"org.kde.konsole.desktop"_s),
                                   Q_ARG(QVariant, QPointF(10, 50)));
         QVERIFY(backendCalls(v.get()).contains(
-            u"tiles %40productivity|org.kde.konsole.desktop=medium,org.kde.dolphin.desktop=wide,firefox.desktop=medium"_s));
+            u"tiles %40productivity|org.kde.konsole.desktop=small,org.kde.dolphin.desktop=wide,firefox.desktop=medium"_s));
 
         // a name of the person's own
         // the tile menu had its own window: ours gets the keys back
@@ -1327,7 +1340,7 @@ private Q_SLOTS:
             QTest::keyClick(v->window, c);
         QTest::keyClick(v->window, Qt::Key_Return);
         QVERIFY(backendCalls(v.get()).contains(
-            u"tiles Work|org.kde.dolphin.desktop=wide,firefox.desktop=medium,org.kde.konsole.desktop=medium"_s));
+            u"tiles Work|org.kde.dolphin.desktop=wide,firefox.desktop=medium,org.kde.konsole.desktop=small"_s));
         // and the typing never went to Search
         QCOMPARE(v->item->property("mode").toString(), u"start"_s);
     }

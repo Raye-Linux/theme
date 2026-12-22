@@ -659,7 +659,7 @@ private Q_SLOTS:
                               " function colours(mode) { Tokens.forceMode = mode; return {"
                               " taskbarSolid: ShellTokens.taskbarSolid, taskbarText: ShellTokens.taskbarText,"
                               " text: ShellTokens.text, textSecondary: ShellTokens.textSecondary,"
-                              " acrylic: ShellTokens.acrylicSolid, page: Tokens.bgBase, tooltip: ShellTokens.tooltip,"
+                              " acrylic: ShellTokens.acrylicSolid, tile: ShellTokens.tileFill, page: Tokens.bgBase, tooltip: ShellTokens.tooltip,"
                               " accent: ShellTokens.accent, textOnAccent: ShellTokens.textOnAccent } } }");
         QVERIFY(o);
         QVariant v;
@@ -689,6 +689,7 @@ private Q_SLOTS:
             {"flyout text", col("text"), col("acrylic")},
             {"flyout secondary text", col("textSecondary"), col("acrylic")},
             {"tooltip", col("text"), col("tooltip")},
+            {"name on a tile", col("text"), col("tile")},
             {"text on the accent", col("textOnAccent"), col("accent")},
         };
         for (const Pair &p : pairs) {

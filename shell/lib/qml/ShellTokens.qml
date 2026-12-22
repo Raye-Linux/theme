@@ -85,6 +85,8 @@ QtObject {
 
     // --- colours ----------------------------------------------------------
     readonly property color text: Tokens.textPrimary
+    // a tile of the Windows 10 Start: the sheet with some of the accent in it
+    readonly property color tileFill: Tokens.mix(Tokens.acrylicTintSolid, Tokens.accent, Tokens.night ? 0.30 : 0.16)
     readonly property color textSecondary: Tokens.textSecondary
     readonly property color accent: Tokens.accent
     readonly property color textOnAccent: Tokens.textOnAccent
