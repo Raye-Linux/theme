@@ -1,10 +1,7 @@
 // A round account picture. Without a picture (or when it fails to load)
 // the Raye default face shows.
-//
-// The big sign-in picture (192 px) has a thin light ring and a soft
-// violet glow behind it; the small ones of the user list (40 px) have
-// neither. Drawn with a Canvas so the circle is smooth with or without a
-// GPU (MultiEffect masks do not draw under the software scene graph).
+// Drawn with a Canvas so the circle is smooth with or without a GPU
+// (MultiEffect masks do not draw under the software scene graph).
 import QtQuick
 
 Item {
@@ -12,8 +9,6 @@ Item {
 
     property url source: ""
     property int size: 192
-    property bool ring: size >= 96
-    property bool glow: size >= 96
 
     readonly property url shown: (source.toString() === "" || probe.status === Image.Error)
                                  ? RayePalette.defaultFace : source
@@ -32,32 +27,6 @@ Item {
         source: root.source
         sourceSize: Qt.size(root.size * root.dpr, root.size * root.dpr)
         asynchronous: true
-    }
-
-    // the violet glow, a radial gradient behind the circle
-    Canvas {
-        id: halo
-        visible: root.glow && !RayePalette.highContrast
-        anchors.centerIn: parent
-        width: root.size + 64
-        height: root.size + 64
-        onWidthChanged: requestPaint()
-        // the look changed
-        readonly property color tint: RayePalette.glow
-        onTintChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            var c = width / 2
-            var g = ctx.createRadialGradient(c, c, root.size / 2 - 8, c, c, c)
-            g.addColorStop(0.0, Qt.alpha(RayePalette.glowCore, 0.30))
-            g.addColorStop(0.45, Qt.alpha(RayePalette.glow, 0.12))
-            g.addColorStop(1.0, Qt.alpha(RayePalette.glow, 0))
-            ctx.fillStyle = g
-            ctx.beginPath()
-            ctx.arc(c, c, c, 0, Math.PI * 2)
-            ctx.fill()
-        }
     }
 
     Canvas {
@@ -113,14 +82,5 @@ Item {
             ctx.fill()
             ctx.restore()
         }
-    }
-
-    Rectangle {
-        visible: root.ring
-        anchors.fill: parent
-        radius: width / 2
-        color: "transparent"
-        border.width: 2
-        border.color: RayePalette.ring
     }
 }

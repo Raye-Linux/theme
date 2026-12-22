@@ -120,9 +120,7 @@ TestCase {
         var other = Qt.resolvedUrl("../../assets/signin/face-256.png")
         p.source = other
         tryVerify(function () { return p.shown.toString() === other.toString() })
-        compare(p.ring, true)
-        p.size = 40
-        compare(p.ring, false)
-        compare(p.glow, false)
+        // the picture and nothing around it, whatever its size
+        compare(p.children.filter(c => c.visible).length, 1)
     }
 }
