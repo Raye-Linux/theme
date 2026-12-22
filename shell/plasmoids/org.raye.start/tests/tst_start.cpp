@@ -896,6 +896,46 @@ private Q_SLOTS:
         QCOMPARE(clamped.property(u"x"_s).toInt(), 1280 + 1920 - 1048);
     }
 
+    // The Windows 7 look: two columns, on the taskbar against the left edge
+    void windows7Popup()
+    {
+        const QJSValue size = call("popupSize7", {1920, 1080, 40});
+        QCOMPARE(size.property(u"width"_s).toInt(), 7 + 252 + 6 + 150 + 7);
+        QCOMPARE(size.property(u"height"_s).toInt(), 560);
+        // never wider or taller than the screen
+        const QJSValue tiny = call("popupSize7", {320, 480, 40});
+        QCOMPARE(tiny.property(u"width"_s).toInt(), 320);
+        QCOMPARE(tiny.property(u"height"_s).toInt(), 440);
+    }
+
+    // the panel: pins first, then the most used programs that are not pinned
+    void windows7ProgramRows()
+    {
+        QJSEngine &js = m_js;
+        const QJSValue pins = js.evaluate(u"[{id:'a',name:'A',icon:'ia',row:0},{id:'b',name:'B',icon:'ib',row:1}]"_s);
+        const QJSValue used = js.evaluate(u"[{id:'b',name:'B',icon:'ib',row:0},{id:'c',name:'C',icon:'ic',row:1},{id:'d',name:'D',icon:'id',row:2}]"_s);
+        QJSValue rows = call("programRows7", {pins, used, 10});
+        QCOMPARE(rows.property(u"length"_s).toInt(), 4);
+        QCOMPARE(rows.property(0).property(u"kind"_s).toString(), u"pin"_s);
+        QCOMPARE(rows.property(1).property(u"id"_s).toString(), u"b"_s);
+        // B is pinned: it is not listed again
+        QCOMPARE(rows.property(2).property(u"id"_s).toString(), u"c"_s);
+        QCOMPARE(rows.property(2).property(u"kind"_s).toString(), u"used"_s);
+        QVERIFY(rows.property(2).property(u"first"_s).toBool());
+        QVERIFY(!rows.property(3).property(u"first"_s).toBool());
+        QCOMPARE(rows.property(3).property(u"row"_s).toInt(), 2);
+        // no more rows than fit
+        rows = call("programRows7", {pins, used, 3});
+        QCOMPARE(rows.property(u"length"_s).toInt(), 3);
+        rows = call("programRows7", {pins, used, 1});
+        QCOMPARE(rows.property(u"length"_s).toInt(), 1);
+        QCOMPARE(call("programRows7", {QJSValue(), QJSValue(), 5}).property(u"length"_s).toInt(), 0);
+        // the right column starts with the person and ends with Settings
+        const QJSValue links = call("sideLinks7", {});
+        QCOMPARE(links.property(0).toString(), u"account"_s);
+        QCOMPARE(links.property(links.property(u"length"_s).toInt() - 1).toString(), u"settings"_s);
+    }
+
     void tileDefaults()
     {
         const QString pins = uR"(["org.kde.dolphin.desktop","firefox.desktop","org.raye.store.desktop","org.kde.elisa.desktop"])"_s;
@@ -1174,6 +1214,65 @@ private Q_SLOTS:
         QVERIFY(child(v->item, u"powerButton"_s)->isVisible());
         QVERIFY(v->item->findChild<QQuickItem *>(u"restartToWindows"_s));
         QVERIFY(!child(v->item, u"updateDot"_s)->isVisible());
+    }
+
+    // Start in the Windows 7 look: programs on the left with the search box
+    // at the bottom, the person, folders and Shut down on the right
+    void windows7Start()
+    {
+        StartConfig config(u"[Appearance]\nLook=windows7\n[Start]\nMostUsed=true\n"_s);
+        auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+        QVERIFY(v);
+        QCOMPARE(v->item->width(), 7.0 + 252 + 6 + 150 + 7);
+        QVERIFY(child(v->item, u"start7Panel"_s));
+        // the three pins, then the most used program
+        QTRY_COMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 3);
+        QTRY_COMPARE(visibleNamed(v->item, u"start7MostUsed"_s).size(), 1);
+        const auto pinned = visibleNamed(v->item, u"start7Pinned"_s);
+        QCOMPARE(pinned.at(0)->property("name").toString(), u"Files"_s);
+        QCOMPARE(pinned.at(0)->height(), 38.0);
+
+        // the search box is the last thing of the panel, under "All programs"
+        QQuickItem *panel = child(v->item, u"start7Panel"_s);
+        QQuickItem *box = child(v->item, u"start7SearchBox"_s);
+        QQuickItem *all = child(v->item, u"start7AllPrograms"_s);
+        QVERIFY(box->isVisible() && all->isVisible());
+        QVERIFY(box->mapToItem(panel, QPointF(0, box->height())).y() > panel->height() - 12);
+        QVERIFY(all->mapToItem(panel, QPointF(0, all->height())).y() <= box->mapToItem(panel, QPointF(0, 0)).y());
+        QVERIFY(pinned.last()->mapToItem(panel, QPointF(0, 0)).y() < all->mapToItem(panel, QPointF(0, 0)).y());
+
+        // a click starts a program: a pin, then the most used one
+        click(v.get(), pinned.at(1));
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"trigger 1"_s));
+        click(v.get(), visibleNamed(v->item, u"start7MostUsed"_s).first());
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"trigger mostUsed 0"_s));
+
+        // "All programs" shows every program in the same panel, and back
+        click(v.get(), all);
+        QTRY_COMPARE(visibleNamed(v->item, u"allAppsRow"_s).size(), 4);
+        QCOMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 0);
+        click(v.get(), visibleNamed(v->item, u"allAppsRow"_s).at(1));
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"app org.kde.kcalc.desktop"_s));
+        click(v.get(), all);
+        QTRY_COMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 3);
+
+        // the right column: the person first, then folders, Settings last
+        const auto links = visibleNamed(v->item, u"start7Link"_s);
+        QVERIFY(links.size() >= 9);
+        QVERIFY(links.first()->mapToScene(QPointF(0, 0)).x() > panel->mapToScene(QPointF(panel->width(), 0)).x());
+        click(v.get(), links.first());
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"power account"_s));
+        click(v.get(), links.at(2));
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"folder documents"_s));
+        click(v.get(), links.last());
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"folder settings"_s));
+        QVERIFY(child(v->item, u"start7Picture"_s)->isVisible());
+
+        // Shut down, and its arrow with the other ways to leave
+        QVERIFY(child(v->item, u"start7PowerArrow"_s)->isVisible());
+        QVERIFY(!child(v->item, u"updateDot"_s)->isVisible());
+        click(v.get(), child(v->item, u"start7ShutDown"_s));
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"power shutdown"_s));
     }
 
     // resize, move and name tiles: each ends up in [Start] Tiles

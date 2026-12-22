@@ -6,6 +6,7 @@
 //   start/StartView.qml    StartView { signal requestClose; property string pendingText;
 //                          property var backend; signal requestSearch(string text) }
 //   start10/StartView10.qml  the same, in the Windows 10 look
+//   start7/StartView7.qml    the same, in the Windows 7 look
 //   search/SearchView.qml  SearchView { property string query; property var backend;
 //                          signal requestClose; signal requestStart }
 // `backend` is Backend.qml (models, actions), made in the background
@@ -44,7 +45,9 @@ FocusScope {
 
     readonly property bool windows10: ShellSettings.windows10
     readonly property int tileColumns: Tiles.columnsFor(ShellSettings.startTileColumns, screenWidth)
+    readonly property bool windows7: ShellSettings.windows7
     readonly property var size: windows10 ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
+                                : windows7 ? Logic.popupSize7(screenWidth, screenHeight, panelHeight)
                                           : Logic.popupSize(screenWidth, screenHeight, panelHeight)
     readonly property Item view: mode === "search" ? searchLoader.item : startLoader.item
     // the view of the mode is made: the panel can show
@@ -248,7 +251,7 @@ FocusScope {
             anchors.fill: parent
             active: frame.startWanted
             asynchronous: frame.preparing
-            source: frame.windows10 ? "start10/StartView10.qml" : "start/StartView.qml"
+            source: frame.windows10 ? "start10/StartView10.qml" : frame.windows7 ? "start7/StartView7.qml" : "start/StartView.qml"
             onLoaded: {
                 item.backend = Qt.binding(() => frame.backend)
                 if (item.tileColumns !== undefined)

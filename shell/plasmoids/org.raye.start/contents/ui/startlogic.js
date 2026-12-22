@@ -133,6 +133,67 @@ function popupSize10(screenWidth, screenHeight, panelHeight, columns) {
     return { width: w, height: Math.max(0, h) }
 }
 
+// ---- the Windows 7 look: two columns --------------------------------
+var w7 = {
+    pad: 7,                 // around the two columns
+    gap: 6,                 // between them
+    leftWidth: 252,         // the panel of programs
+    rightWidth: 150,        // the column on the glass
+    maxHeight: 560,
+    rowHeight: 38,          // a program
+    iconSize: 28,
+    allProgramsHeight: 28,
+    searchHeight: 26,
+    pictureSize: 64,
+    linkHeight: 31,
+    lineHeight: 11,
+    powerHeight: 26
+}
+
+// Start: the panel and the column, as tall as 560 or what is above the
+// taskbar; it sits on the taskbar, against the left edge (popupPosition10).
+function popupSize7(screenWidth, screenHeight, panelHeight) {
+    var w = 2 * w7.pad + w7.leftWidth + w7.gap + w7.rightWidth
+    w = Math.min(w, Math.max(0, screenWidth))
+    var h = Math.min(w7.maxHeight, screenHeight - panelHeight)
+    return { width: w, height: Math.max(0, h) }
+}
+
+// The rows of the panel: every pin that fits, then the most used programs
+// that are not pinned, until `fit` rows. `first` marks the first row of
+// the second group (a line is drawn above it).
+//   pins, used: [{ id, name, icon, row }]
+function programRows7(pins, used, fit) {
+    var out = []
+    var seen = {}
+    fit = Math.max(0, fit || 0)
+    for (var i = 0; pins && i < pins.length && out.length < fit; ++i) {
+        var p = pins[i]
+        if (seen[p.id])
+            continue
+        seen[p.id] = true
+        out.push({ kind: "pin", id: p.id, name: p.name, icon: p.icon, row: p.row, first: out.length === 0 })
+    }
+    var firstUsed = true
+    for (var j = 0; used && j < used.length && out.length < fit; ++j) {
+        var u = used[j]
+        if (seen[u.id])
+            continue
+        seen[u.id] = true
+        out.push({ kind: "used", id: u.id, name: u.name, icon: u.icon, row: u.row, first: firstUsed })
+        firstUsed = false
+    }
+    return out
+}
+
+// The right column: the person, their folders, the PC, Settings. "" is a line.
+function sideLinks7() {
+    return ["account", "",
+            "personal", "documents", "pictures", "music", "videos", "downloads", "",
+            "files", "network", "",
+            "settings"]
+}
+
 // startX: where the Start button is (screen coordinates), the left edge
 // when it is not given; the popup opens above it, never off the screen
 function popupPosition10(screen, panelTop, width, height, startX) {
