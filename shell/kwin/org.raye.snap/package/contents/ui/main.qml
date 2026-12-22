@@ -7,7 +7,7 @@
 // - Win+Z opens the snap layouts at the window's Maximize button, with
 //   numbers; resting on Maximize does the same under the pointer (the
 //   decoration asks org.raye.Snap, whose relay calls "Raye Snap Layouts
-//   Under Pointer").
+//   Under Pointer"), except in the Windows 10 look.
 // - Dragging a window to the top middle of the screen slides down the
 //   snap bar with the same layouts (SnapBar). The zone under the pointer
 //   shows full size on the screen, with the window itself in it.
@@ -235,7 +235,8 @@ Item {
         let w = Workspace.activeWindow;
         let anchor;
         if (underPointer) {
-            if (!onHoverOn) {
+            // Windows 10 has no layouts on its Maximize button
+            if (!onHoverOn || Tokens.windows10) {
                 return;
             }
             const at = Workspace.windowAt(Workspace.cursorPos, 1);

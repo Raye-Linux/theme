@@ -675,6 +675,24 @@ private Q_SLOTS:
         QCOMPARE(frame(a), QRect(100, 100, 600, 400));
     }
 
+    // Windows 10 has no layouts on its Maximize button; Win+Z still works
+    void noLayoutsUnderPointerInWindows10()
+    {
+        auto run = start();
+        QVERIFY(run);
+        QObject *tokens = run->engine->singletonInstance<QObject *>("org.raye.ui", "Tokens");
+        QVERIFY(tokens);
+        QObject *w = addWindow(run.get(), u"Notes"_s, QRectF(200, 150, 800, 600));
+        run->workspace->setProperty("activeWindow", QVariant::fromValue(w));
+        run->workspace->setProperty("cursorPos", QPointF(900, 160));
+        QObject *flyout = run->child(u"snapFlyout"_s);
+        tokens->setProperty("forceLook", u"windows10"_s);
+        run->press(u"Raye Snap Layouts Under Pointer"_s);
+        QVERIFY(!flyout->property("visible").toBool());
+        run->press(u"Raye Snap Layouts"_s);
+        QVERIFY(flyout->property("visible").toBool());
+    }
+
     void snapBar()
     {
         auto run = start();
