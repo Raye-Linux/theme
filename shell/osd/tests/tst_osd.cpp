@@ -381,6 +381,18 @@ private Q_SLOTS:
         QCOMPARE(plays(run.get()).size(), 2);
     }
 
+    // a slow start: Plasma never hears of the outputs that came in before it
+    void volumeKeysSoundWhenPlasmaMissedTheOutput()
+    {
+        auto run = start();
+        QVERIFY(run);
+        auto *preferred = run->engine->singletonInstance<QObject *>("org.kde.plasma.private.volume", "PreferredDevice");
+        QVERIFY(preferred);
+        QVERIFY(preferred->setProperty("sink", QVariant::fromValue(nullptr)));
+        show(run->osd.get(), u"audio-volume-medium"_s, 40, true);
+        QCOMPARE(plays(run.get()), QVariantList({4}));
+    }
+
     void volumeKeyShowsTwice()
     {
         auto run = start();

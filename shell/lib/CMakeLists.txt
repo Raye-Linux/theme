@@ -50,6 +50,7 @@ set(_raye_shell_lib_qml
     GlassPlate.qml
     StartOrb.qml
     BarBackground.qml
+    DefaultDevice.qml
     BarEdge.js)
 set(_raye_shell_lib_qml_files "")
 foreach(_file IN LISTS _raye_shell_lib_qml)

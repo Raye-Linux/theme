@@ -50,6 +50,7 @@ PlasmaCore.Dialog {
         // the volume keys: a short sound on the output in use, once per
         // press, and once more when a held key lets go
         VolumeFeedback { id: feedback }
+        DefaultDevice { id: knownSinks; model: SinkModel {} }
         // one volume key press calls volumeChanged twice with the same value
         QtObject {
             id: lastVolume
@@ -61,7 +62,7 @@ PlasmaCore.Dialog {
             objectName: "volumeChime"
             enabled: ShellSettings.volumeChime
             onRing: {
-                const sink = PreferredDevice.sink;
+                const sink = PreferredDevice.sink || knownSinks.device;
                 if (sink && !sink.muted && osd.number > 0 && !osd.icon.startsWith("audio-volume-muted"))
                     feedback.play(sink.index);
             }
