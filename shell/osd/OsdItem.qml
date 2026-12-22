@@ -7,6 +7,10 @@
 // pill. Everything fades and slides in, stays, then fades out just before
 // plasmashell hides the window.
 //
+// In the Windows 10 look it is a square block instead, for the top left
+// corner of the screen: an upright bar with the number under it and the
+// player to its right, or the glyph and the words.
+//
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
@@ -56,6 +60,10 @@ Item {
     // bottom of the window, this far in (the window grows upwards)
     readonly property int shadowRoom: 24
     readonly property int slideDistance: 8
+    readonly property bool windows10: ShellSettings.windows10
+    readonly property int blockWidth: 65
+    readonly property int blockHeight: 140
+    readonly property int blockCardWidth: 340
 
     // --- state --------------------------------------------------------------
     readonly property real number: Number(osdValue) || 0
@@ -69,8 +77,10 @@ Item {
     readonly property bool mediaShown: volume && hasMedia
     readonly property bool playing: hasMedia && player.playbackStatus === Mpris.PlaybackStatus.Playing
 
-    width: Math.max(pill.width, mediaShown ? cardWidth : 0) + 2 * shadowRoom
-    height: pillHeight + (mediaShown ? cardHeight + cardGap : 0) + 2 * shadowRoom
+    width: (windows10 ? (block.item ? block.item.width : blockWidth)
+                      : Math.max(pill.width, mediaShown ? cardWidth : 0)) + 2 * shadowRoom
+    height: (windows10 ? (block.item ? block.item.height : blockHeight)
+                       : pillHeight + (mediaShown ? cardHeight + cardGap : 0)) + 2 * shadowRoom
     implicitWidth: width
     implicitHeight: height
 
@@ -136,7 +146,15 @@ Item {
         property real slide: root.slideDistance
         anchors.fill: parent
         opacity: 0
-        transform: Translate { y: content.slide }
+        transform: Translate { y: root.windows10 ? 0 : content.slide }
+
+        Loader {
+            id: block
+            active: root.windows10
+            x: root.shadowRoom
+            y: root.shadowRoom
+            sourceComponent: Block {}
+        }
 
         // --- media card -----------------------------------------------------
         Item {
@@ -147,7 +165,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: pill.top
             anchors.bottomMargin: root.cardGap
-            visible: root.mediaShown
+            visible: root.mediaShown && !root.windows10
 
             Shadow { anchors.fill: parent; radius: ShellTokens.radiusFlyout }
             AcrylicSurface { anchors.fill: parent; radius: ShellTokens.radiusFlyout }
@@ -215,30 +233,7 @@ Item {
                     }
                 }
 
-                RowLayout {
-                    spacing: 2
-                    MediaButton {
-                        objectName: "osdPrevious"
-                        iconName: "media-skip-backward"
-                        label: i18nd("raye_shell_osd", "Previous track")
-                        enabled: root.player ? root.player.canGoPrevious : false
-                        onClicked: root.player.Previous()
-                    }
-                    MediaButton {
-                        objectName: "osdPlayPause"
-                        iconName: root.playing ? "media-playback-pause" : "media-playback-start"
-                        label: root.playing ? i18nd("raye_shell_osd", "Pause") : i18nd("raye_shell_osd", "Play")
-                        enabled: root.player ? (root.playing ? root.player.canPause : root.player.canPlay) : false
-                        onClicked: root.player.PlayPause()
-                    }
-                    MediaButton {
-                        objectName: "osdNext"
-                        iconName: "media-skip-forward"
-                        label: i18nd("raye_shell_osd", "Next track")
-                        enabled: root.player ? root.player.canGoNext : false
-                        onClicked: root.player.Next()
-                    }
-                }
+                MediaButtons {}
             }
         }
 
@@ -258,6 +253,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.shadowRoom
+            visible: !root.windows10
 
             Accessible.role: Accessible.StatusBar
             Accessible.name: root.showingProgress
@@ -369,6 +365,164 @@ Item {
                     visible: !root.showingProgress
                 }
             }
+        }
+    }
+
+    // the Windows 10 look
+    component Block: Item {
+        id: square
+        objectName: "osdBlock"
+        width: root.showingProgress ? root.blockWidth + (root.mediaShown ? root.blockCardWidth : 0)
+                                    : Math.min(root.pillMaxWidth, words.implicitWidth + 2 * root.pillPadding)
+        height: root.showingProgress ? root.blockHeight : root.blockWidth
+
+        Accessible.role: Accessible.StatusBar
+        Accessible.name: root.showingProgress
+            ? [root.osdAdditionalText, blockValue.text].filter(s => s !== "").join(" ")
+            : String(root.osdValue ?? "")
+
+        Shadow { anchors.fill: parent; radius: 0 }
+        AcrylicSurface { anchors.fill: parent; radius: 0 }
+
+        Item {
+            width: root.blockWidth
+            height: parent.height
+            visible: root.showingProgress
+
+            Rectangle {
+                id: blockTrack
+                objectName: "osdBlockTrack"
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 14
+                width: 8
+                height: 88
+                color: Qt.alpha(Tokens.textPrimary, 0.24)
+                Rectangle {
+                    objectName: "osdBlockFill"
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: Math.round(parent.height * root.fraction)
+                    color: Tokens.accent
+                    Behavior on height {
+                        enabled: root.shownWindow
+                        NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint }
+                    }
+                }
+            }
+            Text {
+                id: blockValue
+                objectName: "osdBlockValue"
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 10
+                text: String(Math.round(root.number))
+                font: Tokens.body
+                color: root.number > 100 ? Tokens.statusCaution : Tokens.textPrimary
+                textFormat: Text.PlainText
+            }
+        }
+
+        Row {
+            id: words
+            objectName: "osdBlockWords"
+            anchors.verticalCenter: parent.verticalCenter
+            x: root.pillPadding
+            spacing: root.gap
+            visible: !root.showingProgress
+            Kirigami.Icon {
+                id: wordsGlyph
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+                height: 20
+                source: root.icon
+                isMask: true
+                color: Tokens.textPrimary
+                visible: valid
+            }
+            Text {
+                objectName: "osdBlockLabel"
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, root.pillMaxWidth - 2 * root.pillPadding - 32)
+                text: root.showingProgress ? "" : String(root.osdValue ?? "")
+                font: Tokens.body
+                color: Tokens.textPrimary
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+            }
+        }
+
+        RowLayout {
+            objectName: "osdBlockMedia"
+            x: root.blockWidth
+            width: root.blockCardWidth
+            height: parent.height
+            spacing: root.gap
+            visible: root.mediaShown
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.topMargin: 14
+                Layout.bottomMargin: 8
+                spacing: 0
+                Text {
+                    Layout.fillWidth: true
+                    text: root.player ? (root.player.track ?? "") : ""
+                    font: Tokens.bodyStrong
+                    color: Tokens.textPrimary
+                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    textFormat: Text.PlainText
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.player ? (root.player.artist || root.player.identity || "") : ""
+                    font: Tokens.caption
+                    color: Tokens.textSecondary
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                }
+                Item { Layout.fillHeight: true }
+                MediaButtons { spacing: 8 }
+            }
+            Image {
+                Layout.preferredWidth: visible ? root.blockHeight - 2 : 0
+                Layout.preferredHeight: root.blockHeight - 2
+                Layout.rightMargin: 1
+                source: root.mediaShown && root.player ? root.player.artUrl : ""
+                sourceSize.width: root.blockHeight * 2
+                sourceSize.height: root.blockHeight * 2
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                visible: status === Image.Ready
+            }
+        }
+    }
+
+    // previous, play or pause, next, for the player on now
+    component MediaButtons: RowLayout {
+        spacing: 2
+        MediaButton {
+            objectName: "osdPrevious"
+            iconName: "media-skip-backward"
+            label: i18nd("raye_shell_osd", "Previous track")
+            enabled: root.player ? root.player.canGoPrevious : false
+            onClicked: root.player.Previous()
+        }
+        MediaButton {
+            objectName: "osdPlayPause"
+            iconName: root.playing ? "media-playback-pause" : "media-playback-start"
+            label: root.playing ? i18nd("raye_shell_osd", "Pause") : i18nd("raye_shell_osd", "Play")
+            enabled: root.player ? (root.playing ? root.player.canPause : root.player.canPlay) : false
+            onClicked: root.player.PlayPause()
+        }
+        MediaButton {
+            objectName: "osdNext"
+            iconName: "media-skip-forward"
+            label: i18nd("raye_shell_osd", "Next track")
+            enabled: root.player ? root.player.canGoNext : false
+            onClicked: root.player.Next()
         }
     }
 

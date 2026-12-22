@@ -26,6 +26,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QSet>
 #include <QStandardPaths>
@@ -482,6 +483,7 @@ private Q_SLOTS:
         QTRY_COMPARE(run->find(u"osdContent"_s)->opacity(), 1.0);
         const int margin = run->osd->property("shadowMargin").toInt();
         QCOMPARE(margin, 24);
+        QCOMPARE(run->osd->property("corner").toString(), QString());
         auto *pill = run->find(u"osdPill"_s);
         const auto pillBottomGap = [&] {
             const QPointF p = pill->mapToItem(nullptr, QPointF(0, 0));
@@ -502,6 +504,53 @@ private Q_SLOTS:
         show(run->osd.get(), u"audio-volume-high"_s, 80, true);
         QCoreApplication::processEvents();
         QCOMPARE(run->osd->position(), QPoint(1300, 900));
+    }
+
+    void windows10Block()
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        QVERIFY(QDir().mkpath(dir));
+        const QString path = dir + u"/rayeshellrc"_s;
+        const auto clean = qScopeGuard([path] { QFile::remove(path); });
+        QFile config(path);
+        QVERIFY(config.open(QIODevice::WriteOnly));
+        config.write("[Appearance]\nLook=windows10\n");
+        config.close();
+
+        auto run = start();
+        QVERIFY(run);
+        // plasmashell reads where it goes: the corner, the shadow left out
+        QCOMPARE(run->osd->property("corner").toString(), u"topLeft"_s);
+        show(run->osd.get(), u"audio-volume-medium"_s, 40, true);
+        auto *block = run->find(u"osdBlock"_s);
+        QVERIFY(block);
+        QVERIFY(block->isVisible());
+        QVERIFY(!run->find(u"osdPill"_s)->isVisible());
+        QCOMPARE(QSizeF(block->width(), block->height()), QSizeF(65, 140));
+        const int margin = run->osd->property("shadowMargin").toInt();
+        QCOMPARE(block->mapToItem(nullptr, QPointF(0, 0)), QPointF(margin, margin));
+        QTRY_COMPARE(run->osd->size(), QSize(65 + 2 * margin, 140 + 2 * margin));
+        QCOMPARE(run->find(u"osdBlockValue"_s)->property("text").toString(), u"40"_s);
+        auto *track = run->find(u"osdBlockTrack"_s);
+        auto *fill = run->find(u"osdBlockFill"_s);
+        QTRY_COMPARE(fill->height(), qRound(track->height() * 0.4) * 1.0);
+        QCOMPARE(fill->y() + fill->height(), track->height());
+
+        // the player to its right, its buttons take clicks
+        addPlayer(run.get(), u"Aurora over the lake"_s);
+        QVERIFY(run->find(u"osdBlockMedia"_s)->isVisible());
+        QVERIFY(!run->find(u"osdMediaCard"_s)->isVisible());
+        QCOMPARE(block->width(), 65.0 + 340);
+        QCOMPARE(block->mapToItem(nullptr, QPointF(0, 0)), QPointF(margin, margin));
+        QVERIFY(!run->osd->property("outputOnly").toBool());
+
+        // words: no bar
+        show(run->osd.get(), u"input-caps-on"_s, u"Caps Lock On"_s, false);
+        QVERIFY(!track->isVisible());
+        QVERIFY(run->find(u"osdBlockWords"_s)->isVisible());
+        QCOMPARE(run->find(u"osdBlockLabel"_s)->property("text").toString(), u"Caps Lock On"_s);
+        QCOMPARE(block->height(), 65.0);
+        QVERIFY(block->width() < 400);
     }
 
     void fadesInAndOut()

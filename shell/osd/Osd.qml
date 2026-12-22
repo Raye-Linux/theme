@@ -31,6 +31,8 @@ PlasmaCore.Dialog {
     property bool animateOpacity: false
     // read by plasmashell when it places the window
     readonly property int shadowMargin: osd.shadowRoom
+    // "topLeft": the corner of the screen rather than the panel
+    readonly property string corner: osd.windows10 ? "topLeft" : ""
 
     location: PlasmaCore.Types.Floating
     type: PlasmaCore.Dialog.OnScreenDisplay
