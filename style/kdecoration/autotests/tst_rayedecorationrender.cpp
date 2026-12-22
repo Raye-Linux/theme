@@ -482,6 +482,21 @@ private Q_SLOTS:
         QCOMPARE(m_decoration->borderLeft(), 8.0);
         shoot(QStringLiteral("night-100-windows7-plain"));
 
+        // the same where KWin blurs nothing, though the switch is on
+        QFile::remove(globals.fileName());
+        QFile kwin(dir + QStringLiteral("/kwinrc"));
+        QVERIFY(kwin.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        kwin.write("[Plugins]\nblurEnabled=false\n");
+        kwin.close();
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        QCOMPARE(qAlpha(paint().pixel(side)), 255);
+        QVERIFY(m_decoration->blurRegion().isEmpty());
+        QFile::remove(kwin.fileName());
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        QVERIFY(qAlpha(paint().pixel(side)) < 255);
+
         // and back to the Windows 11 look
         QFile::remove(globals.fileName());
         QFile::remove(look.fileName());

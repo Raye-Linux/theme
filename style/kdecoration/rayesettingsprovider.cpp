@@ -21,11 +21,24 @@ SettingsProvider::SettingsProvider()
     : m_config(KSharedConfig::openConfig(QStringLiteral("rayerc")))
     , m_shellConfig(KSharedConfig::openConfig(QStringLiteral("rayeshellrc"), KConfig::CascadeConfig))
     , m_globalConfig(KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::CascadeConfig))
+    , m_kwinConfig(KSharedConfig::openConfig(QStringLiteral("kwinrc"), KConfig::CascadeConfig))
 {
     // the glass frame of the Windows 7 look turns plain with the transparency effects off
     m_globalWatcher = KConfigWatcher::create(m_globalConfig);
     connect(m_globalWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() != QLatin1String("Raye")) {
+            return;
+        }
+        const bool was = m_transparencyEffects;
+        readTransparencyEffects();
+        if (was != m_transparencyEffects) {
+            Q_EMIT lookChanged();
+        }
+    });
+    // and with KWin's blur off, as raye-light-mode leaves it on a slow PC
+    m_kwinWatcher = KConfigWatcher::create(m_kwinConfig);
+    connect(m_kwinWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() != QLatin1String("Plugins")) {
             return;
         }
         const bool was = m_transparencyEffects;
@@ -59,7 +72,8 @@ void SettingsProvider::readLook()
 //__________________________________________________________________
 void SettingsProvider::readTransparencyEffects()
 {
-    m_transparencyEffects = m_globalConfig->group(QStringLiteral("Raye")).readEntry("TransparencyEffects", true);
+    m_transparencyEffects = m_globalConfig->group(QStringLiteral("Raye")).readEntry("TransparencyEffects", true)
+        && m_kwinConfig->group(QStringLiteral("Plugins")).readEntry("blurEnabled", true);
 }
 
 //__________________________________________________________________
@@ -118,6 +132,7 @@ void SettingsProvider::reconfigure()
     m_shellConfig->reparseConfiguration();
     readLook();
     m_globalConfig->reparseConfiguration();
+    m_kwinConfig->reparseConfiguration();
     readTransparencyEffects();
     if (was != m_look || wasTransparent != m_transparencyEffects) {
         Q_EMIT lookChanged();

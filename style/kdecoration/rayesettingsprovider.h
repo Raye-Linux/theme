@@ -71,6 +71,8 @@ private:
     //* kdeglobals, for the transparency effects
     KSharedConfigPtr m_globalConfig;
     KConfigWatcher::Ptr m_globalWatcher;
+    KSharedConfigPtr m_kwinConfig;
+    KConfigWatcher::Ptr m_kwinWatcher;
     bool m_transparencyEffects = true;
     void readTransparencyEffects();
 
