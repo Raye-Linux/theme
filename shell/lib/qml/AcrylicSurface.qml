@@ -40,9 +40,21 @@ Item {
         anchors.fill: parent
         radius: surface.radius
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.04) }
+            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, ShellTokens.windows7 && surface.frosted ? 0.20 : 0.04) }
             GradientStop { position: 0.35; color: "transparent" }
         }
+    }
+
+    // Windows 7 look: a light line inside the dark rim
+    Rectangle {
+        objectName: "acrylicGlassEdge"
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: Math.max(0, surface.radius - 1)
+        color: "transparent"
+        border.width: 1
+        border.color: ShellTokens.glassEdge
+        visible: ShellTokens.windows7
     }
 
     Rectangle {

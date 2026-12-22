@@ -413,6 +413,46 @@ private Q_SLOTS:
         QCOMPARE(o->property("t").toReal(), 0.0);
     }
 
+    // the Windows 7 look: small corners, blue glass with a light line
+    // inside a dark rim, and a wider strip to show the desktop
+    void glassInWindows7()
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        QDir().mkpath(dir);
+        QFile f(dir + u"/rayeshellrc"_s);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("[Appearance]\nLook=windows7\n");
+        f.close();
+        auto removeFile = qScopeGuard([&] { QFile::remove(f.fileName()); });
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport org.raye.shell\nItem { width: 300; height: 200;"
+                              " property real r: ShellTokens.radiusButton; property real f: ShellTokens.radiusFlyout;"
+                              " property bool w: ShellTokens.windows7; property bool ten: ShellTokens.windows10;"
+                              " property int strip: ShellTokens.showDesktopWidth;"
+                              " property color solid: ShellTokens.acrylicSolid; property color glass: ShellTokens.acrylic;"
+                              " property color ink: ShellTokens.text;"
+                              " AcrylicSurface { anchors.fill: parent } }");
+        QVERIFY(o);
+        QVERIFY(o->property("w").toBool());
+        QVERIFY(!o->property("ten").toBool());
+        QCOMPARE(o->property("r").toReal(), 3.0);
+        QCOMPARE(o->property("f").toReal(), 6.0);
+        QCOMPARE(o->property("strip").toInt(), 15);
+        const QColor solid = o->property("solid").value<QColor>();
+        const QColor glass = o->property("glass").value<QColor>();
+        QCOMPARE(solid.alpha(), 255);
+        QVERIFY(glass.alpha() < 255);
+        // more blue than red, in both modes
+        QVERIFY(solid.blue() > solid.red());
+        QVERIFY(glass.blue() > glass.red());
+        // text stays readable on the plain version
+        QVERIFY2(contrast(o->property("ink").value<QColor>(), solid) >= 4.5, "text on the plain glass");
+        auto *edge = o->findChild<QQuickItem *>(u"acrylicGlassEdge"_s);
+        QVERIFY(edge);
+        QVERIFY(edge->isVisible());
+    }
+
     void textContrast_data()
     {
         QTest::addColumn<QString>("mode");

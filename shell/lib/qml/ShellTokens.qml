@@ -35,7 +35,7 @@ QtObject {
     readonly property int labelButtonMaxWidth: 200
     // margin of the group when left aligned
     readonly property int edgeMargin: 8
-    readonly property int showDesktopWidth: 8
+    readonly property int showDesktopWidth: windows7 ? 15 : 8
 
     // the indicator under an open app: short and grey, long and accent
     // for the one in use
@@ -60,8 +60,15 @@ QtObject {
     // --- shape ------------------------------------------------------------
     // [Appearance] Look=windows10: every corner of the shell is square
     readonly property bool windows10: ShellSettings.windows10
-    readonly property real radiusButton: windows10 ? 0 : Tokens.radiusControl
-    readonly property real radiusFlyout: windows10 ? 0 : Tokens.radiusOverlay
+    // [Appearance] Look=windows7: glass, with small corners
+    readonly property bool windows7: ShellSettings.windows7
+    // the glass is see-through: off with "Transparency effects" and by
+    // itself where the compositor has no blur (AcrylicSurface.frosted)
+    readonly property color glassTint: Tokens.night ? "#1B2B45" : "#76A0D6"
+    readonly property color glassEdge: Tokens.night ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.60)
+    readonly property color glassRim: Tokens.night ? Qt.rgba(0, 0, 0, 0.60) : Qt.rgba(0.10, 0.17, 0.30, 0.55)
+    readonly property real radiusButton: windows10 ? 0 : windows7 ? 3 : Tokens.radiusControl
+    readonly property real radiusFlyout: windows10 ? 0 : windows7 ? 6 : Tokens.radiusOverlay
     readonly property real radiusTooltip: windows10 ? 0 : Tokens.radiusTooltip
 
     // --- colours ----------------------------------------------------------
@@ -79,10 +86,10 @@ QtObject {
     readonly property color taskbarPressFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.090, 0.082, 0.110, 0.03)
     readonly property color taskbarSelectedFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.090, 0.082, 0.110, 0.07)
     readonly property color pillRunningOnTaskbar: Qt.alpha(taskbarText, 0.55)
-    readonly property color acrylic: Tokens.acrylicTint
-    readonly property color acrylicSolid: Tokens.acrylicTintSolid
+    readonly property color acrylic: windows7 ? (Tokens.night ? Qt.rgba(0.11, 0.17, 0.27, 0.72) : Qt.rgba(0.86, 0.91, 0.97, 0.74)) : Tokens.acrylicTint
+    readonly property color acrylicSolid: windows7 ? (Tokens.night ? "#2B313C" : "#E4ECF6") : Tokens.acrylicTintSolid
     // the 1 px light line inside every surface, white 8 % at night
-    readonly property color stroke: Tokens.strokeSurface
+    readonly property color stroke: windows7 ? glassRim : Tokens.strokeSurface
     // the faint violet rim of the surface that has the focus
     readonly property color focusRim: Qt.alpha(Tokens.accent, Tokens.night ? 0.35 : 0.25)
     readonly property color hoverFill: Tokens.fillSubtleHover
