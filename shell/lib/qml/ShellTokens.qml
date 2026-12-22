@@ -31,9 +31,14 @@ QtObject {
     // one button to the next
     readonly property int buttonPitch: buttonSize + 4
     readonly property int taskPitch: windows10 ? 48 : buttonPitch
+    // an app's icon on the taskbar: larger on the glass buttons of the
+    // Windows 7 look, which are as tall as the bar
+    readonly property int taskIconSize: windows7 ? Math.min(ShellSettings.iconSize + 6, taskbarHeight - 8) : iconSize
+    // the round Start button of the Windows 7 look
+    readonly property int startOrbSize: Math.min(taskbarHeight - 4, 44)
     // the clock, the bell and the tray buttons: as tall as the bar in the
-    // Windows 10 look, a backplate inside it in the Windows 11 one
-    readonly property int trayButtonSize: windows10 ? taskbarHeight : buttonSize
+    // Windows 10 and 7 looks, a backplate inside it in the Windows 11 one
+    readonly property int trayButtonSize: windows10 || windows7 ? taskbarHeight : buttonSize
     // a labelled button when apps are not combined
     readonly property int labelButtonMinWidth: 160
     readonly property int labelButtonMaxWidth: 200
@@ -52,6 +57,8 @@ QtObject {
     // space between the taskbar and a flyout; in the Windows 10 look they
     // sit on it
     readonly property int flyoutGap: windows10 ? 0 : 12
+    // the same for Start, which sits on the taskbar in the Windows 7 look too
+    readonly property int startGap: windows10 || windows7 ? 0 : 12
     // how close to the sides of the screen a menu may come
     readonly property int screenGap: windows10 ? 0 : 8
     readonly property int startWidth: 640
@@ -73,6 +80,9 @@ QtObject {
     // the glass is see-through: off with "Transparency effects" and by
     // itself where the compositor has no blur (AcrylicSurface.frosted)
     readonly property color glassTint: Tokens.night ? "#1B2B45" : "#76A0D6"
+    // the same glass where nothing shows through: no blur, transparency
+    // turned off, or a maximised window behind the bar
+    readonly property color glassSolid: Tokens.night ? "#22324B" : "#A9C4E6"
     // this look paints the taskbar itself (BarBackground) instead of the
     // desktop theme's picture
     readonly property bool barPainted: windows7

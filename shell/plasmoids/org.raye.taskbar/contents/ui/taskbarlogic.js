@@ -11,7 +11,8 @@ var labelMax = 200
 var labelGap = 4            // between two labelled buttons
 var overflowPitch = 44      // the "..." button
 var pitch10 = 48            // the Windows 10 look: 48 px buttons that touch
-var barHeights = [48, 40]   // what the two looks use when no height was chosen
+var pitch7 = 62             // the Windows 7 look: 60 px glass buttons, 2 px apart
+var barHeights = [48, 40]   // what the looks use when no height was chosen
 
 // --- pinned apps -------------------------------------------------------
 
@@ -110,8 +111,9 @@ function sameList(a, b) {
 // or not), visible how many fit before the "..." and width what the
 // row takes.
 //   windows10:    buttons side by side, pitch10 wide
-function fit(combine, smallButtons, grouped, ungrouped, available, windows10) {
-    var each10 = windows10 ? pitch10 : pitch
+//   windows7:     glass buttons, pitch7 wide
+function fit(combine, smallButtons, grouped, ungrouped, available, windows10, windows7) {
+    var normal = windows10 ? pitch10 : windows7 ? pitch7 : pitch
     available = Math.max(0, Math.floor(available))
     var labels = false
     if (combine === "never")
@@ -122,7 +124,7 @@ function fit(combine, smallButtons, grouped, ungrouped, available, windows10) {
 
     var small = smallButtons === "always"
     if (!small && smallButtons === "full" && !labels)
-        small = count * each10 > available
+        small = count * normal > available
 
     var buttonWidth, step
     if (labels) {
@@ -131,8 +133,8 @@ function fit(combine, smallButtons, grouped, ungrouped, available, windows10) {
         buttonWidth = Math.max(labelMin, Math.min(labelMax, each))
         step = buttonWidth + labelGap
     } else {
-        step = small ? smallPitch : each10
-        buttonWidth = step - 4
+        step = small ? smallPitch : normal
+        buttonWidth = step - (windows7 ? 2 : 4)
     }
 
     var visible = count

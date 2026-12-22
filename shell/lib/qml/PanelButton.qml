@@ -21,6 +21,8 @@ T.AbstractButton {
     property string toolTipText: ""
     // on the taskbar (its own shade) or on a flyout (the page colours)
     property bool onTaskbar: true
+    // draws its own shape instead of the backplate (the round Start button)
+    property bool plain: false
     // room around the button that still takes its clicks (see EdgeReach)
     property real reachLeft: 0
     property real reachTop: 0
@@ -42,7 +44,8 @@ T.AbstractButton {
 
     background: Rectangle {
         radius: ShellTokens.radiusButton
-        color: control.down ? (control.onTaskbar ? ShellTokens.taskbarPressFill : ShellTokens.pressFill)
+        color: control.plain ? "transparent"
+             : control.down ? (control.onTaskbar ? ShellTokens.taskbarPressFill : ShellTokens.pressFill)
              : control.selected ? (control.onTaskbar ? ShellTokens.taskbarSelectedFill : ShellTokens.selectedFill)
              : control.hovered ? (control.onTaskbar ? ShellTokens.taskbarHoverFill : ShellTokens.hoverFill) : "transparent"
         Behavior on color { ColorAnimation { duration: ShellTokens.durationFaster } }

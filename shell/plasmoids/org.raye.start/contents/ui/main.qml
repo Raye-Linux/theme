@@ -93,10 +93,10 @@ PlasmoidItem {
     // room around the panel for its shadow; at the bottom it is the gap
     // above the taskbar, so the panel rises from behind the taskbar's edge
     readonly property int popupMargin: Logic.flyoutGap
-    // the Windows 10 Start sits on the taskbar against the left edge: room
+    // the Windows 10 and Windows 7 Start sits on the taskbar against the left edge: room
     // for the shadow above and on the right only
-    readonly property int marginLeft: ShellTokens.flyoutGap
-    readonly property int marginBottom: ShellTokens.flyoutGap
+    readonly property int marginLeft: ShellTokens.startGap
+    readonly property int marginBottom: ShellTokens.startGap
 
     function openPopup(mode, text) {
         // finishes at once whatever is still being made in the background
@@ -118,12 +118,12 @@ PlasmoidItem {
             const g = b ? b.mapToGlobal(0, 0) : Qt.point(screenRect.x, screenRect.y)
             const button = { x: g.x, y: g.y, width: b ? b.width : 0, height: b ? b.height : 0 }
             const centred = !root.vertical && !ShellSettings.windows10 && ShellSettings.alignment !== "left"
-            const p = BarEdge.place(root.edge, screenRect, thickness, ShellTokens.flyoutGap,
+            const p = BarEdge.place(root.edge, screenRect, thickness, ShellTokens.startGap,
                                     frame.width, frame.height, centred ? "centre" : "anchorStart", button,
-                                    ShellTokens.flyoutGap)
+                                    ShellTokens.startGap)
             popup.x = p.x - root.marginLeft
             popup.y = p.y - popupMargin
-        } else if (ShellSettings.windows10) {
+        } else if (ShellTokens.startGap === 0) {
             const button = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
             const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height,
                                             ShellSettings.alignment === "left" ? screenRect.x : button)

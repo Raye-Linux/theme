@@ -7,6 +7,8 @@
 
 #include <KLocalizedQmlContext>
 
+#include <functional>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -619,6 +621,49 @@ private Q_SLOTS:
         QQuickItem *line = button(v.get(), 2)->findChild<QQuickItem *>(u"pill"_s);
         QCOMPARE(line->mapToScene(QPointF(0, line->height())).y(), 48.0);
         QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 48.0);
+    }
+
+    // glass plates in the Windows 7 look: none under a pinned app, brighter
+    // for the window in use, the edges of the others behind a group
+    void windows7Buttons()
+    {
+        auto v = view({{u"windows7"_s, true}, {u"alignment"_s, u"left"_s}},
+                      {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                       app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}}),
+                       app(u"Kate"_s, u"org.kde.kate"_s, {{u"ChildCount"_s, 5}})},
+                      1000, u"bottom"_s, 40);
+        QVERIFY(v);
+        auto plate = [this, &v](int i) { return button(v.get(), i)->findChild<QQuickItem *>(u"glassPlate"_s); };
+        QCOMPARE(button(v.get(), 1)->width(), 60.0);
+        QCOMPARE(button(v.get(), 1)->height(), 36.0);
+        QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 62.0);
+        QVERIFY(plate(0) && plate(1) && plate(2));
+        QVERIFY(!plate(0)->isVisible());
+        QVERIFY(plate(2)->isVisible());
+        QVERIFY(plate(1)->property("strength").toReal() > plate(2)->property("strength").toReal());
+        std::function<int(QQuickItem *)> edges = [&edges](QQuickItem *item) {
+            int n = item->objectName() == u"glassEdge"_s ? 1 : 0;
+            const auto children = item->childItems();
+            for (QQuickItem *c : children)
+                n += edges(c);
+            return n;
+        };
+        QCOMPARE(edges(button(v.get(), 1)), 0);
+        QCOMPARE(edges(button(v.get(), 2)), 2);
+        QCOMPARE(plate(2)->width(), 54.0);
+        QCOMPARE(button(v.get(), 1)->findChild<QQuickItem *>(u"pill"_s)->opacity(), 0.0);
+        // the plate lights up under the mouse, the icon keeps its colours
+        // (the buttons slide to their places first)
+        QTest::qWait(300);
+        auto *kate = button(v.get(), 2);
+        QTest::mouseMove(v->window, QPoint(2, 2));
+        QTest::mouseMove(v->window, kate->mapToScene(QPointF(27, 18)).toPoint());
+        QTRY_VERIFY(plate(2)->property("hovered").toBool());
+        QVERIFY(!kate->findChild<QQuickItem *>(u"icon"_s)->property("active").toBool());
+        // the other looks do not make the glass at all
+        auto eleven = view({}, {app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}})});
+        QVERIFY(eleven);
+        QVERIFY(!button(eleven.get(), 0)->findChild<QQuickItem *>(u"glassPlate"_s));
     }
 
     // Plasma's panel follows the look, and keeps a thickness that is the user's

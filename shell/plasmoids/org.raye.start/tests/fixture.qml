@@ -63,6 +63,7 @@ Window {
         property bool taskView: true
         property string alignment: "center"
         property bool windows10: false
+        property bool windows7: false
     }
 
     Loader {

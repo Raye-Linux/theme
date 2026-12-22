@@ -619,9 +619,20 @@ private Q_SLOTS:
                               " property int strip: ShellTokens.showDesktopWidth;"
                               " property color solid: ShellTokens.acrylicSolid; property color glass: ShellTokens.acrylic;"
                               " property color ink: ShellTokens.text;"
-                              " AcrylicSurface { anchors.fill: parent } }");
+                              " property color barInk: ShellTokens.taskbarText;"
+                              " AcrylicSurface { anchors.fill: parent }"
+                              " BarBackground { width: 300; height: 40; frosted: false } }");
         QVERIFY(o);
         QVERIFY(o->property("w").toBool());
+        // the bar without anything showing through: still blue and glossy
+        auto *shade = o->findChild<QQuickItem *>(u"barShade"_s);
+        auto *gloss = o->findChild<QQuickItem *>(u"barGloss"_s);
+        QVERIFY(shade && gloss);
+        QVERIFY(gloss->isVisible());
+        const QColor bar = shade->property("color").value<QColor>();
+        QCOMPARE(bar.alpha(), 255);
+        QVERIFY(bar.blue() > bar.red() + 25);
+        QVERIFY2(contrast(o->property("barInk").value<QColor>(), bar) >= 4.5, "text on the opaque glass bar");
         QVERIFY(!o->property("ten").toBool());
         QCOMPARE(o->property("r").toReal(), 3.0);
         QCOMPARE(o->property("f").toReal(), 6.0);

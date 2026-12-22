@@ -36,12 +36,15 @@ FocusScope {
         return controller ? controller.counts() : ({ grouped: 0, ungrouped: 0 })
     }
     readonly property var layout: Logic.fit(vertical ? "always" : settings.combine, settings.smallButtons,
-                                            counts.grouped, counts.ungrouped, alongLength, windows10)
+                                            counts.grouped, counts.ungrouped, alongLength, windows10,
+                                            windows7 && !vertical)
     readonly property bool labels: layout.labels
     readonly property bool small: layout.small
     readonly property bool overflowing: layout.overflow
     // square buttons as tall as the taskbar, side by side
     readonly property bool windows10: settings.windows10 === true
+    // glass buttons, nearly as tall as the taskbar
+    readonly property bool windows7: settings.windows7 === true
     readonly property int visibleCount: Math.min(layout.visible, buttonCount)
     readonly property int buttonCount: repeater.count
     // the room the row takes, for the Start applet's centring
@@ -243,7 +246,7 @@ FocusScope {
                                                        : index === taskBar.landIndex ? taskBar.landOffset : 0
                 // its size along the bar, and across it
                 readonly property real alongSize: taskBar.windows10 ? taskBar.layout.pitch - (taskBar.labels ? 2 : 0) : taskBar.layout.buttonWidth
-                readonly property real acrossSize: taskBar.windows10 ? taskBar.acrossLength : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
+                readonly property real acrossSize: taskBar.windows10 ? taskBar.acrossLength : taskBar.windows7 ? taskBar.acrossLength - 4 : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
                 edge: taskBar.edge
                 x: taskBar.vertical ? Math.round((row.width - width) / 2) : slot * taskBar.layout.pitch
                 y: taskBar.vertical ? slot * taskBar.layout.pitch : Math.round((row.height - height) / 2)
@@ -274,6 +277,7 @@ FocusScope {
                 childCount: model.ChildCount || 0
                 small: taskBar.small
                 windows10: taskBar.windows10
+                windows7: taskBar.windows7
                 labelShown: taskBar.labels
                 flashing: taskBar.settings.flashing
                 count: taskBar.settings.badges ? (taskBar.badgeCounts[Logic.appKey(model.LauncherUrlWithoutIcon, model.AppId)] || 0) : 0

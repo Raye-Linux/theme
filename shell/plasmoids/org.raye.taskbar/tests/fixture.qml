@@ -60,6 +60,7 @@ Window {
         property bool badges: true
         property bool flashing: true
         property bool windows10: false
+        property bool windows7: false
     }
 
     QtObject {

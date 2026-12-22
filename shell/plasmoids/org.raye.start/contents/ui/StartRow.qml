@@ -5,7 +5,8 @@
 // whole group (these buttons and the apps after them) sits in the middle
 // of the screen. In the Windows 10 look the buttons fill the taskbar's
 // height side by side from the left edge, and the search box is a wide
-// square field ("Type here to search").
+// square field ("Type here to search"). In the Windows 7 look the eye sits
+// in a round glass button.
 import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
@@ -24,6 +25,7 @@ Item {
     property string mode: "start"
 
     readonly property bool windows10: settings.windows10 === true
+    readonly property bool windows7: settings.windows7 === true
     // the taskbar stands on a side of the screen: the buttons are stacked
     // from the top, and search is a button (a box does not fit)
     property bool vertical: ShellTokens.barVertical
@@ -93,6 +95,7 @@ Item {
             reachRight: row.vertical ? row.acrossReach : row.gapReach
             reachTop: row.vertical ? row.leadReach : row.barReach
             reachBottom: row.vertical ? row.gapReach : row.barReach
+            plain: row.windows7
             selected: row.expanded && row.mode === "start"
             toolTipText: row.expanded || row.quickLinksOpen ? "" : i18nd("raye_shell_start", "Start")
             Accessible.role: Accessible.ButtonMenu
@@ -105,6 +108,20 @@ Item {
             onPressed: blink()
             onClicked: row.startClicked()
 
+            // only made in the Windows 7 look
+            Loader {
+                objectName: "orb"
+                anchors.centerIn: parent
+                active: row.windows7
+                sourceComponent: StartOrb {
+                    width: ShellTokens.startOrbSize
+                    height: width
+                    hovered: startButton.hovered
+                    pressed: startButton.down
+                    open: startButton.selected
+                }
+            }
+
             Kirigami.Icon {
                 id: eye
                 objectName: "eye"
@@ -113,9 +130,11 @@ Item {
                 anchors.centerIn: parent
                 // the eye is wide and flat: 32 wide gives it the weight of
                 // a 24 px square glyph
-                width: 32
-                height: 32
+                width: row.windows7 ? 24 : 32
+                height: width
                 source: "raye-eye"
+                isMask: row.windows7
+                color: "white"
                 transform: Scale {
                     origin.x: eye.width / 2
                     origin.y: eye.height / 2

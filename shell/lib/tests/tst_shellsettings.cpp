@@ -133,6 +133,10 @@ private Q_SLOTS:
         QVERIFY(seven.windows7());
         QVERIFY(!seven.windows10());
         QCOMPARE(seven.alignment(), u"left"_s);
+        QCOMPARE(seven.barHeight(), 40);
+        QCOMPARE(eleven.barHeight(), 48);
+        ShellSettings tallSeven(config("[Appearance]\nLook=windows7\n[Taskbar]\nBarHeight=56\n"));
+        QCOMPARE(tallSeven.barHeight(), 56);
         ShellSettings shortSeven(config("[Appearance]\nLook=Win7\n"));
         QVERIFY(shortSeven.windows7());
         QVERIFY(!eleven.windows7());

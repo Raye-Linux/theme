@@ -1208,6 +1208,27 @@ private Q_SLOTS:
         QCOMPARE(calls(v.get()), QStringList({u"search"_s}));
     }
 
+    // the eye in a round glass button in the Windows 7 look, and only there
+    void windows7StartButton()
+    {
+        auto v = view(u"row"_s, {{u"windows7"_s, true}});
+        QVERIFY(v);
+        QQuickItem *eye = child(v->item, u"startButton"_s);
+        QQuickItem *ball = child(v->item, u"startOrbBall"_s);
+        QVERIFY(ball);
+        QCOMPARE(ball->width(), ball->height());
+        QCOMPARE(ball->property("radius").toReal(), ball->width() / 2);
+        // inside the bar, on the middle of the button
+        const QRectF at = ball->mapRectToScene(QRectF(0, 0, ball->width(), ball->height()));
+        QVERIFY(at.top() >= 0);
+        QCOMPARE(at.center(), eye->mapRectToScene(QRectF(0, 0, eye->width(), eye->height())).center());
+        click(v.get(), eye);
+        QCOMPARE(calls(v.get()), QStringList({u"start"_s}));
+        auto eleven = view(u"row"_s, {});
+        QVERIFY(eleven);
+        QVERIFY(!child(eleven->item, u"startOrbBall"_s));
+    }
+
     // Start in the Windows 10 look: rail, every app A to Z, tiles in groups
     void windows10Start()
     {

@@ -5,7 +5,9 @@
 // backplate of an app asking for attention, the hop of an app starting.
 // In the Windows 10 look the button is a square as tall as the taskbar,
 // and a running app gets a line along its bottom edge instead of the pill;
-// a second edge on the right says that it has several windows.
+// a second edge on the right says that it has several windows. In the
+// Windows 7 look a running app sits on a glass plate, brighter for the
+// window in use, with the edges of up to two more behind it.
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.raye.ui
@@ -29,6 +31,7 @@ Item {
 
     property bool small: false
     property bool windows10: false
+    property bool windows7: false
     readonly property real plateRadius: windows10 ? 0 : ShellTokens.radiusButton
     property bool labelShown: false
     property int count: 0                 // the badge, 0 for none
@@ -50,7 +53,7 @@ Item {
     readonly property bool attention: demandsAttention && flashing && !isActive
     // the button's size along the bar
     readonly property real alongSize: vertical ? height : width
-    readonly property int iconSize: small ? ShellTokens.iconSmallSize : ShellTokens.iconSize
+    readonly property int iconSize: small ? ShellTokens.iconSmallSize : windows7 ? ShellTokens.taskIconSize : ShellTokens.iconSize
     readonly property bool hovered: mouse.containsMouse
     readonly property bool pressed: mouse.pressed && !dragging
     property bool dragging: false
@@ -87,10 +90,51 @@ Item {
         objectName: "backplate"
         anchors.fill: parent
         radius: button.plateRadius
-        color: button.pressed ? ShellTokens.taskbarPressFill
+        color: button.windows7 ? "transparent"
+             : button.pressed ? ShellTokens.taskbarPressFill
              : button.isActive && !button.isMinimized ? ShellTokens.taskbarSelectedFill
              : button.hovered ? ShellTokens.taskbarHoverFill : "transparent"
         Behavior on color { ColorAnimation { duration: ShellTokens.durationFaster } }
+    }
+
+    // only made in the Windows 7 look
+    Loader {
+        id: glass
+        objectName: "glass"
+        anchors.fill: parent
+        active: button.windows7
+        sourceComponent: Item {
+            // the windows behind the one in front: up to two edges
+            readonly property int behind: button.labelShown ? 0 : Math.max(0, Math.min(button.childCount, 3) - 1)
+
+            GlassPlate {
+                id: front
+                objectName: "glassPlate"
+                anchors { fill: parent; rightMargin: parent.behind * 3 }
+                tint: ShellTokens.glassTint
+                dark: ShellTokens.taskbarDark
+                radius: button.plateRadius
+                hovered: button.hovered
+                pressed: button.pressed
+                open: button.indicator !== "none" && button.indicator !== "starting"
+                current: button.isActive && !button.isMinimized
+                pointerX: button.hovered ? mouse.mouseX - button.reachX : -1
+            }
+
+            Repeater {
+                model: parent.behind
+                Item {
+                    required property int index
+                    objectName: "glassEdge"
+                    x: front.width + index * 3
+                    y: 1 + index
+                    width: 3
+                    height: parent.height - 2 * y
+                    Rectangle { anchors.fill: parent; color: Qt.alpha(front.light, 0.22) }
+                    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: front.rim }
+                }
+            }
+        }
     }
 
     // amber when the app asks for attention: three pulses, then steady
@@ -134,7 +178,8 @@ Item {
             y: Math.round((parent.height - height) / 2) + hopOffset
             property real hopOffset: 0
             source: button.iconSource
-            active: button.hovered
+            // the light on the glass plate says it already
+            active: button.hovered && !button.windows7
             opacity: button.isStartup ? 0.75 : 1
             Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast } }
 
@@ -205,12 +250,12 @@ Item {
             height: button.vertical ? pillLength : pillThickness
             radius: button.windows10 ? 0 : pillThickness / 2
             color: button.indicator === "focused" || button.windows10 ? ShellTokens.accent : ShellTokens.pillRunningOnTaskbar
-            opacity: button.indicator === "none" ? 0 : 1
+            opacity: button.indicator === "none" || button.windows7 ? 0 : 1
 
             // loading: the short pill breathes until the window shows (runs
             // only while the app starts)
             SequentialAnimation on pillLength {
-                running: button.indicator === "starting" && !button.windows10 && ShellTokens.durationSlow > 0
+                running: button.indicator === "starting" && !button.windows10 && !button.windows7 && ShellTokens.durationSlow > 0
                 loops: Animation.Infinite
                 alwaysRunToEnd: true
                 NumberAnimation { to: ShellTokens.pillShort + 6; duration: ShellTokens.durationSlow; easing.type: Easing.InOutQuad }
