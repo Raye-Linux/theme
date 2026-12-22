@@ -77,6 +77,8 @@ T.AbstractButton {
             spacing: clock.vertical ? 4 : 8
 
             Column {
+                // (each line is placed by its x: an anchor that comes and goes
+                // with the bar's side leaves the column with a stale width)
                 // room between the two lines, and it gives way before
                 // the stack outgrows the button: see Logic.lineGap
                 // (stacked on a side, the button grows with its lines instead)
@@ -86,8 +88,7 @@ T.AbstractButton {
                 Text {
                     id: timeLabel
                     objectName: "time"
-                    anchors.right: clock.vertical ? undefined : parent.right
-                    anchors.horizontalCenter: clock.vertical ? parent.horizontalCenter : undefined
+                    x: (parent.width - width) / (clock.vertical ? 2 : 1)
                     text: clock.vertical ? clock.timeLines[0] : clock.timeText
                     color: ShellTokens.taskbarText
                     font.family: "Inter"
@@ -114,8 +115,7 @@ T.AbstractButton {
                 Text {
                     id: dateLabel
                     objectName: "date"
-                    anchors.right: clock.vertical ? undefined : parent.right
-                    anchors.horizontalCenter: clock.vertical ? parent.horizontalCenter : undefined
+                    x: (parent.width - width) / (clock.vertical ? 2 : 1)
                     visible: clock.showDate
                     text: clock.vertical ? clock.shortDateText : clock.dateText
                     color: ShellTokens.taskbarText
