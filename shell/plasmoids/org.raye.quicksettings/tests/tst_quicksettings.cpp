@@ -671,7 +671,9 @@ private Q_SLOTS:
         v->panel->setProperty("actionCenter", false);
         QTRY_VERIFY(v->panel->property("margin").toInt() > 0);
         QCOMPARE(v->panel->width(), 360.0 + 2 * v->panel->property("margin").toInt());
-        QCOMPARE(t->implicitWidth(), 96.0);
+        QCOMPARE(t->implicitWidth(), 104.0);
+        // three to a row fill the panel between its margins
+        QCOMPARE(3 * t->implicitWidth() + 2 * 8 + 2 * 16, 360.0);
         QTRY_VERIFY(!item(v->panel, u"actionCenterNotifications"_s) || !item(v->panel, u"actionCenterNotifications"_s)->isVisible());
     }
 

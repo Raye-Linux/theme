@@ -57,7 +57,7 @@ QtObject {
     readonly property int startWidth: 640
     readonly property int startMaxHeight: 720
     readonly property int quickSettingsWidth: 360
-    readonly property int toggleTileWidth: 96
+    readonly property int toggleTileWidth: 104
     readonly property int toggleTileHeight: 48
     readonly property int splitTileArrowWidth: 32
     // the panel and its tiles in the Windows 10 look, four to a row

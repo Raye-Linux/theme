@@ -424,7 +424,9 @@ FocusScope {
                         Column {
                             objectName: "pageDots"
                             visible: panel.pageCount > 1
+                            // in the margin: the tiles take the whole width
                             anchors.right: parent.right
+                            anchors.rightMargin: -11
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6
                             Repeater {
