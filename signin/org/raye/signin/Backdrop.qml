@@ -11,7 +11,9 @@
 // With a GPU the blur is a MultiEffect over a half-size copy of the
 // picture. The software scene graph draws no MultiEffect: it then uses
 // the pre-blurred file when there is one (its tint is baked in), or the
-// sharp picture under a stronger tint. High contrast: plain black.
+// sharp picture under a stronger tint. High contrast: plain black. The
+// Windows 7 look draws its own picture sharp on both views; a picture the
+// person chose is blurred and tinted as in the other looks.
 import QtQuick
 import QtQuick.Effects
 
@@ -20,16 +22,18 @@ Item {
 
     readonly property real pixelHeight: height * Screen.devicePixelRatio
     property url source: RayePalette.defaultPicture(pixelHeight)
-    property url blurredSource: RayePalette.isDefaultPicture(source)
+    // the Windows 7 look's own picture
+    readonly property bool art: RayePalette.windows7 && RayePalette.isDefaultPicture(source)
+    property url blurredSource: RayePalette.isDefaultPicture(source) && !art
                                 ? RayePalette.defaultBlurred(pixelHeight) : ""
     property bool blurred: false
-    property real tint: blurred ? RayePalette.signInTint : RayePalette.lockTint
+    property real tint: art ? RayePalette.artTint : blurred ? RayePalette.signInTint : RayePalette.lockTint
 
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     // what the software path ends up drawing
-    readonly property bool usesPreblurred: software && blurred
+    readonly property bool usesPreblurred: software && blurred && !art
                                            && preblurred.status === Image.Ready
-    readonly property bool usesBlurEffect: !software && blurred
+    readonly property bool usesBlurEffect: !software && blurred && !art
 
     clip: true
 
@@ -56,7 +60,7 @@ Item {
     Loader {
         id: blurLoader
         anchors.fill: parent
-        active: !backdrop.software && !RayePalette.highContrast
+        active: !backdrop.software && !RayePalette.highContrast && !backdrop.art
         opacity: backdrop.blurred ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
@@ -108,7 +112,7 @@ Item {
         opacity: {
             if (backdrop.usesPreblurred)
                 return 0
-            if (backdrop.software && backdrop.blurred)
+            if (backdrop.software && backdrop.blurred && !backdrop.art)
                 return RayePalette.flatTint
             return backdrop.tint
         }

@@ -46,6 +46,41 @@ TestCase {
         compare(RayePalette.fieldRadius, 6)
     }
 
+    // its own picture is drawn sharp and nearly as it is on both views; one
+    // the person chose is blurred and tinted as ever
+    function test_windows7_picture() {
+        RayePalette.forceLook = "windows7"
+        verify(RayePalette.defaultPicture(1080).toString().match(/Raye-Aurora\/contents\/images\/1920x1080\.jpg$/))
+        verify(RayePalette.defaultPicture(2160).toString().match(/Raye-Aurora\/contents\/images\/3840x2160\.jpg$/))
+        var b = createTemporaryObject(sevenBackdrop, test)
+        verify(b.art)
+        compare(b.tint, RayePalette.artTint)
+        verify(!b.usesPreblurred)
+        verify(!b.usesBlurEffect)
+        compare(b.blurredSource.toString(), "")
+        b.source = "file:///tmp/other.png"
+        verify(!b.art)
+        compare(b.tint, RayePalette.signInTint)
+    }
+
+    // the account picture: square in a glass frame, round in the other looks
+    function test_windows7_account_picture() {
+        var p = createTemporaryObject(sevenFace, test)
+        var frame = findChild(p, "glassFrame")
+        verify(!frame.visible)
+        RayePalette.forceLook = "windows7"
+        verify(frame.visible)
+        var square = findChild(p, "squarePicture")
+        tryCompare(square, "status", Image.Ready)
+        compare(square.width, square.height)
+        compare(square.width, 192 - 2 * p.frameWidth)
+        RayePalette.highContrast = true
+        verify(!frame.visible)
+    }
+
+    Component { id: sevenBackdrop; Backdrop { width: 320; height: 180; blurred: true } }
+    Component { id: sevenFace; UserPicture { } }
+
     function test_colours() {
         verify(Qt.colorEqual(RayePalette.text, "#f1f0f4"))
         verify(Qt.colorEqual(RayePalette.textSecondary, "#b5b3bc"))

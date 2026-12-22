@@ -4,5 +4,6 @@
 function assets(palette) {
     palette.assets = Qt.resolvedUrl("../../assets/signin/")
     palette.wallpaperDir = Qt.resolvedUrl("../../wallpaper/Raye/contents/images/")
+    palette.auroraDir = Qt.resolvedUrl("../../wallpaper/Raye-Aurora/contents/images/")
     palette.eye = Qt.resolvedUrl("../../assets/logo/raye-eye.png")
 }

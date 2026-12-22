@@ -22,6 +22,8 @@ QtObject {
     // the repo.
     property url assets: "file:///usr/share/raye/signin/"
     property url wallpaperDir: "file:///usr/share/wallpapers/Raye/contents/images/"
+    // the Windows 7 look's own picture
+    property url auroraDir: "file:///usr/share/wallpapers/Raye-Aurora/contents/images/"
     property url eye: "file:///usr/share/pixmaps/raye-eye.png"
 
     readonly property url defaultFace: assets.toString() + "face-512.png"
@@ -32,6 +34,8 @@ QtObject {
 
     // The default Raye picture for a screen <pixelHeight> device pixels high.
     function defaultPicture(pixelHeight) {
+        if (windows7)
+            return auroraDir.toString() + (pixelHeight > 1080 ? "3840x2160.jpg" : "1920x1080.jpg")
         return wallpaperDir.toString() + (pixelHeight > 1080 ? "3840x2160.png" : "1920x1080.png")
     }
 
@@ -96,16 +100,19 @@ QtObject {
     readonly property real signInTint: 0.62
     // no blur (software scene graph, no pre-blurred file): a stronger tint
     readonly property real flatTint: 0.80
+    // the Windows 7 look's picture is drawn sharp and nearly as it is, on
+    // the sign-in view too
+    readonly property real artTint: 0.18
 
-    readonly property color fieldFill: highContrast ? "#000000" : "#c71b1a20"
-    readonly property color fieldBorder: highContrast ? "#ffffff" : "#38f1f0f4"
+    readonly property color fieldFill: highContrast ? "#000000" : windows7 ? "#d9142238" : "#c71b1a20"
+    readonly property color fieldBorder: highContrast ? "#ffffff" : windows7 ? "#8cffffff" : "#38f1f0f4"
     readonly property color hoverFill: highContrast ? "#33ffffff" : "#14f1f0f4"
     readonly property color pressFill: highContrast ? "#1affffff" : "#0af1f0f4"
     readonly property color selectedFill: highContrast ? "#33ffffff" : "#1ff1f0f4"
     readonly property color ring: highContrast ? "#ffffff" : "#33f1f0f4"
 
-    readonly property color flyoutFill: highContrast ? "#000000" : "#eb1b1a20"
-    readonly property color flyoutBorder: highContrast ? "#ffffff" : "#1af1f0f4"
+    readonly property color flyoutFill: highContrast ? "#000000" : windows7 ? "#eb1c2f4d" : "#eb1b1a20"
+    readonly property color flyoutBorder: highContrast ? "#ffffff" : windows7 ? "#59ffffff" : "#1af1f0f4"
 
     readonly property color shadow: "#73000000"
     readonly property color dim: "#99000000"

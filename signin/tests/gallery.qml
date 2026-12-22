@@ -7,7 +7,7 @@
 // Views: lock signin security typed caps error busy passwordless
 // lockscreen power access network keyboard welcome signingOut
 // shuttingDown restarting updating firstSignIn. --contrast and --larger turn on high contrast and
-// larger text; --reduced turns animations off.
+// larger text; --look windows7 pins a look; --reduced turns animations off.
 import QtQuick
 import QtQuick.Window
 import org.raye.signin
@@ -41,6 +41,8 @@ Window {
     Component.onCompleted: {
         RayePalette.assets = Qt.resolvedUrl("../../assets/signin/")
         RayePalette.wallpaperDir = Qt.resolvedUrl("../../wallpaper/Raye/contents/images/")
+        RayePalette.auroraDir = Qt.resolvedUrl("../../wallpaper/Raye-Aurora/contents/images/")
+        RayePalette.forceLook = arg("--look", "")
         RayePalette.eye = Qt.resolvedUrl("../../assets/logo/raye-eye.png")
         Strings.lang = arg("--lang", "")
         RayePalette.highContrast = flag("--contrast")
