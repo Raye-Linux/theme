@@ -4,3 +4,4 @@ singleton PreferredDevice 1.0 PreferredDevice.qml
 SinkModel 1.0 SinkModel.qml
 PulseObjectFilterModel 1.0 PulseObjectFilterModel.qml
 VolumeFeedback 1.0 VolumeFeedback.qml
+SourceModel 1.0 SourceModel.qml

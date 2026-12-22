@@ -98,6 +98,19 @@ private Q_SLOTS:
         m_engine.reset();
     }
 
+    // PreferredDevice was made after the outputs came in, and has none
+    void outputThatWasThereFirst()
+    {
+        QTRY_VERIFY(m_backend->property("volumeAvailable").toBool());
+        QCOMPARE(m_backend->property("volume").toInt(), 40);
+        QVERIFY(QMetaObject::invokeMethod(m_backend.get(), "setVolume", Q_ARG(QVariant, 55)));
+        QCOMPARE(m_backend->property("volume").toInt(), 55);
+        QVERIFY(!m_backend->property("source").value<QObject *>());
+        // the one Plasma prefers comes first
+        setSink(true);
+        QVERIFY(m_backend->property("muted").toBool());
+    }
+
     void volumeSoundOnTheChosenOutput()
     {
         setSink(false);
