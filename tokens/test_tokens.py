@@ -871,11 +871,17 @@ def test_qml_tokens_follow_the_look():
     # the reader is optional: the module also loads without its plugin
     assert "org.raye.ui.effects" in qml and "catch" in qml
     w10 = TOKENS["looks"]["windows10"]["radius"]
+    w7 = TOKENS["looks"]["windows7"]["radius"]
+    # the Windows 7 look keeps small corners on controls and pop-ups
+    assert w7 == {"control": 3, "overlay": 6, "tooltip": 3}
     for name, value in TOKENS["radius"].items():
         if name == "about":
             continue
         prop = "radius" + name[:1].upper() + name[1:]
-        if name in w10:
+        if name in w10 and name in w7:
+            assert "readonly property real %s: windows10 ? %s : windows7 ? %s : %s" % (
+                prop, g.qml_num(w10[name]), g.qml_num(w7[name]), g.qml_num(value)) in qml
+        elif name in w10:
             assert "readonly property real %s: windows10 ? %s : %s" % (
                 prop, g.qml_num(w10[name]), g.qml_num(value)) in qml
         else:

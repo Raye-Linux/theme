@@ -797,11 +797,15 @@ def tokens_qml(tokens):
     out.append("")
     out.append("    // --- corner radius ------------------------------------------------")
     square = tokens["looks"]["windows10"]["radius"]
+    glass = tokens["looks"]["windows7"].get("radius", {})
     for name, value in tokens["radius"].items():
         if name == "about":
             continue
         prop = "radius" + name[:1].upper() + name[1:]
-        if name in square:
+        if name in square and name in glass:
+            out.append("    readonly property real %s: windows10 ? %s : windows7 ? %s : %s"
+                       % (prop, qml_num(square[name]), qml_num(glass[name]), qml_num(value)))
+        elif name in square:
             out.append("    readonly property real %s: windows10 ? %s : %s"
                        % (prop, qml_num(square[name]), qml_num(value)))
         else:

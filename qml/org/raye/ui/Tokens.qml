@@ -158,10 +158,10 @@ QtObject {
     }
 
     // --- corner radius ------------------------------------------------
-    readonly property real radiusControl: windows10 ? 0 : 4
-    readonly property real radiusOverlay: windows10 ? 0 : 8
+    readonly property real radiusControl: windows10 ? 0 : windows7 ? 3 : 4
+    readonly property real radiusOverlay: windows10 ? 0 : windows7 ? 6 : 8
     readonly property real radiusWindow: windows10 ? 0 : 8
-    readonly property real radiusTooltip: windows10 ? 0 : 4
+    readonly property real radiusTooltip: windows10 ? 0 : windows7 ? 3 : 4
     readonly property real radiusSmall: windows10 ? 0 : 2
     readonly property real radiusNavPill: 1.5
     readonly property real radiusMaximized: 0

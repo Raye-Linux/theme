@@ -67,8 +67,8 @@ QtObject {
     readonly property color glassTint: Tokens.night ? "#1B2B45" : "#76A0D6"
     readonly property color glassEdge: Tokens.night ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.60)
     readonly property color glassRim: Tokens.night ? Qt.rgba(0, 0, 0, 0.60) : Qt.rgba(0.10, 0.17, 0.30, 0.55)
-    readonly property real radiusButton: windows10 ? 0 : windows7 ? 3 : Tokens.radiusControl
-    readonly property real radiusFlyout: windows10 ? 0 : windows7 ? 6 : Tokens.radiusOverlay
+    readonly property real radiusButton: windows10 ? 0 : Tokens.radiusControl
+    readonly property real radiusFlyout: windows10 ? 0 : Tokens.radiusOverlay
     readonly property real radiusTooltip: windows10 ? 0 : Tokens.radiusTooltip
 
     // --- colours ----------------------------------------------------------
