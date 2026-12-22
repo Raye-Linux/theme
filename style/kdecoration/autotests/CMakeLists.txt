@@ -16,3 +16,10 @@ target_compile_definitions(tst_rayedecorationrender PRIVATE DECORATION_PLUGIN="$
 add_test(NAME rayedecorationrender COMMAND tst_rayedecorationrender)
 set_tests_properties(rayedecorationrender PROPERTIES ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config;XDG_CONFIG_DIRS=${CMAKE_CURRENT_BINARY_DIR}/config")
+
+# the glass frame of the Windows 7 look and its plain version
+add_executable(tst_rayeglass tst_rayeglass.cpp ../rayeglass.cpp)
+target_include_directories(tst_rayeglass PRIVATE ..)
+target_link_libraries(tst_rayeglass Qt6::Test Qt6::Gui)
+add_test(NAME rayeglass COMMAND tst_rayeglass)
+set_tests_properties(rayeglass PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

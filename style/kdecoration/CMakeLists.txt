@@ -12,6 +12,7 @@ set(rayedecoration_SRCS
     rayesettingsprovider.cpp
     rayeexceptionlist.cpp
     rayedecorationmetrics.cpp
+    rayeglass.cpp
 )
 
 ### build library
