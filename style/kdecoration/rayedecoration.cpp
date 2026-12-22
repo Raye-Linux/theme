@@ -289,6 +289,8 @@ void Decoration::init()
     connect(SettingsProvider::self(), &SettingsProvider::lookChanged, this, [this]() {
         reconfigure();
         updateOpaque();
+        // the borders may be the same (transparency turned off): ask again
+        updateBlurRegion();
         // after the buttons took their new size
         updateButtonsGeometryDelayed();
         update();

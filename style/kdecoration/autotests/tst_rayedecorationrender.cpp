@@ -26,6 +26,7 @@
 #include <QHoverEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QScopeGuard>
 #include <QTest>
 
 #include <memory>
@@ -409,6 +410,14 @@ private Q_SLOTS:
         QVERIFY(look.open(QIODevice::WriteOnly | QIODevice::Truncate));
         look.write("[Appearance]\nLook=windows7\n");
         look.close();
+        QFile globals(dir + QStringLiteral("/kdeglobals"));
+        // whatever fails below, the next tests get the Windows 11 look back
+        auto restore = qScopeGuard([&] {
+            QFile::remove(globals.fileName());
+            QFile::remove(look.fileName());
+            Q_EMIT m_settings->reconfigured();
+            QTest::qWait(50);
+        });
         Q_EMIT m_settings->reconfigured();
         QTest::qWait(50);
 
@@ -452,7 +461,6 @@ private Q_SLOTS:
         shoot(QStringLiteral("night-100-windows7-glass"));
 
         // the off switch: Settings > Personalization > Colors > Transparency effects
-        QFile globals(dir + QStringLiteral("/kdeglobals"));
         QVERIFY(globals.open(QIODevice::WriteOnly | QIODevice::Truncate));
         globals.write("[Raye]\nTransparencyEffects=false\n");
         globals.close();
