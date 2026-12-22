@@ -12,10 +12,8 @@ var searchBoxHeight = 32
 var searchLabelWidth = 104  // glass and "Search", the icon-and-label style
 var edgeMargin = 8          // the group's margin when left aligned
 var flyoutGap = 12          // between the taskbar and the popup
-var startWidth = 680
-var startWideWidth = 840
-var wideScreen = 1600
-var startMaxHeight = 760
+var startWidth = 640        // six pins of 96 between two sides of 32
+var startMaxHeight = 720
 var screenMargin = 24       // room kept above a popup on a short screen
 
 // The search style of Settings: "box", "iconlabel", "icon" or "hidden";
@@ -62,11 +60,10 @@ function leadingSpace(alignment, screenWidth, startX, rowW, appsW) {
     return Math.max(0, groupLeft - startX)
 }
 
-// The popup: 680 wide, 840 on a screen at least 1600 wide, as tall as
-// 760 or what the screen has above the taskbar less 24 px.
+// The popup: 640 wide on every screen, as tall as 720 or what the screen
+// has above the taskbar less 24 px.
 function popupSize(screenWidth, screenHeight, panelHeight) {
-    var w = screenWidth >= wideScreen ? startWideWidth : startWidth
-    w = Math.min(w, Math.max(0, screenWidth - 2 * edgeMargin))
+    var w = Math.min(startWidth, Math.max(0, screenWidth - 2 * edgeMargin))
     var h = Math.min(startMaxHeight, screenHeight - panelHeight - screenMargin)
     return { width: w, height: Math.max(0, h) }
 }
@@ -99,7 +96,7 @@ function isTypedText(text, ctrl, alt, meta) {
 // left edge: the eye, a wide square search box, Task view.
 var w10 = {
     buttonWidth: 48,
-    searchBoxWidth: 320,
+    searchBoxWidth: 344,
     railWidth: 48,          // Start's slim column of icons on the left
     listWidth: 296,         // the list of apps
     tilesLeft: 8,           // room before and after the tiles

@@ -121,26 +121,27 @@ function pageCount(count, perPage) {
     return Math.max(1, Math.ceil(count / Math.max(1, perPage)))
 }
 
-// Rows of the Pinned grid: 3, or 4 when Start is tall enough (a big
-// screen) and the layout gives pins more room.
+// Start without its sections: the search box, "Pinned", the account
+var fixedHeight = 196
+var recommendedHeader = 56
+var recommendedRow = 56
+
+// Rows of the Pinned grid: 3, or 4 when the layout gives pins more room;
+// fewer on a screen too short for them.
 function pinnedRows(popupHeight, layout) {
-    if (layout === "pins")
-        return popupHeight >= 640 ? 4 : 3
-    if (layout === "recommendations")
-        return 2
-    return popupHeight >= 740 ? 4 : 3
+    var most = layout === "pins" ? 4 : layout === "recommendations" ? 2 : 3
+    return Math.max(1, Math.min(most, Math.floor((popupHeight - fixedHeight) / cellHeight)))
 }
 
-// Recommended: 2 columns, 2 rows (3 when Start is tall), none when it is
-// turned off or the layout favours pins on a short screen.
+// Recommended: 2 columns, as many rows as fit under the pins, up to 3 (1
+// when the layout favours pins, 4 when it favours these); none when it is
+// turned off.
 function recommendedCount(popupHeight, layout, shown) {
     if (!shown)
         return 0
-    if (layout === "pins")
-        return popupHeight >= 740 ? 2 : 0
-    if (layout === "recommendations")
-        return popupHeight >= 640 ? 8 : 6
-    return popupHeight >= 740 ? 6 : 4
+    var most = layout === "pins" ? 1 : layout === "recommendations" ? 4 : 3
+    var room = popupHeight - fixedHeight - pinnedRows(popupHeight, layout) * cellHeight - recommendedHeader
+    return 2 * Math.max(0, Math.min(most, Math.floor(room / recommendedRow)))
 }
 
 // The pins of the stock launcher moved over once: only when the Start

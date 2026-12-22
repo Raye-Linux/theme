@@ -363,21 +363,21 @@ private Q_SLOTS:
     void popup()
     {
         QJSValue small = call("popupSize", {1280, 800, 48});
-        QCOMPARE(small.property(u"width"_s).toInt(), 680);
-        QCOMPARE(small.property(u"height"_s).toInt(), 728);
+        QCOMPARE(small.property(u"width"_s).toInt(), 640);
+        QCOMPARE(small.property(u"height"_s).toInt(), 720);
         QJSValue wide = call("popupSize", {1920, 1080, 48});
-        QCOMPARE(wide.property(u"width"_s).toInt(), 840);
-        QCOMPARE(wide.property(u"height"_s).toInt(), 760);
+        QCOMPARE(wide.property(u"width"_s).toInt(), 640);
+        QCOMPARE(wide.property(u"height"_s).toInt(), 720);
         QJSValue tiny = call("popupSize", {640, 480, 48});
         QCOMPARE(tiny.property(u"width"_s).toInt(), 624);
         QCOMPARE(tiny.property(u"height"_s).toInt(), 408);
 
-        QJSValue centred = call("popupPosition", {u"center"_s, rect(0, 0, 1920, 1080), 1032, 840, 760});
-        QCOMPARE(centred.property(u"x"_s).toInt(), 540);
-        QCOMPARE(centred.property(u"y"_s).toInt(), 1032 - 12 - 760);
-        QJSValue left = call("popupPosition", {u"left"_s, rect(1920, 0, 1280, 800), 752, 680, 728});
+        QJSValue centred = call("popupPosition", {u"center"_s, rect(0, 0, 1920, 1080), 1032, 640, 720});
+        QCOMPARE(centred.property(u"x"_s).toInt(), 640);
+        QCOMPARE(centred.property(u"y"_s).toInt(), 1032 - 12 - 720);
+        QJSValue left = call("popupPosition", {u"left"_s, rect(1920, 0, 1280, 800), 752, 640, 720});
         QCOMPARE(left.property(u"x"_s).toInt(), 1932);
-        QCOMPARE(left.property(u"y"_s).toInt(), 12);
+        QCOMPARE(left.property(u"y"_s).toInt(), 20);
         // never above the screen
         QCOMPARE(call("popupPosition", {u"center"_s, rect(0, 0, 1280, 800), 752, 680, 900}).property(u"y"_s).toInt(), 0);
     }
@@ -573,7 +573,7 @@ private Q_SLOTS:
         QCOMPARE(menu("slotAt", {200, 100, 1, 18, 30}).toInt(), 26);
         QCOMPARE(menu("slotAt", {590, 250, 1, 18, 30}).toInt(), 29);
         QCOMPARE(menu("slotAt", {-5, -5, 0, 18, 30}).toInt(), 0);
-        // wider cells (the wide Start)
+        // wider cells (a large font or icon)
         QCOMPARE(menu("slotAt", {200, 10, 0, 18, 30, 129, 84}).toInt(), 1);
         // below the last row of the page: still on that page
         QCOMPARE(menu("slotAt", {10, 400, 0, 18, 30}).toInt(), 12);
@@ -585,13 +585,20 @@ private Q_SLOTS:
     void sections()
     {
         QCOMPARE(menu("pinnedRows", {696, u"default"_s}).toInt(), 3);
-        QCOMPARE(menu("pinnedRows", {760, u"default"_s}).toInt(), 4);
+        QCOMPARE(menu("pinnedRows", {720, u"default"_s}).toInt(), 3);
         QCOMPARE(menu("pinnedRows", {696, u"pins"_s}).toInt(), 4);
         QCOMPARE(menu("pinnedRows", {696, u"recommendations"_s}).toInt(), 2);
-        QCOMPARE(menu("recommendedCount", {696, u"default"_s, true}).toInt(), 4);
-        QCOMPARE(menu("recommendedCount", {760, u"default"_s, true}).toInt(), 6);
-        QCOMPARE(menu("recommendedCount", {760, u"default"_s, false}).toInt(), 0);
-        QCOMPARE(menu("recommendedCount", {696, u"pins"_s, true}).toInt(), 0);
+        QCOMPARE(menu("recommendedCount", {620, u"default"_s, true}).toInt(), 4);
+        QCOMPARE(menu("recommendedCount", {696, u"default"_s, true}).toInt(), 6);
+        QCOMPARE(menu("recommendedCount", {720, u"default"_s, true}).toInt(), 6);
+        QCOMPARE(menu("recommendedCount", {720, u"default"_s, false}).toInt(), 0);
+        QCOMPARE(menu("recommendedCount", {696, u"pins"_s, true}).toInt(), 2);
+        QCOMPARE(menu("recommendedCount", {600, u"pins"_s, true}).toInt(), 0);
+        QCOMPARE(menu("recommendedCount", {720, u"recommendations"_s, true}).toInt(), 8);
+        // a short screen: only what fits, never cut in half
+        QCOMPARE(menu("pinnedRows", {440, u"default"_s}).toInt(), 2);
+        QCOMPARE(menu("recommendedCount", {528, u"default"_s, true}).toInt(), 0);
+        QCOMPARE(menu("recommendedCount", {440, u"recommendations"_s, true}).toInt(), 0);
     }
 
     void migration()
@@ -866,9 +873,9 @@ private Q_SLOTS:
     // Windows 10 look: Raye's first tiles, before anything is changed
     void windows10Row()
     {
-        QCOMPARE(call("rowWidth10", {u"box"_s, true}).toInt(), 48 + 320 + 48);
+        QCOMPARE(call("rowWidth10", {u"box"_s, true}).toInt(), 48 + 344 + 48);
         // no icon-and-label search on Windows 10: the box
-        QCOMPARE(call("rowWidth10", {u"iconlabel"_s, false}).toInt(), 48 + 320);
+        QCOMPARE(call("rowWidth10", {u"iconlabel"_s, false}).toInt(), 48 + 344);
         QCOMPARE(call("rowWidth10", {u"icon"_s, true}).toInt(), 3 * 48);
         QCOMPARE(call("rowWidth10", {u"hidden"_s, false}).toInt(), 48);
     }
@@ -1168,11 +1175,11 @@ private Q_SLOTS:
         QQuickItem *taskView = child(v->item, u"taskViewButton"_s);
         QCOMPARE(eye->width(), 48.0);
         QCOMPARE(eye->height(), 48.0);
-        QCOMPARE(box->width(), 320.0);
+        QCOMPARE(box->width(), 344.0);
         QCOMPARE(box->height(), 48.0);
-        QCOMPARE(v->item->property("rowWidth").toInt(), 48 + 320 + 48);
+        QCOMPARE(v->item->property("rowWidth").toInt(), 48 + 344 + 48);
         QCOMPARE(box->mapToScene(QPointF(0, 0)).x(), 48.0);
-        QCOMPARE(taskView->mapToScene(QPointF(0, 0)).x(), 48.0 + 320);
+        QCOMPARE(taskView->mapToScene(QPointF(0, 0)).x(), 48.0 + 344);
         // no icon-and-label search on Windows 10: it stays a box
         QMetaObject::invokeMethod(v->fixture.get(), "setOption", Q_ARG(QVariant, u"searchMode"_s), Q_ARG(QVariant, u"iconlabel"_s));
         QVERIFY(box->isVisible());
@@ -1330,7 +1337,7 @@ private Q_SLOTS:
     {
         auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
         QVERIFY(v);
-        QCOMPARE(v->item->width(), 680.0);
+        QCOMPARE(v->item->width(), 640.0);
         QTRY_COMPARE(visibleNamed(v->item, u"pinnedTile"_s).size(), 3);
         QObject *settings = v->engine->singletonInstance<QObject *>("org.raye.shell", "ShellSettings");
         QVERIFY(settings);
@@ -1343,7 +1350,7 @@ private Q_SLOTS:
         }
         QMetaObject::invokeMethod(settings, "reload");
         QTRY_COMPARE(visibleNamed(v->item, u"pinnedTile"_s).size(), 3);
-        QCOMPARE(v->item->width(), 680.0);
+        QCOMPARE(v->item->width(), 640.0);
     }
 
     // A restart another part of the system asked for puts the dot on the
@@ -1937,8 +1944,8 @@ private Q_SLOTS:
     {
         auto v = view(u"frame"_s);
         QVERIFY(v);
-        QCOMPARE(v->item->width(), 680.0);
-        QCOMPARE(v->item->height(), 728.0);
+        QCOMPARE(v->item->width(), 640.0);
+        QCOMPARE(v->item->height(), 720.0);
     }
 
     void french()
