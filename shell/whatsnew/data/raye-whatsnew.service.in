@@ -1,0 +1,11 @@
+[Unit]
+Description=What is new in Raye @RAYE_NEWS_VERSION@
+PartOf=graphical-session.target
+ConditionPathExists=!%E/raye/whats-new/@RAYE_NEWS_VERSION@
+ConditionPathExists=!%E/raye/whats-new/never
+
+[Service]
+ExecStart=@KDE_INSTALL_FULL_BINDIR@/raye-whatsnew --after-sign-in
+Nice=5
+# what the card opened stays open
+KillMode=process

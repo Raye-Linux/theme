@@ -1,0 +1,15 @@
+[Unit]
+Description=What is new in Raye @RAYE_NEWS_VERSION@, some time after the desktop is there
+After=graphical-session.target
+PartOf=graphical-session.target
+# the sign-in screen, the live system and KDE's own session have no card
+ConditionUser=!@system
+ConditionKernelCommandLine=!boot=casper
+ConditionEnvironment=!RAYE_PROFILE=standard
+# already shown for this version, or "Do not show again"
+ConditionPathExists=!%E/raye/whats-new/@RAYE_NEWS_VERSION@
+ConditionPathExists=!%E/raye/whats-new/never
+
+[Timer]
+OnActiveSec=20s
+AccuracySec=5s
