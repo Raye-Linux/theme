@@ -636,3 +636,16 @@ msgstr "Nagy"
 #, kde-format
 msgid "Add to desktop"
 msgstr "Hozzáadás az asztalhoz"
+
+# Machine translation (2026-12), please review.
+msgid "All programs"
+msgstr "Minden program"
+
+# Machine translation (2026-12), please review.
+msgctxt "back to the pinned programs"
+msgid "Back"
+msgstr "Vissza"
+
+# Machine translation (2026-12), please review.
+msgid "Search programs and files"
+msgstr "Programok és fájlok keresése"
