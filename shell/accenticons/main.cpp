@@ -16,6 +16,7 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QLockFile>
 #include <QStandardPaths>
 
 #include <cstdio>
@@ -24,6 +25,9 @@ using Raye::Icons::Overlay;
 
 namespace
 {
+constexpr int TurnMs = 30000;
+constexpr int Rounds = 5;
+
 //* "38,114,217" or "#2672d9", as KConfig and people write it
 QColor readColor(const KConfigGroup &group, const char *key)
 {
@@ -39,6 +43,7 @@ QColor readColor(const KConfigGroup &group, const char *key)
 QColor accentOfAccount()
 {
     const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    globals->reparseConfiguration();
     if (!globals->group(QStringLiteral("Raye")).readEntry("IconsFollowAccent", true)) {
         return {};
     }
@@ -84,16 +89,30 @@ int main(int argc, char **argv)
     Overlay overlay(QStringLiteral("/usr/share/icons"), data + QStringLiteral("/icons"), data + QStringLiteral("/raye/accent-icons"));
 
     if (arguments == QStringList{QStringLiteral("update")}) {
-        switch (overlay.update(accentOfAccount())) {
-        case Overlay::Result::Unchanged:
-            return 0;
-        case Overlay::Result::Changed:
-            tellPrograms();
-            return overlay.settle() ? 0 : 1;
-        case Overlay::Result::Failed:
-            std::fputs("raye-icons: the icons could not be written\n", stderr);
+        // one at a time: two would write the same files
+        QLockFile turn(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/raye-icons.lock"));
+        turn.setStaleLockTime(0); // the lock of a program that died is freed all the same
+        if (!turn.tryLock(TurnMs)) {
+            std::fputs("raye-icons: another raye-icons does not end\n", stderr);
             return 1;
         }
+        // the colour may change again while the icons are written
+        for (int round = 0; round < Rounds; ++round) {
+            switch (overlay.update(accentOfAccount())) {
+            case Overlay::Result::Unchanged:
+                return 0;
+            case Overlay::Result::Changed:
+                tellPrograms();
+                if (!overlay.settle()) {
+                    return 1;
+                }
+                break;
+            case Overlay::Result::Failed:
+                std::fputs("raye-icons: the icons could not be written\n", stderr);
+                return 1;
+            }
+        }
+        return 0;
     }
     if (arguments.size() == 2 && arguments.first() == QLatin1String("folder")) {
         const QColor color(arguments.last());

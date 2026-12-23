@@ -139,6 +139,43 @@ private Q_SLOTS:
         QCOMPARE(o.update(QColor()), Overlay::Result::Unchanged);
     }
 
+    // Settings puts the person's picture where an icon of ours was
+    void personsPicture()
+    {
+        QTemporaryDir dir;
+        const QString sys = dir.filePath(QStringLiteral("sys"));
+        const QString user = dir.filePath(QStringLiteral("user"));
+        const QByteArray violet("<svg><path fill=\"#7b3cff\"/></svg>");
+        const QByteArray picture("<!-- raye-app-icon --><svg><path fill=\"#7b3cff\"/></svg>");
+        put(sys + QStringLiteral("/Raye/apps/48/org.raye.store.svg"), violet);
+        QVERIFY(QFile::link(QStringLiteral("org.raye.store.svg"), sys + QStringLiteral("/Raye/apps/48/shop.svg")));
+        Overlay o(sys, user, dir.filePath(QStringLiteral("state")));
+        QCOMPARE(o.update(QColor(0x26, 0x72, 0xD9)), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        const QString store = user + QStringLiteral("/Raye/apps/48/org.raye.store.svg");
+        const QString shop = user + QStringLiteral("/Raye/apps/48/shop.svg");
+        QVERIFY(QFileInfo(shop).isSymLink());
+        put(store, picture);
+
+        const QColor green(0x1A, 0x9C, 0x4B);
+        QCOMPARE(o.update(green), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QCOMPARE(get(store), picture);
+        // another name of the same drawing stays ours
+        QCOMPARE(get(shop), Recolour(green).svg(violet));
+
+        QCOMPARE(o.update(QColor()), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QCOMPARE(get(store), picture);
+        QVERIFY(!QFileInfo::exists(shop));
+
+        // taken back: the icon returns in the accent
+        QVERIFY(QFile::remove(store));
+        QCOMPARE(o.update(green), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QCOMPARE(get(store), Recolour(green).svg(violet));
+    }
+
     // the icons Raye ships: how many change and how long one accent takes
     void shippedIcons()
     {

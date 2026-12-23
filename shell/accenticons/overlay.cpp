@@ -70,6 +70,18 @@ bool writeAll(const QString &path, const QByteArray &data)
     return file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit();
 }
 
+//* A picture the person picked for an app in Settings, which marks it so.
+//* It stays, even where an icon of ours was before.
+bool isPersons(const QString &path)
+{
+    constexpr QByteArrayView mark("<!-- raye-app-icon -->");
+    if (QFileInfo(path).isSymLink()) {
+        return false;
+    }
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) && file.read(mark.size()) == mark;
+}
+
 //* the pictures of a theme that can hold a violet of ours, relative to the icon folder
 QStringList candidates(const QString &system, const QString &theme)
 {
@@ -178,7 +190,7 @@ Overlay::Result Overlay::update(const QColor &wanted)
                 made.insert(target, recoloured(recolour, target));
             }
             const QFileInfo there(user.filePath(name));
-            const bool foreign = (there.exists() || there.isSymLink()) && !ours.contains(name);
+            const bool foreign = (there.exists() || there.isSymLink()) && (!ours.contains(name) || isPersons(there.filePath()));
             if (!made.value(target).isEmpty() && !foreign) {
                 after << name;
                 targets.insert(name, target);
@@ -215,7 +227,7 @@ Overlay::Result Overlay::update(const QColor &wanted)
 
     const QSet<QString> kept(after.cbegin(), after.cend());
     for (const QString &name : before) {
-        if (!kept.contains(name)) {
+        if (!kept.contains(name) && !isPersons(user.filePath(name))) {
             QFile::remove(user.filePath(name));
             // folders left empty go too, never the icon folder itself
             for (QString dir = QFileInfo(name).path(); dir != QLatin1String(".") && user.rmdir(dir);) {
