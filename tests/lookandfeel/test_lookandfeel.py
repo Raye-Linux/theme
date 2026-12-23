@@ -174,7 +174,9 @@ def test_defaults_set_every_raye_piece(mode):
     assert "AccentColor" not in d["[kdeglobals][General]"]
     assert "AccentColor" not in KDEGLOBALS["[General]"]
     assert d["[kdeglobals][Icons]"] == {"Theme": ICONS[mode]}
-    assert d["[kdeglobals][Sounds]"] == {"Theme": "raye"}
+    # not set here: applying day or night would undo the set of the look,
+    # or the one the person chose; config/kdeglobals has the default
+    assert "[kdeglobals][Sounds]" not in d
     assert d["[plasmarc][Theme]"] == {"name": "raye"}
     assert d["[kcminputrc][Mouse]"] == {"cursorTheme": "Raye", "cursorSize": "24"}
     assert d["[Wallpaper]"] == {"Image": WALLPAPERS[mode]}

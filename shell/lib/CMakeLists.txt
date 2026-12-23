@@ -25,7 +25,8 @@ set(_raye_shell_lib_sources
     src/appjumplist.cpp
     src/activeoutput.cpp
     src/launcherentry.cpp
-    src/volumechime.cpp)
+    src/volumechime.cpp
+    src/looksound.cpp)
 set(_raye_shell_lib_libs
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     KF6::ConfigCore KF6::GlobalAccel KF6::KIOGui KF6::JobWidgets KF6::Service KF6::WindowSystem

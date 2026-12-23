@@ -2,6 +2,8 @@
 
 #include "shellsettings.h"
 
+#include "looksound.h"
+
 #include <KConfigGroup>
 
 #include <QRegularExpression>
@@ -230,6 +232,8 @@ void ShellSettings::watch()
                     keys << QString::fromUtf8(n);
                 notifyGroup(group.name());
                 Q_EMIT changed(group.name(), keys);
+                if (group.name() == u"Appearance"_s && keys.contains(u"Look"_s))
+                    LookSound::follow(look(), KSharedConfig::openConfig(u"kdeglobals"_s));
             });
     m_kwin = KSharedConfig::openConfig(u"kwinrc"_s);
     m_kwinWatcher = KConfigWatcher::create(m_kwin);

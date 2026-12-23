@@ -7,9 +7,6 @@ ColorScheme=RayeDay
 [kdeglobals][Icons]
 Theme=Raye
 
-[kdeglobals][Sounds]
-Theme=raye
-
 [plasmarc][Theme]
 name=raye
 

@@ -253,7 +253,7 @@ def test_every_other_name_of_the_defaults_is_a_file_in_the_tree(mode):
     named = {
         os.path.join("colors", d["[kdeglobals][General]"]["ColorScheme"] + ".colors"),
         os.path.join("icons", d["[kdeglobals][Icons]"]["Theme"]),
-        os.path.join("sounds", d["[kdeglobals][Sounds]"]["Theme"]),
+        os.path.join("sounds", "raye"),  # from config/kdeglobals
         os.path.join("desktoptheme", d["[plasmarc][Theme]"]["name"]),
         os.path.join("cursors", d["[kcminputrc][Mouse]"]["cursorTheme"]),
         os.path.join("wallpaper", d["[Wallpaper]"]["Image"]),
