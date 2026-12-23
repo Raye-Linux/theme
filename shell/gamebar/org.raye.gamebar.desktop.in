@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Application
+Name=Game bar
+Name[fr]=Barre de jeu
+# Machine translation (2026-12), please review.
+Name[de]=Spieleleiste
+Name[es]=Barra de juego
+Name[hu]=Játéksáv
+Name[it]=Barra di gioco
+Name[pt_BR]=Barra de jogo
+Name[ru]=Игровая панель
+Name[uk]=Ігрова панель
+Comment=Temperatures, screenshot, recording and sound over a game
+Comment[fr]=Températures, capture, enregistrement et son par-dessus un jeu
+# Machine translation (2026-12), please review.
+Comment[de]=Temperaturen, Bildschirmfoto, Aufnahme und Ton über einem Spiel
+Comment[es]=Temperaturas, captura, grabación y sonido sobre un juego
+Comment[hu]=Hőmérséklet, képernyőkép, felvétel és hang a játék fölött
+Comment[it]=Temperature, schermata, registrazione e audio sopra un gioco
+Comment[pt_BR]=Temperaturas, captura, gravação e som sobre um jogo
+Comment[ru]=Температура, снимок, запись и звук поверх игры
+Comment[uk]=Температура, знімок, запис і звук поверх гри
+Exec=@KDE_INSTALL_FULL_BINDIR@/raye-gamebar
+Icon=applications-games
+NoDisplay=true
+StartupNotify=false
+X-KDE-Wayland-Interfaces=zwlr_layer_shell_v1

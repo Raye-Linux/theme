@@ -20,6 +20,7 @@ usr/bin/raye-whatsnew
 usr/lib/systemd/user/raye-whatsnew.*
 usr/lib/systemd/user/graphical-session.target.wants/raye-whatsnew.timer
 ? usr/bin/raye-project
+? usr/bin/raye-gamebar
 ? usr/lib/systemd/user/plasma-kscreen-osd.service.d/*
 ? usr/share/kconf_update/raye-run-shortcut.*
 ? usr/share/kconf_update/raye-taskbar-community-pin.*
