@@ -1234,6 +1234,22 @@ private Q_SLOTS:
         QVERIFY(!child(eleven->item, u"startOrbBall"_s));
     }
 
+    // another picture on the Start button replaces the eye, and is not even
+    // made while the eye is there
+    void startLogo()
+    {
+        auto eye = view(u"row"_s, {});
+        QVERIFY(eye);
+        QVERIFY(child(eye->item, u"eye"_s)->isVisible());
+        QVERIFY(!child(eye->item, u"dots"_s));
+        for (const QString kind : {u"dots"_s, u"ring"_s, u"star"_s, u"triangle"_s}) {
+            auto v = view(u"row"_s, {{u"taskbarLogo"_s, kind}});
+            QVERIFY(v);
+            QVERIFY(!child(v->item, u"eye"_s)->isVisible());
+            QVERIFY(child(v->item, kind == u"star"_s || kind == u"triangle"_s ? u"shape"_s : kind)->isVisible());
+        }
+    }
+
     // Start in the Windows 10 look: rail, every app A to Z, tiles in groups
     void windows10Start()
     {

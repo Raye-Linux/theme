@@ -34,6 +34,20 @@ function timeText(hours, minutes, seconds, twentyFour, showSeconds) {
     return (h === 0 ? 12 : h) + ":" + two(minutes) + tail + (hours < 12 ? " AM" : " PM")
 }
 
+// The date's format for a style of Settings, "" for the language's own short
+// and long ones. shortPattern tells whether the language writes the month
+// before the day (en_US "M/d/yy").
+function dateFormat(style, shortPattern) {
+    const p = String(shortPattern || "")
+    const monthFirst = p.indexOf("M") >= 0 && p.indexOf("M") < p.indexOf("d")
+    switch (style) {
+    case "weekday": return "ddd d"
+    case "medium": return monthFirst ? "ddd, MMM d" : "ddd d MMM"
+    case "iso": return "yyyy-MM-dd"
+    }
+    return ""
+}
+
 // --- a taskbar on a side of the screen --------------------------------------
 // The bar is as narrow as a button: "10:45 PM" does not fit across it, so
 // the time breaks before AM or PM, and the date drops its year.

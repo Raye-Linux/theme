@@ -124,6 +124,40 @@ PlasmoidItem {
             panel.thickness = wanted
     }
 
+    // The bar's style and the order of its items are the person's choice in
+    // Settings. At the start only a choice is applied: a bar arranged in
+    // Plasma's own edit mode stays as it is.
+    property string appliedStyle: "auto"
+    property string appliedOrder: usualOrder
+    readonly property string usualOrder: "start,apps,tray,quick,clock"
+    function matchBar() {
+        const panel = root.fullRepresentationItem ? root.fullRepresentationItem.Window.window : null
+        if (!panel || panel.floating === undefined)
+            return
+        const style = ShellSettings.taskbarStyle
+        if (style !== appliedStyle) {
+            appliedStyle = style
+            panel.floating = style === "floating"
+        }
+        const order = ShellSettings.taskbarOrder
+        if (order.join() === appliedOrder)
+            return
+        let bar = root.parent
+        while (bar && typeof bar.reorderApplets !== "function")
+            bar = bar.parent
+        if (!bar)
+            return
+        const kinds = {}
+        for (const applet of Plasmoid.containment.applets)
+            kinds[applet.id] = applet.pluginName
+        const now = String(Plasmoid.containment.configuration.AppletOrder).split(";").filter(id => id in kinds)
+        // the panel puts an applet it has no place for at the end
+        now.push(...Object.keys(kinds).filter(id => now.indexOf(id) < 0))
+        appliedOrder = order.join()
+        const wanted = Logic.appletOrder(now, kinds, order)
+        if (!Logic.sameList(wanted, now))
+            bar.reorderApplets(wanted)
+    }
     Connections {
         target: ShellSettings
         function onLookChanged() {
@@ -131,6 +165,7 @@ PlasmoidItem {
         }
         function onTaskbarChanged() {
             tasksModel.updateLaunchers()
+            Qt.callLater(root.matchBar)
         }
     }
 
@@ -409,7 +444,10 @@ PlasmoidItem {
 
     fullRepresentation: TaskBar {
         id: taskBarItem
-        Window.onWindowChanged: Qt.callLater(root.matchPanel, false)
+        Window.onWindowChanged: {
+            Qt.callLater(root.matchPanel, false)
+            Qt.callLater(root.matchBar)
+        }
         Layout.fillWidth: true
         Layout.fillHeight: true
         // on a side of the screen the panel stacks the applets: the same
@@ -426,7 +464,7 @@ PlasmoidItem {
         // property, so the row would get nothing
         controller: taskController
         badgeCounts: root.badgeCounts
-        groupedWithStart: root.startApplet !== null
+        groupedWithStart: root.startApplet !== null && Logic.startBeside(ShellSettings.taskbarOrder)
         fullRoom: groupedWithStart && !vertical && Plasmoid.configuration.rowFrom > 0
                   ? Math.max(0, Plasmoid.configuration.rowEnd - Plasmoid.configuration.rowFrom) : 0
 

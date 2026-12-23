@@ -23,6 +23,8 @@ Item {
     // the bell is a button of its own: this taskbar has an Action Center
     // (the Windows 10 look, on a bar along the bottom)
     property bool bellApart: false
+    // nothing stands after the clock on the bar: it has the corner
+    property bool last: true
     // the clock tells its flyout where the taskbar starts
     readonly property alias button: clockButton
 
@@ -42,6 +44,8 @@ Item {
         twentyFour: area.twentyFour
         showSeconds: ShellSettings.clockShowSeconds
         showDate: ShellSettings.clockShowDate
+        dateStyle: ShellSettings.clockDateFormat
+        oneLine: ShellSettings.clockLines === "one"
         bellShown: !area.bellApart
         // the flyout has the notifications on it, unless the bell is apart
         unreadCount: area.centreOpen && !area.bellApart ? 0 : area.unreadCount
@@ -52,9 +56,9 @@ Item {
         // the bottom edge of the screen, and the corner when the strip
         // that shows the desktop is off
         reachTop: area.vertical ? 0 : ShellTokens.taskbarHeight
-        reachBottom: area.vertical ? (corner.visible ? 0 : ShellTokens.taskbarHeight) : ShellTokens.taskbarHeight
+        reachBottom: area.vertical ? (corner.visible || !area.last ? 0 : ShellTokens.taskbarHeight) : ShellTokens.taskbarHeight
         reachLeft: area.vertical ? ShellTokens.taskbarHeight : 0
-        reachRight: area.vertical || (!corner.visible && !area.bellApart) ? ShellTokens.taskbarHeight : 0
+        reachRight: area.vertical || (area.last && !corner.visible && !area.bellApart) ? ShellTokens.taskbarHeight : 0
         onClicked: area.clockClicked()
 
         MouseArea {
@@ -81,7 +85,7 @@ Item {
             focusFraction: area.focusFraction
             reachTop: ShellTokens.taskbarHeight
             reachBottom: ShellTokens.taskbarHeight
-            reachRight: corner.visible ? 0 : ShellTokens.taskbarHeight
+            reachRight: corner.visible || !area.last ? 0 : ShellTokens.taskbarHeight
         }
     }
 
@@ -89,7 +93,7 @@ Item {
     // thin strip at the very end, a line shows on hover
     ShowDesktopCorner {
         id: corner
-        visible: ShellSettings.showDesktopCorner
+        visible: area.last && ShellSettings.showDesktopCorner
         vertical: area.vertical
         x: area.vertical ? 0 : clockButton.width + bellLoader.width
         y: area.vertical ? clockButton.y + clockButton.height : 0

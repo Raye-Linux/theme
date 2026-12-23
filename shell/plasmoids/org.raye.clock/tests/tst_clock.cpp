@@ -401,6 +401,21 @@ private Q_SLOTS:
         v->item->setProperty("showDate", false);
         QVERIFY(!child(v->item, u"date"_s)->isVisible());
 
+        // the date formats of Settings, over the time or next to it
+        v->item->setProperty("showDate", true);
+        v->item->setProperty("dateStyle", u"iso"_s);
+        const QString iso = child(v->item, u"date"_s)->property("text").toString();
+        QVERIFY2(QRegularExpression(u"^\\d{4}-\\d\\d-\\d\\d$"_s).match(iso).hasMatch(), qPrintable(iso));
+        v->item->setProperty("oneLine", true);
+        QVERIFY(!child(v->item, u"date"_s)->isVisible());
+        QCOMPARE(child(v->item, u"time"_s)->property("text").toString(), iso + u"  2:05:09 PM"_s);
+        QCOMPARE(call("dateFormat", {u"medium"_s, u"M/d/yy"_s}).toString(), u"ddd, MMM d"_s);
+        QCOMPARE(call("dateFormat", {u"medium"_s, u"dd/MM/y"_s}).toString(), u"ddd d MMM"_s);
+        QCOMPARE(call("dateFormat", {u"short"_s, u"dd/MM/y"_s}).toString(), QString());
+        v->item->setProperty("oneLine", false);
+        v->item->setProperty("dateStyle", u"short"_s);
+        v->item->setProperty("showDate", false);
+
         v->item->setProperty("unreadCount", 12);
         QVERIFY(child(v->item, u"count"_s)->isVisible());
         QVERIFY(!child(v->item, u"bell"_s)->isVisible());

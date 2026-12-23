@@ -728,6 +728,25 @@ private Q_SLOTS:
         QCOMPARE(call("panelThickness", {48, 60, true}).toInt(), 0);
     }
 
+    // the order chosen in Settings, on a bar that also has somebody's own
+    // applet, and on one without a tray (another screen's)
+    void appletsTakeTheChosenOrder()
+    {
+        QJSValue kinds = m_js.newObject();
+        const QStringList names{u"org.raye.start"_s, u"org.raye.taskbar"_s, u"org.kde.plasma.weather"_s, u"org.kde.plasma.systemtray"_s,
+                                u"org.raye.quicksettings"_s, u"org.raye.clock"_s};
+        for (int i = 0; i < names.size(); ++i)
+            kinds.setProperty(QString::number(i + 1), names[i]);
+        const QStringList now{u"1"_s, u"2"_s, u"3"_s, u"4"_s, u"5"_s, u"6"_s};
+        const QStringList usual{u"start"_s, u"apps"_s, u"tray"_s, u"quick"_s, u"clock"_s};
+        QCOMPARE(strings(call("appletOrder", {list(now), kinds, list(usual)})), now);
+        const QStringList mine{u"clock"_s, u"start"_s, u"apps"_s, u"quick"_s, u"tray"_s};
+        QCOMPARE(strings(call("appletOrder", {list(now), kinds, list(mine)})), QStringList({u"6"_s, u"1"_s, u"3"_s, u"2"_s, u"5"_s, u"4"_s}));
+        QCOMPARE(strings(call("appletOrder", {list({u"1"_s, u"2"_s, u"6"_s}), kinds, list(mine)})), QStringList({u"6"_s, u"1"_s, u"2"_s}));
+        QVERIFY(call("startBeside", {list(mine)}).toBool());
+        QVERIFY(!call("startBeside", {list({u"apps"_s, u"start"_s})}).toBool());
+    }
+
     // a taskbar on a side of the screen: the buttons stacked from the top,
     // icons only (no label fits across), the pill on the screen-edge side
     void stackedOnASide()

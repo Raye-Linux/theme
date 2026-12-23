@@ -448,10 +448,12 @@ def translucent_background(tokens):
 
 
 def panels(tokens):
-    """The taskbar: square, a 1 px line along its top, acrylic. The
-    'thick' margins keep the icons off the edge; the shadow only shows
-    when the taskbar is made to float."""
+    """The taskbar: a 1 px line along its top, acrylic. The 'thick'
+    margins keep the icons off the edge. The round corners and the shadow
+    only show when the taskbar floats: against an edge of the screen
+    Plasma draws one side and no corner, so it is square."""
     _, taskbar = alphas(tokens)
+    r = tokens["radius"]["overlay"]
     out = {}
     for path, variant, opacity in (("translucent/widgets/panel-background.svg", "translucent", taskbar),
                                    ("widgets/panel-background.svg", "plain", 1),
@@ -461,8 +463,8 @@ def panels(tokens):
         stack = Stack()
         # the line goes on every side: Plasma turns off the sides that
         # touch the screen edge, so a bottom taskbar shows the top one
-        frame(svg, "", 0, stack.next(2 + 16), 0, ("ColorScheme-Background", opacity),
-              line=OUTLINE, corner=1)
+        frame(svg, "", 0, stack.next(2 * r + 16), r, ("ColorScheme-Background", opacity),
+              line=OUTLINE)
         hy = stack.next(12)
         margins(svg, "", 0, hy, 1, 0, 0, 0)
         if variant != "opaque":
@@ -474,7 +476,7 @@ def panels(tokens):
         margins(svg, "thick-", 0, stack.next(12), 2, 2, 2, 2)
         if variant != "opaque":
             extents, strength = tooltip_shadow(tokens)
-            _, h = shadow(svg, 0, stack.y, extents, strength, 0, 1)
+            _, h = shadow(svg, 0, stack.y, extents, strength, r, r)
             stack.next(h)
         out[path] = svg
     return out

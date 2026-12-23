@@ -163,6 +163,31 @@ function panelThickness(now, wanted, switched) {
     return switched || wanted < now ? wanted : 0
 }
 
+// The panel's applets in the order the person chose. An applet that is not
+// one of Raye's (added in Plasma's own edit mode) keeps its place.
+//   ids:    the applets as they stand
+//   kinds:  { id: plugin name }
+//   order:  ShellSettings.taskbarOrder
+var plugins = {
+    start: "org.raye.start",
+    apps: "org.raye.taskbar",
+    tray: "org.kde.plasma.systemtray",
+    quick: "org.raye.quicksettings",
+    clock: "org.raye.clock"
+}
+function appletOrder(ids, kinds, order) {
+    const known = Object.values(plugins)
+    const sorted = []
+    for (const item of order)
+        sorted.push(...ids.filter(id => kinds[id] === plugins[item]))
+    return ids.map(id => known.indexOf(kinds[id]) >= 0 ? sorted.shift() : id)
+}
+
+// Start stands right before the apps: it then centres the whole group
+function startBeside(order) {
+    return order.indexOf("start") + 1 === order.indexOf("apps")
+}
+
 // The width the row would take with all the room the taskbar can get:
 // fullRoom, or the room it has now when that is not known (0). The Start
 // applet centres the group with it. Not the width shown now: the group

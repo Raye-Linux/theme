@@ -477,6 +477,16 @@ private Q_SLOTS:
         QCOMPARE(run(kde, u"m.widgets('org.raye.start').length"_s), u"0"_s);
     }
 
+    // An order chosen in Settings is not put back at the next sign-in. Quick
+    // Settings is new in this bar: org.raye.taskbar gives it its place.
+    void anOrderFromSettingsStays()
+    {
+        const QString mine = QS_SCENE + u"var a = m.applets; m.set('General','AppletOrder', a.slice().reverse().map(function (w) { return w.id; }).join(';'));"
+                                         "__files['rayeshellrc'] = { Taskbar: { Order: 'clock,quick,tray,apps,start' } };"_s;
+        QCOMPARE(run(mine, u"__shown(m)"_s),
+                 u"org.kde.plasma.showdesktop,org.raye.clock,org.kde.plasma.systemtray,org.raye.taskbar,org.raye.start,org.raye.quicksettings"_s);
+    }
+
     // A launcher icon behind the clock stays the same widget: Plasma
     // deletes a launcher's private file with the widget, so it must not be
     // made again.

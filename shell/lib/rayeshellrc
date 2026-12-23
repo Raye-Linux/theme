@@ -24,6 +24,13 @@ IconSize=24
 BarHeight=auto
 # bottom, top, left, right: the screen edge the bar sits on
 Position=bottom
+# auto (follow the look: attached), attached, floating: a floating bar keeps
+# a gap to the screen's edges and has round corners
+Style=auto
+# the bar's items, first to last. start holds Start, Search and Task view.
+Order=start,apps,tray,quick,clock
+# the picture on the Start button: eye, triangle, dots, ring, star
+Logo=eye
 # auto (follow the look: box, or hidden in windows7), box, iconlabel, icon,
 # hidden
 Search=auto
@@ -78,6 +85,10 @@ ShowSeconds=false
 ShowDate=true
 # auto, true, false
 Use24h=auto
+# short (the language's own), weekday (Wed 23), medium (Wed 23 Dec), long, iso
+DateFormat=short
+# two, one: the time over the date, or both on one line
+Lines=two
 
 [Focus]
 # end of a focus session (ISO date and time), empty when off

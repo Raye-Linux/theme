@@ -221,6 +221,30 @@ private Q_SLOTS:
         QVERIFY(!s.value(u"Taskbar"_s, u"Nope"_s).isValid());
     }
 
+    void barLookKeys()
+    {
+        const QStringList usual{u"start"_s, u"apps"_s, u"tray"_s, u"quick"_s, u"clock"_s};
+        ShellSettings d(config());
+        QCOMPARE(d.taskbarStyle(), u"auto"_s);
+        QCOMPARE(d.taskbarOrder(), usual);
+        QCOMPARE(d.taskbarLogo(), u"eye"_s);
+        QCOMPARE(d.clockDateFormat(), u"short"_s);
+        QCOMPARE(d.clockLines(), u"two"_s);
+        ShellSettings s(config("[Taskbar]\nStyle=floating\nOrder=clock,start,apps,tray,quick\nLogo=star\n[Clock]\nDateFormat=iso\nLines=one\n"));
+        QCOMPARE(s.taskbarStyle(), u"floating"_s);
+        QCOMPARE(s.taskbarOrder().first(), u"clock"_s);
+        QCOMPARE(s.taskbarLogo(), u"star"_s);
+        QCOMPARE(s.clockDateFormat(), u"iso"_s);
+        QCOMPARE(s.clockLines(), u"one"_s);
+        // no item is ever lost, doubled or made up
+        ShellSettings broken(config("[Taskbar]\nOrder=clock,clock,rm,apps\nStyle=/etc\nLogo=../x\n"));
+        QCOMPARE(broken.taskbarOrder(), QStringList({u"start"_s, u"clock"_s, u"apps"_s, u"tray"_s, u"quick"_s}));
+        QCOMPARE(broken.taskbarStyle(), u"auto"_s);
+        QCOMPARE(broken.taskbarLogo(), u"eye"_s);
+        ShellSettings empty(config("[Taskbar]\nOrder=\n"));
+        QCOMPARE(empty.taskbarOrder(), usual);
+    }
+
     void barLayoutKeys()
     {
         // untouched: what the bar was before these keys existed

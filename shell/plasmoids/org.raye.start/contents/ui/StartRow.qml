@@ -35,6 +35,7 @@ Item {
             return s === "hidden" ? s : "icon"
         return windows10 && s === "iconlabel" ? "box" : s
     }
+    readonly property string logo: settings.taskbarLogo || "eye"
     readonly property bool taskViewShown: settings.taskView
     readonly property int rowWidth: windows10 ? Logic.rowWidth10(searchStyle, taskViewShown)
                                               : Logic.rowWidth(searchStyle, taskViewShown)
@@ -49,11 +50,13 @@ Item {
     // half way to the next one; left aligned, the eye has the corner
     readonly property real gapReach: windows10 ? 0 : Logic.buttonGap / 2
     readonly property real barReach: ShellTokens.taskbarHeight
+    // nothing stands before these buttons on the bar
+    property bool first: true
     readonly property bool atLeftEdge: settings.alignment === "left"
     // the reach of a button across the bar (to the screen's edge) and along
     // it, and the eye's room before it at the start of the screen
     readonly property real acrossReach: barReach
-    readonly property real leadReach: vertical || atLeftEdge ? leadingSpace + barReach : gapReach
+    readonly property real leadReach: first && (vertical || atLeftEdge) ? leadingSpace + barReach : gapReach
 
     readonly property Item startButton: startButton
     readonly property Item taskViewButton: taskViewButton
@@ -132,6 +135,7 @@ Item {
                 // a 24 px square glyph
                 width: row.windows7 ? 24 : 32
                 height: width
+                visible: row.logo === "eye"
                 source: "raye-eye"
                 isMask: row.windows7
                 color: "white"
@@ -145,6 +149,21 @@ Item {
                     id: blinkAnimation
                     NumberAnimation { target: eye; property: "lid"; to: 0.1; duration: ShellTokens.blinkClosed; easing.type: Easing.InQuad }
                     NumberAnimation { target: eye; property: "lid"; to: 1; duration: ShellTokens.blinkOpen; easing: Motion.entrance }
+                }
+            }
+
+            // only made when the person picked another picture
+            Loader {
+                objectName: "logo"
+                anchors.centerIn: parent
+                active: row.logo !== "eye"
+                sourceComponent: StartGlyph {
+                    kind: row.logo
+                    width: row.windows7 ? 18 : 22
+                    height: width
+                    color: row.windows7 ? "white" : ShellTokens.accent
+                    scale: startButton.down ? ShellTokens.pressScale : 1
+                    Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster } }
                 }
             }
 

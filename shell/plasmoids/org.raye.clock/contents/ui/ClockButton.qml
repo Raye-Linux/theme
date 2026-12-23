@@ -15,6 +15,11 @@ T.AbstractButton {
     property bool twentyFour: true
     property bool showSeconds: false
     property bool showDate: true
+    // "short", "weekday", "medium", "long" or "iso"
+    property string dateStyle: "short"
+    // the date and the time on one line
+    property bool oneLine: false
+    readonly property bool joined: oneLine && showDate && !vertical
     property int unreadCount: 0
     property bool doNotDisturb: false
     // 0 to 1 while a Focus session runs, -1 otherwise
@@ -38,7 +43,11 @@ T.AbstractButton {
     readonly property real lineRoom: vertical ? Math.max(16, (width > 0 ? width : ShellTokens.buttonSize) - 8) : 0
 
     readonly property string timeText: Logic.timeText(now.getHours(), now.getMinutes(), now.getSeconds(), twentyFour, showSeconds)
-    readonly property string dateText: now.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
+    readonly property string dateText: {
+        const format = Logic.dateFormat(dateStyle, Qt.locale().dateFormat(Locale.ShortFormat))
+        return format !== "" ? now.toLocaleDateString(Qt.locale(), format)
+                             : now.toLocaleDateString(Qt.locale(), dateStyle === "long" ? Locale.LongFormat : Locale.ShortFormat)
+    }
 
     implicitWidth: vertical ? ShellTokens.buttonSize : row.implicitWidth + 2 * 8
     implicitHeight: vertical ? row.implicitHeight + 2 * 8 : ShellTokens.trayButtonSize
@@ -89,7 +98,7 @@ T.AbstractButton {
                     id: timeLabel
                     objectName: "time"
                     x: (parent.width - width) / (clock.vertical ? 2 : 1)
-                    text: clock.vertical ? clock.timeLines[0] : clock.timeText
+                    text: clock.vertical ? clock.timeLines[0] : clock.joined ? clock.dateText + "  " + clock.timeText : clock.timeText
                     color: ShellTokens.taskbarText
                     font.family: "Inter"
                     font.pixelSize: 12
@@ -116,7 +125,7 @@ T.AbstractButton {
                     id: dateLabel
                     objectName: "date"
                     x: (parent.width - width) / (clock.vertical ? 2 : 1)
-                    visible: clock.showDate
+                    visible: clock.showDate && !clock.joined
                     text: clock.vertical ? clock.shortDateText : clock.dateText
                     color: ShellTokens.taskbarText
                     font.family: "Inter"

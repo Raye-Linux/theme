@@ -141,13 +141,17 @@ def test_popups_are_8px_and_tooltips_4px():
     assert sizer(corner) == (tokens["radius"]["tooltip"],) * 2
 
 
-def test_taskbar_is_square_acrylic_with_a_top_line():
+def test_taskbar_is_acrylic_with_a_top_line_and_round_only_when_it_floats():
     text = FILES["translucent/widgets/panel-background.svg"]
     tokens = ps.load_tokens()
     alpha = tokens["color"]["acrylic.taskbar"]["night"]["alpha"]
     assert 'fill-opacity="%s"' % ps.num(alpha) in text
-    # square: no arc anywhere
-    assert " A" not in text
+    # against the screen's edge only sides are drawn: they are straight, and
+    # the corners a floating bar shows are as round as a flyout's
+    pieces = {g.get("id"): g for g in ET.fromstring(text.encode()).iter(SVG_NS + "g")}
+    for side in ("top", "bottom", "left", "right", "center"):
+        assert " A" not in ET.tostring(pieces[side], encoding="unicode")
+    assert sizer(pieces["topleft"]) == (tokens["radius"]["overlay"],) * 2
     # the content keeps 1 px from the top line
     assert hint_size(text, "hint-top-margin")[1] == 1
 

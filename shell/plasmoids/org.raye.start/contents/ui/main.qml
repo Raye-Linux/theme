@@ -278,6 +278,12 @@ PlasmoidItem {
         }
         // where the applet starts on its screen, without the room it leaves
         const startX = row.mapToGlobal(0, 0).x - screenRect.x
+        // moved away from the apps, Start is on its own: nothing to centre
+        const order = ShellSettings.taskbarOrder
+        if (order.indexOf("start") + 1 !== order.indexOf("apps")) {
+            row.leadingSpace = row.first ? Logic.leadingSpace("left", screenRect.width, startX, row.rowWidth, 0) : 0
+            return
+        }
         // the same in the panel, where the taskbar says it ends
         const config = root.taskbarApplet.configuration
         const appsFrom = Math.ceil(row.mapToItem(null, 0, 0).x) + row.rowWidth + root.panelGap
@@ -306,6 +312,7 @@ PlasmoidItem {
 
     compactRepresentation: StartRow {
         id: startRow
+        first: ShellSettings.taskbarOrder[0] === "start"
         vertical: root.vertical
         Layout.minimumWidth: vertical ? 0 : implicitWidth
         Layout.preferredWidth: vertical ? -1 : implicitWidth

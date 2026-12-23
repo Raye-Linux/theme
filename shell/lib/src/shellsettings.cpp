@@ -39,6 +39,10 @@ constexpr Key Table[] = {
     {"Taskbar", "BarHeight", Kind::Int, "48", "40,72"},
     // the screen edge the bar sits on
     {"Taskbar", "Position", Kind::Choice, "bottom", "bottom,top,left,right"},
+    {"Taskbar", "Style", Kind::Choice, "auto", "auto,attached,floating"},
+    // read through taskbarOrder(), which completes it
+    {"Taskbar", "Order", Kind::Tokens, "start,apps,tray,quick,clock", "start,apps,tray,quick,clock"},
+    {"Taskbar", "Logo", Kind::Choice, "eye", "eye,triangle,dots,ring,star"},
     {"Taskbar", "Search", Kind::Choice, "box", "box,iconlabel,icon,hidden"},
     {"Taskbar", "TaskView", Kind::Bool, "true"},
     {"Taskbar", "Widgets", Kind::Bool, "false"},
@@ -79,6 +83,8 @@ constexpr Key Table[] = {
     {"Clock", "ShowSeconds", Kind::Bool, "false"},
     {"Clock", "ShowDate", Kind::Bool, "true"},
     {"Clock", "Use24h", Kind::Choice, "auto", "auto,true,false"},
+    {"Clock", "DateFormat", Kind::Choice, "short", "short,weekday,medium,long,iso"},
+    {"Clock", "Lines", Kind::Choice, "two", "two,one"},
     {"Focus", "Until", Kind::Time, ""},
     {"QuickSettings", "Tiles", Kind::Tokens, "wifi,bluetooth,airplane,energysaver,nightlight,accessibility"},
     {"Notifications", "ToastSeconds", Kind::Int, "5", "1,300"},
@@ -355,6 +361,8 @@ RAYE_STRING(look, "Appearance", "Look")
 RAYE_BOOL(widgets, "Taskbar", "Widgets")
 RAYE_BOOL(autoHide, "Taskbar", "AutoHide")
 RAYE_STRING(position, "Taskbar", "Position")
+RAYE_STRING(taskbarStyle, "Taskbar", "Style")
+RAYE_STRING(taskbarLogo, "Taskbar", "Logo")
 RAYE_BOOL(badges, "Taskbar", "Badges")
 RAYE_BOOL(batteryPercent, "Taskbar", "BatteryPercent")
 RAYE_BOOL(flashing, "Taskbar", "Flashing")
@@ -385,6 +393,8 @@ RAYE_STRING(startTileColumns, "Start", "TileColumns")
 RAYE_BOOL(clockShowSeconds, "Clock", "ShowSeconds")
 RAYE_BOOL(clockShowDate, "Clock", "ShowDate")
 RAYE_STRING(clockUse24h, "Clock", "Use24h")
+RAYE_STRING(clockDateFormat, "Clock", "DateFormat")
+RAYE_STRING(clockLines, "Clock", "Lines")
 RAYE_LIST(quickSettingsTiles, "QuickSettings", "Tiles")
 RAYE_BOOL(lockBadges, "Notifications", "LockBadges")
 RAYE_BOOL(volumeChime, "Sound", "VolumeChime")
@@ -413,6 +423,19 @@ QString ShellSettings::alignment() const
     if (windows10() || windows7())
         return u"left"_s;
     return value(u"Taskbar"_s, u"Alignment"_s).toString();
+}
+
+// Every item once: one the file leaves out goes back to its usual place,
+// so a bar can never lose an item.
+QStringList ShellSettings::taskbarOrder() const
+{
+    const QStringList usual = defaultValue(u"Taskbar"_s, u"Order"_s).toStringList();
+    QStringList order = value(u"Taskbar"_s, u"Order"_s).toStringList();
+    for (int i = 0; i < usual.size(); ++i) {
+        if (!order.contains(usual[i]))
+            order.insert(i == 0 ? 0 : order.indexOf(usual[i - 1]) + 1, usual[i]);
+    }
+    return order;
 }
 
 int ShellSettings::iconSize() const

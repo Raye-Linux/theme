@@ -35,6 +35,9 @@ class ShellSettings : public QObject
     Q_PROPERTY(int barHeight READ barHeight NOTIFY taskbarChanged)
     // the screen edge the bar sits on: "bottom", "top", "left", "right"
     Q_PROPERTY(QString position READ position NOTIFY taskbarChanged)
+    Q_PROPERTY(QString taskbarStyle READ taskbarStyle NOTIFY taskbarChanged)
+    Q_PROPERTY(QStringList taskbarOrder READ taskbarOrder NOTIFY taskbarChanged)
+    Q_PROPERTY(QString taskbarLogo READ taskbarLogo NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
@@ -74,6 +77,8 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool clockShowDate READ clockShowDate NOTIFY clockChanged)
     Q_PROPERTY(QString clockUse24h READ clockUse24h NOTIFY clockChanged)
     // [Focus]
+    Q_PROPERTY(QString clockDateFormat READ clockDateFormat NOTIFY clockChanged)
+    Q_PROPERTY(QString clockLines READ clockLines NOTIFY clockChanged)
     Q_PROPERTY(QDateTime focusUntil READ focusUntil WRITE setFocusUntil NOTIFY focusChanged)
     // [QuickSettings]
     Q_PROPERTY(QStringList quickSettingsTiles READ quickSettingsTiles WRITE setQuickSettingsTiles NOTIFY quickSettingsChanged)
@@ -103,6 +108,9 @@ public:
     bool windows7() const;
 
     QString alignment() const;
+    QString taskbarStyle() const;
+    QStringList taskbarOrder() const;
+    QString taskbarLogo() const;
     QString searchMode() const;
     bool taskView() const;
     bool widgets() const;
@@ -147,6 +155,8 @@ public:
     bool clockShowSeconds() const;
     bool clockShowDate() const;
     QString clockUse24h() const;
+    QString clockDateFormat() const;
+    QString clockLines() const;
 
     QDateTime focusUntil() const;
     void setFocusUntil(const QDateTime &until);

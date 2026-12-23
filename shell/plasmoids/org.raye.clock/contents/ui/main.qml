@@ -379,6 +379,7 @@ PlasmoidItem {
         Layout.fillWidth: root.vertical
 
         vertical: root.vertical
+        last: ShellSettings.taskbarOrder[ShellSettings.taskbarOrder.length - 1] === "clock"
         now: root.now
         twentyFour: root.twentyFour
         unreadCount: notifications.unreadNotificationsCount

@@ -6,6 +6,7 @@
 //
 //   BarBackground { anchors.fill: parent; edge: "bottom"; frosted: blur.active }
 import QtQuick
+import org.raye.ui
 import org.raye.shell
 
 Item {
@@ -16,6 +17,10 @@ Item {
     // the blur behind the bar is really there
     property bool frosted: false
 
+    // the bar floats: it no longer spans its window, and gets round corners
+    readonly property bool afloat: Window.window !== null && (vertical ? height < Window.window.height : width < Window.window.width)
+    readonly property real radius: afloat ? Tokens.radiusOverlay : 0
+
     readonly property bool glass: ShellTokens.windows7
     readonly property bool vertical: edge === "left" || edge === "right"
     // the bar's inner edge is at the start (top or left) of the item
@@ -24,6 +29,7 @@ Item {
     Rectangle {
         objectName: "barShade"
         anchors.fill: parent
+        radius: bar.radius
         color: bar.glass ? (bar.frosted ? Qt.alpha(ShellTokens.glassTint, ShellTokens.glassBarAlpha) : ShellTokens.glassSolid)
                          : (bar.frosted ? ShellTokens.taskbar : ShellTokens.taskbarSolid)
     }
@@ -31,6 +37,10 @@ Item {
     // the gloss: light on the half towards the desktop
     Rectangle {
         objectName: "barGloss"
+        topLeftRadius: x === 0 && y === 0 ? bar.radius : 0
+        topRightRadius: x + width === bar.width && y === 0 ? bar.radius : 0
+        bottomLeftRadius: x === 0 && y + height === bar.height ? bar.radius : 0
+        bottomRightRadius: x + width === bar.width && y + height === bar.height ? bar.radius : 0
         visible: bar.glass
         x: bar.vertical && !bar.innerAtStart ? parent.width / 2 : 0
         y: !bar.vertical && !bar.innerAtStart ? parent.height / 2 : 0
@@ -51,10 +61,10 @@ Item {
             required property int index
             objectName: index === 0 ? "barRim" : "barEdge"
             color: index === 0 ? ShellTokens.glassRim : ShellTokens.glassEdge
-            x: !bar.vertical ? 0 : bar.innerAtStart ? index : bar.width - 1 - index
-            y: bar.vertical ? 0 : bar.innerAtStart ? index : bar.height - 1 - index
-            width: bar.vertical ? 1 : bar.width
-            height: bar.vertical ? bar.height : 1
+            x: !bar.vertical ? bar.radius : bar.innerAtStart ? index : bar.width - 1 - index
+            y: bar.vertical ? bar.radius : bar.innerAtStart ? index : bar.height - 1 - index
+            width: bar.vertical ? 1 : bar.width - 2 * bar.radius
+            height: bar.vertical ? bar.height - 2 * bar.radius : 1
         }
     }
 }

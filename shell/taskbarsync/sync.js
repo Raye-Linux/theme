@@ -58,6 +58,13 @@ function readSettings() {
     return { allDisplays: all != "false" && all != "0" && all != "no", buttons: buttons };
 }
 
+// The person arranged the bar in Settings: org.raye.taskbar keeps that
+// order, and nothing is put back in its usual place here.
+function ownOrder() {
+    var order = String(ConfigFile("rayeshellrc", "Taskbar").readEntry("Order") || "").replace(/\s/g, "");
+    return order != "" && order != "start,apps,tray,quick,clock";
+}
+
 function isSecondary(panel) {
     panel.currentConfigGroup = ROLE_GROUP;
     var role = panel.readConfig("Role", "");
@@ -471,7 +478,7 @@ function useRayeQuickSettings(panel) {
     if (!pill) {
         pill = onScreen ? panel.addWidget(RAYE_QUICK_SETTINGS, at.x, at.y)
                         : panel.addWidget(RAYE_QUICK_SETTINGS);
-    } else if (onScreen && shownAfter(pill, at)) {
+    } else if (!ownOrder() && onScreen && shownAfter(pill, at)) {
         // A bar not laid out yet when the pill came (the first sign-in) put
         // it last. Once the bar is on screen and loaded, only the pill is
         // dropped again on the clock: it has nothing of its own to lose.
@@ -482,7 +489,7 @@ function useRayeQuickSettings(panel) {
             pill = again;
         }
     }
-    if (pill)
+    if (pill && !ownOrder())
         pillBeforeClock(panel, pill, clock);
     var trays = panel.widgets(TRAY);
     for (var i = 0; i < trays.length; ++i) {
@@ -531,7 +538,8 @@ function sync() {
 
     // before the copies are matched: it is not one of the items they copy
     useRayeQuickSettings(main);
-    startBeforeTaskbar(main);
+    if (!ownOrder())
+        startBeforeTaskbar(main);
 
     var mainScreen = screenOf(main);
     if (mainScreen < 0)
