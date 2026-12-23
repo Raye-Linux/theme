@@ -121,6 +121,12 @@ def test_win_t_moves_to_the_taskbar_not_to_the_tile_editor(tmp_path):
     assert read(user, "plasmashell", key="raye-focus-taskbar").split(",")[0] == "Meta+T"
 
 
+def test_win_g_opens_the_game_bar_not_the_grid_view(tmp_path):
+    user = run(tmp_path, "[kwin]\nGrid View=Meta+G,Meta+G,Toggle Grid View\n")
+    assert read(user, "kwin", key="Grid View").split(",")[0] == "none"
+    assert read(user, "services", "org.raye.gamebar.desktop", key="_launch") == "Meta+G"
+
+
 # a key the person gave the activity switcher themselves stays theirs
 def test_an_activity_key_the_person_picked_stays(tmp_path):
     user = run(tmp_path, "[plasmashell]\nnext activity=Meta+Alt+A,none,Walk through activities\n"

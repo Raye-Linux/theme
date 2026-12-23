@@ -1057,6 +1057,42 @@ private Q_SLOTS:
         QCOMPARE(slider->property("value").toReal(), 100.0);
     }
 
+    // an arrow key goes on from where the volume is, not from the bottom
+    void volumeByKey()
+    {
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(RAYE_THEME_QML_DIR));
+        engine.addImportPath(QStringLiteral(RAYE_SHELL_QML_DIR));
+        KLocalization::setupLocalizedContext(&engine);
+        for (const char *file : {RAYE_TASKBAR_DIR "/contents/ui/VolumeRow.qml"}) {
+            QQmlComponent c(&engine, QUrl::fromLocalFile(QString::fromUtf8(file)));
+            std::unique_ptr<QObject> o(c.create());
+            QVERIFY2(o, qPrintable(c.errorString()));
+            auto *row = qobject_cast<QQuickItem *>(o.get());
+            QVERIFY(row);
+            QQuickWindow window;
+            window.resize(320, 48);
+            row->setParentItem(window.contentItem());
+            row->setSize(QSizeF(320, 48));
+            row->setProperty(row->property("volume").isValid() ? "volume" : "value", 40);
+            window.show();
+            window.requestActivate();
+            QVERIFY(QTest::qWaitForWindowActive(&window));
+            QQuickItem *slider = nullptr;
+            for (QQuickItem *i : row->findChildren<QQuickItem *>()) {
+                if (i->property("stepSize").isValid())
+                    slider = i;
+            }
+            QVERIFY2(slider, file);
+            QCOMPARE(slider->property("value").toReal(), 40.0);
+            slider->forceActiveFocus();
+            QTest::keyPress(&window, Qt::Key_Right);
+            const qreal after = slider->property("value").toReal();
+            QTest::keyRelease(&window, Qt::Key_Right);
+            QVERIFY2(after > 40 && after < 60, qPrintable(QStringLiteral("%1: %2").arg(QString::fromUtf8(file)).arg(after)));
+        }
+    }
+
     // An app to the left closes while the menu is open: every entry still
     // acts on the app the menu was opened for, not on its neighbour.
     void menuKeepsItsApp_data()

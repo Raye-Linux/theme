@@ -50,6 +50,8 @@ Item {
         Binding on value {
             when: !slider.pressed
             value: row.volume
+            // a key presses the slider too: it goes on from where it is
+            restoreMode: Binding.RestoreNone
         }
     }
     Text {

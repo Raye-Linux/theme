@@ -12,6 +12,8 @@ Overview=Meta+W\tMeta+Tab,Meta+W,Toggle Overview
 # Win+T goes to the taskbar, as in Windows: KWin's tile editor held
 # it (a changed file is applied again, 1.0.33 and older could lose it)
 Edit Tiles=none,Meta+T,Toggle Tiles Editor
+# Win+G opens the game bar, as in Windows
+Grid View=none,Meta+G,Toggle Grid View
 
 [services][org.raye.settings.desktop]
 _launch=Meta+I
@@ -31,6 +33,10 @@ ActiveWindowScreenShot=Alt+Print
 # Win+R: the Run box (its .desktop asks for it too)
 [services][org.raye.run.desktop]
 _launch=Meta+R
+
+# Win+G: the game bar
+[services][org.raye.gamebar.desktop]
+_launch=Meta+G
 
 # Ctrl+Shift+Esc: Raye's Task Manager, which raye-base installs
 [services][org.raye.taskmanager.desktop]
