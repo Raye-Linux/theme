@@ -60,6 +60,10 @@ class ShellSettings : public QObject
     Q_PROPERTY(QStringList trayHidden READ trayHidden NOTIFY trayChanged)
     // [Start]
     Q_PROPERTY(QString startLayout READ startLayout NOTIFY startChanged)
+    // the Start to show: "grid", "tiles" or "columns", the look's unless one is picked
+    Q_PROPERTY(QString startStyle READ startStyle NOTIFY startChanged)
+    Q_PROPERTY(QString startSize READ startSize NOTIFY startChanged)
+    Q_PROPERTY(QStringList startSections READ startSections NOTIFY startChanged)
     Q_PROPERTY(QString startIconSize READ startIconSize NOTIFY startChanged)
     Q_PROPERTY(bool startRecentApps READ startRecentApps NOTIFY startChanged)
     Q_PROPERTY(bool startMostUsed READ startMostUsed NOTIFY startChanged)
@@ -136,6 +140,9 @@ public:
 
     QString startLayout() const;
     QString startIconSize() const;
+    QString startStyle() const;
+    QString startSize() const;
+    QStringList startSections() const;
     bool startRecentApps() const;
     bool startMostUsed() const;
     bool startRecommended() const;

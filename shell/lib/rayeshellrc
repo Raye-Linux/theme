@@ -64,6 +64,12 @@ Hidden=
 # default, pins, recommendations
 Layout=default
 IconSize=normal
+# auto (the look's), grid (pins and recommended), tiles (a list and tiles), columns (two columns)
+Style=auto
+# small, normal, large
+Size=normal
+# what the grid shows, first to last; a section left out is hidden
+Sections=pinned,recommended
 RecentApps=true
 MostUsed=false
 Recommended=true

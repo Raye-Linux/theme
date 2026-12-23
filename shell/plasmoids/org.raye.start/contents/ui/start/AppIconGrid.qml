@@ -13,13 +13,14 @@ GridView {
     property var apps: []
     property string tileName: "allGridTile"
     property bool keysUsed: false
+    readonly property int columns: Menu.columnsFor(ShellSettings.startSize)
 
     signal launch(var app)
     signal menuRequested(var app, point at)
 
     clip: true
     model: apps
-    cellWidth: Math.floor((width - 12) / Menu.columns)
+    cellWidth: Math.floor((width - 12) / columns)
     cellHeight: Menu.tileHeight(ShellSettings.startIconSize)
     boundsBehavior: Flickable.StopAtBounds
     keyNavigationEnabled: false
@@ -39,8 +40,8 @@ GridView {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Right) event.accepted = step(1)
         else if (event.key === Qt.Key_Left) event.accepted = step(-1)
-        else if (event.key === Qt.Key_Down) event.accepted = step(Menu.columns)
-        else if (event.key === Qt.Key_Up) event.accepted = step(-Menu.columns)
+        else if (event.key === Qt.Key_Down) event.accepted = step(columns)
+        else if (event.key === Qt.Key_Up) event.accepted = step(-columns)
         else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && apps[currentIndex]) {
             launch(apps[currentIndex])
             event.accepted = true

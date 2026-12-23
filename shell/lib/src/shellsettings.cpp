@@ -65,6 +65,9 @@ constexpr Key Table[] = {
     {"Tray", "Hidden", Kind::Strings, ""},
     {"Start", "Layout", Kind::Choice, "default", "default,pins,recommendations|morepins=pins,morerecommended=recommendations"},
     {"Start", "IconSize", Kind::Choice, "normal", "normal,large"},
+    {"Start", "Style", Kind::Choice, "auto", "auto,grid,tiles,columns"},
+    {"Start", "Size", Kind::Choice, "normal", "small,normal,large"},
+    {"Start", "Sections", Kind::Tokens, "pinned,recommended", "pinned,recommended"},
     {"Start", "RecentApps", Kind::Bool, "true"},
     {"Start", "MostUsed", Kind::Bool, "false"},
     {"Start", "Recommended", Kind::Bool, "true"},
@@ -380,6 +383,8 @@ RAYE_LIST(trayShown, "Tray", "Shown")
 RAYE_LIST(trayHidden, "Tray", "Hidden")
 RAYE_STRING(startLayout, "Start", "Layout")
 RAYE_STRING(startIconSize, "Start", "IconSize")
+RAYE_STRING(startSize, "Start", "Size")
+RAYE_LIST(startSections, "Start", "Sections")
 RAYE_BOOL(startRecentApps, "Start", "RecentApps")
 RAYE_BOOL(startMostUsed, "Start", "MostUsed")
 RAYE_BOOL(startRecommended, "Start", "Recommended")
@@ -427,6 +432,14 @@ QString ShellSettings::alignment() const
 
 // Every item once: one the file leaves out goes back to its usual place,
 // so a bar can never lose an item.
+QString ShellSettings::startStyle() const
+{
+    const QString style = value(u"Start"_s, u"Style"_s).toString();
+    if (style != u"auto"_s)
+        return style;
+    return windows10() ? u"tiles"_s : windows7() ? u"columns"_s : u"grid"_s;
+}
+
 QStringList ShellSettings::taskbarOrder() const
 {
     const QStringList usual = defaultValue(u"Taskbar"_s, u"Order"_s).toStringList();

@@ -28,23 +28,37 @@ FocusScope {
     property bool allWanted: false
     readonly property string layout: ShellSettings.startLayout
     readonly property int extraTileHeight: grid.cellHeight - Menu.cellHeight
-    readonly property int pinnedRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout, grid.count)
+    // [Start] Sections: what is shown, first to last. With nothing to show
+    // Start opens on the list of every app.
+    readonly property var sections: ShellSettings.startSections
+    readonly property bool pinsShown: sections.indexOf("pinned") >= 0
+    readonly property bool recommendedWanted: sections.indexOf("recommended") >= 0
+        && (ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed)
+    readonly property bool recommendedFirst: pinsShown && recommendedCount > 0 && sections[0] === "recommended"
+    readonly property string home: pinsShown || recommendedWanted ? "pinned" : "all"
+    readonly property int columns: Menu.columnsFor(ShellSettings.startSize)
+    readonly property int pinnedRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout, grid.count, columns)
     // recent files, new apps and most used each have their own key; the
     // section goes when all three are off
-    readonly property int recommendedCount: Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout,
-        ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed,
-        grid.count)
+    readonly property int recommendedCount: recommendedWanted && !pinsShown ? Menu.recommendedAlone(height)
+        : Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout, recommendedWanted, grid.count, columns)
     readonly property int sidePadding: 32
 
     // Start opens on Pinned, page one, every time
     function reset() {
-        page = "pinned"
+        page = home
         grid.page = 0
         grid.currentIndex = 0
         grid.keysUsed = false
         if (allLoader.item)
             allLoader.item.reset()
-        grid.forceActiveFocus()
+        focusPage()
+    }
+    // the keys go to what the page shows
+    function focusPage() {
+        const target = page === "all" ? allLoader.item : pinsShown ? grid : recommended
+        if (target)
+            target.forceActiveFocus()
     }
 
     function showMenu(id, inPinned, globalPoint) {
@@ -56,9 +70,8 @@ FocusScope {
     function focusChain() {
         const chain = [searchBox]
         if (page === "pinned") {
-            chain.push(grid)
-            if (recommended.visible)
-                chain.push(recommended)
+            const both = [grid, recommended].filter(it => it.visible)
+            chain.push(...(recommendedFirst ? both.reverse() : both))
         } else if (allLoader.item) {
             chain.push(picker.currentButton, allLoader.item)
         }
@@ -136,6 +149,10 @@ FocusScope {
 
             SectionHeader {
                 id: pinnedHeader
+                // from heights alone, never from the place of the other section:
+                // the two would wait for each other when the order changes
+                y: view.recommendedFirst ? recommendedHeader.height + 8 + recommended.height + 16 : 0
+                visible: view.pinsShown
                 width: parent.width
                 title: i18nd("raye_shell_start", "Pinned")
                 buttonText: i18nd("raye_shell_start", "All apps")
@@ -148,14 +165,16 @@ FocusScope {
                 anchors { top: pinnedHeader.bottom; topMargin: 8; left: parent.left; right: parent.right }
                 model: view.backend ? view.backend.pinnedModel : null
                 rows: view.pinnedRows
+                columns: view.columns
+                visible: view.pinsShown
                 focus: true
                 onLaunch: row => view.backend.trigger(view.backend.pinnedModel, row)
                 onMoved: (from, to) => view.backend.movePin(from, to)
                 onMenuRequested: (row, favoriteId, at) => view.showMenu(favoriteId, true, at)
                 Keys.onDownPressed: event => {
-                    if (recommended.visible) recommended.forceActiveFocus(Qt.TabFocusReason)
+                    if (recommended.visible && !view.recommendedFirst) recommended.forceActiveFocus(Qt.TabFocusReason)
                 }
-                Keys.onUpPressed: event => searchBox.forceActiveFocus(Qt.TabFocusReason)
+                Keys.onUpPressed: event => (view.recommendedFirst ? recommended : searchBox).forceActiveFocus(Qt.TabFocusReason)
 
                 Text {
                     objectName: "pinnedEmpty"
@@ -170,10 +189,12 @@ FocusScope {
 
             SectionHeader {
                 id: recommendedHeader
-                anchors { top: grid.bottom; topMargin: 16 }
+                y: view.pinsShown && !view.recommendedFirst ? pinnedHeader.height + 8 + grid.height + 16 : 0
                 width: parent.width
                 visible: view.recommendedCount > 0
                 title: i18nd("raye_shell_start", "Recommended")
+                buttonText: view.pinsShown ? "" : i18nd("raye_shell_start", "All apps")
+                onButtonClicked: view.page = "all"
             }
 
             RecommendedList {
@@ -186,7 +207,11 @@ FocusScope {
                 showFiles: ShellSettings.startRecommended
                 showNewApps: ShellSettings.startRecentApps
                 showMostUsed: ShellSettings.startMostUsed
-                Keys.onUpPressed: grid.forceActiveFocus(Qt.TabFocusReason)
+                Keys.onUpPressed: (view.pinsShown && !view.recommendedFirst ? grid : searchBox).forceActiveFocus(Qt.TabFocusReason)
+                Keys.onDownPressed: event => {
+                    if (view.recommendedFirst) grid.forceActiveFocus(Qt.TabFocusReason)
+                    else event.accepted = false
+                }
             }
         }
 
@@ -205,13 +230,13 @@ FocusScope {
                 id: allHeader
                 width: parent.width
                 title: i18nd("raye_shell_start", "All apps")
-                buttonText: i18nd("raye_shell_start", "Back")
+                buttonText: view.home === "all" ? "" : i18nd("raye_shell_start", "Back")
                 buttonBack: true
                 onButtonClicked: view.page = "pinned"
             }
             ViewPicker {
                 id: picker
-                anchors { right: allHeader.right; rightMargin: allHeader.button.width + 12; verticalCenter: allHeader.verticalCenter }
+                anchors { right: allHeader.right; rightMargin: view.home === "all" ? 0 : allHeader.button.width + 12; verticalCenter: allHeader.verticalCenter }
                 current: ShellSettings.startAllView
                 onPicked: kind => ShellSettings.startAllView = kind
             }
@@ -235,14 +260,11 @@ FocusScope {
     onPageChanged: {
         if (page === "all")
             allWanted = true
-        if (page === "all" && allLoader.item)
-            allLoader.item.forceActiveFocus()
-        else if (page === "pinned")
-            grid.forceActiveFocus()
+        focusPage()
     }
     Keys.onPressed: event => {
-        if (event.key === Qt.Key_Backspace && page === "all") {
-            page = "pinned"
+        if (event.key === Qt.Key_Backspace && page !== home) {
+            page = home
             event.accepted = true
         }
     }

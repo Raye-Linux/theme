@@ -927,6 +927,93 @@ private Q_SLOTS:
         QCOMPARE(tiny.property(u"height"_s).toInt(), 440);
     }
 
+    // [Start] Size: the grid gets fewer or more pins to a row, every Start
+    // gets lower or taller, and none leaves the screen
+    void sizes()
+    {
+        const auto size = [this](const char *function, const QJSValueList &args) {
+            const QJSValue s = call(function, args);
+            return QSize(s.property(u"width"_s).toInt(), s.property(u"height"_s).toInt());
+        };
+        QCOMPARE(menu("columnsFor", {u"small"_s}).toInt(), 5);
+        QCOMPARE(menu("columnsFor", {u"normal"_s}).toInt(), 6);
+        QCOMPARE(menu("columnsFor", {u"large"_s}).toInt(), 8);
+        QCOMPARE(size("popupSize", {1920, 1080, 48, u"normal"_s, 6}), size("popupSize", {1920, 1080, 48}));
+        QCOMPARE(size("popupSize", {1920, 1080, 48, u"small"_s, 5}), QSize(544, 562));
+        QCOMPARE(size("popupSize", {1920, 1080, 48, u"large"_s, 8}), QSize(832, 864));
+        QCOMPARE(size("popupSize", {1280, 720, 48, u"large"_s, 8}).height(), 648);
+        QCOMPARE(size("popupSize10", {1920, 1080, 40, 1, u"small"_s}).height(), 562);
+        QCOMPARE(size("popupSize7", {1920, 1080, 40, u"large"_s}).height(), 672);
+        // the taller one has a row more of each; Recommended alone takes the room
+        QCOMPARE(menu("pinnedRows", {864, u"default"_s, 40, 8}).toInt(), 4);
+        QCOMPARE(menu("recommendedCount", {864, u"default"_s, true, 40, 8}).toInt(), 8);
+        QCOMPARE(menu("recommendedAlone", {720}).toInt(), 16);
+        QCOMPARE(menu("recommendedAlone", {562}).toInt(), 12);
+    }
+
+    // [Start] Style: another Start than the look's
+    void chosenStart()
+    {
+        for (const auto &[style, name] : {std::pair(u"tiles"_s, u"StartView10"_s), std::pair(u"columns"_s, u"StartView7"_s), std::pair(u"grid"_s, u"StartView"_s)}) {
+            const StartConfig config(u"[Start]\nStyle="_s + style + u"\n"_s);
+            auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+            QVERIFY(v);
+            QQuickItem *loader = child(v->item, u"startLoader"_s);
+            QVERIFY(loader);
+            QTRY_VERIFY(loader->property("item").value<QQuickItem *>());
+            const QString type = QString::fromLatin1(loader->property("item").value<QQuickItem *>()->metaObject()->className());
+            QVERIFY2(type.startsWith(name + u"_QML"_s), qPrintable(type));
+        }
+    }
+
+    // [Start] Sections: their order, and one or both left out
+    void chosenSections()
+    {
+        // one Start at a time: two in one program share the settings file they read first
+        const auto open = [this](const QString &sections) {
+            const StartConfig config(u"[Start]\nSections="_s + sections + u"\n"_s);
+            auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+            QTest::qWait(300);
+            return v;
+        };
+        const auto top = [](QQuickItem *item) { return item->mapToScene(QPointF(0, 0)).y(); };
+        auto usual = open(u"pinned,recommended"_s);
+        QVERIFY(usual);
+        QVERIFY(top(child(usual->item, u"pinnedGrid"_s)) < top(child(usual->item, u"recommended"_s)));
+        usual.reset();
+        auto turned = open(u"recommended,pinned"_s);
+        QVERIFY(turned);
+        QVERIFY(child(turned->item, u"pinnedGrid"_s)->isVisible());
+        QVERIFY(top(child(turned->item, u"pinnedGrid"_s)) > top(child(turned->item, u"recommended"_s)));
+        // the order changes in an open Start, there and back: one section right under the other
+        const auto gap = [&](QStringView upper, QStringView lower) {
+            QQuickItem *above = child(turned->item, upper.toString());
+            return top(child(turned->item, lower.toString())) - top(above) - above->height();
+        };
+        const qreal apart = gap(u"recommended", u"pinnedGrid");
+        QVERIFY(apart > 0 && apart < 80);
+        for (const bool pinsFirst : {true, false, true}) {
+            const StartConfig config(pinsFirst ? u"[Start]\nSections=pinned,recommended\n"_s : u"[Start]\nSections=recommended,pinned\n"_s);
+            QVERIFY(QMetaObject::invokeMethod(turned->engine->singletonInstance<QObject *>("org.raye.shell", "ShellSettings"), "reload"));
+            QTRY_COMPARE(pinsFirst ? gap(u"pinnedGrid", u"recommended") : gap(u"recommended", u"pinnedGrid"), apart);
+        }
+        turned.reset();
+        auto pins = open(u"pinned"_s);
+        QVERIFY(pins);
+        QVERIFY(child(pins->item, u"pinnedGrid"_s)->isVisible());
+        QVERIFY(!child(pins->item, u"recommended"_s)->isVisible());
+        pins.reset();
+        auto recent = open(u"recommended"_s);
+        QVERIFY(recent);
+        QVERIFY(!child(recent->item, u"pinnedGrid"_s)->isVisible());
+        QVERIFY(child(recent->item, u"recommended"_s)->isVisible());
+        // nothing left: the list of every app
+        recent.reset();
+        auto all = open(QString());
+        QVERIFY(all);
+        QTRY_VERIFY(child(all->item, u"allApps"_s) && child(all->item, u"allApps"_s)->isVisible());
+    }
+
     // the panel: pins first, then the most used programs that are not pinned
     void windows7ProgramRows()
     {

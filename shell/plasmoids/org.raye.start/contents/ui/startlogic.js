@@ -63,11 +63,17 @@ function leadingSpace(alignment, screenWidth, startX, rowW, appsW, spare) {
     return Math.max(0, spare === undefined ? room : Math.min(room, Math.floor(spare)))
 }
 
-// The popup: 640 wide on every screen, as tall as 720 or what the screen
-// has above the taskbar less 24 px.
-function popupSize(screenWidth, screenHeight, panelHeight) {
-    var w = Math.min(startWidth, Math.max(0, screenWidth - 2 * edgeMargin))
-    var h = Math.min(startMaxHeight, screenHeight - panelHeight - screenMargin)
+// The sizes a person can pick: how much taller or lower Start gets.
+function sizeFactor(size) {
+    return size === "small" ? 0.78 : size === "large" ? 1.2 : 1
+}
+
+// The popup: 640 wide on every screen (`columns` pins of 96 in the small and
+// large sizes), as tall as 720 or what the screen has above the taskbar less 24 px.
+function popupSize(screenWidth, screenHeight, panelHeight, size, columns) {
+    var wide = columns ? startWidth + (columns - 6) * 96 : startWidth
+    var w = Math.min(wide, Math.max(0, screenWidth - 2 * edgeMargin))
+    var h = Math.min(Math.round(startMaxHeight * sizeFactor(size)), screenHeight - panelHeight - screenMargin)
     return { width: w, height: Math.max(0, h) }
 }
 
@@ -124,12 +130,12 @@ function rowWidth10(style, taskView) {
 
 // Start: the rail, the list and the columns of tile groups, as tall as 720
 // or what is above the taskbar; it sits on the taskbar, against the left edge.
-function popupSize10(screenWidth, screenHeight, panelHeight, columns) {
+function popupSize10(screenWidth, screenHeight, panelHeight, columns, size) {
     columns = Math.max(1, columns || 1)
     var w = w10.railWidth + w10.listWidth + w10.tilesLeft + w10.tilesRight
             + columns * w10.groupWidth + (columns - 1) * w10.groupGap
     w = Math.min(w, Math.max(0, screenWidth))
-    var h = Math.min(w10.maxHeight, screenHeight - panelHeight)
+    var h = Math.min(Math.round(w10.maxHeight * sizeFactor(size)), screenHeight - panelHeight)
     return { width: w, height: Math.max(0, h) }
 }
 
@@ -154,10 +160,10 @@ var w7 = {
 
 // Start: the panel and the column, as tall as 560 or what is above the
 // taskbar; it sits on the taskbar, against the left edge (popupPosition10).
-function popupSize7(screenWidth, screenHeight, panelHeight) {
+function popupSize7(screenWidth, screenHeight, panelHeight, size) {
     var w = 2 * w7.pad + w7.leftWidth + w7.gap + w7.rightWidth
     w = Math.min(w, Math.max(0, screenWidth))
-    var h = Math.min(w7.maxHeight, screenHeight - panelHeight)
+    var h = Math.min(Math.round(w7.maxHeight * sizeFactor(size)), screenHeight - panelHeight)
     return { width: w, height: Math.max(0, h) }
 }
 

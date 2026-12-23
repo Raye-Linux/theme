@@ -6,6 +6,12 @@
 .pragma library
 
 var columns = 6             // Pinned: 6 tiles per row
+
+// tiles per row in the size the person picked
+function columnsFor(size) {
+    return size === "small" ? 5 : size === "large" ? 8 : columns
+}
+
 var cellWidth = 96
 var cellHeight = 84
 var normalIconSize = 32
@@ -108,7 +114,8 @@ function visualIndex(i, from, to) {
 
 // The place under a point of the grid (x, y inside the page), on `page`;
 // cells of cellW x cellH (96 x 84 when not given).
-function slotAt(x, y, page, perPage, count, cellW, cellH) {
+function slotAt(x, y, page, perPage, count, cellW, cellH, perRow) {
+    var columns = perRow || 6
     var cw = cellW || cellWidth
     var ch = cellH || cellHeight
     var col = Math.max(0, Math.min(columns - 1, Math.floor(x / cw)))
@@ -129,20 +136,31 @@ var recommendedRow = 56
 // Rows of the Pinned grid: 3, or 4 when the layout gives pins more room;
 // fewer on a screen too short for them, and no more than `pins` apps fill
 // (all of them when not given), so Recommended follows the last row.
-function pinnedRows(popupHeight, layout, pins) {
-    var most = layout === "pins" ? 4 : layout === "recommendations" ? 2 : 3
+// A Start taller than the usual one has a row more of each.
+function pinnedRows(popupHeight, layout, pins, perRow) {
+    var columns = perRow || 6
+    var most = (layout === "pins" ? 4 : layout === "recommendations" ? 2 : 3) + taller(popupHeight)
     var used = pins === undefined ? most : Math.ceil(pins / columns)
     return Math.max(1, Math.min(most, used, Math.floor((popupHeight - fixedHeight) / cellHeight)))
+}
+
+function taller(popupHeight) {
+    return popupHeight >= 840 ? 1 : 0
+}
+
+// Recommended on its own, the pins hidden: all the room, up to 8 rows
+function recommendedAlone(popupHeight) {
+    return 2 * Math.max(1, Math.min(8, Math.floor((popupHeight - fixedHeight) / recommendedRow)))
 }
 
 // Recommended: 2 columns, as many rows as fit under the pins, up to 3 (1
 // when the layout favours pins, 4 when it favours these); none when it is
 // turned off. A row the pins leave free makes room for one more.
-function recommendedCount(popupHeight, layout, shown, pins) {
+function recommendedCount(popupHeight, layout, shown, pins, perRow) {
     if (!shown)
         return 0
-    var most = layout === "pins" ? 1 : layout === "recommendations" ? 4 : 3
-    var rows = pinnedRows(popupHeight, layout, pins)
+    var most = (layout === "pins" ? 1 : layout === "recommendations" ? 4 : 3) + taller(popupHeight)
+    var rows = pinnedRows(popupHeight, layout, pins, perRow)
     most += pinnedRows(popupHeight, layout) - rows
     var room = popupHeight - fixedHeight - rows * cellHeight - recommendedHeader
     return 2 * Math.max(0, Math.min(most, Math.floor(room / recommendedRow)))

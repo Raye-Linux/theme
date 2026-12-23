@@ -14,14 +14,15 @@ FocusScope {
     // Kicker SimpleFavoritesModel (display, decoration, favoriteId)
     property var model: null
     property int rows: 3
-    readonly property int perPage: rows * Menu.columns
+    property int columns: 6
+    readonly property int perPage: rows * columns
     readonly property int count: tiles.count
     readonly property int pages: Menu.pageCount(count, perPage)
     property int page: 0
     // the tile the keys are on
     property int currentIndex: 0
     property bool keysUsed: false
-    readonly property real cellWidth: Math.floor(width / Menu.columns)
+    readonly property real cellWidth: Math.floor(width / columns)
     readonly property real cellHeight: Menu.tileHeight(ShellSettings.startIconSize)
 
     // while a tile is dragged: which, and over which place
@@ -58,11 +59,11 @@ FocusScope {
         case Qt.Key_Left: moveCurrent(-1); break
         case Qt.Key_Right: moveCurrent(1); break
         case Qt.Key_Up:
-            if (currentIndex - Menu.columns < 0) { event.accepted = false; return }
-            moveCurrent(-Menu.columns); break
+            if (currentIndex - columns < 0) { event.accepted = false; return }
+            moveCurrent(-columns); break
         case Qt.Key_Down:
-            if (currentIndex + Menu.columns >= count) { event.accepted = false; return }
-            moveCurrent(Menu.columns); break
+            if (currentIndex + columns >= count) { event.accepted = false; return }
+            moveCurrent(columns); break
         case Qt.Key_PageUp: page = Math.max(0, page - 1); currentIndex = page * perPage; break
         case Qt.Key_PageDown: page = Math.min(pages - 1, page + 1); currentIndex = page * perPage; break
         case Qt.Key_Return:
@@ -105,8 +106,8 @@ FocusScope {
                 height: grid.cellHeight
                 visible: onPage === grid.page || isDragged
                 z: isDragged ? 10 : 0
-                x: isDragged ? grid.dragPoint.x - width / 2 : (place % Menu.columns) * grid.cellWidth
-                y: isDragged ? grid.dragPoint.y - height / 2 : Math.floor((place % grid.perPage) / Menu.columns) * grid.cellHeight
+                x: isDragged ? grid.dragPoint.x - width / 2 : (place % grid.columns) * grid.cellWidth
+                y: isDragged ? grid.dragPoint.y - height / 2 : Math.floor((place % grid.perPage) / grid.columns) * grid.cellHeight
                 hovered: mouse.hoveredIndex === index && grid.dragFrom < 0
                 pressed: mouse.pressedIndex === index && mouse.pressed && grid.dragFrom < 0
                 dragged: isDragged
@@ -130,7 +131,7 @@ FocusScope {
             property point pressPoint
 
             function indexAt(x, y) {
-                const slot = Menu.slotAt(x, y, grid.page, grid.perPage, grid.count + 1, grid.cellWidth, grid.cellHeight)
+                const slot = Menu.slotAt(x, y, grid.page, grid.perPage, grid.count + 1, grid.cellWidth, grid.cellHeight, grid.columns)
                 // the slot shows the tile whose place it is
                 for (let i = 0; i < tiles.count; ++i) {
                     const t = tiles.itemAt(i)
@@ -150,7 +151,7 @@ FocusScope {
                     if (grid.dragFrom >= 0) {
                         grid.dragPoint = Qt.point(mouse.x, mouse.y)
                         grid.dragTo = Menu.slotAt(mouse.x, mouse.y, grid.page, grid.perPage, grid.count,
-                                                  grid.cellWidth, grid.cellHeight)
+                                                  grid.cellWidth, grid.cellHeight, grid.columns)
                     }
                     return
                 }

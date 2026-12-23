@@ -221,6 +221,27 @@ private Q_SLOTS:
         QVERIFY(!s.value(u"Taskbar"_s, u"Nope"_s).isValid());
     }
 
+    void startLookKeys()
+    {
+        const QStringList usual{u"pinned"_s, u"recommended"_s};
+        ShellSettings d(config());
+        QCOMPARE(d.startStyle(), u"grid"_s);
+        QCOMPARE(d.startSize(), u"normal"_s);
+        QCOMPARE(d.startSections(), usual);
+        // the look's own Start, until one is picked
+        QCOMPARE(ShellSettings(config("[Appearance]\nLook=windows10\n")).startStyle(), u"tiles"_s);
+        QCOMPARE(ShellSettings(config("[Appearance]\nLook=windows7\n")).startStyle(), u"columns"_s);
+        QCOMPARE(ShellSettings(config("[Appearance]\nLook=windows7\n[Start]\nStyle=grid\n")).startStyle(), u"grid"_s);
+        ShellSettings s(config("[Start]\nStyle=tiles\nSize=large\nSections=recommended,other\n"));
+        QCOMPARE(s.startStyle(), u"tiles"_s);
+        QCOMPARE(s.startSize(), u"large"_s);
+        QCOMPARE(s.startSections(), QStringList{u"recommended"_s});
+        QCOMPARE(ShellSettings(config("[Start]\nSections=\n")).startSections(), QStringList());
+        ShellSettings odd(config("[Start]\nStyle=other\nSize=9\n"));
+        QCOMPARE(odd.startStyle(), u"grid"_s);
+        QCOMPARE(odd.startSize(), u"normal"_s);
+    }
+
     void barLookKeys()
     {
         const QStringList usual{u"start"_s, u"apps"_s, u"tray"_s, u"quick"_s, u"clock"_s};

@@ -17,6 +17,7 @@ import org.raye.shell
 
 import "startlogic.js" as Logic
 import "tileslogic.js" as Tiles
+import "menulogic.js" as Menu
 
 FocusScope {
     id: frame
@@ -43,14 +44,16 @@ FocusScope {
     // the views are made the first time they are wanted
     property bool startWanted: false
 
-    readonly property bool windows10: ShellSettings.windows10
+    // which Start: the look's, or the one picked in Settings
+    readonly property bool withTiles: ShellSettings.startStyle === "tiles"
     readonly property int tileColumns: Tiles.columnsFor(ShellSettings.startTileColumns, screenWidth)
-    readonly property bool windows7: ShellSettings.windows7
-    readonly property var size: windows10 ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns)
-                                : windows7 ? Logic.popupSize7(screenWidth, screenHeight, panelHeight)
-                                          : Logic.popupSize(screenWidth, screenHeight, panelHeight)
+    readonly property bool twoColumns: ShellSettings.startStyle === "columns"
+    readonly property string sizeName: ShellSettings.startSize
+    readonly property var size: withTiles ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns, sizeName)
+                                : twoColumns ? Logic.popupSize7(screenWidth, screenHeight, panelHeight, sizeName)
+                                             : Logic.popupSize(screenWidth, screenHeight, panelHeight, sizeName, Menu.columnsFor(sizeName))
     // Search has its own view; the Windows 7 look's Start finds things itself
-    readonly property bool searchShows: mode === "search" && !windows7
+    readonly property bool searchShows: mode === "search" && !twoColumns
     readonly property Item view: searchShows ? searchLoader.item : startLoader.item
     // the view of the mode is made: the panel can show
     readonly property bool ready: searchShows ? searchLoader.status === Loader.Ready
@@ -84,7 +87,7 @@ FocusScope {
     // Make both views ahead of time, a little at a time, so the first
     // Start and the first key typed in it have nothing left to build.
     function prepare() {
-        if (startLoader.status === Loader.Ready && (windows7 || searchLoader.status === Loader.Ready))
+        if (startLoader.status === Loader.Ready && (twoColumns || searchLoader.status === Loader.Ready))
             return
         preparing = true
         startWanted = true
@@ -151,7 +154,7 @@ FocusScope {
 
     function switchToSearch(text) {
         mode = "search"
-        if (windows7) {
+        if (twoColumns) {
             startLoader.item.search(text)
             return
         }
@@ -259,7 +262,7 @@ FocusScope {
             anchors.fill: parent
             active: frame.startWanted
             asynchronous: frame.preparing
-            source: frame.windows10 ? "start10/StartView10.qml" : frame.windows7 ? "start7/StartView7.qml" : "start/StartView.qml"
+            source: frame.withTiles ? "start10/StartView10.qml" : frame.twoColumns ? "start7/StartView7.qml" : "start/StartView.qml"
             onLoaded: {
                 item.backend = Qt.binding(() => frame.backend)
                 if (item.tileColumns !== undefined)
@@ -282,7 +285,7 @@ FocusScope {
             id: searchLoader
             objectName: "searchLoader"
             anchors.fill: parent
-            active: wanted && !frame.windows7
+            active: wanted && !frame.twoColumns
             asynchronous: frame.preparing
             source: "search/SearchView.qml"
             focus: frame.searchShows
