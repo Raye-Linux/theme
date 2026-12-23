@@ -62,13 +62,12 @@ FocusScope {
         query: searchField.text
         backend: view.backend
         // the keys stay in the box: a screen reader is told of the result
-        readonly property string currentName: current ? current.name : ""
-        onCurrentNameChanged: telling.restart()
+        onCurrentWordsChanged: telling.restart()
     }
     Timer {
         id: telling
         interval: 250 // the results come in several steps
-        onTriggered: if (found.currentName !== "" && searchField.activeFocus) searchField.Accessible.announce(found.currentName)
+        onTriggered: if (found.currentWords !== "" && searchField.activeFocus) searchField.Accessible.announce(found.currentWords)
     }
 
     function readRows(source) {

@@ -39,12 +39,12 @@ FocusScope {
     readonly property var current: found.current
 
     // the keys stay in the field: a screen reader is told of the result
-    readonly property string currentName: current ? current.name : ""
-    onCurrentNameChanged: telling.restart()
+    readonly property string currentWords: found.currentWords
+    onCurrentWordsChanged: telling.restart()
     Timer {
         id: telling
         interval: 250 // the results come in several steps
-        onTriggered: if (view.currentName !== "" && field.activeFocus) field.Accessible.announce(view.currentName)
+        onTriggered: if (view.currentWords !== "" && field.activeFocus) field.Accessible.announce(view.currentWords)
     }
 
     onQueryChanged: if (field.text !== query) field.text = query
@@ -54,13 +54,6 @@ FocusScope {
         field.cursorPosition = field.text.length
     }
 
-    function kindOf(item) {
-        if (!item) return ""
-        const g = Menu.searchGroup(backend ? backend.runnerIds[item.g] : "")
-        if (g === "apps") return "app"
-        if (g === "files") return "file"
-        return g
-    }
     function folderOf(url) {
         const s = String(url)
         return s.substring(0, s.lastIndexOf("/") + 1)
@@ -314,7 +307,7 @@ FocusScope {
             border.color: Tokens.strokeCard
 
             readonly property var item: view.current
-            readonly property string kind: view.kindOf(item)
+            readonly property string kind: found.kindOf(item)
             readonly property string appId: item ? Menu.pinId(item.favoriteId) : ""
 
             Column {
@@ -341,12 +334,7 @@ FocusScope {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: card.kind === "app" ? i18nd("raye_shell_start", "App")
-                        : card.kind === "settings" ? i18nd("raye_shell_start", "Raye Settings")
-                        : card.kind === "file" ? i18nd("raye_shell_start", "File")
-                        : card.kind === "store" ? i18nd("raye_shell_start", "Raye Store")
-                        : card.kind === "answers" ? i18nd("raye_shell_start", "Result")
-                        : ""
+                    text: found.kindName(card.kind)
                     font: Tokens.caption
                     color: ShellTokens.textSecondary
                 }

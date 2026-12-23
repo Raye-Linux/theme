@@ -8,6 +8,7 @@ import "../menulogic.js" as Menu
 
 Item {
     id: results
+    objectName: "searchFound"
 
     property string query: ""
     property var backend: null
@@ -58,6 +59,26 @@ Item {
         default: return i18nd("raye_shell_start", "More results")
         }
     }
+
+    function kindOf(item) {
+        if (!item) return ""
+        const g = Menu.searchGroup(backend ? backend.runnerIds[item.g] : "")
+        if (g === "apps") return "app"
+        if (g === "files") return "file"
+        return g
+    }
+    function kindName(kind) {
+        switch (kind) {
+        case "app": return i18nd("raye_shell_start", "App")
+        case "settings": return i18nd("raye_shell_start", "Raye Settings")
+        case "file": return i18nd("raye_shell_start", "File")
+        case "store": return i18nd("raye_shell_start", "Raye Store")
+        case "answers": return i18nd("raye_shell_start", "Result")
+        }
+        return ""
+    }
+    // what a screen reader says of the chosen one: "Files, App"
+    readonly property string currentWords: current ? [current.name, kindName(kindOf(current))].filter(w => w !== "").join(", ") : ""
 
     function firstItem(from, step) {
         for (let i = from; i >= 0 && i < rows.length; i += step)

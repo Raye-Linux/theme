@@ -1349,6 +1349,10 @@ private Q_SLOTS:
         QTRY_COMPARE(field->property("text").toString(), u"ko"_s);
         QTRY_COMPARE(visibleNamed(v->item, u"start7Result"_s).size(), 1);
         QCOMPARE(visibleNamed(v->item, u"start7Result"_s).first()->property("name").toString(), u"Konsole"_s);
+        // what a screen reader is told of it
+        QObject *found = v->item->findChild<QObject *>(u"searchFound"_s);
+        QVERIFY(found);
+        QTRY_COMPARE(found->property("currentWords").toString(), u"Konsole, App"_s);
 
         QTest::keyClick(v->window, Qt::Key_X);
         QTRY_VERIFY(child(v->item, u"start7NoResults"_s)->isVisible());
