@@ -259,6 +259,20 @@ private Q_SLOTS:
         QVERIFY(!shape.contains(client.center()));
         QVERIFY(!shape.contains(QPointF(0.5, 0.5)));
     }
+
+    void noScaleMakesAButtonTallerOrNarrower()
+    {
+        for (const int width : {MinimizeButtonWidth, ButtonWidth, CloseButtonWidth}) {
+            QCOMPARE(buttonSize(width, 1, 1), QSizeF(width, ButtonHeight));
+            for (const qreal scale : {1.0, 1.25, 1.5, 1.75, 2.0}) {
+                const QSizeF size = buttonSize(width, 1, scale);
+                QVERIFY(size.width() >= width);
+                QVERIFY(size.height() <= ButtonHeight);
+                QVERIFY(qFuzzyCompare(size.width() * scale, std::round(size.width() * scale)));
+                QVERIFY(qFuzzyCompare(size.height() * scale, std::round(size.height() * scale)));
+            }
+        }
+    }
 };
 
 QTEST_MAIN(GlassTest)

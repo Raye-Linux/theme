@@ -16,6 +16,7 @@
 #include <QList>
 #include <QPainterPath>
 #include <QRectF>
+#include <QSizeF>
 
 class QPainter;
 
@@ -28,10 +29,13 @@ constexpr int FrameWidth = 8;
 constexpr int TitleBarHeight = 30;
 constexpr int CornerRadius = 8;
 //* caption buttons hang under the two edge lines, joined, with round bottom corners
-constexpr int MinimizeButtonWidth = 29;
-constexpr int ButtonWidth = 27;
-constexpr int CloseButtonWidth = 49;
-constexpr int ButtonHeight = 19;
+constexpr int MinimizeButtonWidth = 34;
+constexpr int ButtonWidth = 32;
+constexpr int CloseButtonWidth = 58;
+constexpr int ButtonHeight = 18;
+
+//* a button on whole pixels: no scale makes it taller or narrower than it is at 100 %
+QSizeF buttonSize(int width, qreal unit, qreal scale);
 constexpr int ButtonsRightMargin = 7;
 constexpr int ButtonsRadius = 5;
 

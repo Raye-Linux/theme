@@ -457,8 +457,8 @@ private Q_SLOTS:
         auto maximize = button(KDecoration3::DecorationButtonType::Maximize);
         auto minimize = button(KDecoration3::DecorationButtonType::Minimize);
         QVERIFY(close && maximize && minimize);
-        QCOMPARE(close->geometry().size(), QSizeF(49, 19));
-        QCOMPARE(maximize->geometry().size(), QSizeF(27, 19));
+        QCOMPARE(close->geometry().size(), QSizeF(58, 18));
+        QCOMPARE(maximize->geometry().size(), QSizeF(32, 18));
         QCOMPARE(close->geometry().right(), m_decoration->size().width() - 7);
         QCOMPARE(close->geometry().top(), 2.0);
         // both lines run on above the buttons

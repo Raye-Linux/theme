@@ -217,6 +217,13 @@ void paintButtonLines(QPainter *painter, const QRectF &row, const QList<qreal> &
     painter->restore();
 }
 
+QSizeF buttonSize(int width, qreal unit, qreal scale)
+{
+    const qreal grid = std::max<qreal>(scale, 0.1);
+    // the small slack keeps 32 * 1.25 at 40 pixels
+    return QSizeF(std::ceil(width * unit * grid - 0.01) / grid, std::floor(ButtonHeight * unit * grid + 0.01) / grid);
+}
+
 QPainterPath signShape(Sign sign, const QRectF &button, qreal unit, qreal scale)
 {
     const qreal grid = std::max<qreal>(scale, 0.1);
