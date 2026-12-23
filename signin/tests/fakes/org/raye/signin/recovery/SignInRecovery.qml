@@ -7,6 +7,8 @@ QtObject {
     property bool available: true
     property bool hasPin: true
     property var questions: ["pet", "street", "teacher"]
+    property bool noQuestions: false
+    property string passwordHint: ""
     property int wait: 0
     property bool blocked: false
     property bool diskEncrypted: false

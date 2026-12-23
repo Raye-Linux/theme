@@ -150,8 +150,10 @@ TestCase {
         verify(!c.recovering)
     }
 
+    // as raye-settings' SignInRecovery answers when nothing is saved:
+    // not available, and noQuestions
     function test_no_questions_says_why() {
-        var c = make({ questions: [] })
+        var c = make({ available: false, questions: [], noQuestions: true })
         verify(!part(c, "noQuestionsLine").visible, "nothing before a wrong password")
         c.fail("")
         verify(part(c, "noQuestionsLine").visible, "why there is no link, and where to look")
@@ -164,6 +166,20 @@ TestCase {
         var e = make({ available: false, questions: [] })
         e.fail("")
         verify(!part(e, "noQuestionsLine").visible)
+    }
+
+    function test_hint_after_a_wrong_password() {
+        var c = make({ passwordHint: "the <b>dog</b>" })
+        verify(!part(c, "hintLine").visible, "nothing before a wrong password")
+        c.fail("")
+        verify(part(c, "hintLine").visible)
+        compare(part(c, "hintLine").text, "Password hint: the <b>dog</b>")
+        compare(part(c, "hintLine").textFormat, Text.PlainText)
+        c.reset()
+        verify(!part(c, "hintLine").visible)
+        var d = make()
+        d.fail("")
+        verify(!part(d, "hintLine").visible, "no hint saved")
     }
 
     function test_link_hidden_without_field() {
