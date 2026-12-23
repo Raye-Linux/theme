@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include "lookaccent.h"
 #include "overlay.h"
 #include "recolour.h"
 
@@ -137,6 +138,26 @@ private Q_SLOTS:
         QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/places/48/folder-raye-e8730c.svg")));
         QCOMPARE(get(user + QStringLiteral("/hicolor/scalable/apps/org.raye.mine.svg")), QByteArray("mine"));
         QCOMPARE(o.update(QColor()), Overlay::Result::Unchanged);
+    }
+
+    // each look is complete: its own accent, until the person chooses one
+    void accentOfTheLook()
+    {
+        const QColor seven = accentOfLook(get(QStringLiteral(RAYE_LOOKS_DIR "/windows7/look.json")));
+        QVERIFY(seven.isValid());
+        QVERIFY(!accentOfLook(get(QStringLiteral(RAYE_LOOKS_DIR "/windows10/look.json"))).isValid());
+        QVERIFY(!accentOfLook("not json").isValid());
+
+        const QColor green(0x1A, 0x9C, 0x4B);
+        QCOMPARE(accentInUse(QColor(), false, seven), seven);
+        QCOMPARE(accentInUse(shippedAccent, false, seven), seven);
+        QCOMPARE(accentInUse(shippedAccent, true, seven), shippedAccent);
+        QCOMPARE(accentInUse(green, false, seven), green);
+        QVERIFY(!accentInUse(QColor(), false, QColor()).isValid());
+
+        QCOMPARE(lookFile(QStringLiteral("windows7")), QStringLiteral("raye/looks/windows7/look.json"));
+        QVERIFY(lookFile(QStringLiteral("../../x")).isEmpty());
+        QVERIFY(lookFile(QString()).isEmpty());
     }
 
     // Settings puts the person's picture where an icon of ours was

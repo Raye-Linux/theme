@@ -8,6 +8,7 @@
 //
 // 0: done, or nothing to do. 1: a file could not be written. 2: wrong use.
 
+#include "lookaccent.h"
 #include "overlay.h"
 
 #include <KConfigGroup>
@@ -16,6 +17,7 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QFile>
 #include <QLockFile>
 #include <QStandardPaths>
 
@@ -39,14 +41,9 @@ QColor readColor(const KConfigGroup &group, const char *key)
     return QColor(parts.at(0).toInt(), parts.at(1).toInt(), parts.at(2).toInt());
 }
 
-//* invalid: the icons stay as they ship
-QColor accentOfAccount()
+//* the accent of the person; invalid while it is the one Raye ships
+QColor pickedAccent(const KSharedConfig::Ptr &globals)
 {
-    const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
-    globals->reparseConfiguration();
-    if (!globals->group(QStringLiteral("Raye")).readEntry("IconsFollowAccent", true)) {
-        return {};
-    }
     const KConfigGroup general = globals->group(QStringLiteral("General"));
     const QColor picked = readColor(general, "AccentColor");
     if (picked.isValid()) {
@@ -57,6 +54,26 @@ QColor accentOfAccount()
         return {};
     }
     return readColor(globals->group(QStringLiteral("Colors:Selection")), "BackgroundNormal");
+}
+
+//* invalid: the icons stay as they ship
+QColor accentOfAccount()
+{
+    const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    globals->reparseConfiguration();
+    if (!globals->group(QStringLiteral("Raye")).readEntry("IconsFollowAccent", true)) {
+        return {};
+    }
+    const KSharedConfig::Ptr shell = KSharedConfig::openConfig(QStringLiteral("rayeshellrc"), KConfig::NoGlobals);
+    shell->reparseConfiguration();
+    const KConfigGroup appearance = shell->group(QStringLiteral("Appearance"));
+    QColor look;
+    const QString name = Raye::Icons::lookFile(appearance.readEntry("Look", QString()));
+    QFile file(name.isEmpty() ? QString() : QStandardPaths::locate(QStandardPaths::GenericDataLocation, name));
+    if (!file.fileName().isEmpty() && file.open(QIODevice::ReadOnly)) {
+        look = Raye::Icons::accentOfLook(file.readAll());
+    }
+    return Raye::Icons::accentInUse(pickedAccent(globals), appearance.readEntry("AccentChosen", false), look);
 }
 
 void tellPrograms()

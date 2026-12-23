@@ -1,8 +1,9 @@
 [Unit]
-Description=Raye: watch the accent colour and the icon packages
+Description=Raye: watch the accent colour, the look and the icon packages
 
 [Path]
 PathChanged=%E/kdeglobals
+PathChanged=%E/rayeshellrc
 PathChanged=/usr/share/icons/Raye/icon-theme.cache
 PathChanged=/usr/share/icons/hicolor/icon-theme.cache
 
