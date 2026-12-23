@@ -11,6 +11,8 @@ raye-theme (1.1.0~dev7) resolute; urgency=medium
   * The buttons and borders of windows can be chosen: side, order, style,
     size and colours.
   * Start has its own style, size and sections, whatever the desktop style.
+  * The touchpad keeps working while you type, in Raye's session and in
+    Hyprland. A choice you already made in Settings stays.
 
  -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 19:49:31 +0000
 
