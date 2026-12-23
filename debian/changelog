@@ -4,6 +4,8 @@ raye-theme (1.1.0~dev6) resolute; urgency=medium
     sound and microphone.
   * An arrow key moves a volume or brightness slider from where it is, no
     longer from the bottom.
+  * Windows 7 look: the title bar buttons sit under the edge of the window,
+    with clearer signs and colours; a maximised window has no edge line.
 
  -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 16:32:52 +0000
 
