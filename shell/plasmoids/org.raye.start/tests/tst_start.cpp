@@ -913,6 +913,13 @@ private Q_SLOTS:
         QCOMPARE(centred.property(u"x"_s).toInt(), 1280 + 700);
         const QJSValue clamped = call("popupPosition10", {rect(1280, 0, 1920, 1080), 1032, 1048, 720, 1280 + 1500});
         QCOMPARE(clamped.property(u"x"_s).toInt(), 1280 + 1920 - 1048);
+        // floating taskbar: Start keeps the bar's own gap to the screen
+        QJSValue panel = m_js.newObject();
+        panel.setProperty(u"leftFloatingPadding"_s, 8);
+        QJSValue row = m_js.newObject();
+        QCOMPARE(call("barInset", {row}).toInt(), 0);
+        row.setProperty(u"parent"_s, panel);
+        QCOMPARE(call("barInset", {row}).toInt(), 8);
     }
 
     // The Windows 7 look: two columns, on the taskbar against the left edge

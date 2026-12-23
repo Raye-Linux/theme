@@ -132,7 +132,7 @@ PlasmoidItem {
         } else if (ShellTokens.startGap === 0) {
             const button = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
             const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height,
-                                            ShellSettings.alignment === "left" ? screenRect.x : button)
+                                            ShellSettings.alignment === "left" ? screenRect.x + Logic.barInset(row) : button)
             popup.x = p.x
             popup.y = p.y - popupMargin
         } else {
