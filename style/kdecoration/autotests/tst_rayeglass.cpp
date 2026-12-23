@@ -77,6 +77,30 @@ private Q_SLOTS:
         }
     }
 
+    void aWindowWithItsOwnTitleBarHasOnlyTheEdgeLinesOnTop()
+    {
+        const Spec spec = specFor(false, true, true, accent);
+        const auto paint = [&spec](const QRectF &window) {
+            QImage image(frame.size().toSize(), QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            paintFrame(&painter, frame, window, CornerRadius, spec);
+            return image;
+        };
+        const QImage usual = paint(client);
+        const QImage own = paint(client.adjusted(0, 2 - TitleBarHeight, 0, 0));
+        // the same two lines, nothing below them, no second pair
+        for (int x : {40, 120, 200}) {
+            QCOMPARE(own.pixelColor(x, 0), usual.pixelColor(x, 0));
+            QCOMPARE(own.pixelColor(x, 1), usual.pixelColor(x, 1));
+            QCOMPARE(own.pixelColor(x, 2).alpha(), 0);
+        }
+        // the lines beside the window go up to them
+        for (int y : {3, 10, 100}) {
+            QVERIFY(own.pixelColor(FrameWidth - 1, y).lightnessF() < own.pixelColor(side.x(), y).lightnessF() - 0.1);
+        }
+    }
+
     void cornersAreRound()
     {
         const QImage image = render(specFor(false, true, true, accent));

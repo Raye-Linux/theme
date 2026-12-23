@@ -453,9 +453,11 @@ void Decoration::reconfigure()
 QMarginsF Decoration::bordersFor(qreal scale) const
 {
     if (glassLook()) {
-        // the glass frame: 8 px at the sides and the bottom, a 30 px title bar
+        // the glass frame: 8 px at the sides and the bottom, a 30 px title bar.
+        // A window with a title bar of its own starts right under the two edge
+        // lines, so its buttons hang where those of every other window do.
         const qreal frame = KDecoration3::snapToPixelGrid(Glass::FrameWidth * unit(), scale);
-        qreal top = isTopEdge() ? 0 : frame;
+        qreal top = isTopEdge() ? 0 : 2 * Glass::hairline(scale);
         if (!hideTitleBar()) {
             const qreal height = titleBarHeight(Glass::TitleBarHeight);
             top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
@@ -488,7 +490,10 @@ void Decoration::recalculateBorders()
     qreal extTop = 0;
     qreal extBottom = 0;
     if (glassLook()) {
-        // the frame itself is the resize area
+        // the frame itself is the resize area, where it is wide enough
+        if (hideTitleBar() && !isTopEdge()) {
+            extTop = extSize;
+        }
     } else if (hasNoBorders()) {
         if (!isMaximizedHorizontally()) {
             extSides = extSize;
