@@ -28,6 +28,7 @@ using namespace std::chrono_literals;
 namespace
 {
 constexpr auto s_lookAgain = 3s;
+constexpr auto s_settle = 500ms;
 // after that the desktop is not coming, or nobody is there: next sign-in
 constexpr int s_looks = 100;
 
@@ -57,9 +58,10 @@ Readiness::Desktop desktopNow()
 }
 
 // Bottom left, above the taskbar wherever it is. Notifications come up at the
-// right, so the two never lie on each other. It does not take the keyboard:
-// what a person is typing goes on where it was.
-void placeOnScreen(QWindow *window)
+// right, so the two never lie on each other. After a sign-in it does not take
+// the keyboard: KWin gives it to every new surface that may have it, so the
+// card may have it only later, when a click asks for it.
+void placeOnScreen(QQuickWindow *window, bool takesKeyboard)
 {
     if (!QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
         return;
@@ -67,8 +69,17 @@ void placeOnScreen(QWindow *window)
     layer->setScope(QStringLiteral("raye-whatsnew"));
     layer->setLayer(LayerShellQt::Window::LayerTop);
     layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorBottom | LayerShellQt::Window::AnchorLeft));
-    layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
-    layer->setActivateOnShow(false);
+    layer->setKeyboardInteractivity(takesKeyboard ? LayerShellQt::Window::KeyboardInteractivityOnDemand
+                                                  : LayerShellQt::Window::KeyboardInteractivityNone);
+    layer->setActivateOnShow(takesKeyboard);
+    if (takesKeyboard)
+        return;
+    QObject::connect(window, &QQuickWindow::frameSwapped, window, [window, layer] {
+        QTimer::singleShot(s_settle, window, [window, layer] {
+            layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+            window->requestUpdate();
+        });
+    }, Qt::ConnectionType(Qt::QueuedConnection | Qt::SingleShotConnection));
 }
 } // namespace
 
@@ -109,7 +120,7 @@ int main(int argc, char **argv)
             app.exit(1);
             return;
         }
-        placeOnScreen(window);
+        placeOnScreen(window, !afterSignIn);
         window->show();
     };
 
