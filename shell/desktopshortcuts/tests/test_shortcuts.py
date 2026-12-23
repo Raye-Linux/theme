@@ -86,6 +86,51 @@ class Sync(Base):
         shortcut.sync(self.env)
         self.assertEqual(self.on_desktop(), ["Gimp.desktop"])
 
+    def test_translated_names_before_the_type_do_not_hide_an_app(self):
+        # GNOME's order: Name[ab]=... first, Type= after ninety languages
+        shortcut.sync(self.env)
+        with open(os.path.join(self.apps, "Mines.desktop"), "w") as f:
+            f.write("# a comment\n\n[Desktop Entry]\nName[fr]=Mines\nName=Mines\nExec=mines\nType=Application\n"
+                    "\n[Desktop Action small]\nName=Small\nExec=mines --small\nNoDisplay=true\n")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Mines.desktop"])
+
+    def test_an_app_that_came_with_another_gets_none(self):
+        states = os.path.join(self.tmp.name, "extended_states")
+        with open(states, "w") as f:
+            f.write("Package: yelp\nArchitecture: amd64\nAuto-Installed: 1\n\n"
+                    "Package: mines\nArchitecture: amd64\nAuto-Installed: 0\n")
+        self.env.auto_states = states
+        self.env.owner = lambda path: os.path.basename(path)[:-8].lower()
+        shortcut.sync(self.env)
+        self.app("Yelp")
+        self.app("Mines")
+        self.app("Portable")  # no package at all
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Mines.desktop", "Portable.desktop"])
+
+    def test_apps_that_arrive_meanwhile_are_not_missed(self):
+        shortcut.sync(self.env)
+        self.app("Kate")
+
+        def owner(path):
+            self.app("Gimp")  # dpkg goes on unpacking
+            return None
+        self.env.auto_states = os.path.join(self.tmp.name, "extended_states")
+        with open(self.env.auto_states, "w") as f:
+            f.write("Package: yelp\nAuto-Installed: 1\n")
+        self.env.owner = owner
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Gimp.desktop", "Kate.desktop"])
+
+    def test_an_app_of_another_desktop_gets_none(self):
+        shortcut.sync(self.env)
+        self.app("Help", "OnlyShowIn=GNOME;Unity;\n")
+        self.app("Tweaks", "NotShowIn=KDE;\n")
+        self.app("Kate", "OnlyShowIn=KDE;\n")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Kate.desktop"])
+
     def test_new_app_gets_nothing_when_off(self):
         self.app("Kate")
         shortcut.sync(self.env)

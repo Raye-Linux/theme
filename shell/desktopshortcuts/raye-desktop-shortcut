@@ -10,7 +10,8 @@ add copies the launcher to the Desktop folder and marks it
 runs when the applications folders change: apps that appeared get a shortcut
 while Settings > Personalization > Start > "Add new apps to the desktop"
 (rayeshellrc, [Desktop] AddNewApps, default on) is on, and the shortcut of an
-app that went away is removed. The first run only notes what is installed.
+app that went away is removed. A package that only came because another needs
+it gets none. The first run only notes what is installed.
 """
 
 import configparser
@@ -20,17 +21,61 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 MARK = "X-Raye-Shortcut"
+AUTO_STATES = "/var/lib/apt/extended_states"
+OWNER_TRIES = 10  # two seconds apart
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
 
 class Env:
-    def __init__(self, apps_dirs, desktop, state, enabled):
+    def __init__(self, apps_dirs, desktop, state, enabled, auto_states=AUTO_STATES, owner=None):
         self.apps_dirs = apps_dirs
         self.desktop = desktop
         self.state = state
         self.enabled = enabled
+        self.auto_states = auto_states
+        self.owner = owner or package_of
+
+
+def package_of(path):
+    """The Debian package a file came with, or None. dpkg writes it down a
+    little after the file is there."""
+    tries = OWNER_TRIES if path.startswith("/usr/share/") else 1
+    for left in range(tries, 0, -1):
+        name = ask_dpkg(path)
+        if name or left == 1:
+            return name
+        time.sleep(2)
+    return None
+
+
+def ask_dpkg(path):
+    try:
+        out = subprocess.run(["dpkg-query", "-S", path], capture_output=True, text=True, timeout=20,
+                             env={**os.environ, "LC_ALL": "C"}).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    for line in out.splitlines():
+        if not line.startswith("diversion ") and ": " in line:
+            return line.split(":", 1)[0].split(",")[0]
+    return None
+
+
+def came_with_another(env, path):
+    """apt installed it only because another package needs it. apt notes that
+    before it unpacks the first file."""
+    try:
+        text = open(env.auto_states, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return False
+    auto = set()
+    for block in text.split("\n\n"):
+        keys = dict(l.split(": ", 1) for l in block.splitlines() if ": " in l)
+        if keys.get("Auto-Installed", "").strip() == "1":
+            auto.add(keys.get("Package", "").strip())
+    return bool(auto) and env.owner(path) in auto
 
 
 def read_enabled(paths):
@@ -79,16 +124,33 @@ def find(env, name):
     return None
 
 
+def entry_keys(path):
+    """The keys of [Desktop Entry]; Name[fr]= is a key too, not a group."""
+    keys, inside = {}, False
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("["):
+                if inside:
+                    break
+                inside = line == "[Desktop Entry]"
+            elif inside and "=" in line and not line.startswith("#"):
+                key, value = line.split("=", 1)
+                keys.setdefault(key.strip(), value.strip())
+    return keys
+
+
 def shows(path):
     try:
-        text = open(path, encoding="utf-8", errors="replace").read()
+        keys = entry_keys(path)
     except OSError:
         return False
-    entry = text.split("[", 2)[1] if text.startswith("[Desktop Entry]") else ""
-    keys = dict(l.split("=", 1) for l in entry.splitlines()[1:] if "=" in l)
-    return (keys.get("Type", "").strip() == "Application"
-            and keys.get("NoDisplay", "").strip().lower() != "true"
-            and keys.get("Hidden", "").strip().lower() != "true")
+    only = [d for d in keys.get("OnlyShowIn", "").split(";") if d]
+    return (keys.get("Type") == "Application"
+            and keys.get("NoDisplay", "").lower() != "true"
+            and keys.get("Hidden", "").lower() != "true"
+            and (not only or "KDE" in only)
+            and "KDE" not in keys.get("NotShowIn", "").split(";"))
 
 
 def add(env, desktop_id):
@@ -132,6 +194,12 @@ def installed(env):
 
 
 def sync(env):
+    """Until nothing changed meanwhile: a change during a run starts none."""
+    while sync_once(env) != installed(env):
+        pass
+
+
+def sync_once(env):
     now = installed(env)
     seen = None
     try:
@@ -143,11 +211,13 @@ def sync(env):
             remove(env, name)
         if env.enabled:
             for name in sorted(now - seen):
-                if shows(find(env, name)):
+                source = find(env, name)
+                if source and shows(source) and not came_with_another(env, source):
                     add(env, name)
     os.makedirs(os.path.dirname(env.state), exist_ok=True)
     with open(env.state, "w") as f:
         json.dump({"seen": sorted(now)}, f)
+    return now
 
 
 def main(argv):
