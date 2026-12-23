@@ -9,7 +9,7 @@ QList<NewsPoint> News::points()
 {
     return {
         {ki18nd("raye_shell_whatsnew", "Settings keeps its list of categories"),
-         ki18nd("raye_shell_whatsnew", "The list stays on the left, on the first page too."),
+         ki18nd("raye_shell_whatsnew", "In the Windows 11 style, the list stays on the left, on the first page too."),
          QStringLiteral("raye-settings"),
          {}},
         {ki18nd("raye_shell_whatsnew", "A new menu on the desktop"),
