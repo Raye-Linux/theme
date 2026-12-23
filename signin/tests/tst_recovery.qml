@@ -150,6 +150,22 @@ TestCase {
         verify(!c.recovering)
     }
 
+    function test_no_questions_says_why() {
+        var c = make({ questions: [] })
+        verify(!part(c, "noQuestionsLine").visible, "nothing before a wrong password")
+        c.fail("")
+        verify(part(c, "noQuestionsLine").visible, "why there is no link, and where to look")
+        c.reset()
+        verify(!part(c, "noQuestionsLine").visible)
+        // questions saved, or a service that does not answer: no such line
+        var d = make()
+        d.fail("")
+        verify(!part(d, "noQuestionsLine").visible)
+        var e = make({ available: false, questions: [] })
+        e.fail("")
+        verify(!part(e, "noQuestionsLine").visible)
+    }
+
     function test_link_hidden_without_field() {
         var c = make()
         verify(part(c, "forgotLink").visible)
@@ -428,7 +444,7 @@ TestCase {
         var note = part(c, "walletNote")
         verify(note.visible, "the wallet note shows before anything is sent")
         compare(note.text, "Your saved passwords in KDE Wallet stay locked with your old password. "
-                + "If you don't remember it, Raye will offer to start a new wallet and keep the old one as a backup.")
+                + "When KDE Wallet asks for a password, type the old one.")
         compare(fake.calls.length, 0)
         compare(part(c, "newSecret").placeholder, "New password")
         compare(part(c, "confirmSecret").placeholder, "Confirm password")

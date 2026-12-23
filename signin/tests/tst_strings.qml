@@ -109,7 +109,7 @@ TestCase {
             { tag: "pinOrPassword", en: "PIN or password", fr: "NIP ou mot de passe" },
             { tag: "wrongAnswers", en: "Those answers don't match. Check them and try again.", fr: "Ces réponses ne correspondent pas. Vérifiez-les et réessayez." },
             { tag: "tooManyTries", en: "Too many tries. Try again in %1 minutes.", fr: "Trop d'essais. Réessayez dans %1 minutes." },
-            { tag: "walletNote", en: "Your saved passwords in KDE Wallet stay locked with your old password. If you don't remember it, Raye will offer to start a new wallet and keep the old one as a backup.", fr: "Vos mots de passe enregistrés dans KDE Wallet restent verrouillés par votre ancien mot de passe. Si vous ne vous en souvenez pas, Raye vous proposera de créer un nouveau portefeuille et de garder l'ancien en sauvegarde." },
+            { tag: "walletNote", en: "Your saved passwords in KDE Wallet stay locked with your old password. When KDE Wallet asks for a password, type the old one.", fr: "Vos mots de passe enregistrés dans KDE Wallet restent verrouillés par votre ancien mot de passe. Quand KDE Wallet demande un mot de passe, tapez l'ancien." },
             { tag: "pinChanged", en: "Your PIN has been changed. Sign in with it.", fr: "Votre NIP a été changé. Connectez-vous avec celui-ci." },
             { tag: "passwordChanged", en: "Your password has been changed. Sign in with it.", fr: "Votre mot de passe a été changé. Connectez-vous avec celui-ci." }
         ]
