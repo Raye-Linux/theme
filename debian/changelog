@@ -1,3 +1,18 @@
+raye-theme (1.0.35) resolute; urgency=medium
+
+  * New apps get their desktop shortcut also after an update.
+  * Win+T and Win+Q work after an update.
+  * The sign-in screen says why a password cannot be reset, and shows
+    your password hint after a wrong password.
+  * The clock no longer covers the bell after the taskbar is moved from
+    a side.
+  * The volume keys make their sound also after a slow start.
+  * A crash of the desktop after some menus is fixed.
+  * Hyprland: when it stops, the sign-in screen comes back instead of a
+    black screen.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 10:21:13 -0000
+
 raye-theme (1.0.34) resolute; urgency=medium
 
   * The taskbar shows its apps at 125 % and 150 % too. It hid them behind
