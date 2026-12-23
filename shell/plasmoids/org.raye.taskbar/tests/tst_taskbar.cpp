@@ -411,6 +411,54 @@ private Q_SLOTS:
         QVERIFY(r.property(u"width"_s).toInt() <= 600);
     }
 
+    // Start centres the group with the width the taskbar gives, and the
+    // taskbar gets what is left: no app may be hidden by the free room on
+    // the left (at 125 % one app was shown of five, at 150 % none)
+    void centringHidesNoApp_data()
+    {
+        QTest::addColumn<int>("screen");
+        QTest::addColumn<int>("apps");
+        QTest::addColumn<int>("shown");
+        QTest::newRow("100 %") << 1280 << 8 << 8;
+        QTest::newRow("125 %") << 1024 << 5 << 5;
+        QTest::newRow("125 %, many") << 1024 << 8 << 8;
+        QTest::newRow("150 %") << 853 << 5 << 5;
+        QTest::newRow("150 %, many") << 853 << 8 << 4;
+    }
+
+    void centringHidesNoApp()
+    {
+        QFETCH(int, screen);
+        QFETCH(int, apps);
+        QFETCH(int, shown);
+        QFile f(QStringLiteral(RAYE_TASKBAR_DIR "/../org.raye.start/contents/ui/startlogic.js"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QJSEngine start;
+        QVERIFY(!start.evaluate(QString::fromUtf8(f.readAll()).remove(u".pragma library"_s)).isError());
+        const QJSValue leadingSpace = start.globalObject().property(u"leadingSpace"_s);
+        const int row = 324, clock = 300, gap = 4;
+        const int room = screen - clock - row - gap;
+        int leading = 0, visible = -1;
+        for (int i = 0; i < 20; ++i) {
+            const int available = room - leading;
+            visible = call("fit", {u"always"_s, u"never"_s, apps, apps, available, false}).property(u"visible"_s).toInt();
+            const QJSValue wanted = call("wantedWidth", {u"always"_s, u"never"_s, apps, apps, available, room, false});
+            leading = leadingSpace.call({u"center"_s, screen, 0, row, wanted, room - wanted.toInt()}).toInt();
+        }
+        QCOMPARE(visible, shown);
+    }
+
+    void wantedWidthIsNotTheShownOne()
+    {
+        auto v = view({}, {app(u"A"_s, u"a"_s), app(u"B"_s, u"b"_s), app(u"C"_s, u"c"_s)}, 100);
+        QVERIFY(v);
+        QCOMPARE(v->bar->property("visibleCount").toInt(), 1);
+        QCOMPARE(v->bar->property("wantedWidth").toInt(), 44 + 44);
+        v->bar->setProperty("fullRoom", 400);
+        QCOMPARE(v->bar->property("wantedWidth").toInt(), 3 * 44);
+        QCOMPARE(v->bar->property("visibleCount").toInt(), 1);
+    }
+
     void fitSmall()
     {
         QJSValue always = call("fit", {u"always"_s, u"always"_s, 3, 3, 1000});
