@@ -1,3 +1,10 @@
+raye-theme (1.0.34) resolute; urgency=medium
+
+  * The taskbar shows its apps at 125 % and 150 % too. It hid them behind
+    "..." while the left of the taskbar was empty.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 01:36:18 +0000
+
 raye-theme (1.0.33) resolute; urgency=medium
 
   * The sound icon, the volume and the microphone no longer stay missing from
