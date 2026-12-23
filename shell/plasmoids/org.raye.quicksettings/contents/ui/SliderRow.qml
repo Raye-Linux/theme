@@ -59,6 +59,8 @@ Item {
         Binding on value {
             when: !slider.pressed
             value: row.value
+            // a key presses the slider too: it goes on from where it is
+            restoreMode: Binding.RestoreNone
         }
     }
     PanelButton {

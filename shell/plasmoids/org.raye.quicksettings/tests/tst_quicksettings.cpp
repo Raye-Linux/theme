@@ -1262,6 +1262,33 @@ private Q_SLOTS:
         QTest::mouseRelease(v->window, Qt::LeftButton, {}, p + QPoint(20, 0));
         QTRY_VERIFY(v->backend->property("calls").toStringList().contains(u"releasevolume"_s));
     }
+
+    // an arrow key goes on from the level there is; it once began again at
+    // nothing, and the sound fell from 45 to 1
+    void anArrowKeyMovesASliderByOne()
+    {
+        auto v = view();
+        QVERIFY(v);
+        for (const auto &[name, level] : {std::pair{u"volumeRow"_s, "volume"}, std::pair{u"brightnessRow"_s, "brightness"}}) {
+            auto *row = item(v->panel, name);
+            QVERIFY(row);
+            QQuickItem *slider = nullptr;
+            for (QQuickItem *c : row->childItems())
+                if (QByteArray(c->metaObject()->className()).contains("RayeSlider"))
+                    slider = c;
+            QVERIFY(slider);
+            const int before = v->backend->property(level).toInt();
+            slider->forceActiveFocus();
+            QTest::keyClick(v->window, Qt::Key_Right);
+            QCOMPARE(v->backend->property(level).toInt(), before + 1);
+            QTest::keyClick(v->window, Qt::Key_Left);
+            QTest::keyClick(v->window, Qt::Key_Left);
+            QCOMPARE(v->backend->property(level).toInt(), before - 1);
+            // and it still follows the system afterwards
+            v->backend->setProperty(level, 20);
+            QCOMPARE(slider->property("value").toInt(), 20);
+        }
+    }
 };
 
 QTEST_MAIN(TestQuickSettings)
