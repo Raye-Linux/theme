@@ -1182,7 +1182,7 @@ private Q_SLOTS:
         int samples = 0;
         QElapsedTimer t;
         t.start();
-        while (t.elapsed() < 600) {
+        while (t.elapsed() < 600 || (samples <= 10 && t.elapsed() < 10000)) {
             for (QQuickItem *p : pictures(d.landing)) {
                 ++samples;
                 QCOMPARE(thumbnailSize(p), window.size());
