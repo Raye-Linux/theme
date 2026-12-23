@@ -221,6 +221,7 @@ FocusScope {
                             TextInput {
                                 id: field
                                 objectName: "groupField"
+                                Accessible.name: area.groupTitle(group.entry.name)
                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                 verticalAlignment: TextInput.AlignVCenter
                                 color: ShellTokens.text

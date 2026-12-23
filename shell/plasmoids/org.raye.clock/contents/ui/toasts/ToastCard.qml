@@ -387,6 +387,7 @@ Item {
                         TextInput {
                             id: replyInput
                             objectName: "replyInput"
+                            Accessible.name: replyHint.text
                             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                             verticalAlignment: TextInput.AlignVCenter
                             color: ShellTokens.text
@@ -397,6 +398,8 @@ Item {
                             Keys.onEnterPressed: sendButton.send()
                             Keys.onEscapePressed: { toast.replying = false; text = "" }
                             Text {
+                                id: replyHint
+                                Accessible.ignored: true // the field says it
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
                                 visible: replyInput.text === ""

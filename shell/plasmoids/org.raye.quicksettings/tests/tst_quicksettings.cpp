@@ -6,6 +6,7 @@
 
 #include <KLocalizedQmlContext>
 
+#include <QAccessible>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -30,6 +31,13 @@ class TestQuickSettings : public QObject
 
 private:
     QJSEngine m_js;
+
+    // what a screen reader gets for a box somebody types in
+    static QString said(QQuickItem *field)
+    {
+        const QAccessibleInterface *box = QAccessible::queryAccessibleInterface(field);
+        return box ? box->text(QAccessible::Name) : QString();
+    }
 
     QJSValue call(const char *name, const QJSValueList &args)
     {
@@ -727,7 +735,9 @@ private Q_SLOTS:
         QVERIFY(cafe->property("askPassword").toBool());
         QQuickItem *field = item(cafe, u"passwordField"_s);
         QVERIFY(field);
+        QCOMPARE(said(field), u"Enter the network security key"_s);
         field->setProperty("text", u"secret-key"_s);
+        QCOMPARE(said(field), u"Enter the network security key"_s);
         QMetaObject::invokeMethod(cafe, "action");
         QVERIFY(v->backend->property("calls").toStringList().contains(u"network:1:secret-key"_s));
         QCOMPARE(v->fixture->property("opened").toStringList(), QStringList());

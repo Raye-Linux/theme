@@ -11,6 +11,7 @@
 #include <KLocalizedQmlContext>
 #include <KSharedConfig>
 
+#include <QAccessible>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -942,6 +943,10 @@ private Q_SLOTS:
         QQuickItem *input = child(v->item, u"replyInput"_s);
         QVERIFY(input);
         QVERIFY(input->hasActiveFocus());
+        // a screen reader says what the box is for
+        const QAccessibleInterface *box = QAccessible::queryAccessibleInterface(input);
+        QVERIFY(box);
+        QCOMPARE(box->text(QAccessible::Name), u"Write a reply"_s);
         QVERIFY(!child(v->item, u"send"_s)->isEnabled());
         input->setProperty("text", u"Yes!"_s);
         QTest::keyClick(v->window, Qt::Key_Return);

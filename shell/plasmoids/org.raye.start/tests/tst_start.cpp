@@ -9,6 +9,7 @@
 
 #include <cstdio>
 
+#include <QAccessible>
 #include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
@@ -1406,6 +1407,9 @@ private Q_SLOTS:
         click(v.get(), header);
         QTRY_COMPARE(visibleNamed(v->item, u"groupField"_s).size(), 1);
         QTRY_VERIFY(visibleNamed(v->item, u"groupField"_s).first()->hasActiveFocus());
+        const QAccessibleInterface *box = QAccessible::queryAccessibleInterface(visibleNamed(v->item, u"groupField"_s).first());
+        QVERIFY(box);
+        QVERIFY(!box->text(QAccessible::Name).isEmpty());
         for (const char c : {'W', 'o', 'r', 'k'})
             QTest::keyClick(v->window, c);
         QTest::keyClick(v->window, Qt::Key_Return);

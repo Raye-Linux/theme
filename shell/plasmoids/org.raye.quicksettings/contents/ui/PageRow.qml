@@ -110,6 +110,8 @@ Rectangle {
             TextInput {
                 id: passwordInput
                 objectName: "passwordField"
+                Accessible.name: keyHint.text
+                Accessible.description: Accessible.name
                 anchors.fill: parent
                 anchors.leftMargin: 10
                 anchors.rightMargin: 36
@@ -133,6 +135,8 @@ Rectangle {
                     }
                 }
                 Text {
+                    id: keyHint
+                    Accessible.ignored: true // the field says it
                     anchors.verticalCenter: parent.verticalCenter
                     visible: passwordInput.text === ""
                     text: i18nd("raye_shell_quicksettings", "Enter the network security key")
