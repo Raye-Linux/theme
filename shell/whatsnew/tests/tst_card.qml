@@ -95,6 +95,10 @@ Item {
             tryCompare(done, "count", 1, 2000)
             const card = make({ leaveAfter: 400 })
             press(card, "showButton")
+            // nobody near it: only the tour keeps it
+            mouseMove(root, root.width - 2, root.height - 2)
+            root.forceActiveFocus()
+            tryCompare(card, "inUse", false)
             wait(700)
             compare(done.count, 0)
         }
