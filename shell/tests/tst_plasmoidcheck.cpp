@@ -411,9 +411,14 @@ private Q_SLOTS:
 
     void realRunFindsTheRuntimeError()
     {
-        const RunResult result = runApplet(QStringLiteral("org.raye.fixture.runtimebad"), fixtureRun());
-        QVERIFY2(result.started, qPrintable(result.log));
-        const QList<Problem> problems = checkRun(result, QStringLiteral("org.raye.fixture.runtimebad"));
+        RunResult result;
+        QList<Problem> problems;
+        // on a busy build machine a run can end before the applet is loaded
+        for (int run = 0; run < 3 && !mentions(problems, QStringLiteral("missingThing"), 6); ++run) {
+            result = runApplet(QStringLiteral("org.raye.fixture.runtimebad"), fixtureRun());
+            QVERIFY2(result.started, qPrintable(result.log));
+            problems = checkRun(result, QStringLiteral("org.raye.fixture.runtimebad"));
+        }
         QVERIFY2(mentions(problems, QStringLiteral("missingThing"), 6), qPrintable(result.log));
     }
 

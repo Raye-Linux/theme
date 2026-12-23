@@ -1498,7 +1498,7 @@ private Q_SLOTS:
                 QVERIFY2(m.captured(1) != id, qPrintable(id));
             }
         }
-        QCOMPARE(count, 9);
+        QCOMPARE(count, 12);
     }
 };
 
