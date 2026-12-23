@@ -87,10 +87,20 @@ Item {
             compare(b.font.family, "Inter")
         }
 
+        function test_short_text_is_in_the_middle() {
+            const b = createTemporaryObject(plainButton, root, { text: "OK" })
+            compare(b.width, 64)
+            const word = b.contentItem.children[0]
+            const left = word.mapToItem(b, 0, 0).x
+            verify(Math.abs(left - (b.width - left - word.width)) <= 1, "left " + left)
+            const wide = createTemporaryObject(plainButton, root, { text: "A text that is far too long", width: 80 })
+            verify(wide.contentItem.children[0].width <= wide.availableWidth)
+        }
+
         function test_button_colours_follow_the_accent() {
             const b = createTemporaryObject(accentButton, root)
             near(b.background.color, Tokens.accent, "rest")
-            near(b.contentItem.children[1].color, Tokens.textOnAccent, "text")
+            near(b.contentItem.children[0].children[1].color, Tokens.textOnAccent, "text")
             b.enabled = false
             soon(() => b.background.color, Tokens.accentDisabled, "disabled")
         }
@@ -100,7 +110,7 @@ Item {
             near(b.background.color, Tokens.fillControl, "rest")
             compare(b.background.border.width, 1)
             near(b.background.border.color, Tokens.strokeControl, "stroke")
-            near(b.contentItem.children[1].color, Tokens.textPrimary, "text")
+            near(b.contentItem.children[0].children[1].color, Tokens.textPrimary, "text")
         }
 
         function test_button_keyboard() {

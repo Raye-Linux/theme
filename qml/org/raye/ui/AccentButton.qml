@@ -46,24 +46,34 @@ T.Button {
     Keys.onReturnPressed: event => { control.clicked(); event.accepted = true }
     Keys.onEnterPressed: event => { control.clicked(); event.accepted = true }
 
-    contentItem: Row {
-        spacing: control.spacing
-        Kirigami.Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: control.icon.name !== "" || control.icon.source.toString() !== ""
-            source: control.icon.name !== "" ? control.icon.name : control.icon.source
-            implicitWidth: control.icon.width
-            implicitHeight: control.icon.height
-            color: control.textColor
-            isMask: control.accent
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: control.text
-            font: control.font
-            color: control.textColor
-            elide: Text.ElideRight
-            verticalAlignment: Text.AlignVCenter
+    // an Item, so that a short text stays in the middle of the widest button
+    contentItem: Item {
+        implicitWidth: row.implicitWidth
+        implicitHeight: row.implicitHeight
+        Row {
+            id: row
+            anchors.centerIn: parent
+            spacing: control.spacing
+            Kirigami.Icon {
+                id: icon
+                anchors.verticalCenter: parent.verticalCenter
+                visible: control.icon.name !== "" || control.icon.source.toString() !== ""
+                source: control.icon.name !== "" ? control.icon.name : control.icon.source
+                implicitWidth: control.icon.width
+                implicitHeight: control.icon.height
+                color: control.textColor
+                isMask: control.accent
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, control.availableWidth
+                                - (icon.visible ? icon.width + row.spacing : 0))
+                text: control.text
+                font: control.font
+                color: control.textColor
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
         }
     }
 
