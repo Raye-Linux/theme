@@ -557,7 +557,7 @@ void Decoration::updateButtonsGeometry()
         // as tall as the title bar, which grows only for very large fonts
         btn->setGeometry(QRectF(QPointF(0, 0), QSizeF(btn->preferredSize().width(), std::max<qreal>(borderTop(), btn->preferredSize().height()))));
         if (glassLook() && btn->type() != KDecoration3::DecorationButtonType::Menu && btn->type() != KDecoration3::DecorationButtonType::Spacer) {
-            // the caption buttons of the glass look hang from the top edge at their own height
+            // the caption buttons of the glass look have their own height
             btn->setGeometry(QRectF(QPointF(0, 0), btn->preferredSize()));
         }
         btn->setPadding(QMargins());
@@ -571,7 +571,9 @@ void Decoration::updateButtonsGeometry()
     if (!m_rightButtons->buttons().isEmpty()) {
         m_rightButtons->setSpacing(0);
         const qreal margin = (glassLook() && !isRightEdge()) ? KDecoration3::snapToPixelGrid(Glass::ButtonsRightMargin * unit(), window()->scale()) : 0;
-        m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - margin, 0));
+        // under the two lines of the frame, or at the screen edge where there are none
+        const qreal top = (glassLook() && !isTopEdge()) ? 2 * Glass::hairline(window()->scale()) : 0;
+        m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - margin, top));
     }
 
     update();
@@ -585,7 +587,12 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
         const QRectF frame(QPointF(0, 0), size());
         const QRectF client = window()->isShaded() ? QRectF() : frame.adjusted(borderLeft(), borderTop(), -borderRight(), -borderBottom());
         const QColor accent = window()->palette().color(QPalette::Active, QPalette::Highlight);
-        Glass::paintFrame(painter, frame, client, glassRadius(), Glass::specFor(isDark(), window()->isActive(), glassPlain(), accent));
+        Qt::Edges edges;
+        edges.setFlag(Qt::LeftEdge, !isLeftEdge());
+        edges.setFlag(Qt::TopEdge, !isTopEdge());
+        edges.setFlag(Qt::RightEdge, !isRightEdge());
+        edges.setFlag(Qt::BottomEdge, !isBottomEdge());
+        Glass::paintFrame(painter, frame, client, glassRadius(), Glass::specFor(isDark(), window()->isActive(), glassPlain(), accent), window()->scale(), edges);
         if (!hideTitleBar()) {
             paintTitleBar(painter, repaintRegion);
         }
@@ -669,7 +676,7 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     // draw all buttons
     m_leftButtons->paint(painter, repaintRegion);
     if (glassLook() && !m_rightButtons->buttons().isEmpty()) {
-        // one row hanging from the top edge, round at the bottom, a line between the buttons
+        // one row, round at the bottom, a line between the buttons
         const QRectF row(m_rightButtons->geometry());
         const qreal radius = Glass::ButtonsRadius * unit();
         const Glass::Spec spec = Glass::specFor(isDark(), window()->isActive(), glassPlain(), QColor());
@@ -677,21 +684,15 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setClipPath(Glass::buttonsShape(row, radius), Qt::IntersectClip);
         m_rightButtons->paint(painter, repaintRegion);
-        painter->setPen(QPen(spec.outerEdge, 1));
+        painter->restore();
+        QList<qreal> separators;
         const auto buttons = m_rightButtons->buttons();
         for (int i = 1; i < buttons.size(); ++i) {
             if (buttons.at(i)->isVisible()) {
-                const qreal x = std::floor(buttons.at(i)->geometry().left()) + 0.5;
-                painter->drawLine(QPointF(x, row.top()), QPointF(x, row.bottom()));
+                separators.append(buttons.at(i)->geometry().left());
             }
         }
-        painter->restore();
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing);
-        painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(spec.outerEdge, 1));
-        painter->drawPath(Glass::buttonsShape(row.adjusted(0.5, -1, -0.5, -0.5), radius));
-        painter->restore();
+        Glass::paintButtonLines(painter, row, separators, radius, spec, window()->scale());
         return;
     }
     m_rightButtons->paint(painter, repaintRegion);

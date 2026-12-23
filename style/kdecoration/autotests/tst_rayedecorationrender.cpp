@@ -452,15 +452,19 @@ private Q_SLOTS:
         QVERIFY(!m_decoration->blurRegion().contains(QPoint(0, 0)));
         QVERIFY(!m_decoration->isOpaque());
 
-        // the caption buttons hang from the top edge, 7 px from the right
+        // the caption buttons hang under the two lines of the edge, 7 px from the right
         auto close = button(KDecoration3::DecorationButtonType::Close);
         auto maximize = button(KDecoration3::DecorationButtonType::Maximize);
         auto minimize = button(KDecoration3::DecorationButtonType::Minimize);
         QVERIFY(close && maximize && minimize);
-        QCOMPARE(close->geometry().size(), QSizeF(46, 20));
-        QCOMPARE(maximize->geometry().size(), QSizeF(28, 20));
+        QCOMPARE(close->geometry().size(), QSizeF(49, 19));
+        QCOMPARE(maximize->geometry().size(), QSizeF(27, 19));
         QCOMPARE(close->geometry().right(), m_decoration->size().width() - 7);
-        QCOMPARE(close->geometry().top(), 0.0);
+        QCOMPARE(close->geometry().top(), 2.0);
+        // both lines run on above the buttons
+        const int overClose = close->geometry().center().toPoint().x();
+        QVERIFY(channelDistance(glass.pixelColor(overClose, 0), glass.pixelColor(overClose - 200, 0)) <= 12);
+        QVERIFY(channelDistance(glass.pixelColor(overClose, 1), glass.pixelColor(overClose - 200, 1)) <= 12);
         QCOMPARE(maximize->geometry().right(), close->geometry().left());
         QCOMPARE(minimize->geometry().right(), maximize->geometry().left());
         // Close is red in the window in use
@@ -508,6 +512,49 @@ private Q_SLOTS:
         QCOMPARE(m_decoration->borderRadius().bottomLeft(), 8.0);
         QVERIFY(m_decoration->blurRegion().isEmpty());
         QCOMPARE(button(KDecoration3::DecorationButtonType::Close)->geometry().size(), QSizeF(46, 32));
+    }
+
+    //* pictures for people only: every state of the glass row
+    void windows7Pictures()
+    {
+        if (qEnvironmentVariable("RAYE_DECO_SHOTS").isEmpty()) {
+            QSKIP("no folder for pictures");
+        }
+        const QString dir = qEnvironmentVariable("XDG_CONFIG_HOME");
+        QDir().mkpath(dir);
+        QFile look(dir + QStringLiteral("/rayeshellrc"));
+        QVERIFY(look.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        look.write("[Appearance]\nLook=windows7\n");
+        look.close();
+        auto restore = qScopeGuard([&] {
+            QFile::remove(look.fileName());
+            Q_EMIT m_settings->reconfigured();
+            QTest::qWait(50);
+        });
+        using T = KDecoration3::DecorationButtonType;
+        for (const qreal scale : {1.0, 1.5}) {
+            for (const bool dark : {true, false}) {
+                for (const QString &what : {QStringLiteral("rest"), QStringLiteral("hover-max"), QStringLiteral("press-max"), QStringLiteral("hover-close"),
+                                            QStringLiteral("press-close"), QStringLiteral("inactive"), QStringLiteral("maximized")}) {
+                    WindowState state;
+                    state.scheme = dark ? night : day;
+                    state.scale = scale;
+                    state.active = what != QLatin1String("inactive");
+                    state.maximized = what == QLatin1String("maximized");
+                    build(state);
+                    Q_EMIT m_settings->reconfigured();
+                    QTest::qWait(50);
+                    auto target = button(what.endsWith(QLatin1String("max")) ? T::Maximize : T::Close);
+                    if (what.startsWith(QLatin1String("hover")) || what.startsWith(QLatin1String("press"))) {
+                        hover(target->geometry().center());
+                    }
+                    if (what.startsWith(QLatin1String("press"))) {
+                        press(target->geometry().center());
+                    }
+                    shoot(QStringLiteral("w7-%1-%2-%3").arg(dark ? QStringLiteral("night") : QStringLiteral("day")).arg(qRound(scale * 100)).arg(what));
+                }
+            }
+        }
     }
 
     void maximizedIsSquare()

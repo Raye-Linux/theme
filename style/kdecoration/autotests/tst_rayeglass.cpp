@@ -12,6 +12,8 @@
 #include <QPainter>
 #include <QTest>
 
+#include <cmath>
+
 using namespace Raye::Glass;
 
 namespace
@@ -125,6 +127,74 @@ private Q_SLOTS:
         const QImage image = render(specFor(false, true, false, accent));
         // the middle of the top edge is darker than the glass under it
         QVERIFY(image.pixelColor(120, 0).alpha() > image.pixelColor(120, 12).alpha());
+    }
+
+    // KWin paints the sides turned by 90 degrees: every line stays where it is
+    void theLinesMeetWhenTheSidesArePaintedTurned()
+    {
+        for (const qreal scale : {1.0, 1.25, 1.5, 2.0}) {
+            const Spec spec = specFor(true, true, true, accent);
+            const QSize pixels = (frame.size() * scale).toSize();
+            const auto snapped = [scale](qreal value) {
+                return std::round(value * scale) / scale;
+            };
+            const QRectF window(snapped(8), snapped(30), frame.width() - 2 * snapped(8), frame.height() - snapped(30) - snapped(8));
+            QImage straight(pixels, QImage::Format_ARGB32_Premultiplied);
+            straight.fill(Qt::transparent);
+            {
+                QPainter painter(&straight);
+                painter.scale(scale, scale);
+                paintFrame(&painter, frame, window, CornerRadius, spec, scale);
+            }
+            QImage turned(pixels.transposed(), QImage::Format_ARGB32_Premultiplied);
+            turned.fill(Qt::transparent);
+            {
+                QPainter painter(&turned);
+                painter.translate(0, pixels.width());
+                painter.rotate(-90);
+                painter.scale(scale, scale);
+                paintFrame(&painter, frame, window, CornerRadius, spec, scale);
+            }
+            const QImage back = turned.transformed(QTransform().rotate(90));
+            QCOMPARE(back.size(), straight.size());
+            // one row across both sides of the frame
+            const int y = pixels.height() / 2;
+            for (int x = 0; x < pixels.width(); ++x) {
+                const QColor a = straight.pixelColor(x, y);
+                const QColor b = back.pixelColor(x, y);
+                QVERIFY2(qAbs(a.lightness() - b.lightness()) <= 3 && qAbs(a.alpha() - b.alpha()) <= 3,
+                         qPrintable(QStringLiteral("scale %1, x %2: %3 and %4").arg(scale).arg(x).arg(a.name(QColor::HexArgb), b.name(QColor::HexArgb))));
+            }
+            // and the light line under the title bar ends with the one at the side
+            const int line = qRound(hairline(scale) * scale);
+            const int right = qRound(window.right() * scale) + line;
+            const int above = qRound(window.top() * scale) - 2 * line;
+            QVERIFY(qAbs(straight.pixelColor(right, above + 5 * line).lightness() - straight.pixelColor(right, above).lightness()) <= 3);
+            QVERIFY(straight.pixelColor(right + line, above) != straight.pixelColor(right, above));
+        }
+    }
+
+    void noLineAtTheEdgeOfTheScreen()
+    {
+        QImage image(frame.size().toSize(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        paintFrame(&painter, frame, frame.adjusted(0, TitleBarHeight, 0, 0), 0, specFor(true, true, false, QColor()), 1.0, Qt::Edges());
+        painter.end();
+        QVERIFY(qAbs(image.pixelColor(120, 0).lightness() - image.pixelColor(120, 3).lightness()) <= 3);
+    }
+
+    void theSignsAreBoldAndCentred()
+    {
+        const QRectF button(10, 2, ButtonWidth, ButtonHeight);
+        for (const qreal scale : {1.0, 1.5}) {
+            for (const Sign sign : {Sign::Maximize, Sign::Restore, Sign::Close}) {
+                const QRectF box = signShape(sign, button, 1.0, scale).boundingRect();
+                QVERIFY(QLineF(box.center(), button.center()).length() <= 1.5);
+                QVERIFY(box.width() >= 10 && box.width() <= 14);
+            }
+        }
+        QVERIFY(signShape(Sign::Restore, button, 1.0, 1.0) != signShape(Sign::Maximize, button, 1.0, 1.0));
     }
 
     void captionButtons()

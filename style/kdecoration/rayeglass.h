@@ -13,6 +13,7 @@
 // logical pixels at 100 %.
 
 #include <QColor>
+#include <QList>
 #include <QPainterPath>
 #include <QRectF>
 
@@ -26,10 +27,11 @@ namespace Glass
 constexpr int FrameWidth = 8;
 constexpr int TitleBarHeight = 30;
 constexpr int CornerRadius = 8;
-//* caption buttons hang from the top edge, joined, with round bottom corners
-constexpr int ButtonWidth = 28;
-constexpr int CloseButtonWidth = 46;
-constexpr int ButtonHeight = 20;
+//* caption buttons hang under the two edge lines, joined, with round bottom corners
+constexpr int MinimizeButtonWidth = 29;
+constexpr int ButtonWidth = 27;
+constexpr int CloseButtonWidth = 49;
+constexpr int ButtonHeight = 19;
 constexpr int ButtonsRightMargin = 7;
 constexpr int ButtonsRadius = 5;
 
@@ -51,14 +53,28 @@ Spec specFor(bool dark, bool active, bool plain, const QColor &accent);
 //* the frame without the window: what the tint fills and what KWin blurs
 QPainterPath frameShape(const QRectF &frame, const QRectF &client, qreal radius);
 
-//* paints the frame; `client` is left untouched
-void paintFrame(QPainter *painter, const QRectF &frame, const QRectF &client, qreal radius, const Spec &spec);
+//* one line of the frame in logical pixels: whole pixels of the screen
+qreal hairline(qreal scale);
+
+//* paints the frame; `client` is left untouched. `edges` are the sides that
+//* touch no screen edge: only these get their lines
+void paintFrame(QPainter *painter, const QRectF &frame, const QRectF &client, qreal radius, const Spec &spec, qreal scale = 1.0,
+                Qt::Edges edges = Qt::TopEdge | Qt::LeftEdge | Qt::RightEdge | Qt::BottomEdge);
 
 //* the outline of a row of caption buttons: square at the top, round at the bottom
 QPainterPath buttonsShape(const QRectF &buttons, qreal radius);
 
 //* one caption button: a glossy face, red for Close; brighter when hovered, darker when pressed
 void paintButton(QPainter *painter, const QRectF &button, bool close, bool hovered, bool pressed, bool windowActive, bool plain, bool dark = false);
+
+//* the lines of the row: dark around it and between the buttons, a light one inside
+void paintButtonLines(QPainter *painter, const QRectF &row, const QList<qreal> &separators, qreal radius, const Spec &spec, qreal scale);
+
+//* the bold signs of the row, centred on their button
+enum class Sign { Minimize, Maximize, Restore, Close };
+QPainterPath signShape(Sign sign, const QRectF &button, qreal unit, qreal scale);
+//* the sign with a thin dark rim, so white reads on any glass
+void paintSign(QPainter *painter, const QPainterPath &sign, const QColor &color, qreal scale);
 
 //* the glyph on a caption button: white, or dark ink on the pale plain face of the day
 QColor buttonGlyph(bool enabled, bool darkInk = false);

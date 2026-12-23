@@ -9,6 +9,7 @@
 
 #include <KColorUtils>
 #include <KDecoration3/DecoratedWindow>
+#include <KDecoration3/ScaleHelpers>
 #include <KIconLoader>
 
 #include <cmath>
@@ -194,8 +195,19 @@ void Button::drawIcon(QPainter *painter) const
         return;
     }
 
-    // 10 px monoline glyphs on the device pixel grid, 1 px strokes
     const qreal scale(d->window()->scale());
+    if (d->glassLook()) {
+        // the bold signs of the glass row
+        using Glass::Sign;
+        const bool minimize(type() == DecorationButtonType::Minimize);
+        if (minimize || type() == DecorationButtonType::Maximize || type() == DecorationButtonType::Close) {
+            const Sign sign(minimize ? Sign::Minimize : type() == DecorationButtonType::Close ? Sign::Close : isChecked() ? Sign::Restore : Sign::Maximize);
+            Glass::paintSign(painter, Glass::signShape(sign, geometry(), d->unit(), scale), foreground, scale);
+            return;
+        }
+    }
+
+    // 10 px monoline glyphs on the device pixel grid, 1 px strokes
     const qreal pixel(1.0 / qMax<qreal>(scale, 1.0));
     const qreal stroke(qMax<qreal>(1.0, qRound(scale)) / qMax<qreal>(scale, 0.1));
     const QRectF glyph(DecorationMetrics::glyphRect(geometry(), scale));
@@ -339,9 +351,9 @@ QColor Button::foregroundColor() const
         return QColor();
     }
     if (d->glassLook() && type() != DecorationButtonType::Menu) {
-        // white on glass and on red; dark ink on the pale plain face of the day
-        const bool red(type() == DecorationButtonType::Close && (d->window()->isActive() || isHovered() || isPressed()));
-        return Glass::buttonGlyph(isEnabled(), d->glassPlain() && !d->isDark() && !red);
+        // white on glass and on a coloured face; dark ink on the pale plain face of the day
+        const bool coloured(isHovered() || isPressed() || (type() == DecorationButtonType::Close && d->window()->isActive()));
+        return Glass::buttonGlyph(isEnabled(), d->glassPlain() && !d->isDark() && !coloured);
     }
     // white on the red close button; otherwise the title colour, which is
     // text.primary on the active window and text.tertiary on the others
@@ -396,8 +408,12 @@ void Button::reconfigure()
         break;
     default:
         if (d->glassLook()) {
-            const int width = type() == KDecoration3::DecorationButtonType::Close ? Glass::CloseButtonWidth : Glass::ButtonWidth;
-            setPreferredSize(QSizeF(width * d->unit(), Glass::ButtonHeight * d->unit()));
+            const int width = type() == KDecoration3::DecorationButtonType::Close ? Glass::CloseButtonWidth
+                : type() == KDecoration3::DecorationButtonType::Minimize          ? Glass::MinimizeButtonWidth
+                                                                                  : Glass::ButtonWidth;
+            // whole pixels, so the lines between the buttons stay sharp
+            const qreal scale = d->window()->nextScale();
+            setPreferredSize(QSizeF(KDecoration3::snapToPixelGrid(width * d->unit(), scale), KDecoration3::snapToPixelGrid(Glass::ButtonHeight * d->unit(), scale)));
             break;
         }
         setPreferredSize(QSizeF(DecorationMetrics::ButtonWidth * d->unit(), height));
