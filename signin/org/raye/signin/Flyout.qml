@@ -85,10 +85,11 @@ T.Popup {
     }
 
     onOpened: {
-        currentRow = firstEnabled(0, 1)
         content.forceActiveFocus()
+        currentRow = firstEnabled(0, 1)
     }
     onClosed: {
+        currentRow = -1
         if (anchorItem && focusBack)
             anchorItem.forceActiveFocus()
     }
@@ -177,10 +178,17 @@ T.Popup {
                     hoverEnabled: true
                     focusPolicy: Qt.NoFocus
                     checkable: false
-                    Accessible.role: modelData.checkable ? Accessible.CheckBox : Accessible.MenuItem
-                    Accessible.name: modelData.text
-                    Accessible.checkable: modelData.checkable === true || modelData.selected !== undefined
-                    Accessible.checked: modelData.checked === true || modelData.selected === true
+                    // Qt's button says its own state, always unchecked here:
+                    // the face speaks for the row, and holds the focus
+                    Accessible.ignored: true
+
+                    function takeFocus() {
+                        if (current && content.activeFocus)
+                            face.forceActiveFocus()
+                    }
+                    onCurrentChanged: takeFocus()
+                    // the rows are made again when a switch changes
+                    Component.onCompleted: takeFocus()
 
                     onClicked: flyout.pick(index)
                     onHoveredChanged: if (hovered) flyout.currentRow = index
@@ -195,6 +203,15 @@ T.Popup {
                     }
 
                     contentItem: Item {
+                        id: face
+                        objectName: "face" + row.index
+                        Accessible.role: row.modelData.checkable ? Accessible.CheckBox : Accessible.MenuItem
+                        Accessible.name: row.modelData.text
+                        Accessible.focusable: true
+                        Accessible.checkable: row.modelData.checkable === true || row.modelData.selected !== undefined
+                        Accessible.checked: row.modelData.checked === true || row.modelData.selected === true
+                        Accessible.onPressAction: flyout.pick(row.index)
+
                         Image {
                             id: icon
                             x: 12

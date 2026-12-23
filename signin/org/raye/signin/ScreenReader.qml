@@ -27,8 +27,8 @@ QtObject {
     // asked for, not seen yet
     property bool wanted: false
     readonly property bool on: running || wanted
-    // how long a reader may take to start, in ms
-    property int patience: 20000
+    // how long a reader may take to start on a slow computer, in ms
+    property int patience: 60000
 
     readonly property var keys: ["Ctrl+Meta+Return", "Ctrl+Meta+Enter", "Meta+Alt+S"]
 

@@ -12,6 +12,10 @@ After=at-spi-dbus-bus.service speech-dispatcher.socket
 Type=exec
 # the screen's compositor does not tell the user manager its name
 Environment=WAYLAND_DISPLAY=wayland-0
+# no desktop portal here: asking for it holds the reader up for 25 s
+Environment=GTK_USE_PORTAL=0
+# before anybody signed in, the keys that open Orca's settings do nothing
+ExecStartPre=-/usr/bin/gsettings set org.gnome.Orca.Keybindings:/org/gnome/orca/default/keybindings/ entries "{'preferencesSettingsHandler': [], 'appPreferencesSettingsHandler': []}"
 ExecStart=/usr/bin/orca --replace
 Restart=on-failure
 TimeoutStopSec=5

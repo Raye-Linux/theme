@@ -92,7 +92,7 @@ TestCase {
         ScreenReader.toggle()
         verify(ScreenReader.on)
         tryVerify(() => !ScreenReader.on)
-        ScreenReader.patience = 20000
+        ScreenReader.patience = 60000
     }
 
     function test_noBusNoRow() {
@@ -113,6 +113,37 @@ TestCase {
         f.triggered("reader")
         compare(bus.calls.length, 1)
         compare(f.rows.filter(r => r.id === "reader")[0].checked, true)
+    }
+
+    // a menu row has the real focus and the state it shows: that is what a
+    // reader announces, also after the switch was used
+    function test_menuRowsAreAnnounced() {
+        var f = createTemporaryObject(flyoutComponent, test)
+        f.open()
+        tryVerify(() => f.opened)
+        var face = i => findChild(f.contentItem, "face" + i)
+        tryVerify(() => face(0).activeFocus)
+        compare(face(0).Accessible.name, "Screen reader")
+        compare(face(0).Accessible.checked, false)
+        keyClick(Qt.Key_Down)
+        verify(face(1).activeFocus)
+        keyClick(Qt.Key_Up)
+        keyClick(Qt.Key_Space)
+        compare(bus.calls.length, 1, "asked once")
+        bus.enabled = true
+        tryVerify(() => face(0) && face(0).activeFocus)
+        compare(face(0).Accessible.checked, true)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Down)
+        keyClick(Qt.Key_Return)
+        verify(RayePalette.largerText)
+        tryVerify(() => face(2) && face(2).activeFocus)
+        keyClick(Qt.Key_Space)
+        verify(!RayePalette.largerText)
+        f.close()
+        tryVerify(() => !f.visible)
+        f.open()
+        tryVerify(() => face(0) && face(0).activeFocus)
     }
 
     // The eye showed the password to the reader too, letter by letter.
