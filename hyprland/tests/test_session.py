@@ -1211,3 +1211,19 @@ def test_the_sheet_opens_at_the_first_start_only(tmp_path):
 def test_a_shell_that_never_answered_gets_the_sheet_next_time(tmp_path):
     assert len(first_start(tmp_path, answers_from=100)) == 5
     assert len(first_start(tmp_path)) == 6
+
+
+# SDDM takes exit code 1 of a session for a wrong password and does not bring
+# the sign-in screen back: a Hyprland that stopped left a black screen.
+@pytest.mark.parametrize("code", [1, 139])
+def test_a_hyprland_that_stops_gives_the_sign_in_screen_back(tmp_path, code):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    for name, body in (("start-hyprland", "exit %d" % code), ("systemctl", "exit 0"), ("loginctl", "exit 0")):
+        (bindir / name).write_text("#!/bin/sh\n%s\n" % body)
+        (bindir / name).chmod(0o755)
+    env = dict(os.environ, HOME=str(tmp_path), XDG_CONFIG_HOME=str(tmp_path / ".config"),
+               RAYE_HYPRLAND_DATA=str(TOP / "config"), RAYE_HYPRLAND_KEYBOARD=str(START),
+               RAYE_HYPRLAND_CONFIG_TOOL=str(CONFIG_TOOL), PATH="%s:%s" % (bindir, os.environ["PATH"]))
+    run = subprocess.run(["sh", str(SESSION)], env=env, timeout=60)
+    assert run.returncode != 1
