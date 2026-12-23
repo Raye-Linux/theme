@@ -1,0 +1,9 @@
+[Unit]
+Description=Raye: look once for icon packages renewed while signed out
+
+[Timer]
+OnActiveSec=45s
+AccuracySec=15s
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Raye: watch the accent colour and the icon packages
+
+[Path]
+PathChanged=%E/kdeglobals
+PathChanged=/usr/share/icons/Raye/icon-theme.cache
+PathChanged=/usr/share/icons/hicolor/icon-theme.cache
+
+[Install]
+WantedBy=default.target

@@ -41,6 +41,10 @@ usr/lib/systemd/user/graphical-session.target.wants/raye-whatsnew.timer
 ? usr/libexec/raye-app-icons
 ? usr/lib/systemd/user/raye-app-icons.service
 ? usr/lib/systemd/user/raye-app-icons.path
+? usr/libexec/raye-icons
+? usr/lib/systemd/user/raye-icons.service
+? usr/lib/systemd/user/raye-icons.path
+? usr/lib/systemd/user/raye-icons.timer
 ? usr/share/raye/shell/osd/*
 usr/share/raye/shell/desktop-api
 ? usr/share/locale/*/LC_MESSAGES/raye_shell_*.mo

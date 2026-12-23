@@ -21,6 +21,7 @@
 
 #include <KColorUtils>
 #include <KConfigGroup>
+#include <KIconLoader>
 #include <KPluginFactory>
 #include <KSharedConfig>
 
@@ -310,6 +311,10 @@ void Decoration::init()
     connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, &Decoration::updateAnimationState);
     connect(window(), &KDecoration3::DecoratedWindow::paletteChanged, this, &Decoration::recalculateBorders);
     connect(window(), &KDecoration3::DecoratedWindow::paletteChanged, this, &Decoration::updateShadow);
+    // the window's icon under the same name in another colour: Raye's icons follow the accent
+    connect(KIconLoader::global(), &KIconLoader::iconChanged, this, [this] {
+        update();
+    });
     connect(window(), &KDecoration3::DecoratedWindow::iconChanged, this, [this]() {
         update(titleBar());
     });
