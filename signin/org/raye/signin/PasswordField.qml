@@ -5,6 +5,10 @@
 //
 // In:  placeholder, showSubmit, busy (the arrow turns into a spinner and
 //      the field stops taking input)
+//
+// The eye goes away while a screen reader runs: it would read the shown
+// password out, letter by letter.
+//
 // Out: accepted(password) on Enter or the arrow
 // Do:  clear(), shake() (wrong password), focusField(), insert(text)
 //
@@ -19,6 +23,7 @@ FocusScope {
     property bool showSubmit: true
     property bool busy: false
     property bool revealed: false
+    readonly property bool _shown: revealed && !ScreenReader.on
     property alias text: input.text
     readonly property bool shaking: shakeAnimation.running
     readonly property alias inputItem: input
@@ -27,6 +32,11 @@ FocusScope {
 
     implicitWidth: 300
     implicitHeight: 36
+
+    Connections {
+        target: ScreenReader
+        function onOnChanged() { root.revealed = false }
+    }
 
     function clear() {
         input.clear()
@@ -101,7 +111,7 @@ FocusScope {
             background: null
             focus: true
             enabled: !root.busy
-            echoMode: root.revealed ? TextInput.Normal : TextInput.Password
+            echoMode: root._shown ? TextInput.Normal : TextInput.Password
             passwordCharacter: "●"
             passwordMaskDelay: 0
             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
@@ -115,7 +125,7 @@ FocusScope {
             font.pixelSize: Math.round(14 * RayePalette.textScale)
             selectByMouse: true
             Accessible.name: root.placeholder
-            Accessible.passwordEdit: !root.revealed
+            Accessible.passwordEdit: true
 
             onAccepted: root.submit()
             onTextChanged: if (text === "") root.revealed = false
@@ -129,7 +139,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             size: 28
             iconSize: 16
-            visible: input.text.length > 0 && !root.busy
+            visible: input.text.length > 0 && !root.busy && !ScreenReader.on
             iconName: root.revealed ? "eye-hide" : "eye-reveal"
             accessibleName: root.revealed ? Strings.tr.hidePassword : Strings.tr.showPassword
             onClicked: {

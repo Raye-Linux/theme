@@ -136,6 +136,35 @@ TestCase {
         verify(!part(main, "signInColumn").enabled)
     }
 
+    // stands in for the session bus of the screen reader
+    Component {
+        id: readerBusComponent
+        QtObject {
+            property bool enabled: false
+            property var calls: []
+            function call(message, failed) { calls = calls.concat([message.member + " " + message.text[0]]) }
+        }
+    }
+
+    // from every view, without typing anything
+    function test_screenReaderShortcut() {
+        var bus = createTemporaryObject(readerBusComponent, test)
+        ScreenReader.bus = bus
+        var main = make({})
+        keyClick(Qt.Key_S, Qt.MetaModifier | Qt.AltModifier)
+        compare(bus.calls, ["StartUnit raye-signin-reader.service"])
+        verify(ScreenReader.on)
+        bus.enabled = true
+        keyClick(Qt.Key_Return, Qt.MetaModifier | Qt.ControlModifier)
+        compare(bus.calls.length, 2)
+        compare(bus.calls[1], "StopUnit raye-signin-reader.service")
+        compare(part(main, "signInColumn").passwordField.text, "")
+        compare(main.greeter.calls.length, 0)
+        ScreenReader.bus = null
+        ScreenReader.signIn = false
+        ScreenReader.wanted = false
+    }
+
     // the key that lifts the curtain is not typed; the next ones are
     function test_keyOnCurtainOnlyLiftsIt() {
         var main = make({})

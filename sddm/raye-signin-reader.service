@@ -1,0 +1,17 @@
+# The screen reader of the sign-in screen, started and stopped by the
+# screen itself (signin/org/raye/signin/ScreenReader.qml).
+#
+# Not Orca's own unit: that one waits for a sign of life Orca never gives
+# here, and starts it again every half minute.
+[Unit]
+Description=Screen reader of the sign-in screen
+Wants=at-spi-dbus-bus.service speech-dispatcher.socket
+After=at-spi-dbus-bus.service speech-dispatcher.socket
+
+[Service]
+Type=exec
+# the screen's compositor does not tell the user manager its name
+Environment=WAYLAND_DISPLAY=wayland-0
+ExecStart=/usr/bin/orca --replace
+Restart=on-failure
+TimeoutStopSec=5

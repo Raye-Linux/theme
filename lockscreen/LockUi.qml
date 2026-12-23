@@ -274,6 +274,13 @@ FocusScope {
         }
     }
 
+    // the screen reader, from the lock view and the sign-in view
+    Shortcut {
+        sequences: ScreenReader.keys
+        enabled: !ui.shared.unlocking
+        onActivated: ScreenReader.toggle()
+    }
+
     // --- the authenticator (driver only) --------------------------------
     Connections {
         target: ui.authenticator

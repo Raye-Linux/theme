@@ -14,6 +14,7 @@ TestCase {
 
     function initTestCase() {
         Setup.assets(RayePalette)
+        ScreenReader.bus = null
         Strings.lang = "en"
     }
 

@@ -4,4 +4,5 @@
 exec debian/install-built <<'LIST'
 ? sddm/raye usr/share/sddm/themes
 ? sddm/sddm-theme-raye.conf etc/sddm.conf.d
+? sddm/raye-signin-reader.service usr/lib/systemd/user
 LIST

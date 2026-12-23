@@ -1,5 +1,5 @@
-// Accessibility flyout: On-screen keyboard, Larger text, High contrast,
-// three switches. Larger text and High contrast act on the whole module
+// Accessibility flyout: Screen reader, On-screen keyboard, Larger text,
+// High contrast, four switches. Larger text and High contrast act on the whole module
 // (RayePalette); the keyboard is the owner's (keyboardOn, keyboardToggled).
 import QtQuick
 
@@ -14,6 +14,9 @@ Flyout {
 
     rows: {
         var r = []
+        if (ScreenReader.available)
+            r.push({ id: "reader", text: Strings.tr.screenReader, icon: "reader",
+                     checkable: true, checked: ScreenReader.on })
         if (keyboardAvailable)
             r.push({ id: "keyboard", text: Strings.tr.onScreenKeyboard, icon: "keyboard",
                      checkable: true, checked: keyboardOn })
@@ -25,7 +28,9 @@ Flyout {
     }
 
     onTriggered: id => {
-        if (id === "keyboard")
+        if (id === "reader")
+            ScreenReader.toggle()
+        else if (id === "keyboard")
             keyboardToggled(!keyboardOn)
         else if (id === "largerText")
             RayePalette.largerText = !RayePalette.largerText

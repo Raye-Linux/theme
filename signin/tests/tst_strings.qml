@@ -93,6 +93,7 @@ TestCase {
             { tag: "onScreenKeyboard", en: "On-screen keyboard", fr: "Clavier visuel" },
             { tag: "largerText", en: "Larger text", fr: "Texte plus grand" },
             { tag: "highContrast", en: "High contrast", fr: "Contraste élevé" },
+            { tag: "screenReader", en: "Screen reader", fr: "Lecteur d'écran" },
             { tag: "pressKey", en: "Press a key or click to sign in", fr: "Appuyez sur une touche ou cliquez pour vous connecter" },
             { tag: "networkSignIn", en: "Sign in to connect to a network", fr: "Connectez-vous pour rejoindre un réseau" },
             { tag: "switchUser", en: "Switch user", fr: "Changer d'utilisateur" },

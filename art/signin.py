@@ -280,6 +280,14 @@ def icon_contrast():
                fill("M10 3 A7 7 0 0 1 10 17 Z"))
 
 
+def icon_reader():
+    """A monitor that speaks."""
+    return svg(stroke("M11 14.25 H3.5 A1.75 1.75 0 0 1 1.75 12.5 V5 "
+                      "A1.75 1.75 0 0 1 3.5 3.25 H16.5 A1.75 1.75 0 0 1 18.25 5 V7"),
+               stroke("M6 17.25 H10"),
+               stroke("M13.5 11 V13.5 M16 9.5 V15 M18.5 11 V13.5"))
+
+
 def icon_network_wired():
     return svg(stroke(rect_path(2.25, 3, 15.5, 10.5, 1.75)),
                stroke("M10 13.5 V16.5 M6.5 17 H13.5"))
@@ -405,6 +413,7 @@ def icons():
         "keyboard.svg": icon_keyboard(),
         "text-larger.svg": icon_text_larger(),
         "contrast.svg": icon_contrast(),
+        "reader.svg": icon_reader(),
         "network-wired.svg": icon_network_wired(),
         "network-none.svg": icon_network_none(),
         "eye-reveal.svg": icon_eye_reveal(),

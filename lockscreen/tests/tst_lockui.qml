@@ -23,6 +23,34 @@ TestCase {
         Motion.reducedMotion = false
     }
 
+    // stands in for the session bus of the screen reader
+    Component {
+        id: readerBusComponent
+        QtObject {
+            property bool enabled: false
+            property var calls: []
+            function call(message, failed) { calls = calls.concat([message.member + " " + message.text[0]]) }
+        }
+    }
+
+    // from every view, without typing anything
+    function test_screenReaderShortcut() {
+        var bus = createTemporaryObject(readerBusComponent, test)
+        ScreenReader.bus = bus
+        var ui = make()
+        keyClick(Qt.Key_Return, Qt.MetaModifier | Qt.ControlModifier)
+        compare(bus.calls, ["invokeShortcut _launch"])
+        bus.enabled = true
+        ui.openSignIn("")
+        keyClick(Qt.Key_S, Qt.MetaModifier | Qt.AltModifier)
+        compare(bus.calls.length, 2)
+        compare(ui.column.passwordField.text, "")
+        compare(auth.responses.length, 0)
+        ScreenReader.bus = null
+        ScreenReader.signIn = false
+        ScreenReader.wanted = false
+    }
+
     // a test that turns the animations on gets them off again, even when
     // it fails
     function cleanup() {

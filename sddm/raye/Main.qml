@@ -94,6 +94,7 @@ FocusScope {
     // the screens down
     Component.onCompleted: {
         Motion.reducedMotion = false
+        ScreenReader.signIn = true
         if (keysHere)
             keysSeen = true
         activity()
@@ -489,6 +490,13 @@ FocusScope {
         sequence: "Meta+Space"
         enabled: root.owner && root.view === "signin" && adapter.showLayout
         onActivated: adapter.nextLayout()
+    }
+
+    // the screen reader, from any view: the one who needs it cannot see
+    // which one is up
+    Shortcut {
+        sequences: ScreenReader.keys
+        onActivated: ScreenReader.toggle()
     }
 
     // only to learn whether the picture of theme.conf loads
