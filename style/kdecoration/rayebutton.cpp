@@ -9,6 +9,7 @@
 
 #include <KColorUtils>
 #include <KDecoration3/DecoratedWindow>
+#include <KDecoration3/ScaleHelpers>
 #include <KIconLoader>
 
 #include <cmath>
@@ -411,7 +412,8 @@ void Button::reconfigure()
                 : type() == KDecoration3::DecorationButtonType::Minimize          ? Glass::MinimizeButtonWidth
                                                                                   : Glass::ButtonWidth;
             // whole pixels, so the lines between the buttons stay sharp
-            setPreferredSize(Glass::buttonSize(width, d->unit(), d->window()->nextScale()));
+            const qreal scale = d->window()->nextScale();
+            setPreferredSize(QSizeF(KDecoration3::snapToPixelGrid(width * d->unit(), scale), KDecoration3::snapToPixelGrid(Glass::ButtonHeight * d->unit(), scale)));
             break;
         }
         setPreferredSize(QSizeF(DecorationMetrics::ButtonWidth * d->unit(), height));
