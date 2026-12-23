@@ -64,8 +64,8 @@ FocusScope {
     }
     readonly property bool canRecover: recoveryReady && needsPassword && !busy
     // the service answers and has nothing saved for this person
-    readonly property bool noQuestions: recovery !== null && recovery.available === true
-        && !!recovery.questions && recovery.questions.length === 0
+    readonly property bool noQuestions: recovery !== null && recovery.noQuestions === true
+    readonly property string passwordHint: recovery !== null && recovery.passwordHint ? recovery.passwordHint : ""
     property bool recovering: false
     // "Your PIN has been changed..." under the field
     property string notice: ""
@@ -307,6 +307,23 @@ FocusScope {
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Math.round(14 * RayePalette.textScale)
             color: RayePalette.textSecondary
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
+        }
+
+        // what the person wrote in Setup, once the password was wrong
+        ShadowText {
+            id: hintLine
+            objectName: "hintLine"
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, Math.round(320 * RayePalette.textScale))
+            visible: column.failed && column.passwordHint !== ""
+            text: Strings.tr.passwordHint.arg(column.passwordHint)
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: Math.round(14 * RayePalette.textScale)
+            color: RayePalette.text
             Accessible.role: Accessible.StaticText
             Accessible.name: text
         }
