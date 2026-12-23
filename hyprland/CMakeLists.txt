@@ -31,7 +31,7 @@ qt_add_executable(raye-hypr-shell shell/src/main.cpp)
 
 # every QML file at the root of the module
 set(_hypr_qml hyprlogic.js Shell.qml Panel.qml Wallpaper.qml Flyout.qml TaskController.qml
-    StartPopup.qml QuickPopup.qml CentrePopup.qml Toasts.qml OsdPopup.qml)
+    StartPopup.qml QuickPopup.qml CentrePopup.qml Toasts.qml OsdPopup.qml ShortcutSheet.qml)
 set(_hypr_qml_files "")
 foreach(_file IN LISTS _hypr_qml)
     set_source_files_properties(shell/qml/${_file} PROPERTIES QT_RESOURCE_ALIAS ${_file})

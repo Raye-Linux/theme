@@ -772,7 +772,8 @@ def test_apps_get_their_crash_reports_back(tmp_path):
     # what the session leaves: no soft limit, the hard one as the PC has it
     subprocess.run(["sh", "-c", 'ulimit -H -c unlimited && ulimit -S -c 0 && exec sh "$0"', str(START)],
                    env=env, timeout=30, check=True)
-    assert log.read_text().splitlines() == ["shell core=unlimited"]
+    # the shell, then the shortcut sheet of a first start
+    assert set(log.read_text().splitlines()) == {"shell core=unlimited"}
 
 
 # hypridle 0.1.7 looks for its file in HOME, XDG_CONFIG_HOME,
@@ -1166,3 +1167,47 @@ def test_keyboard_is_installed_and_wvkbd_comes_with_it():
     control = (TOP.parent / "debian/control").read_text()
     hypr = control.split("Package: raye-hyprland", 1)[1].split("\nPackage:", 1)[0]
     assert "wvkbd" in hypr
+
+
+# --- the shortcut sheet -------------------------------------------------------
+
+SHEET = TOP / "shell" / "qml" / "ShortcutSheet.qml"
+
+
+def test_every_key_on_the_sheet_is_bound():
+    rows = re.findall(r'bind: "([^"]*)"', SHEET.read_text())
+    assert len(rows) >= 12, rows
+    bound = binds()
+    for row in rows:
+        mods, key = (part.strip() for part in row.split(","))
+        assert (mods, key) in bound, row
+
+
+def test_the_sheet_has_its_own_key_and_is_built():
+    assert any("--toggle shortcuts" in b for b in binds().get(("SUPER", "F1"), []))
+    assert "ShortcutSheet.qml" in (TOP / "CMakeLists.txt").read_text()
+    assert 'case "shortcuts":' in (TOP / "shell" / "qml" / "Shell.qml").read_text()
+
+
+def first_start(tmp_path, answers_from=1):
+    """raye-hyprland-start --first-start with a shell that answers at the
+    given try; returns how often it was asked."""
+    fake = tmp_path / "raye-hypr-shell"
+    fake.write_text('#!/bin/sh\necho "$*" >> "%s/asked"\n'
+                    '[ "$(wc -l < "%s/asked")" -ge %d ]\n' % (tmp_path, tmp_path, answers_from))
+    fake.chmod(0o755)
+    env = dict(os.environ, HOME=str(tmp_path), XDG_STATE_HOME=str(tmp_path / "state"),
+               RAYE_HYPR_SHELL=str(fake), RAYE_FIRST_START_STEP="0", RAYE_FIRST_START_TRIES="5")
+    subprocess.run(["sh", str(START), "--first-start"], env=env, check=True, timeout=30)
+    asked = tmp_path / "asked"
+    return asked.read_text().splitlines() if asked.exists() else []
+
+
+def test_the_sheet_opens_at_the_first_start_only(tmp_path):
+    assert first_start(tmp_path, answers_from=3) == ["--toggle shortcuts"] * 3
+    assert first_start(tmp_path, answers_from=3) == ["--toggle shortcuts"] * 3
+
+
+def test_a_shell_that_never_answered_gets_the_sheet_next_time(tmp_path):
+    assert len(first_start(tmp_path, answers_from=100)) == 5
+    assert len(first_start(tmp_path)) == 6

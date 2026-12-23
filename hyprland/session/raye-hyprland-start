@@ -4,6 +4,7 @@
 #
 #   raye-hyprland-start               start the shell and the session's helpers
 #   raye-hyprland-start --keyboard F  an `input {}` block for /etc/default/keyboard
+#   raye-hyprland-start --first-start show the shortcut sheet, once per account
 set -eu
 
 # /etc/default/keyboard: XKBLAYOUT="fr,us" XKBVARIANT="," XKBOPTIONS="..."
@@ -74,6 +75,28 @@ for o in outputs:
 PY
 }
 
+# The first time an account opens this desktop: the list of its keys (Win+F1
+# afterwards). Asked until the shell answers; marked only once it was shown.
+first_start() {
+    seen=${XDG_STATE_HOME:-$HOME/.local/state}/raye/hyprland-shortcuts-seen
+    [ -e "$seen" ] && return 0
+    i=0
+    while [ "$i" -lt "${RAYE_FIRST_START_TRIES:-30}" ]; do
+        if "${RAYE_HYPR_SHELL:-raye-hypr-shell}" --toggle shortcuts >/dev/null 2>&1; then
+            mkdir -p "${seen%/*}" && : > "$seen"
+            return 0
+        fi
+        sleep "${RAYE_FIRST_START_STEP:-1}"
+        i=$((i + 1))
+    done
+    return 0
+}
+
+if [ "${1:-}" = "--first-start" ]; then
+    first_start
+    exit 0
+fi
+
 if [ "${1:-}" = "--monitors" ]; then
     monitors "${2:-}"
     exit 0
@@ -111,6 +134,7 @@ fi
 
 shell=$("${RAYE_HYPRLAND_CONFIG_TOOL:-/usr/bin/raye-hyprland-config}" shell 2>/dev/null) || shell=raye
 [ "$shell" = dms ] || run raye-hypr-shell
+[ "$shell" = dms ] || first_start &
 # the screen dims, locks and sleeps with Raye's settings; an account with
 # its own hypridle file gets it from hypridle's own unit instead
 [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hypridle.conf" ] \

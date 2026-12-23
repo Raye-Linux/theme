@@ -106,6 +106,7 @@ Item {
         now: hyprShell.now
         badgeModel: history
     }
+    ShortcutSheet { id: shortcuts }
     Toasts {
         centreOpen: centre.open
         doNotDisturb: centre.doNotDisturb
@@ -121,7 +122,17 @@ Item {
             start.screen = panel.screen
             quick.screen = panel.screen
         }
+        if (what !== "shortcuts")
+            shortcuts.close()
         switch (what) {
+        case "shortcuts":
+            start.close()
+            quick.close()
+            centre.close()
+            if (panel)
+                shortcuts.screen = panel.screen
+            shortcuts.toggle()
+            break
         case "start":
         case "search":
         case "quicklinks":
