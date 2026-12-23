@@ -459,7 +459,8 @@ QtObject {
     readonly property bool day: !night
 
     // --- accent -------------------------------------------------------
-    readonly property color accent: _scheme.accent
+    // a look may bring its own accent; one the user chose stays
+    readonly property color accent: _over.accent && !_lookReader.accentChosen && Qt.colorEqual(_scheme.accent, %(default)s) ? _over.accent : _scheme.accent
     readonly property bool defaultAccent: Qt.colorEqual(accent, %(default)s)
     readonly property var _accent: defaultAccent ? (night ? _nightAccent : _dayAccent)
                                                  : deriveAccent(accent, night)
@@ -709,6 +710,9 @@ def qml_selection_seeds(tokens, mode):
     return amounts, seeds
 
 
+# the sizes a look's file may change (looks/README.md)
+LOOK_SIZES = ("menu.item", "menu.padding", "pill.width")
+
 QML_LOOK = """\
     // --- the look: rayeshellrc [Appearance] Look ----------------------
     // "windows11" (the default), "windows10" or "windows7", the one switch every Raye
@@ -722,6 +726,29 @@ QML_LOOK = """\
                                              : _lookReader ? _lookReader.look : %(default)s)
     readonly property bool windows10: look === "windows10"
     readonly property bool windows7: look === "windows7"
+    // what the look's own file changes (looks/README.md); nothing for the
+    // default look, which reads no file
+    readonly property var _over: _lookReader && look !== %(default)s ? _lookReader.values(look, night) : ({})
+    // glossy keys: { stops, border, light, text }, or null for flat ones
+    readonly property var faceRest: _over.faceRest ?? null
+    readonly property var faceHover: _over.faceHover ?? faceRest
+    readonly property var facePressed: _over.facePressed ?? faceRest
+    readonly property var faceDefault: _over.faceDefault ?? faceRest
+    readonly property var faceDisabled: _over.faceDisabled ?? faceRest
+    readonly property bool glossy: faceRest !== null
+    function face(primary, enabled, hovered, pressed) {
+        return !enabled ? faceDisabled : pressed ? facePressed : hovered ? faceHover : primary ? faceDefault : faceRest
+    }
+    // menus: a transparent fill keeps the surface the menu has without it
+    readonly property color menuFill: _over.menuFill ?? "transparent"
+    readonly property color menuBorder: _over.menuBorder ?? strokeSurface
+    readonly property real menuRadius: _over.menuRadius ?? radiusOverlay
+    readonly property real menuItemRadius: _over.menuItemRadius ?? radiusControl
+    readonly property int menuItemPadding: _over.menuItemPadding ?? 12
+    // the column of the icons, 0 for none, and the line at its end
+    readonly property int menuGutter: _over.menuGutter ?? 0
+    readonly property color menuGutterLine: _over.menuGutterLine ?? "transparent"
+    readonly property var menuFace: _over.menuFace ?? null
     // the mark of the selected row in a list: "pill" or "bar"
     readonly property string navIndicator: windows10 ? %(w10nav)s : %(w11nav)s
 
@@ -777,14 +804,14 @@ def tokens_qml(tokens):
         prop = camel(name)
         if name == "fill.subtle.selected":
             # follows the user's accent, at the token's alpha
-            out.append("    readonly property color %s: Qt.alpha(accent, night ? %s : %s)"
-                       % (prop, qml_num(n["alpha"]), qml_num(d["alpha"])))
+            out.append("    readonly property color %s: _over.%s ?? (Qt.alpha(accent, night ? %s : %s))"
+                       % (prop, prop, qml_num(n["alpha"]), qml_num(d["alpha"])))
         else:
-            out.append("    readonly property color %s: night ? %s : %s"
-                       % (prop, q(n["color"], n["alpha"]), q(d["color"], d["alpha"])))
+            out.append("    readonly property color %s: _over.%s ?? (night ? %s : %s)"
+                       % (prop, prop, q(n["color"], n["alpha"]), q(d["color"], d["alpha"])))
         if n["alpha"] < 1.0 or d["alpha"] < 1.0:
-            out.append("    readonly property color %sSolid: night ? %s : %s"
-                       % (prop, q(n["solid"]), q(d["solid"])))
+            out.append("    readonly property color %sSolid: _over.%sSolid ?? (night ? %s : %s)"
+                       % (prop, prop, q(n["solid"]), q(d["solid"])))
     out.append("")
     out.append("    // --- brand colours, the same in both modes ---------------------")
     for name, value in sorted(tokens["brand"].items()):
@@ -803,13 +830,15 @@ def tokens_qml(tokens):
             continue
         prop = "radius" + name[:1].upper() + name[1:]
         if name in square and name in glass:
-            out.append("    readonly property real %s: windows10 ? %s : windows7 ? %s : %s"
-                       % (prop, qml_num(square[name]), qml_num(glass[name]), qml_num(value)))
+            out.append("    readonly property real %s: _over.%s ?? (windows10 ? %s : windows7 ? %s : %s)"
+                       % (prop, prop, qml_num(square[name]), qml_num(glass[name]), qml_num(value)))
         elif name in square:
             out.append("    readonly property real %s: windows10 ? %s : %s"
                        % (prop, qml_num(square[name]), qml_num(value)))
         else:
             out.append("    readonly property real %s: %s" % (prop, qml_num(value)))
+        if name == "tooltip":
+            out.append("    readonly property real radiusCard: _over.radiusCard ?? radiusOverlay")
     out.append("")
     out.append("    // --- spacing (4 px grid) ------------------------------------------")
     for name, value in tokens["spacing"].items():
@@ -817,7 +846,11 @@ def tokens_qml(tokens):
     out.append("")
     out.append("    // --- sizes ---------------------------------------------------------")
     for name, value in tokens["size"].items():
-        out.append("    readonly property int %s: %d" % (camel("size." + name), value))
+        prop = camel("size." + name)
+        if name in LOOK_SIZES:
+            out.append("    readonly property int %s: _over.%s ?? %d" % (prop, prop, value))
+        else:
+            out.append("    readonly property int %s: %d" % (prop, value))
     out.append("")
     out.append("    // --- elevation: shadow blur, y offset, opacity of the shadow colour")
     for name, value in tokens["elevation"].items():
