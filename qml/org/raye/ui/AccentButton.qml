@@ -48,7 +48,8 @@ T.Button {
 
     // an Item, so that a short text stays in the middle of the widest button
     contentItem: Item {
-        implicitWidth: row.implicitWidth
+        // the text's own width, not the cut one: else the button never grows again
+        implicitWidth: label.implicitWidth + (icon.visible ? icon.width + row.spacing : 0)
         implicitHeight: row.implicitHeight
         Row {
             id: row
@@ -65,6 +66,7 @@ T.Button {
                 isMask: control.accent
             }
             Text {
+                id: label
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, control.availableWidth
                                 - (icon.visible ? icon.width + row.spacing : 0))

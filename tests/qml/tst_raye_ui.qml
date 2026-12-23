@@ -97,6 +97,16 @@ Item {
             verify(wide.contentItem.children[0].width <= wide.availableWidth)
         }
 
+        function test_a_longer_text_makes_the_button_wider() {
+            const b = createTemporaryObject(plainButton, root, { text: "Close" })
+            const before = b.width
+            b.text = "Open the settings of this computer"
+            waitForRendering(b)
+            const word = b.contentItem.children[0].children[1]
+            verify(b.width > before, "still " + b.width)
+            verify(!word.truncated)
+        }
+
         function test_button_colours_follow_the_accent() {
             const b = createTemporaryObject(accentButton, root)
             near(b.background.color, Tokens.accent, "rest")
