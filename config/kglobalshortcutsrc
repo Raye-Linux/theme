@@ -24,6 +24,9 @@ RectangularRegionScreenShot=Meta+Shift+S\tMeta+Shift+Print
 # Spectacle also takes Win+R for recording a region; Win+R is Run here,
 # so recording keeps only Win+Shift+R
 RecordRegion=Meta+Shift+R
+# Win+PrtSc takes the whole screen and Alt+PrtSc the window, as in Windows
+FullScreenScreenShot=Meta+Print\tShift+Print
+ActiveWindowScreenShot=Alt+Print
 
 # Win+R: the Run box (its .desktop asks for it too)
 [services][org.raye.run.desktop]

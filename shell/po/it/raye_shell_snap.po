@@ -35,3 +35,11 @@ msgstr "Estendi la finestra a tutta altezza"
 msgid "Minimize all but the active window"
 msgstr "Riduci a icona tutte le finestre tranne quella attiva"
 
+msgid "Minimize all windows"
+msgstr "Riduci a icona tutte le finestre"
+
+msgid "Add a desktop and go to it"
+msgstr "Aggiungi un desktop e passa a esso"
+
+msgid "Close this desktop"
+msgstr "Chiudi questo desktop"

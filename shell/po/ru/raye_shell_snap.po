@@ -34,3 +34,12 @@ msgstr "Растянуть окно на всю высоту"
 
 msgid "Minimize all but the active window"
 msgstr "Свернуть все окна, кроме активного"
+
+msgid "Minimize all windows"
+msgstr "Свернуть все окна"
+
+msgid "Add a desktop and go to it"
+msgstr "Добавить рабочий стол и перейти на него"
+
+msgid "Close this desktop"
+msgstr "Закрыть этот рабочий стол"

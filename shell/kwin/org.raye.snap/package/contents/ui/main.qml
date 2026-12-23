@@ -182,6 +182,35 @@ Item {
         place(w, Snap.fullHeight(plain(w.frameGeometry), workArea(w.output)));
     }
 
+    // an open window of this desktop
+    function canMinimizeHere(w) {
+        return w.normalWindow && w.minimizable && !w.minimized
+            && (w.onAllDesktops || w.desktops.indexOf(Workspace.currentDesktop) >= 0);
+    }
+
+    function minimizeAll() {
+        minimizedByUs = [];
+        for (const w of Array.from(Workspace.windows).filter(canMinimizeHere)) {
+            w.minimized = true;
+        }
+    }
+
+    function newDesktop() {
+        const before = Workspace.desktops.length;
+        Workspace.createDesktop(before, "");
+        // KWin has a limit: then nothing was added
+        if (Workspace.desktops.length > before) {
+            Workspace.currentDesktop = Workspace.desktops[before];
+        }
+    }
+
+    function closeDesktop() {
+        // its windows go to a desktop that stays
+        if (Workspace.desktops.length > 1) {
+            Workspace.removeDesktop(Workspace.currentDesktop);
+        }
+    }
+
     function minimizeOthers() {
         const active = Workspace.activeWindow;
         if (minimizedByUs.length > 0) {
@@ -198,9 +227,7 @@ Item {
         }
         const list = [];
         for (const w of Workspace.windows) {
-            if (w !== active && w.normalWindow && w.minimizable && !w.minimized
-                    && (w.onAllDesktops || w.desktops.indexOf(Workspace.currentDesktop) >= 0)
-                    && (!active || w.output === active.output)) {
+            if (w !== active && canMinimizeHere(w) && (!active || w.output === active.output)) {
                 w.minimized = true;
                 list.push(w);
             }
@@ -303,6 +330,24 @@ Item {
         text: i18nd("raye_shell_snap", "Minimize all but the active window")
         sequence: "Meta+Home"
         onActivated: root.minimizeOthers()
+    }
+    ShortcutHandler {
+        name: "Raye Minimize All"
+        text: i18nd("raye_shell_snap", "Minimize all windows")
+        sequence: "Meta+M"
+        onActivated: root.minimizeAll()
+    }
+    ShortcutHandler {
+        name: "Raye New Desktop"
+        text: i18nd("raye_shell_snap", "Add a desktop and go to it")
+        sequence: "Meta+Ctrl+D"
+        onActivated: root.newDesktop()
+    }
+    ShortcutHandler {
+        name: "Raye Close Desktop"
+        text: i18nd("raye_shell_snap", "Close this desktop")
+        sequence: "Meta+Ctrl+F4"
+        onActivated: root.closeDesktop()
     }
 
     // --- following windows: drags for the bar, resizes for partners --------------
