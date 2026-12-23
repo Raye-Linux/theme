@@ -70,6 +70,18 @@ private Q_SLOTS:
         QVERIFY(Readiness::canShow({.shellRunning = true, .splashShowing = false, .locked = false}));
     }
 
+    // a point that opens nothing is on the desktop: a window opened by an
+    // earlier point would lie over it
+    void theDesktopComesBeforeWindows()
+    {
+        bool windowOpen = false;
+        const auto points = News::points();
+        for (const NewsPoint &point : points) {
+            QVERIFY2(!windowOpen || !point.program.isEmpty(), qPrintable(point.title.toString()));
+            windowOpen = windowOpen || !point.program.isEmpty();
+        }
+    }
+
     void atMostThreeShortPoints()
     {
         const auto points = News::points();
