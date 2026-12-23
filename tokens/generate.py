@@ -713,6 +713,31 @@ def qml_selection_seeds(tokens, mode):
 # the sizes a look's file may change (looks/README.md)
 LOOK_SIZES = ("menu.item", "menu.padding", "pill.width")
 
+# the see-through surfaces a chosen opacity changes
+SEE_THROUGH = ("acrylic.taskbar", "acrylic.tint")
+
+QML_SHAPES = """\
+    // --- the person's own shapes: rayeshellrc [Shapes] ----------------
+    // Settings > Personalization > Shapes. A key is there only when it was
+    // chosen, and then it wins over the look: corners in % of Raye's own
+    // (0 square, 200 twice as round), opacity in % of the see-through
+    // surfaces, density "compact" or "roomy".
+    readonly property var _shapes: (_lookReader ? _lookReader.shapes : null) ?? ({})
+    readonly property bool ownCorners: _shapes.corners !== undefined
+    readonly property bool ownOpacity: _shapes.opacity !== undefined
+    readonly property string density: _shapes.density ?? "normal"
+    function rounded(standard, look) {
+        return ownCorners ? Math.round(standard * _shapes.corners / 100) : look
+    }
+    function seeThrough(color) {
+        return ownOpacity ? Qt.alpha(color, _shapes.opacity / 100) : color
+    }
+    // a whole window (MicaWindow) stays readable: never under 65 %
+    readonly property real windowOpacity: ownOpacity ? 0.5 + _shapes.opacity / 200 : night ? 0.90 : 0.88
+    function sized(look, compact, roomy) {
+        return density === "compact" ? Math.min(look, compact) : density === "roomy" ? Math.max(look, roomy) : look
+    }"""
+
 QML_LOOK = """\
     // --- the look: rayeshellrc [Appearance] Look ----------------------
     // "windows11" (the default), "windows10" or "windows7", the one switch every Raye
@@ -742,8 +767,8 @@ QML_LOOK = """\
     // menus: a transparent fill keeps the surface the menu has without it
     readonly property color menuFill: _over.menuFill ?? "transparent"
     readonly property color menuBorder: _over.menuBorder ?? strokeSurface
-    readonly property real menuRadius: _over.menuRadius ?? radiusOverlay
-    readonly property real menuItemRadius: _over.menuItemRadius ?? radiusControl
+    readonly property real menuRadius: rounded(%(overlay)s, _over.menuRadius ?? radiusOverlay)
+    readonly property real menuItemRadius: rounded(%(control)s, _over.menuItemRadius ?? radiusControl)
     readonly property int menuItemPadding: _over.menuItemPadding ?? 12
     // the column of the icons, 0 for none, and the line at its end
     readonly property int menuGutter: _over.menuGutter ?? 0
@@ -773,7 +798,9 @@ def qml_look(tokens):
         "names": "[%s]" % ", ".join(q(n) for n in looks["names"]),
         "w10nav": q(looks["windows10"]["navIndicator"]),
         "w11nav": q(looks["windows11"]["navIndicator"]),
-    }]
+        "overlay": qml_num(tokens["radius"]["overlay"]),
+        "control": qml_num(tokens["radius"]["control"]),
+    }, "", QML_SHAPES]
 
 
 def tokens_qml(tokens):
@@ -807,8 +834,9 @@ def tokens_qml(tokens):
             out.append("    readonly property color %s: _over.%s ?? (Qt.alpha(accent, night ? %s : %s))"
                        % (prop, prop, qml_num(n["alpha"]), qml_num(d["alpha"])))
         else:
-            out.append("    readonly property color %s: _over.%s ?? (night ? %s : %s)"
-                       % (prop, prop, q(n["color"], n["alpha"]), q(d["color"], d["alpha"])))
+            line = "_over.%s ?? (night ? %s : %s)" % (prop, q(n["color"], n["alpha"]), q(d["color"], d["alpha"]))
+            out.append("    readonly property color %s: %s"
+                       % (prop, "seeThrough(%s)" % line if name in SEE_THROUGH else line))
         if n["alpha"] < 1.0 or d["alpha"] < 1.0:
             out.append("    readonly property color %sSolid: _over.%sSolid ?? (night ? %s : %s)"
                        % (prop, prop, q(n["solid"]), q(d["solid"])))
@@ -830,15 +858,16 @@ def tokens_qml(tokens):
             continue
         prop = "radius" + name[:1].upper() + name[1:]
         if name in square and name in glass:
-            out.append("    readonly property real %s: _over.%s ?? (windows10 ? %s : windows7 ? %s : %s)"
-                       % (prop, prop, qml_num(square[name]), qml_num(glass[name]), qml_num(value)))
+            out.append("    readonly property real %s: rounded(%s, _over.%s ?? (windows10 ? %s : windows7 ? %s : %s))"
+                       % (prop, qml_num(value), prop, qml_num(square[name]), qml_num(glass[name]), qml_num(value)))
         elif name in square:
-            out.append("    readonly property real %s: windows10 ? %s : %s"
-                       % (prop, qml_num(square[name]), qml_num(value)))
+            out.append("    readonly property real %s: rounded(%s, windows10 ? %s : %s)"
+                       % (prop, qml_num(value), qml_num(square[name]), qml_num(value)))
         else:
             out.append("    readonly property real %s: %s" % (prop, qml_num(value)))
         if name == "tooltip":
-            out.append("    readonly property real radiusCard: _over.radiusCard ?? radiusOverlay")
+            out.append("    readonly property real radiusCard: rounded(%s, _over.radiusCard ?? radiusOverlay)"
+                       % qml_num(tokens["radius"]["overlay"]))
     out.append("")
     out.append("    // --- spacing (4 px grid) ------------------------------------------")
     for name, value in tokens["spacing"].items():
@@ -847,10 +876,10 @@ def tokens_qml(tokens):
     out.append("    // --- sizes ---------------------------------------------------------")
     for name, value in tokens["size"].items():
         prop = camel("size." + name)
-        if name in LOOK_SIZES:
-            out.append("    readonly property int %s: _over.%s ?? %d" % (prop, prop, value))
-        else:
-            out.append("    readonly property int %s: %d" % (prop, value))
+        line = "_over.%s ?? %d" % (prop, value) if name in LOOK_SIZES else "%d" % value
+        if name in tokens["density"]["compact"]:
+            line = "sized(%s, %d, %d)" % (line, tokens["density"]["compact"][name], tokens["density"]["roomy"][name])
+        out.append("    readonly property int %s: %s" % (prop, line))
     out.append("")
     out.append("    // --- elevation: shadow blur, y offset, opacity of the shadow colour")
     for name, value in tokens["elevation"].items():

@@ -272,6 +272,24 @@ ToolButtonMenuArrowStyle toolButtonMenuArrowStyle(const QStyleOption *option)
 namespace Raye
 {
 //______________________________________________________________
+// how opaque menus and lists are, in %: the person's choice for every look
+// (Settings > Personalization > Shapes), else this style's own setting
+static int menuOpacity()
+{
+    const int own = Look::shapes().opacity;
+    return own < 0 ? StyleConfigData::menuOpacity() : own;
+}
+
+//______________________________________________________________
+// the height of a button, field or list box: a text that fits the usual
+// 32 px also fits the compact ones, a larger text keeps its own height
+static int controlHeight(int wanted)
+{
+    constexpr int usual = 32;
+    return wanted <= usual ? int(Metrics::Control_MinHeight) : qMax(wanted, int(Metrics::Control_MinHeight));
+}
+
+//______________________________________________________________
 Style::Style()
     : _helper(std::make_shared<Helper>(StyleConfigData::self()->sharedConfig()))
     , _shadowHelper(std::make_unique<ShadowHelper>(_helper))
@@ -326,13 +344,19 @@ Style::Style()
 
     // the look changes while apps run: menus take their new row height, the rest is drawn again
     connect(_helper->lookWatcher().data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
-        if (group.name() != QLatin1String("Appearance") || !_helper->loadLook()) {
+        if ((group.name() != QLatin1String("Appearance") && group.name() != QLatin1String("Shapes"))) {
             return;
         }
+        const int control = Metrics::Control_MinHeight;
+        if (!_helper->loadLook()) {
+            return;
+        }
+        // another density: every control asks for its size again
+        const bool resized = control != Metrics::Control_MinHeight;
         _shadowHelper->loadConfig();
         const auto widgets = QApplication::allWidgets();
         for (QWidget *widget : widgets) {
-            if (qobject_cast<QMenu *>(widget)) {
+            if (resized || qobject_cast<QMenu *>(widget)) {
                 QEvent event(QEvent::StyleChange);
                 QApplication::sendEvent(widget, &event);
             }
@@ -452,7 +476,7 @@ void Style::polish(QWidget *widget)
     } else if (qobject_cast<QMenu *>(widget)) {
         setTranslucentBackground(widget);
 
-        if (_helper->hasAlphaChannel(widget) && StyleConfigData::menuOpacity() < 100) {
+        if (_helper->hasAlphaChannel(widget) && menuOpacity() < 100) {
             _blurHelper->registerWidget(widget->window());
         }
 
@@ -470,7 +494,7 @@ void Style::polish(QWidget *widget)
     } else if (widget->inherits("QComboBoxPrivateContainer")) {
         addEventFilter(widget);
         setTranslucentBackground(widget);
-        if (_helper->hasAlphaChannel(widget) && StyleConfigData::menuOpacity() < 100) {
+        if (_helper->hasAlphaChannel(widget) && menuOpacity() < 100) {
             _blurHelper->registerWidget(widget->window());
         }
 
@@ -1979,7 +2003,7 @@ bool Style::eventFilterComboBoxContainer(QWidget *widget, QEvent *event)
         const auto rect(widget->rect());
         const auto &palette(widget->palette());
         const bool hasAlpha(_helper->hasAlphaChannel(widget));
-        _helper->renderAcrylicFrame(&painter, rect, palette, StyleConfigData::menuOpacity() / 100.0, hasAlpha);
+        _helper->renderAcrylicFrame(&painter, rect, palette, menuOpacity() / 100.0, hasAlpha);
     }
 
     return false;
@@ -3411,7 +3435,7 @@ QSize Style::lineEditSizeFromContents(const QStyleOption *option, const QSize &c
         return contentsSize;
     }
     QSize size(expandSize(contentsSize, frameWidth));
-    size.setHeight(qMax(size.height(), int(Metrics::Control_MinHeight)));
+    size.setHeight(controlHeight(size.height()));
     return size;
 }
 
@@ -3439,7 +3463,7 @@ QSize Style::comboBoxSizeFromContents(const QStyleOption *option, const QSize &c
     size.rwidth() += Metrics::Button_ItemSpacing;
 
     if (comboBoxOption->frame) {
-        size.setHeight(qMax(size.height(), int(Metrics::Control_MinHeight)));
+        size.setHeight(controlHeight(size.height()));
     }
 
     return size;
@@ -3468,7 +3492,7 @@ QSize Style::spinBoxSizeFromContents(const QStyleOption *option, const QSize &co
     // make sure there is enough height for the button
     size.setHeight(qMax(size.height(), int(Metrics::SpinBox_ArrowButtonWidth)));
     if (!flat) {
-        size.setHeight(qMax(size.height(), int(Metrics::Control_MinHeight)));
+        size.setHeight(controlHeight(size.height()));
     }
 
     // add button width and spacing
@@ -3639,7 +3663,7 @@ QSize Style::pushButtonSizeFromContents(const QStyleOption *option, const QSize 
     // finally add frame margins; buttons with text are 32 px tall
     size = expandSize(size, Metrics::Frame_FrameWidth);
     if (hasText) {
-        size.setHeight(qMax(size.height(), int(Metrics::Control_MinHeight)));
+        size.setHeight(controlHeight(size.height()));
     }
     return size;
 }
@@ -4784,7 +4808,7 @@ bool Style::drawPanelMenuPrimitive(const QStyleOption *option, QPainter *painter
     const auto &palette(option->palette);
     const bool hasAlpha(_helper->hasAlphaChannel(widget));
     const auto seamlessEdges = _helper->menuSeamlessEdges(widget);
-    _helper->renderAcrylicFrame(painter, option->rect, palette, StyleConfigData::menuOpacity() / 100.0, hasAlpha, seamlessEdges);
+    _helper->renderAcrylicFrame(painter, option->rect, palette, menuOpacity() / 100.0, hasAlpha, seamlessEdges);
 
     // the line at the end of the icon column
     if (Metrics::MenuItem_Gutter > 0 && !qobject_cast<const QComboBox *>(widget)) {

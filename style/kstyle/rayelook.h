@@ -43,6 +43,23 @@ qreal number(const char *name, qreal fallback);
 QColor color(const char *name, const QPalette &palette, const QColor &fallback = QColor());
 Face face(const char *name, const QPalette &palette);
 
+//* what the person chose for every look: rayeshellrc [Shapes], see
+//* Settings > Personalization > Shapes. -1 or an empty density: not chosen.
+struct Shapes {
+    int corners = -1; //!< % of Raye's own corners, 0 to 200
+    int opacity = -1; //!< % of menus and other see-through surfaces, 30 to 100
+    QString density; //!< "compact" or "roomy"
+    bool operator==(const Shapes &) const = default;
+};
+//* the shapes in use; checked() drops a value out of its range
+Shapes &shapes();
+Shapes checked(Shapes shapes);
+
+//* the corner to draw: the person's, else the look's
+int rounded(int standard, qreal look);
+//* the height to use: the person's density, else the look's
+int sized(qreal look, int compact, int roomy);
+
 void paintFace(QPainter *painter, const QRectF &rect, const Face &face, qreal radius);
 }
 }

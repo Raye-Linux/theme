@@ -51,12 +51,13 @@ SettingsProvider::SettingsProvider()
     // Raye Settings writes the look with KConfig::Notify: windows follow at once
     m_shellWatcher = KConfigWatcher::create(m_shellConfig);
     connect(m_shellWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
-        if (group.name() != QLatin1String("Appearance")) {
+        if (group.name() != QLatin1String("Appearance") && group.name() != QLatin1String("Shapes")) {
             return;
         }
         const DecorationMetrics::Look was = m_look;
+        const int wasCorners = m_corners;
         readLook();
-        if (was != m_look) {
+        if (was != m_look || wasCorners != m_corners) {
             Q_EMIT lookChanged();
         }
     });
@@ -67,6 +68,8 @@ SettingsProvider::SettingsProvider()
 void SettingsProvider::readLook()
 {
     m_look = DecorationMetrics::lookFor(m_shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()));
+    const int corners = m_shellConfig->group(QStringLiteral("Shapes")).readEntry("Corners", -1);
+    m_corners = corners > 200 ? -1 : qMax(corners, -1);
 }
 
 //__________________________________________________________________
@@ -128,13 +131,14 @@ void SettingsProvider::reconfigure()
     m_defaultSettings->load();
 
     const DecorationMetrics::Look was = m_look;
+    const int wasCorners = m_corners;
     const bool wasTransparent = m_transparencyEffects;
     m_shellConfig->reparseConfiguration();
     readLook();
     m_globalConfig->reparseConfiguration();
     m_kwinConfig->reparseConfiguration();
     readTransparencyEffects();
-    if (was != m_look || wasTransparent != m_transparencyEffects) {
+    if (was != m_look || wasCorners != m_corners || wasTransparent != m_transparencyEffects) {
         Q_EMIT lookChanged();
     }
 

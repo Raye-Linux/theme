@@ -269,6 +269,12 @@
     "icon.menu": 16, "icon.list": 20, "icon.nav.large": 24, "icon.multiline": 32, "icon.tile": 48, "icon.hero": 64
   },
 
+  "density": {
+    "about": "Rows and controls when the person chose another density (rayeshellrc [Shapes] Density). normal is the size above, or the look's.",
+    "compact": { "control.height": 28, "control.compact": 22, "menu.item": 26, "menu.item.shell": 30, "list.item": 32, "tree.item": 26, "nav.item": 30 },
+    "roomy": { "control.height": 36, "control.compact": 28, "menu.item": 38, "menu.item.shell": 42, "list.item": 48, "tree.item": 38, "nav.item": 42 }
+  },
+
   "elevation": {
     "about": "Shadow per surface: blur radius px, y offset px, opacity of the shadow colour. Every floating surface and window also gets a 1 px stroke.surface outline. Card and control: no shadow (strokes only).",
     "window.active":   { "night": [56, 18, 0.50], "day": [40, 16, 0.22] },

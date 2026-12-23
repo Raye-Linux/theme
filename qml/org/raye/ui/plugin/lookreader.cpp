@@ -11,6 +11,7 @@
 
 namespace {
 const QString appearanceGroup = QStringLiteral("Appearance");
+const QString shapesGroup = QStringLiteral("Shapes");
 }
 
 LookReader::LookReader(QObject *parent)
@@ -20,10 +21,13 @@ LookReader::LookReader(QObject *parent)
     const KConfigGroup appearance = m_config->group(appearanceGroup);
     m_look = normalize(appearance.readEntry("Look", QString()));
     m_accentChosen = appearance.readEntry("AccentChosen", false);
+    m_shapes = readShapes(m_config->group(shapesGroup));
     m_watcher = KConfigWatcher::create(m_config);
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == appearanceGroup)
             reload();
+        else if (group.name() == shapesGroup)
+            reloadShapes();
     });
 }
 
@@ -72,4 +76,31 @@ void LookReader::reload()
     m_look = look;
     m_accentChosen = accentChosen;
     Q_EMIT lookChanged();
+}
+
+QVariantMap LookReader::readShapes(const KConfigGroup &group)
+{
+    QVariantMap shapes;
+    const auto percent = [&](const QString &key, const QString &name, int from, int to) {
+        bool ok = false;
+        const int value = group.readEntry(key, QString()).toInt(&ok);
+        if (ok && value >= from && value <= to)
+            shapes.insert(name, value);
+    };
+    percent(QStringLiteral("Corners"), QStringLiteral("corners"), 0, 200);
+    percent(QStringLiteral("Opacity"), QStringLiteral("opacity"), 30, 100);
+    const QString density = group.readEntry("Density", QString());
+    if (density == QLatin1String("compact") || density == QLatin1String("roomy"))
+        shapes.insert(QStringLiteral("density"), density);
+    return shapes;
+}
+
+void LookReader::reloadShapes()
+{
+    m_config->reparseConfiguration();
+    const QVariantMap shapes = readShapes(m_config->group(shapesGroup));
+    if (shapes == m_shapes)
+        return;
+    m_shapes = shapes;
+    Q_EMIT shapesChanged();
 }

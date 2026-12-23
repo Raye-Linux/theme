@@ -83,15 +83,15 @@ QtObject {
     // the same glass where nothing shows through: no blur, transparency
     // turned off, or a maximised window behind the bar
     readonly property color glassSolid: Tokens.night ? "#22324B" : "#A9C4E6"
-    // this look paints the taskbar itself (BarBackground) instead of the
-    // desktop theme's picture
-    readonly property bool barPainted: windows7
-    readonly property real glassBarAlpha: Tokens.night ? 0.62 : 0.50
+    // this look, or an opacity the person chose, paints the taskbar itself
+    // (BarBackground) instead of the desktop theme's picture
+    readonly property bool barPainted: windows7 || Tokens.ownOpacity
+    readonly property real glassBarAlpha: Tokens.seeThrough(Qt.rgba(0, 0, 0, Tokens.night ? 0.62 : 0.50)).a
     readonly property color glassEdge: Tokens.night ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.60)
     readonly property color glassRim: Tokens.night ? Qt.rgba(0, 0, 0, 0.60) : Qt.rgba(0.10, 0.17, 0.30, 0.55)
-    readonly property real radiusButton: windows10 ? 0 : windows7 ? 3 : Tokens.radiusControl
-    readonly property real radiusFlyout: windows10 ? 0 : windows7 ? 6 : Tokens.radiusOverlay
-    readonly property real radiusTooltip: windows10 ? 0 : Tokens.radiusTooltip
+    readonly property real radiusButton: Tokens.ownCorners ? Tokens.radiusControl : windows10 ? 0 : windows7 ? 3 : Tokens.radiusControl
+    readonly property real radiusFlyout: Tokens.ownCorners ? Tokens.radiusOverlay : windows10 ? 0 : windows7 ? 6 : Tokens.radiusOverlay
+    readonly property real radiusTooltip: Tokens.ownCorners ? Tokens.radiusTooltip : windows10 ? 0 : Tokens.radiusTooltip
 
     // --- colours ----------------------------------------------------------
     readonly property color text: Tokens.textPrimary
@@ -112,8 +112,8 @@ QtObject {
     readonly property color pillRunningOnTaskbar: Qt.alpha(taskbarText, 0.55)
     // the sheets of the Windows 11 look stand out from the windows and the
     // taskbar under them: a step lighter at night (by day they are white)
-    readonly property color acrylic: windows7 ? (Tokens.night ? Qt.rgba(0.11, 0.17, 0.27, 0.72) : Qt.rgba(0.86, 0.91, 0.97, 0.74))
-                                   : windows10 || !Tokens.night ? Tokens.acrylicTint : "#d12a2832"
+    readonly property color acrylic: windows7 ? Tokens.seeThrough(Tokens.night ? Qt.rgba(0.11, 0.17, 0.27, 0.72) : Qt.rgba(0.86, 0.91, 0.97, 0.74))
+                                   : windows10 || !Tokens.night ? Tokens.acrylicTint : Tokens.seeThrough("#d12a2832")
     readonly property color acrylicSolid: windows7 ? (Tokens.night ? "#2B313C" : "#E4ECF6")
                                         : windows10 || !Tokens.night ? Tokens.acrylicTintSolid : "#28262f"
     // the 1 px light line inside every surface, white 8 % at night

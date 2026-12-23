@@ -113,6 +113,37 @@ Face face(const char *name, const QPalette &palette)
     return face;
 }
 
+Shapes &shapes()
+{
+    static Shapes s_shapes;
+    return s_shapes;
+}
+
+Shapes checked(Shapes shapes)
+{
+    if (shapes.corners < 0 || shapes.corners > 200) {
+        shapes.corners = -1;
+    }
+    if (shapes.opacity < 30 || shapes.opacity > 100) {
+        shapes.opacity = -1;
+    }
+    if (shapes.density != QLatin1String("compact") && shapes.density != QLatin1String("roomy")) {
+        shapes.density.clear();
+    }
+    return shapes;
+}
+
+int rounded(int standard, qreal look)
+{
+    return shapes().corners < 0 ? qRound(look) : qRound(standard * shapes().corners / 100.0);
+}
+
+int sized(qreal look, int compact, int roomy)
+{
+    const QString &density = shapes().density;
+    return density.isEmpty() ? qRound(look) : density == QLatin1String("compact") ? qMin(qRound(look), compact) : qMax(qRound(look), roomy);
+}
+
 void paintFace(QPainter *painter, const QRectF &rect, const Face &face, qreal radius)
 {
     painter->save();
