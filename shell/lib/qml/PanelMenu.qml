@@ -224,9 +224,8 @@ Item {
                 event.accepted = true
             }
 
-            AcrylicSurface {
+            MenuSheet {
                 anchors.fill: parent
-                radius: ShellTokens.radiusFlyout
                 focused: true
             }
 

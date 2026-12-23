@@ -42,6 +42,7 @@ set(raye_PART_SRCS
     rayeblurhelper.cpp
     rayeframeshadow.cpp
     rayehelper.cpp
+    rayelook.cpp
     rayemdiwindowshadow.cpp
     rayemnemonics.cpp
     rayepropertynames.cpp

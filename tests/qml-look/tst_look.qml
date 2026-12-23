@@ -19,7 +19,7 @@ TestCase {
 
     function test_a_look_changes_only_what_its_file_names() {
         compare(Tokens.radiusCard, 0)
-        compare(Tokens.menuGutter, 0)
+        compare(Tokens.menuGutter, 34)
         verify(!Tokens.glossy)
         verify(Tokens.menuFill.a > 0)
     }

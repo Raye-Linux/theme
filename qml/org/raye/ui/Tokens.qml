@@ -34,7 +34,7 @@ QtObject {
 
     // --- accent -------------------------------------------------------
     // a look may bring its own accent; one the user chose stays
-    readonly property color accent: _over.accent && Qt.colorEqual(_scheme.accent, "#7b3cff") ? _over.accent : _scheme.accent
+    readonly property color accent: _over.accent && !_lookReader.accentChosen && Qt.colorEqual(_scheme.accent, "#7b3cff") ? _over.accent : _scheme.accent
     readonly property bool defaultAccent: Qt.colorEqual(accent, "#7b3cff")
     readonly property var _accent: defaultAccent ? (night ? _nightAccent : _dayAccent)
                                                  : deriveAccent(accent, night)

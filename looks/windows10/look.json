@@ -4,14 +4,19 @@
         "radiusCard": 0,
         "menuRadius": 0,
         "menuItemRadius": 0,
-        "sizeMenuPadding": 4
+        "sizeMenuPadding": 2,
+        "sizeMenuItem": 24,
+        "menuGutter": 34,
+        "menuGutterLine": "#00000000"
     },
     "day": {
+        "menuFace": { "stops": ["#ffffff", "#ffffff", "#ffffff", "#ffffff"], "border": "#ffffff", "light": "#00000000", "text": "#17151c" },
         "menuFill": "#f0f0f1",
         "menuBorder": "#a6a6aa",
         "strokeControl": "#8a8a90"
     },
     "night": {
+        "menuFace": { "stops": ["#434347", "#434347", "#434347", "#434347"], "border": "#434347", "light": "#00000000", "text": "#f1f0f4" },
         "menuFill": "#2a2a2d",
         "menuBorder": "#8a8a90",
         "strokeControl": "#8f8f96"

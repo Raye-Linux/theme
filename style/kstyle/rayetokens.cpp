@@ -4,6 +4,7 @@
  */
 
 #include "rayetokens.h"
+#include "rayelook.h"
 
 #include <cmath>
 
@@ -277,7 +278,9 @@ QColor accent(const QPalette &palette, QPalette::ColorGroup group)
     if (group == QPalette::Disabled) {
         return accentDisabled(palette);
     }
-    return palette.color(group, QPalette::Highlight);
+    const QColor chosen = palette.color(group, QPalette::Highlight);
+    // a look may bring its own accent; one the user chose stays
+    return sameRgb(chosen, defaultAccent) ? Look::color("accent", palette, chosen) : chosen;
 }
 
 QColor accentDisabled(const QPalette &palette)

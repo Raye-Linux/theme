@@ -3723,6 +3723,11 @@ QSize Style::menuItemSizeFromContents(const QStyleOption *option, const QSize &c
             leftColumnWidth += Metrics::MenuItem_GlyphSize + Metrics::MenuItem_ColumnSpacing;
         }
 
+        // or the icon column of the look, whatever stands in it
+        if (Metrics::MenuItem_Gutter > 0 && !qobject_cast<const QComboBox *>(widget)) {
+            leftColumnWidth = Metrics::MenuItem_Gutter + Metrics::MenuItem_GutterSpacing - Metrics::MenuItem_ContentMargin;
+        }
+
         // add spacing for accelerator
         /*
          * Note:
@@ -4781,6 +4786,13 @@ bool Style::drawPanelMenuPrimitive(const QStyleOption *option, QPainter *painter
     const auto seamlessEdges = _helper->menuSeamlessEdges(widget);
     _helper->renderAcrylicFrame(painter, option->rect, palette, StyleConfigData::menuOpacity() / 100.0, hasAlpha, seamlessEdges);
 
+    // the line at the end of the icon column
+    if (Metrics::MenuItem_Gutter > 0 && !qobject_cast<const QComboBox *>(widget)) {
+        const int gap = pixelMetric(PM_MenuHMargin, option, widget);
+        const QRect line = visualRect(option, QRect(option->rect.left() + gap + Metrics::MenuItem_Gutter, option->rect.top() + gap, 1, option->rect.height() - 2 * gap));
+        painter->fillRect(line, Look::color("menuGutterLine", palette, Tokens::divider(palette)));
+    }
+
     return true;
 }
 
@@ -5407,7 +5419,9 @@ bool Style::drawPushButtonLabelControl(const QStyleOption *option, QPainter *pai
     // the accent; a pressed plain button dims its text (Windows)
     const bool accentFill(!flat && ((buttonOption->features & QStyleOptionButton::DefaultButton) || (state & State_On)));
     if (accentFill) {
-        const QColor onAccent(Tokens::onAccent(palette));
+        // glossy keys carry dark or light text of their own
+        const Look::Face key = Look::face("faceDefault", palette);
+        const QColor onAccent(key.isValid() ? key.text : Tokens::onAccent(palette));
         palette.setColor(QPalette::Active, QPalette::ButtonText, onAccent);
         palette.setColor(QPalette::Inactive, QPalette::ButtonText, onAccent);
         palette.setColor(QPalette::Disabled, QPalette::ButtonText, Tokens::withAlpha(onAccent, 0.6));
@@ -5928,10 +5942,23 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
     const bool enabled(state & State_Enabled);
     const bool selected(enabled && (state & State_Selected));
     const bool sunken(enabled && (state & State_Sunken));
-    const bool useStrongFocus(StyleConfigData::menuItemDrawStrongFocus());
+    // a look with menus of its own: its highlight, and the text as it is
+    const bool ownMenus(Look::active());
+    const bool useStrongFocus(!ownMenus && StyleConfigData::menuItemDrawStrongFocus());
 
     painter->save();
     painter->setRenderHints(QPainter::Antialiasing);
+
+    if (ownMenus && (selected || sunken)) {
+        const Look::Face face = Look::face("menuFace", palette);
+        if (face.isValid()) {
+            Look::paintFace(painter, rect, face, Metrics::MenuItem_Radius);
+        } else {
+            painter->setBrush(sunken ? Tokens::subtlePressed(palette) : Tokens::subtleHover(palette));
+            painter->setPen(Qt::NoPen);
+            painter->drawRoundedRect(rect, Metrics::MenuItem_Radius, Metrics::MenuItem_Radius);
+        }
+    }
 
     // render hover and focus
     if (useStrongFocus && (selected || sunken)) {
@@ -5982,7 +6009,7 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
         drawItemPixmap(painter, iconRect, Qt::AlignCenter, pixmap);
 
         // render outline
-        if (!useStrongFocus && (selected || sunken)) {
+        if (!useStrongFocus && !ownMenus && (selected || sunken)) {
             QColor outlineColor;
             if (sunken) {
                 outlineColor = _helper->focusColor(palette);
@@ -6003,7 +6030,7 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
         drawItemText(painter, textRect, textFlags, palette, enabled, menuItemOption->text, role);
 
         // render outline
-        if (!useStrongFocus && (selected || sunken)) {
+        if (!useStrongFocus && !ownMenus && (selected || sunken)) {
             QColor outlineColor;
             if (sunken) {
                 outlineColor = _helper->focusColor(palette);
@@ -6076,6 +6103,8 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
             } else {
                 contentsRect.setLeft(textRect.right() + spacing);
             }
+        } else if (Metrics::MenuItem_Gutter > 0) {
+            contentsRect = visualRect(option, contentsRect.adjusted(Metrics::MenuItem_Gutter + 1, 0, 0, 0));
         }
 
         _helper->renderSeparator(painter, contentsRect, separatorColor);
@@ -6096,12 +6125,17 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
             // the current item of a combo box list keeps a tint and the pill
             color = selected ? Tokens::withAlpha(Tokens::ink(palette), Tokens::subtleHover(palette).alphaF() * 1.6) : Tokens::subtleHover(palette);
         }
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(color);
-        painter->drawRoundedRect(QRectF(rect), Tokens::ControlRadius, Tokens::ControlRadius);
-        painter->restore();
+        const Look::Face face = selected || sunken ? Look::face("menuFace", palette) : Look::Face();
+        if (face.isValid()) {
+            Look::paintFace(painter, rect, face, Metrics::MenuItem_Radius);
+        } else {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(color);
+            painter->drawRoundedRect(QRectF(rect), Metrics::MenuItem_Radius, Metrics::MenuItem_Radius);
+            painter->restore();
+        }
         if (comboCurrent) {
             _helper->renderSelectionPill(painter, QRectF(rect), palette, reverseLayout);
         }
@@ -6112,8 +6146,18 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
     auto contentsRect(rect.adjusted(Metrics::MenuItem_ContentMargin, 0, -Metrics::MenuItem_ContentMargin, 0));
     const QColor textColor(enabled ? palette.color(QPalette::WindowText) : Tokens::textDisabled(palette));
 
+    // a look with an icon column: the check mark or the icon stands in it
+    const bool gutter = Metrics::MenuItem_Gutter > 0 && !comboBox;
+    const QRect gutterRect(rect.left(), rect.top(), Metrics::MenuItem_Gutter, rect.height());
+
     // check column: a check glyph (or a dot for exclusive items), no box
-    if (menuItemOption->menuHasCheckableItems && !comboBox) {
+    if (gutter) {
+        contentsRect.setLeft(gutterRect.right() + 1 + Metrics::MenuItem_GutterSpacing);
+        if (menuItemOption->checked && menuItemOption->checkType != QStyleOptionMenuItem::NotCheckable && menuItemOption->icon.isNull()) {
+            const QRect glyphRect = centerRect(gutterRect, QSize(Metrics::MenuItem_GlyphSize, Metrics::MenuItem_GlyphSize));
+            _helper->renderMenuCheckGlyph(painter, visualRect(option, glyphRect), textColor, menuItemOption->checkType == QStyleOptionMenuItem::Exclusive);
+        }
+    } else if (menuItemOption->menuHasCheckableItems && !comboBox) {
         QRect glyphRect(contentsRect.left(), contentsRect.top() + (contentsRect.height() - Metrics::MenuItem_GlyphSize) / 2, Metrics::MenuItem_GlyphSize, Metrics::MenuItem_GlyphSize);
         contentsRect.setLeft(glyphRect.right() + 1 + Metrics::MenuItem_ColumnSpacing);
         if (menuItemOption->checked && menuItemOption->checkType != QStyleOptionMenuItem::NotCheckable) {
@@ -6131,7 +6175,9 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
     }
 
     QRect iconRect;
-    if (showIcon && iconWidth > 0) {
+    if (gutter && showIcon) {
+        iconRect = centerRect(gutterRect, QSize(iconMetric, iconMetric));
+    } else if (showIcon && iconWidth > 0) {
         iconRect = QRect(contentsRect.left(), contentsRect.top() + (contentsRect.height() - iconWidth) / 2, iconWidth, iconWidth);
         contentsRect.setLeft(iconRect.right() + 1 + Metrics::MenuItem_ColumnSpacing);
         const QSize iconSize(iconMetric, iconMetric);

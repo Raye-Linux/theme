@@ -18,7 +18,7 @@ namespace Raye
 {
 namespace Tokens
 {
-//* corner radii at 100 % (theming spec 3.3); Metrics::setWindows10 squares the first
+//* corner radii at 100 % (theming spec 3.3); Metrics::setLook changes the first
 inline int ControlRadius = 4;
 constexpr int OverlayRadius = 8;
 constexpr int SmallRadius = 2;

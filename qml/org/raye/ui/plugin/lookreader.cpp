@@ -17,7 +17,9 @@ LookReader::LookReader(QObject *parent)
     : QObject(parent)
     , m_config(KSharedConfig::openConfig(QStringLiteral("rayeshellrc")))
 {
-    m_look = normalize(m_config->group(appearanceGroup).readEntry("Look", QString()));
+    const KConfigGroup appearance = m_config->group(appearanceGroup);
+    m_look = normalize(appearance.readEntry("Look", QString()));
+    m_accentChosen = appearance.readEntry("AccentChosen", false);
     m_watcher = KConfigWatcher::create(m_config);
     connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == appearanceGroup)
@@ -62,9 +64,12 @@ QVariantMap LookReader::values(const QString &look, bool night)
 void LookReader::reload()
 {
     m_config->reparseConfiguration();
-    const QString look = normalize(m_config->group(appearanceGroup).readEntry("Look", QString()));
-    if (look == m_look)
+    const KConfigGroup appearance = m_config->group(appearanceGroup);
+    const QString look = normalize(appearance.readEntry("Look", QString()));
+    const bool accentChosen = appearance.readEntry("AccentChosen", false);
+    if (look == m_look && accentChosen == m_accentChosen)
         return;
     m_look = look;
+    m_accentChosen = accentChosen;
     Q_EMIT lookChanged();
 }

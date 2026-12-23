@@ -17,6 +17,7 @@
 #include <QAbstractItemView>
 #include <QListWidget>
 #include <QMenu>
+#include <QPainter>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QScopeGuard>
@@ -44,6 +45,18 @@ QPalette nightPalette()
     p.setColor(QPalette::Link, QColor(0xB4, 0x8C, 0xFF));
     p.setColor(QPalette::PlaceholderText, QColor(0xB9, 0xA8, 0xD6));
     return p;
+}
+
+QPalette dayPalette()
+{
+    QPalette palette(QColor(0xF5, 0xF4, 0xF7));
+    for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) {
+        palette.setColor(role, QColor(0x17, 0x15, 0x1C));
+    }
+    palette.setColor(QPalette::Base, Qt::white);
+    palette.setColor(QPalette::Highlight, QColor(0x7B, 0x3C, 0xFF));
+    palette.setColor(QPalette::HighlightedText, Qt::white);
+    return palette;
 }
 
 // number of rows of `image` that hold a pixel visibly different from `background`
@@ -118,6 +131,53 @@ private Q_SLOTS:
         QCOMPARE(menu.style()->sizeFromContents(QStyle::CT_MenuItem, &option, QSize(), &menu).height(), 9);
     }
 
+    // RAYE_STYLE_SHOTS=folder keeps pictures to look at
+    void pictures(const QString &look)
+    {
+        const QString dir = qEnvironmentVariable("RAYE_STYLE_SHOTS");
+        if (dir.isEmpty()) {
+            return;
+        }
+        QDir().mkpath(dir);
+        for (const bool night : {false, true}) {
+            const QPalette palette = night ? nightPalette() : dayPalette();
+            QWidget window;
+            window.setPalette(palette);
+            window.resize(520, 250);
+            QMenu menu;
+            menu.setPalette(palette);
+            menu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), QStringLiteral("Copy\tCtrl+C"));
+            QAction *paste = menu.addAction(QStringLiteral("Paste"));
+            menu.addSeparator();
+            QAction *checked = menu.addAction(QStringLiteral("Show hidden files"));
+            checked->setCheckable(true);
+            checked->setChecked(true);
+            menu.addMenu(QStringLiteral("New"));
+            menu.addAction(QStringLiteral("Not possible"))->setEnabled(false);
+            menu.setActiveAction(paste);
+            menu.resize(menu.sizeHint());
+            QPushButton plain(QStringLiteral("Cancel"), &window), main(QStringLiteral("Restart now"), &window), off(QStringLiteral("Not now"), &window);
+            main.setDefault(true);
+            off.setEnabled(false);
+            int y = 10;
+            for (QPushButton *button : {&plain, &main, &off}) {
+                button->setPalette(palette);
+                button->setGeometry(330, y, 150, 32);
+                y += 45;
+            }
+            QImage image(window.size() * 2, QImage::Format_ARGB32);
+            image.setDevicePixelRatio(2);
+            image.fill(palette.color(QPalette::Window));
+            QPainter painter(&image);
+            for (QWidget *widget : std::initializer_list<QWidget *>{&plain, &main, &off}) {
+                widget->render(&painter, widget->pos());
+            }
+            menu.render(&painter, QPoint(10, 10));
+            painter.end();
+            image.save(dir + u'/' + look + (night ? QStringLiteral("-night.png") : QStringLiteral("-day.png")));
+        }
+    }
+
     // the Windows 10 look: square corners, denser menus, and back, while the app runs
     void followsTheLook()
     {
@@ -160,6 +220,18 @@ private Q_SLOTS:
         QVERIFY2(cornerFilled() > rounded + 30, qPrintable(QString::number(cornerFilled()) + u' ' + QString::number(rounded)));
         QMenu menu;
         QCOMPARE(menu.style()->pixelMetric(QStyle::PM_MenuHMargin, nullptr, &menu), 2);
+        choose("windows7");
+        QCOMPARE(rowHeight(), 24);
+        QCOMPARE(menu.style()->pixelMetric(QStyle::PM_MenuHMargin, nullptr, &menu), 3);
+        {
+            // a glossy key: the upper half is lighter than the lower one
+            QPushButton button;
+            button.setPalette(nightPalette());
+            button.resize(80, 32);
+            const QImage key(button.grab().toImage());
+            QVERIFY(key.pixelColor(20, 14).lightness() > key.pixelColor(20, 18).lightness() + 10);
+        }
+        pictures(QStringLiteral("windows7"));
         choose("windows11");
         QCOMPARE(rowHeight(), 32);
         QCOMPARE(cornerFilled(), rounded);

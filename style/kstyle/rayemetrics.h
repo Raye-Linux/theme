@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "rayelook.h"
 #include "rayetokens.h"
 
 #include <QtGlobal>
@@ -37,7 +38,7 @@ struct PenWidth {
 //* sizes (theming spec 1.9 and 3.3): 32 px controls, 4 px corners on
 //* controls and 8 px on menus, thin scroll bars, 3 px progress bars.
 //* The Windows 10 look has square corners and denser menus: the sizes it
-//* changes are variables, set by setWindows10.
+//* changes are variables, set by setLook, as are those of any other look.
 struct Metrics {
     // general
     static constexpr int ArrowSize = 10;
@@ -65,6 +66,10 @@ struct Metrics {
     static constexpr int MenuItem_ExtraLeftMargin = 4;
     static inline int MenuItem_MarginHeight = 4;
     static inline int MenuItem_MinHeight = 32;
+    static inline int MenuItem_Radius = 4;
+    // the column of the icons with a line at its end, 0 for none
+    static inline int MenuItem_Gutter = 0;
+    static constexpr int MenuItem_GutterSpacing = 6;
     // 8 px inside the item (+ 4 px menu padding = 12 px from the menu edge)
     static constexpr int MenuItem_ContentMargin = 8;
     static constexpr int MenuItem_ColumnSpacing = 12;
@@ -191,17 +196,21 @@ struct Metrics {
     // shadow dimensions
     static constexpr int Shadow_Overlap = 2;
 
-    static void setWindows10(bool on)
+    //* the sizes of the look in use; its file has the last word
+    static void setLook(bool windows10)
     {
-        Frame_FrameRadius = on ? 0 : 4;
-        CheckBox_Radius = on ? 0 : 4;
-        ToolTip_Radius = on ? 0 : 4;
-        Menu_Radius = on ? 0 : 8;
-        MenuItem_HighlightGap = on ? 2 : 4;
-        MenuItem_MarginHeight = on ? 3 : 4;
-        MenuItem_MinHeight = on ? 24 : 32;
-        Tokens::ControlRadius = on ? 0 : 4;
+        const bool on = windows10;
+        Tokens::ControlRadius = Look::number("radiusControl", on ? 0 : 4);
         Tokens::FocusRadius = Tokens::ControlRadius + Tokens::FocusMargin;
+        Frame_FrameRadius = Tokens::ControlRadius;
+        CheckBox_Radius = Tokens::ControlRadius;
+        ToolTip_Radius = Look::number("radiusTooltip", on ? 0 : 4);
+        Menu_Radius = Look::number("menuRadius", on ? 0 : 8);
+        MenuItem_HighlightGap = Look::number("sizeMenuPadding", on ? 2 : 4);
+        MenuItem_MinHeight = Look::number("sizeMenuItem", on ? 24 : 32);
+        MenuItem_MarginHeight = MenuItem_MinHeight < 32 ? 3 : 4;
+        MenuItem_Radius = Look::number("menuItemRadius", Tokens::ControlRadius);
+        MenuItem_Gutter = Look::number("menuGutter", 0);
     }
 };
 }

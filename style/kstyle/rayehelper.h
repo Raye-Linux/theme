@@ -437,7 +437,8 @@ private:
     KSharedConfig::Ptr _kwinConfig;
     KSharedConfig::Ptr _shellConfig;
     KConfigWatcher::Ptr _lookWatcher;
-    bool _windows10 = false;
+    QString _look = QStringLiteral("windows11");
+    bool _accentChosen = false;
 
     //* decoration configuration
     QSharedPointer<InternalSettings> _decorationConfig;

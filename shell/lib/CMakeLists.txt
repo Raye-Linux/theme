@@ -36,6 +36,7 @@ set(_raye_shell_lib_qml
     ShellState.qml
     ShellTokens.qml
     AcrylicSurface.qml
+    MenuSheet.qml
     PanelButton.qml
     EdgeReach.qml
     RayeMenu.qml

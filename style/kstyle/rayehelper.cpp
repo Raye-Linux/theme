@@ -5,6 +5,7 @@
  */
 
 #include "rayehelper.h"
+#include "rayelook.h"
 
 #include "raye.h"
 #include "rayepropertynames.h"
@@ -95,13 +96,16 @@ QSharedPointer<InternalSettings> Helper::decorationConfig() const
 //____________________________________________________________________
 bool Helper::loadLook()
 {
-    const QString look = _shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()).trimmed().toLower();
-    const bool windows10 = look == QLatin1String("windows10") || look == QLatin1String("win10") || look == QLatin1String("10");
-    if (windows10 == _windows10) {
+    const KConfigGroup group = _shellConfig->group(QStringLiteral("Appearance"));
+    const QString look = Look::normalize(group.readEntry("Look", QString()));
+    const bool accentChosen = group.readEntry("AccentChosen", false);
+    if (look == _look && accentChosen == _accentChosen) {
         return false;
     }
-    _windows10 = windows10;
-    Metrics::setWindows10(windows10);
+    _look = look;
+    _accentChosen = accentChosen;
+    Look::choose(look, accentChosen);
+    Metrics::setLook(look == QLatin1String("windows10"));
     return true;
 }
 
@@ -808,6 +812,11 @@ QRegion Helper::menuFrameRegion(const QMenu *widget)
 //______________________________________________________________________________
 void Helper::renderAcrylicFrame(QPainter *painter, const QRectF &rect, const QPalette &palette, qreal opacity, bool roundCorners, Qt::Edges seamlessEdges) const
 {
+    if (const QColor fill = Look::color("menuFill", palette); fill.isValid()) {
+        renderMenuFrame(painter, rect, fill, Look::color("menuBorder", palette, Tokens::strokeSurface(palette)), roundCorners, seamlessEdges);
+        return;
+    }
+
     painter->save();
     // the tint replaces whatever is in the window buffer, so the blur
     // behind shows through it; the outline is then drawn over it
@@ -852,6 +861,19 @@ void Helper::renderButtonFrame(QPainter *painter,
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
+
+    // a look with glossy keys
+    if (!flat && !roundButton) {
+        const Look::Face face = Look::face(!enabled ? "faceDisabled" : down || checked ? "facePressed" : hovered ? "faceHover" : defaultButton ? "faceDefault" : "faceRest", palette);
+        if (face.isValid()) {
+            Look::paintFace(painter, rect, face, radius);
+            painter->restore();
+            if (visualFocus && enabled) {
+                renderFocusRing(painter, rect, palette, radius);
+            }
+            return;
+        }
+    }
 
     // Windows' primary button, and a toggled button, are filled with the accent
     const bool accentFill(!flat && (defaultButton || checked));

@@ -16,11 +16,14 @@ class LookReader : public QObject
     Q_OBJECT
     // "windows11", "windows10" or "windows7"
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
+    // the user picked the accent, be it the default one: a look's own stays away
+    Q_PROPERTY(bool accentChosen READ accentChosen NOTIFY lookChanged)
 
 public:
     explicit LookReader(QObject *parent = nullptr);
 
     QString look() const { return m_look; }
+    bool accentChosen() const { return m_accentChosen; }
     // the shell's table: windows10, 10 and win10 are Windows 10; windows7,
     // 7 and win7 are Windows 7; anything else is Windows 11
     static QString normalize(const QString &value);
@@ -38,5 +41,6 @@ private:
     KSharedConfigPtr m_config;
     KConfigWatcher::Ptr m_watcher;
     QString m_look;
+    bool m_accentChosen = false;
     QHash<QString, QVariantMap> m_values;
 };
