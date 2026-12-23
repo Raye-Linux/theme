@@ -106,7 +106,7 @@ QColor buttonBackground(Part part, bool hovered, bool pressed, const QColor &bar
 QColor glyphColor(Part part, bool hovered, bool pressed, const QColor &text)
 {
     if (part == Part::Close && (hovered || pressed))
-        return closeGlyphOnRed();
+        return closeGlyph();
     return text;
 }
 }
