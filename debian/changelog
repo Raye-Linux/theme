@@ -1,3 +1,20 @@
+raye-theme (1.1.0~dev3) resolute; urgency=medium
+
+  * Win+M minimises every window, Win+Ctrl+D makes a new desktop, Win+Ctrl+F4
+    closes it, and Win+PrtSc takes the whole screen.
+  * The taskbar no longer hides apps on a small or enlarged screen while there
+    is still room on its left.
+  * A new app gets its own desktop shortcut, and what only came with it, such
+    as Help, gets none.
+  * After a wrong password the sign-in screen shows the password hint from
+    Setup, or says why a forgotten password cannot be reset.
+  * A screen reader says what the Wi-Fi key, reply and tile group boxes are
+    for.
+  * The Windows 7 look has a lower glass taskbar, a round Start button and its
+    own sign-in screen.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 04:20:07 +0000
+
 raye-theme (1.1.0~dev2) resolute; urgency=medium
 
   * Win+T and Win+Q work on accounts that existed before the update: Raye's
