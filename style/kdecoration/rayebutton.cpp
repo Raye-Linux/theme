@@ -161,7 +161,7 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
     // the window corners clip the backplate (the red close button follows the top right corner)
     painter->setClipPath(d->titleBarShape(), Qt::IntersectClip);
 
-    const bool glass(d->glassLook() && type() != KDecoration3::DecorationButtonType::Menu);
+    const bool glass(d->glassButtons() && type() != KDecoration3::DecorationButtonType::Menu);
     const QColor background(glass ? QColor() : backgroundColor());
     if (glass) {
         Glass::paintButton(painter, geometry(), type() == KDecoration3::DecorationButtonType::Close, isHovered(), isPressed(), d->window()->isActive(), d->glassPlain(), d->isDark());
@@ -169,7 +169,14 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
     if (background.isValid()) {
         painter->setPen(Qt::NoPen);
         painter->setBrush(background);
-        painter->drawRect(geometry());
+        if (loose(d)) {
+            const qreal scale(d->window()->scale());
+            const qreal size(KDecoration3::snapToPixelGrid((isDot(d) ? DecorationMetrics::DotButtonDisc : DecorationMetrics::RoundButtonDisc) * d->unit(), scale));
+            const QPointF corner(geometry().center() - QPointF(size / 2, size / 2));
+            painter->drawEllipse(QRectF(KDecoration3::snapToPixelGrid(corner.x(), scale), KDecoration3::snapToPixelGrid(corner.y(), scale), size, size));
+        } else {
+            painter->drawRect(geometry());
+        }
     }
 
     if (type() == KDecoration3::DecorationButtonType::Menu) {
@@ -196,7 +203,17 @@ void Button::drawIcon(QPainter *painter) const
     }
 
     const qreal scale(d->window()->scale());
-    if (d->glassLook()) {
+    if (isDot(d)) {
+        // the sign shows under the pointer only, small enough for the dot
+        if (!isHovered() && !isPressed() && !isChecked()) {
+            return;
+        }
+        const QPointF centre(geometry().center());
+        painter->translate(centre);
+        painter->scale(0.7, 0.7);
+        painter->translate(-centre);
+    }
+    if (d->glassButtons()) {
         // the bold signs of the glass row
         using Glass::Sign;
         const bool minimize(type() == DecorationButtonType::Minimize);
@@ -344,13 +361,40 @@ void Button::drawIcon(QPainter *painter) const
     }
 }
 
+bool Button::loose(const Decoration *d) const
+{
+    return d->looseButtons() && type() != DecorationButtonType::Menu && type() != DecorationButtonType::Spacer;
+}
+
+bool Button::isDot(const Decoration *d) const
+{
+    return loose(d) && d->buttonStyle() == InternalSettings::ButtonsDots;
+}
+
+DecorationMetrics::Dot Button::dot() const
+{
+    switch (type()) {
+    case DecorationButtonType::Close:
+        return DecorationMetrics::Dot::Close;
+    case DecorationButtonType::Minimize:
+        return DecorationMetrics::Dot::Minimize;
+    case DecorationButtonType::Maximize:
+        return DecorationMetrics::Dot::Maximize;
+    default:
+        return DecorationMetrics::Dot::Other;
+    }
+}
+
 QColor Button::foregroundColor() const
 {
     auto d = qobject_cast<Decoration *>(decoration());
     if (!d) {
         return QColor();
     }
-    if (d->glassLook() && type() != DecorationButtonType::Menu) {
+    if (isDot(d)) {
+        return DecorationMetrics::dotGlyph(d->window()->isActive() ? dot() : DecorationMetrics::Dot::Other);
+    }
+    if (d->glassButtons() && type() != DecorationButtonType::Menu) {
         // white on glass and on a coloured face; dark ink on the pale plain face of the day
         const bool coloured(isHovered() || isPressed() || (type() == DecorationButtonType::Close && d->window()->isActive()));
         return Glass::buttonGlyph(isEnabled(), d->glassPlain() && !d->isDark() && !coloured);
@@ -381,6 +425,13 @@ QColor Button::backgroundColor() const
                               || type() == DecorationButtonType::OnAllDesktops || type() == DecorationButtonType::ExcludeFromCapture)
                              && isChecked());
 
+    if (isDot(d)) {
+        return DecorationMetrics::dotColor(dot(), d->window()->isActive(), isPressed(), d->isDark());
+    }
+    if (loose(d)) {
+        return DecorationMetrics::roundButtonBackground(close, isHovered() || checkedToggle, isPressed(), d->titleBarColor(), d->isDark());
+    }
+
     QColor color(DecorationMetrics::buttonBackground(close, isHovered() || animating || checkedToggle, isPressed(), d->titleBarColor(), d->isDark()));
     if (color.isValid() && animating && !isPressed()) {
         // hover fades in and out (motion.faster)
@@ -407,7 +458,11 @@ void Button::reconfigure()
         setPreferredSize(QSizeF((DecorationMetrics::IconSize + 2 * DecorationMetrics::IconMargin) * d->unit(), height));
         break;
     default:
-        if (d->glassLook()) {
+        if (loose(d)) {
+            setPreferredSize(QSizeF((isDot(d) ? DecorationMetrics::DotButtonWidth : DecorationMetrics::RoundButtonWidth) * d->unit(), height));
+            break;
+        }
+        if (d->glassButtons()) {
             const int width = type() == KDecoration3::DecorationButtonType::Close ? Glass::CloseButtonWidth
                 : type() == KDecoration3::DecorationButtonType::Minimize          ? Glass::MinimizeButtonWidth
                                                                                   : Glass::ButtonWidth;

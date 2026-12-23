@@ -154,12 +154,11 @@ public:
     bool isOnAllDesktopsAvailable() const override { return true; }
     bool isAlphaChannelSupported() const override { return true; }
     bool isCloseOnDoubleClickOnMenu() const override { return false; }
-    QList<KDecoration3::DecorationButtonType> decorationButtonsLeft() const override { return {}; }
-    QList<KDecoration3::DecorationButtonType> decorationButtonsRight() const override
-    {
-        using T = KDecoration3::DecorationButtonType;
-        return {T::Minimize, T::Maximize, T::Close};
-    }
+    using T = KDecoration3::DecorationButtonType;
+    //* the buttons sit on the left, close first
+    static inline bool onLeft = false;
+    QList<T> decorationButtonsLeft() const override { return onLeft ? QList<T>{T::Close, T::Minimize, T::Maximize} : QList<T>{}; }
+    QList<T> decorationButtonsRight() const override { return onLeft ? QList<T>{} : QList<T>{T::Minimize, T::Maximize, T::Close}; }
     KDecoration3::BorderSize borderSize() const override { return KDecoration3::BorderSize::Normal; }
     QFont font() const override
     {
@@ -357,6 +356,88 @@ private Q_SLOTS:
         QCOMPARE(maximize->geometry().right(), close->geometry().left());
         QCOMPARE(minimize->geometry().right(), maximize->geometry().left());
         shoot(QStringLiteral("night-100-active"));
+    }
+
+    // [Windeco] ButtonStyle, OutlineWidth and OutlineColor of rayerc: the
+    // person's own choices, in each look, on both sides, and back again
+    void chosenButtonsAndOutline_data()
+    {
+        QTest::addColumn<QByteArray>("look");
+        QTest::newRow("windows11") << QByteArray("windows11");
+        QTest::newRow("windows10") << QByteArray("windows10");
+        QTest::newRow("windows7") << QByteArray("windows7");
+    }
+    void chosenButtonsAndOutline()
+    {
+        QFETCH(QByteArray, look);
+        using T = KDecoration3::DecorationButtonType;
+        const QString dir = qEnvironmentVariable("XDG_CONFIG_HOME");
+        QVERIFY(!dir.isEmpty());
+        QDir().mkpath(dir);
+        const auto write = [&dir](const QString &name, const QByteArray &text) {
+            QFile f(dir + QLatin1Char('/') + name);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(text);
+        };
+        const auto cleanup = qScopeGuard([&] {
+            Settings::onLeft = false;
+            QFile::remove(dir + QStringLiteral("/rayerc"));
+            QFile::remove(dir + QStringLiteral("/rayeshellrc"));
+            Q_EMIT m_settings->reconfigured();
+        });
+        write(QStringLiteral("rayeshellrc"), "[Appearance]\nLook=" + look + "\n");
+        const QString shot = QStringLiteral("night-100-") + QString::fromLatin1(look);
+
+        build(WindowState());
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        const QImage usual(paint());
+
+        for (const bool left : {false, true}) {
+            Settings::onLeft = left;
+            write(QStringLiteral("rayerc"), "[Windeco]\nButtonStyle=round\nOutlineWidth=3\nOutlineColor=#12ab34\n");
+            build(WindowState());
+            Q_EMIT m_settings->reconfigured();
+            QTest::qWait(50);
+            auto close = button(T::Close);
+            auto minimize = button(T::Minimize);
+            QVERIFY(close && minimize);
+            QCOMPARE(close->geometry().width(), 34.0);
+            QCOMPARE(left ? close->geometry().left() : m_decoration->size().width() - close->geometry().right(), 6.0);
+            QCOMPARE(minimize->geometry().left() > close->geometry().left(), left);
+            QCOMPARE(m_decoration->borderOutline().thickness(), 3.0);
+            QCOMPARE(m_decoration->borderOutline().color(), QColor(0x12, 0xAB, 0x34));
+            // a disc: seen in the middle, not at the side of the button
+            const QRectF area(close->geometry());
+            const QImage round(paint());
+            const qreal middle = area.top() + area.height() / 2;
+            QVERIFY(round.pixel(QPointF(area.left() + 9, middle).toPoint()) != round.pixel(QPointF(area.left() + 1, middle).toPoint()));
+            shoot(shot + (left ? QStringLiteral("-round-left") : QStringLiteral("-round")));
+
+            write(QStringLiteral("rayerc"), "[Windeco]\nButtonStyle=dots\nOutlineWidth=0\n");
+            Q_EMIT m_settings->reconfigured();
+            QTest::qWait(50);
+            QCOMPARE(close->geometry().width(), 24.0);
+            QCOMPARE(m_decoration->borderOutline().thickness(), 0.0);
+            QVERIFY(channelDistance(paint().pixelColor(close->geometry().center().toPoint()), QColor(0xE5, 0x48, 0x4D)) <= 2);
+            shoot(shot + (left ? QStringLiteral("-dots-left") : QStringLiteral("-dots")));
+
+            write(QStringLiteral("rayerc"), "[Windeco]\nButtonStyle=wide\n");
+            Q_EMIT m_settings->reconfigured();
+            QTest::qWait(50);
+            QCOMPARE(close->geometry().width(), 46.0);
+            QCOMPARE(left ? close->geometry().left() : m_decoration->size().width() - close->geometry().right(), 0.0);
+            shoot(shot + (left ? QStringLiteral("-wide-left") : QStringLiteral("-wide")));
+
+            // words that mean nothing change nothing
+            write(QStringLiteral("rayerc"), "[Windeco]\nButtonStyle=other\nOutlineColor=red\n");
+            Q_EMIT m_settings->reconfigured();
+            QTest::qWait(50);
+            shoot(shot + (left ? QStringLiteral("-auto-left") : QStringLiteral("-auto")));
+            if (!left) {
+                QCOMPARE(paint(), usual);
+            }
+        }
     }
 
     void roundedCornersAndBottomRadius()

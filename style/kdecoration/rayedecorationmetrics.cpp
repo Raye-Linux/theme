@@ -113,6 +113,47 @@ QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &ti
     return over(titleBar, ink, alpha);
 }
 
+QColor dotColor(Dot dot, bool active, bool pressed, bool dark)
+{
+    QColor color(dark ? QColor(0x5C, 0x59, 0x66) : QColor(0xC4, 0xC1, 0xCC));
+    if (active) {
+        switch (dot) {
+        case Dot::Close:
+            color = QColor(0xE5, 0x48, 0x4D);
+            break;
+        case Dot::Minimize:
+            color = QColor(0xE8, 0xA3, 0x17);
+            break;
+        case Dot::Maximize:
+            color = QColor(0x3D, 0xA8, 0x6B);
+            break;
+        case Dot::Other:
+            break;
+        }
+    }
+    return pressed ? color.darker(125) : color;
+}
+
+QColor dotGlyph(Dot dot)
+{
+    return dot == Dot::Other ? QColor(Qt::white) : QColor(0x14, 0x0C, 0x1E);
+}
+
+QColor roundButtonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark)
+{
+    if (close && (hovered || pressed)) {
+        return pressed ? closeRedPressed : closeRed;
+    }
+    const qreal alpha(pressed ? 0.20 : hovered ? 0.15 : 0.08);
+    return over(titleBar, dark ? QColor(Qt::white) : dayInk, alpha);
+}
+
+QColor chosenOutline(const QString &value)
+{
+    // "#rrggbb" only: a name or a translucent colour is not what Settings writes
+    return value.size() == 7 && value.startsWith(QLatin1Char('#')) ? QColor::fromString(value) : QColor();
+}
+
 QColor closeGlyphOnRed()
 {
     return Qt::white;

@@ -76,6 +76,12 @@ public:
     bool glassLook() const;
     //* its plain version: transparency effects off, or no alpha channel
     bool glassPlain() const;
+    //* the caption buttons of the glass look, unless the person chose another style
+    bool glassButtons() const;
+    //* round buttons and dots, clear of the side of the window
+    bool looseButtons() const;
+    //* [Windeco] ButtonStyle, an InternalSettings::EnumButtonStyle
+    int buttonStyle() const;
     //* true when the title bar is dark (Raye Night)
     bool isDark() const;
     //@}
@@ -126,6 +132,7 @@ private:
 
     void createButtons();
     void paintTitleBar(QPainter *painter, const QRectF &repaintRegion);
+    void paintButtons(KDecoration3::DecorationButtonGroup *group, QPainter *painter, const QRectF &repaintRegion);
     void updateShadow();
     void updateBlurRegion();
     void updateOpaque();

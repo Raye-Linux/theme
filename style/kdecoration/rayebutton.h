@@ -97,6 +97,11 @@ private:
     //* draw button icon
     void drawIcon(QPainter *) const;
 
+    //* a round button or a dot, and which dot
+    bool loose(const Decoration *d) const;
+    bool isDot(const Decoration *d) const;
+    DecorationMetrics::Dot dot() const;
+
     //* ask the shell's Snap layouts service to open, if it runs
     void requestSnapLayouts();
 

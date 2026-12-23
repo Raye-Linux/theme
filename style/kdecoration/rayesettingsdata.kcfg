@@ -104,6 +104,24 @@
        <default>false</default>
     </entry>
 
+    <!-- the person's own choices (Settings > Personalization > Windows): how the caption buttons look ("auto" is the look's own),
+         and the line around a window: its width, and its colour as #rrggbb (empty: the look's, or the accent with AccentBorder) -->
+    <entry name="ButtonStyle" type = "Enum">
+      <choices>
+          <choice name="ButtonsAuto" value="auto" />
+          <choice name="ButtonsWide" value="wide" />
+          <choice name="ButtonsRound" value="round" />
+          <choice name="ButtonsDots" value="dots" />
+      </choices>
+      <default>ButtonsAuto</default>
+    </entry>
+    <entry name="OutlineWidth" type = "Int">
+       <default>1</default>
+       <min>0</min>
+       <max>6</max>
+    </entry>
+    <entry name="OutlineColor" type = "String"/>
+
     <!-- hide title bar -->
     <entry name="HideTitleBar" type = "Bool">
        <default>false</default>

@@ -515,19 +515,22 @@ void Decoration::recalculateBorders()
                                                roundBottom ? c.bottomRight : 0,
                                                roundBottom ? c.bottomLeft : 0));
 
-    if (isMaximized() || !outlinesEnabled() || glassLook()) {
-        // the glass frame draws its own edges
+    const QColor chosen(DecorationMetrics::chosenOutline(m_internalSettings->outlineColor()));
+    const int outlineWidth(m_internalSettings->outlineWidth());
+    if (isMaximized() || !outlinesEnabled() || outlineWidth == 0 || (glassLook() && !chosen.isValid() && outlineWidth == 1)) {
+        // the glass frame draws its own edges, until another line is chosen
         setBorderOutline(KDecoration3::BorderOutline());
     } else {
         // 1 px stroke.surface outline, or the accent with the accent border on
         // the Windows 10 look draws the accent around the window in use
         const bool accentBorder((m_internalSettings->accentBorder() || SettingsProvider::self()->windows10()) && window()->isActive());
-        const auto color = DecorationMetrics::outlineColor(window()->color(ColorGroup::Active, ColorRole::TitleBar), isDark(),
+        const auto color = chosen.isValid() && window()->isActive() ? chosen : DecorationMetrics::outlineColor(window()->color(ColorGroup::Active, ColorRole::TitleBar), isDark(),
                                                            window()->color(ColorGroup::Active, ColorRole::Foreground),
                                                            window()->palette().color(QPalette::Active, QPalette::Highlight),
                                                            accentBorder);
-        const qreal thickness = std::max(KDecoration3::pixelSize(window()->nextScale()), KDecoration3::snapToPixelGrid(1, window()->nextScale()));
-        const auto radius = KDecoration3::BorderRadius(c.topLeft, c.topRight, roundBottom ? c.bottomRight : 0, roundBottom ? c.bottomLeft : 0);
+        const qreal thickness = std::max(KDecoration3::pixelSize(window()->nextScale()), KDecoration3::snapToPixelGrid(outlineWidth, window()->nextScale()));
+        const bool roundOutline(roundBottom || glassLook());
+        const auto radius = KDecoration3::BorderRadius(c.topLeft, c.topRight, roundOutline ? c.bottomRight : 0, roundOutline ? c.bottomLeft : 0);
         setBorderOutline(KDecoration3::BorderOutline(thickness, color, radius));
     }
 }
@@ -556,23 +559,28 @@ void Decoration::updateButtonsGeometry()
         auto btn = static_cast<Button *>(button);
         // as tall as the title bar, which grows only for very large fonts
         btn->setGeometry(QRectF(QPointF(0, 0), QSizeF(btn->preferredSize().width(), std::max<qreal>(borderTop(), btn->preferredSize().height()))));
-        if (glassLook() && btn->type() != KDecoration3::DecorationButtonType::Menu && btn->type() != KDecoration3::DecorationButtonType::Spacer) {
+        if (glassButtons() && btn->type() != KDecoration3::DecorationButtonType::Menu && btn->type() != KDecoration3::DecorationButtonType::Spacer) {
             // the caption buttons of the glass look have their own height
             btn->setGeometry(QRectF(QPointF(0, 0), btn->preferredSize()));
         }
         btn->setPadding(QMargins());
     }
 
+    // round buttons and dots stand clear of the side, but not of the edge of the screen
+    const qreal loose = looseButtons() ? KDecoration3::snapToPixelGrid(DecorationMetrics::LooseButtonsMargin * unit(), window()->scale()) : 0;
+    const qreal glassMargin = glassButtons() ? KDecoration3::snapToPixelGrid(Glass::ButtonsRightMargin * unit(), window()->scale()) : 0;
+    // under the two lines of the frame, or at the screen edge where there are none
+    const qreal top = (glassButtons() && !isTopEdge()) ? 2 * Glass::hairline(window()->scale()) : 0;
+
     if (!m_leftButtons->buttons().isEmpty()) {
+        const bool menuFirst = m_leftButtons->buttons().constFirst()->type() == KDecoration3::DecorationButtonType::Menu;
         m_leftButtons->setSpacing(0);
-        m_leftButtons->setPos(QPointF(0, 0));
+        m_leftButtons->setPos(menuFirst ? QPointF(0, 0) : QPointF(isLeftEdge() ? 0 : std::max(loose, glassMargin), top));
     }
 
     if (!m_rightButtons->buttons().isEmpty()) {
         m_rightButtons->setSpacing(0);
-        const qreal margin = (glassLook() && !isRightEdge()) ? KDecoration3::snapToPixelGrid(Glass::ButtonsRightMargin * unit(), window()->scale()) : 0;
-        // under the two lines of the frame, or at the screen edge where there are none
-        const qreal top = (glassLook() && !isTopEdge()) ? 2 * Glass::hairline(window()->scale()) : 0;
+        const qreal margin = isRightEdge() ? 0 : std::max(loose, glassMargin);
         m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - margin, top));
     }
 
@@ -674,19 +682,25 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     painter->drawText(captionRectangle, alignment | Qt::TextSingleLine, caption);
 
     // draw all buttons
-    m_leftButtons->paint(painter, repaintRegion);
-    if (glassLook() && !m_rightButtons->buttons().isEmpty()) {
+    paintButtons(m_leftButtons, painter, repaintRegion);
+    paintButtons(m_rightButtons, painter, repaintRegion);
+}
+
+//________________________________________________________________
+void Decoration::paintButtons(KDecoration3::DecorationButtonGroup *group, QPainter *painter, const QRectF &repaintRegion)
+{
+    const auto buttons = group->buttons();
+    if (glassButtons() && !buttons.isEmpty() && buttons.constFirst()->type() != KDecoration3::DecorationButtonType::Menu) {
         // one row, round at the bottom, a line between the buttons
-        const QRectF row(m_rightButtons->geometry());
+        const QRectF row(group->geometry());
         const qreal radius = Glass::ButtonsRadius * unit();
         const Glass::Spec spec = Glass::specFor(isDark(), window()->isActive(), glassPlain(), QColor());
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setClipPath(Glass::buttonsShape(row, radius), Qt::IntersectClip);
-        m_rightButtons->paint(painter, repaintRegion);
+        group->paint(painter, repaintRegion);
         painter->restore();
         QList<qreal> separators;
-        const auto buttons = m_rightButtons->buttons();
         for (int i = 1; i < buttons.size(); ++i) {
             if (buttons.at(i)->isVisible()) {
                 separators.append(buttons.at(i)->geometry().left());
@@ -695,7 +709,25 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
         Glass::paintButtonLines(painter, row, separators, radius, spec, window()->scale());
         return;
     }
-    m_rightButtons->paint(painter, repaintRegion);
+    group->paint(painter, repaintRegion);
+}
+
+//________________________________________________________________
+bool Decoration::glassButtons() const
+{
+    return glassLook() && buttonStyle() == InternalSettings::ButtonsAuto;
+}
+
+//________________________________________________________________
+bool Decoration::looseButtons() const
+{
+    return buttonStyle() == InternalSettings::ButtonsRound || buttonStyle() == InternalSettings::ButtonsDots;
+}
+
+//________________________________________________________________
+int Decoration::buttonStyle() const
+{
+    return m_internalSettings ? m_internalSettings->buttonStyle() : int(InternalSettings::ButtonsAuto);
 }
 
 //________________________________________________________________

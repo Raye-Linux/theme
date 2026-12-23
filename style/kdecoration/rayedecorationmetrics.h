@@ -64,6 +64,26 @@ QRectF glyphRect(const QRectF &buttonRect, qreal scale);
 //* diagonal line half a pixel off, which leaves the cross grey and crooked
 QPainterPath closeCross(const QRectF &glyph, qreal stroke);
 
+//* the round caption buttons: a disc in a narrower button; and the coloured dots
+constexpr int RoundButtonWidth = 34;
+constexpr int RoundButtonDisc = 26;
+constexpr int DotButtonWidth = 24;
+constexpr int DotButtonDisc = 14;
+//* kept free between them and the side of the window
+constexpr int LooseButtonsMargin = 6;
+
+enum class Dot { Close, Minimize, Maximize, Other };
+//* a dot: its colour, grey while the window is not the one in use
+QColor dotColor(Dot dot, bool active, bool pressed, bool dark);
+//* the sign on a dot, dark on the colours
+QColor dotGlyph(Dot dot);
+
+//* the disc of a round button, always there, stronger under the pointer
+QColor roundButtonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark);
+
+//* the colour of [Windeco] OutlineColor, "#rrggbb"; invalid for anything else
+QColor chosenOutline(const QString &value);
+
 //* backplate of a caption button; invalid when nothing is drawn
 QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark);
 
