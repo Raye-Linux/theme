@@ -6,6 +6,11 @@ raye-theme (1.1.0~dev7) resolute; urgency=medium
   * Each look has its own set of sounds, made for Raye. A set you chose
     yourself stays.
   * Switching between day and night no longer changes the set of sounds.
+  * The taskbar can float, its items change places by dragging, and the
+    Start picture and the format of the clock can be chosen.
+  * The buttons and borders of windows can be chosen: side, order, style,
+    size and colours.
+  * Start has its own style, size and sections, whatever the desktop style.
 
  -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 19:49:31 +0000
 
