@@ -63,6 +63,9 @@ FocusScope {
         return !!q && q.length === 3
     }
     readonly property bool canRecover: recoveryReady && needsPassword && !busy
+    // the service answers and has nothing saved for this person
+    readonly property bool noQuestions: recovery !== null && recovery.available === true
+        && !!recovery.questions && recovery.questions.length === 0
     property bool recovering: false
     // "Your PIN has been changed..." under the field
     property string notice: ""
@@ -304,6 +307,22 @@ FocusScope {
             visible: (column.message !== "" || column.notice !== "") && !column.failed && !capsLine.visible
             // what was just done comes before anything PAM said before it
             text: column.notice !== "" ? column.notice : column.message
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: Math.round(14 * RayePalette.textScale)
+            color: RayePalette.textSecondary
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
+        }
+
+        // why there is no "I forgot my password", once it was wrong
+        ShadowText {
+            id: noQuestionsLine
+            objectName: "noQuestionsLine"
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, Math.round(320 * RayePalette.textScale))
+            visible: column.failed && column.noQuestions
+            text: Strings.tr.noQuestions
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Math.round(14 * RayePalette.textScale)
