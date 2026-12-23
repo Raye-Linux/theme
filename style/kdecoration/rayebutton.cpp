@@ -164,14 +164,14 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
     const bool glass(d->glassButtons() && type() != KDecoration3::DecorationButtonType::Menu);
     const QColor background(glass ? QColor() : backgroundColor());
     if (glass) {
-        Glass::paintButton(painter, geometry(), type() == KDecoration3::DecorationButtonType::Close, isHovered(), isPressed(), d->window()->isActive(), d->glassPlain(), d->isDark());
+        Glass::paintButton(painter, geometry(), type() == KDecoration3::DecorationButtonType::Close, isHovered(), isPressed(), d->window()->isActive(), d->buttonsPlain(), d->isDark(), d->closeColor());
     }
     if (background.isValid()) {
         painter->setPen(Qt::NoPen);
         painter->setBrush(background);
         if (loose(d)) {
             const qreal scale(d->window()->scale());
-            const qreal size(KDecoration3::snapToPixelGrid((isDot(d) ? DecorationMetrics::DotButtonDisc : DecorationMetrics::RoundButtonDisc) * d->unit(), scale));
+            const qreal size(KDecoration3::snapToPixelGrid(std::min(d->buttonSizes().disc * d->unit(), geometry().height() - 2), scale));
             const QPointF corner(geometry().center() - QPointF(size / 2, size / 2));
             painter->drawEllipse(QRectF(KDecoration3::snapToPixelGrid(corner.x(), scale), KDecoration3::snapToPixelGrid(corner.y(), scale), size, size));
         } else {
@@ -203,6 +203,7 @@ void Button::drawIcon(QPainter *painter) const
     }
 
     const qreal scale(d->window()->scale());
+    const qreal signSize(d->buttonSizes().sign);
     if (isDot(d)) {
         // the sign shows under the pointer only, small enough for the dot
         if (!isHovered() && !isPressed() && !isChecked()) {
@@ -219,15 +220,24 @@ void Button::drawIcon(QPainter *painter) const
         const bool minimize(type() == DecorationButtonType::Minimize);
         if (minimize || type() == DecorationButtonType::Maximize || type() == DecorationButtonType::Close) {
             const Sign sign(minimize ? Sign::Minimize : type() == DecorationButtonType::Close ? Sign::Close : isChecked() ? Sign::Restore : Sign::Maximize);
-            Glass::paintSign(painter, Glass::signShape(sign, geometry(), d->unit(), scale), foreground, scale);
+            Glass::paintSign(painter, Glass::signShape(sign, geometry(), d->unit() * signSize / DecorationMetrics::GlyphSize, scale), foreground, scale);
             return;
         }
+    }
+
+    const bool plainSign(type() == DecorationButtonType::Close || type() == DecorationButtonType::Maximize || type() == DecorationButtonType::Minimize);
+    if (!plainSign && signSize != DecorationMetrics::GlyphSize) {
+        // the rarer signs are drawn at 10 px and scaled
+        const QPointF centre(geometry().center());
+        painter->translate(centre);
+        painter->scale(signSize / DecorationMetrics::GlyphSize, signSize / DecorationMetrics::GlyphSize);
+        painter->translate(-centre);
     }
 
     // 10 px monoline glyphs on the device pixel grid, 1 px strokes
     const qreal pixel(1.0 / qMax<qreal>(scale, 1.0));
     const qreal stroke(qMax<qreal>(1.0, qRound(scale)) / qMax<qreal>(scale, 0.1));
-    const QRectF glyph(DecorationMetrics::glyphRect(geometry(), scale));
+    const QRectF glyph(DecorationMetrics::glyphRect(geometry(), scale, plainSign ? signSize : DecorationMetrics::GlyphSize));
     // centre a 1 px line on a pixel row
     const qreal half(stroke / 2);
 
@@ -248,16 +258,18 @@ void Button::drawIcon(QPainter *painter) const
         const qreal radius(SettingsProvider::self()->windows10() ? 0 : 1.5);
         if (isChecked()) {
             // restore: a square with a second one behind it, up and right
-            const QRectF front(glyph.left() + half, glyph.top() + 2 + half, 8 - stroke, 8 - stroke);
+            const qreal step(KDecoration3::snapToPixelGrid(signSize / 5, qMax<qreal>(scale, 0.1)));
+            const qreal side(glyph.width() - step - stroke);
+            const QRectF front(glyph.left() + half, glyph.top() + step + half, side, side);
             painter->drawRoundedRect(front, radius, radius);
             QPainterPath back;
-            back.moveTo(glyph.left() + 2 + half, glyph.top() + 2);
-            back.lineTo(glyph.left() + 2 + half, glyph.top() + half + radius);
-            back.arcTo(QRectF(glyph.left() + 2 + half, glyph.top() + half, 2 * radius, 2 * radius), 180, -90);
+            back.moveTo(glyph.left() + step + half, glyph.top() + step);
+            back.lineTo(glyph.left() + step + half, glyph.top() + half + radius);
+            back.arcTo(QRectF(glyph.left() + step + half, glyph.top() + half, 2 * radius, 2 * radius), 180, -90);
             back.lineTo(glyph.right() - half - radius, glyph.top() + half);
             back.arcTo(QRectF(glyph.right() - half - 2 * radius, glyph.top() + half, 2 * radius, 2 * radius), 90, -90);
-            back.lineTo(glyph.right() - half, glyph.bottom() - 2 - half);
-            back.lineTo(glyph.right() - 2, glyph.bottom() - 2 - half);
+            back.lineTo(glyph.right() - half, glyph.bottom() - step - half);
+            back.lineTo(glyph.right() - step, glyph.bottom() - step - half);
             painter->drawPath(back);
         } else {
             painter->drawRoundedRect(glyph.adjusted(half, half, -half, -half), radius, radius);
@@ -361,9 +373,14 @@ void Button::drawIcon(QPainter *painter) const
     }
 }
 
+bool Button::isCaptionButton() const
+{
+    return type() != DecorationButtonType::Menu && type() != DecorationButtonType::Spacer;
+}
+
 bool Button::loose(const Decoration *d) const
 {
-    return d->looseButtons() && type() != DecorationButtonType::Menu && type() != DecorationButtonType::Spacer;
+    return d->looseButtons() && isCaptionButton();
 }
 
 bool Button::isDot(const Decoration *d) const
@@ -391,18 +408,21 @@ QColor Button::foregroundColor() const
     if (!d) {
         return QColor();
     }
+    if (isDot(d) && dot() == DecorationMetrics::Dot::Close && d->window()->isActive() && d->closeColor().isValid()) {
+        return DecorationMetrics::closeGlyph(d->closeColor());
+    }
     if (isDot(d)) {
         return DecorationMetrics::dotGlyph(d->window()->isActive() ? dot() : DecorationMetrics::Dot::Other);
     }
     if (d->glassButtons() && type() != DecorationButtonType::Menu) {
         // white on glass and on a coloured face; dark ink on the pale plain face of the day
         const bool coloured(isHovered() || isPressed() || (type() == DecorationButtonType::Close && d->window()->isActive()));
-        return Glass::buttonGlyph(isEnabled(), d->glassPlain() && !d->isDark() && !coloured);
+        return Glass::buttonGlyph(isEnabled(), d->buttonsPlain() && !d->isDark() && !coloured);
     }
     // white on the red close button; otherwise the title colour, which is
     // text.primary on the active window and text.tertiary on the others
     if (type() == DecorationButtonType::Close && (isHovered() || isPressed())) {
-        return DecorationMetrics::closeGlyphOnRed();
+        return DecorationMetrics::closeGlyph(d->closeColor());
     }
     if (!isEnabled()) {
         QColor color(d->fontColor());
@@ -426,13 +446,13 @@ QColor Button::backgroundColor() const
                              && isChecked());
 
     if (isDot(d)) {
-        return DecorationMetrics::dotColor(dot(), d->window()->isActive(), isPressed(), d->isDark());
+        return DecorationMetrics::dotColor(dot(), d->window()->isActive(), isPressed(), d->isDark(), d->closeColor());
     }
     if (loose(d)) {
-        return DecorationMetrics::roundButtonBackground(close, isHovered() || checkedToggle, isPressed(), d->titleBarColor(), d->isDark());
+        return DecorationMetrics::roundButtonBackground(close, isHovered() || checkedToggle, isPressed(), d->titleBarColor(), d->isDark(), d->closeColor());
     }
 
-    QColor color(DecorationMetrics::buttonBackground(close, isHovered() || animating || checkedToggle, isPressed(), d->titleBarColor(), d->isDark()));
+    QColor color(DecorationMetrics::buttonBackground(close, isHovered() || animating || checkedToggle, isPressed(), d->titleBarColor(), d->isDark(), d->closeColor()));
     if (color.isValid() && animating && !isPressed()) {
         // hover fades in and out (motion.faster)
         color.setAlphaF(color.alphaF() * m_opacity);
@@ -458,20 +478,17 @@ void Button::reconfigure()
         setPreferredSize(QSizeF((DecorationMetrics::IconSize + 2 * DecorationMetrics::IconMargin) * d->unit(), height));
         break;
     default:
-        if (loose(d)) {
-            setPreferredSize(QSizeF((isDot(d) ? DecorationMetrics::DotButtonWidth : DecorationMetrics::RoundButtonWidth) * d->unit(), height));
-            break;
-        }
+        const DecorationMetrics::ButtonSizes sizes(d->buttonSizes());
+        const qreal width = type() == KDecoration3::DecorationButtonType::Close ? sizes.close
+            : type() == KDecoration3::DecorationButtonType::Minimize            ? sizes.minimize
+                                                                                : sizes.other;
         if (d->glassButtons()) {
-            const int width = type() == KDecoration3::DecorationButtonType::Close ? Glass::CloseButtonWidth
-                : type() == KDecoration3::DecorationButtonType::Minimize          ? Glass::MinimizeButtonWidth
-                                                                                  : Glass::ButtonWidth;
             // whole pixels, so the lines between the buttons stay sharp
             const qreal scale = d->window()->nextScale();
-            setPreferredSize(QSizeF(KDecoration3::snapToPixelGrid(width * d->unit(), scale), KDecoration3::snapToPixelGrid(Glass::ButtonHeight * d->unit(), scale)));
+            setPreferredSize(QSizeF(KDecoration3::snapToPixelGrid(width * d->unit(), scale), KDecoration3::snapToPixelGrid(sizes.height * d->unit(), scale)));
             break;
         }
-        setPreferredSize(QSizeF(DecorationMetrics::ButtonWidth * d->unit(), height));
+        setPreferredSize(QSizeF(width * d->unit(), height));
         break;
     }
 

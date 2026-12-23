@@ -144,7 +144,7 @@ private Q_SLOTS:
         // close: red, darker red pressed, white glyph
         QCOMPARE(buttonBackground(true, true, false, title, true), QColor(0xE5, 0x33, 0x4F));
         QCOMPARE(buttonBackground(true, true, true, title, true), QColor(0xC2, 0x2A, 0x44));
-        QCOMPARE(closeGlyphOnRed(), QColor(Qt::white));
+        QCOMPARE(closeGlyph(), QColor(Qt::white));
     }
 
     void outline()

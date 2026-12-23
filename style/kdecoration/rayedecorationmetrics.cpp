@@ -5,6 +5,8 @@
 
 #include "rayedecorationmetrics.h"
 
+#include "rayeglass.h"
+
 #include <QPainterPathStroker>
 #include <QtMath>
 
@@ -35,6 +37,14 @@ QColor over(const QColor &base, const QColor &top, qreal alpha)
 const QColor closeRed(0xE5, 0x33, 0x4F);
 const QColor closeRedPressed(0xC2, 0x2A, 0x44);
 const QColor dayInk(0x1A, 0x10, 0x28);
+
+QColor closeBackground(bool pressed, const QColor &chosen)
+{
+    if (chosen.isValid()) {
+        return pressed ? chosen.darker(120) : chosen;
+    }
+    return pressed ? closeRedPressed : closeRed;
+}
 }
 
 Look lookFor(const QString &value)
@@ -76,11 +86,37 @@ Corners cornersFor(qreal radius, bool maximized, Qt::Edges edges)
     return corners;
 }
 
-QRectF glyphRect(const QRectF &buttonRect, qreal scale)
+QRectF glyphRect(const QRectF &buttonRect, qreal scale, qreal size)
 {
     const QPointF centre(buttonRect.center());
-    const qreal half(GlyphSize / 2.0);
-    return QRectF(snap(centre.x() - half, scale), snap(centre.y() - half, scale), GlyphSize, GlyphSize);
+    const qreal half(size / 2.0);
+    return QRectF(snap(centre.x() - half, scale), snap(centre.y() - half, scale), size, size);
+}
+
+ButtonSizes buttonSizes(Family family, int width, int height, int sign, bool wideClose)
+{
+    ButtonSizes sizes;
+    if (family == Family::Round || family == Family::Dots) {
+        const bool dots(family == Family::Dots);
+        const int ownWidth(dots ? DotButtonWidth : RoundButtonWidth);
+        const int ownDisc(dots ? DotButtonDisc : RoundButtonDisc);
+        sizes.disc = height > 0 ? height : ownDisc;
+        // a larger disc takes its room, a narrower button keeps the discs apart
+        const qreal room(width > 0 ? width : ownWidth + sizes.disc - ownDisc);
+        sizes.disc = std::min(sizes.disc, room - 2);
+        sizes.minimize = sizes.other = sizes.close = room;
+    } else if (family == Family::Glass) {
+        sizes.other = width > 0 ? width : Glass::ButtonWidth;
+        sizes.minimize = sizes.other + Glass::MinimizeButtonWidth - Glass::ButtonWidth;
+        sizes.close = wideClose ? qRound(sizes.other * Glass::CloseButtonWidth / Glass::ButtonWidth) : sizes.other;
+        sizes.height = height > 0 ? height : Glass::ButtonHeight;
+    } else {
+        sizes.minimize = sizes.other = width > 0 ? width : ButtonWidth;
+        sizes.close = wideClose ? qRound(sizes.other * 1.5) : sizes.other;
+        sizes.height = height;
+    }
+    sizes.sign = sign > 0 ? sign : GlyphSize;
+    return sizes;
 }
 
 QPainterPath closeCross(const QRectF &glyph, qreal stroke)
@@ -99,13 +135,13 @@ QPainterPath closeCross(const QRectF &glyph, qreal stroke)
     return outline;
 }
 
-QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark)
+QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark, const QColor &closeColor)
 {
     if (!hovered && !pressed) {
         return QColor();
     }
     if (close) {
-        return pressed ? closeRedPressed : closeRed;
+        return closeBackground(pressed, closeColor);
     }
     // fill.subtle.hover / pressed: white at 6 / 4 % on night, the dark ink at 4 / 2.5 % on day
     const QColor ink(dark ? QColor(Qt::white) : dayInk);
@@ -113,13 +149,13 @@ QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &ti
     return over(titleBar, ink, alpha);
 }
 
-QColor dotColor(Dot dot, bool active, bool pressed, bool dark)
+QColor dotColor(Dot dot, bool active, bool pressed, bool dark, const QColor &close)
 {
     QColor color(dark ? QColor(0x5C, 0x59, 0x66) : QColor(0xC4, 0xC1, 0xCC));
     if (active) {
         switch (dot) {
         case Dot::Close:
-            color = QColor(0xE5, 0x48, 0x4D);
+            color = close.isValid() ? close : QColor(0xE5, 0x48, 0x4D);
             break;
         case Dot::Minimize:
             color = QColor(0xE8, 0xA3, 0x17);
@@ -139,24 +175,24 @@ QColor dotGlyph(Dot dot)
     return dot == Dot::Other ? QColor(Qt::white) : QColor(0x14, 0x0C, 0x1E);
 }
 
-QColor roundButtonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark)
+QColor roundButtonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark, const QColor &closeColor)
 {
     if (close && (hovered || pressed)) {
-        return pressed ? closeRedPressed : closeRed;
+        return closeBackground(pressed, closeColor);
     }
     const qreal alpha(pressed ? 0.20 : hovered ? 0.15 : 0.08);
     return over(titleBar, dark ? QColor(Qt::white) : dayInk, alpha);
 }
 
-QColor chosenOutline(const QString &value)
+QColor chosenColor(const QString &value)
 {
     // "#rrggbb" only: a name or a translucent colour is not what Settings writes
     return value.size() == 7 && value.startsWith(QLatin1Char('#')) ? QColor::fromString(value) : QColor();
 }
 
-QColor closeGlyphOnRed()
+QColor closeGlyph(const QColor &closeColor)
 {
-    return Qt::white;
+    return closeColor.isValid() && qGray(closeColor.rgb()) > 160 ? dayInk : QColor(Qt::white);
 }
 
 QColor outlineColor(const QColor &titleBar, bool dark, const QColor &text, const QColor &accent, bool accentBorder)

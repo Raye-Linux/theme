@@ -440,6 +440,80 @@ private Q_SLOTS:
         }
     }
 
+    // [Windeco] sizes, the wide Close, its colour and the height of the bar, in
+    // every look and style; without them each style keeps its own sizes
+    void chosenSizes_data()
+    {
+        QTest::addColumn<QByteArray>("look");
+        QTest::addColumn<QByteArray>("style");
+        for (const char *look : {"windows11", "windows10", "windows7"}) {
+            for (const char *style : {"wide", "round", "dots", "glass"}) {
+                QTest::newRow(qPrintable(QString::fromLatin1(look) + QLatin1Char('-') + QString::fromLatin1(style))) << QByteArray(look) << QByteArray(style);
+            }
+        }
+    }
+    void chosenSizes()
+    {
+        QFETCH(QByteArray, look);
+        QFETCH(QByteArray, style);
+        using T = KDecoration3::DecorationButtonType;
+        const QString dir = qEnvironmentVariable("XDG_CONFIG_HOME");
+        QVERIFY(!dir.isEmpty());
+        QDir().mkpath(dir);
+        const auto write = [&dir](const QString &name, const QByteArray &text) {
+            QFile f(dir + QLatin1Char('/') + name);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(text);
+        };
+        const auto cleanup = qScopeGuard([&] {
+            QFile::remove(dir + QStringLiteral("/rayerc"));
+            QFile::remove(dir + QStringLiteral("/rayeshellrc"));
+            Q_EMIT m_settings->reconfigured();
+        });
+        const bool glass = style == "glass";
+        const bool loose = style == "round" || style == "dots";
+        const QByteArray head = "[Windeco]\nButtonStyle=" + style + '\n';
+        const QString shot = QStringLiteral("night-100-%1-%2").arg(QString::fromLatin1(look), QString::fromLatin1(style));
+        write(QStringLiteral("rayeshellrc"), "[Appearance]\nLook=" + look + "\n");
+        write(QStringLiteral("rayerc"), head);
+        build(WindowState());
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        const QImage usual(paint());
+        const qreal ownBar = m_decoration->borderTop();
+        QCOMPARE(ownBar, look == "windows7" ? 30.0 : 32.0);
+
+        write(QStringLiteral("rayerc"), head + "ButtonWidth=40\nButtonHeight=24\nSignSize=14\nTitleBarHeight=44\nWideClose=yes\nCloseColor=#2060ff\n");
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        const auto close = button(T::Close);
+        const auto maximize = button(T::Maximize);
+        QVERIFY(close && maximize);
+        QCOMPARE(m_decoration->borderTop(), 44.0);
+        QCOMPARE(maximize->geometry().width(), 40.0);
+        QCOMPARE(close->geometry().width(), loose ? 40.0 : glass ? 73.0 : 60.0);
+        QCOMPARE(close->geometry().height(), loose ? 44.0 : 24.0);
+        QCOMPARE(button(T::Minimize)->geometry().right(), maximize->geometry().left());
+        shoot(shot + QStringLiteral("-large"));
+        if (style == "dots") {
+            QVERIFY(channelDistance(paint().pixelColor(close->geometry().center().toPoint()), QColor(0x20, 0x60, 0xFF)) <= 2);
+        }
+
+        write(QStringLiteral("rayerc"), head + "ButtonWidth=26\nButtonHeight=16\nSignSize=8\nTitleBarHeight=26\nWideClose=no\n");
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        QCOMPARE(m_decoration->borderTop(), 26.0);
+        QCOMPARE(close->geometry().width(), 26.0);
+        QVERIFY(close->geometry().bottom() <= 26.0);
+        shoot(shot + QStringLiteral("-small"));
+
+        write(QStringLiteral("rayerc"), head);
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+        QCOMPARE(m_decoration->borderTop(), ownBar);
+        QCOMPARE(paint(), usual);
+    }
+
     void roundedCornersAndBottomRadius()
     {
         build(WindowState());

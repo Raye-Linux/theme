@@ -64,8 +64,9 @@ void paintFrame(QPainter *painter, const QRectF &frame, const QRectF &client, qr
 //* the outline of a row of caption buttons: square at the top, round at the bottom
 QPainterPath buttonsShape(const QRectF &buttons, qreal radius);
 
-//* one caption button: a glossy face, red for Close; brighter when hovered, darker when pressed
-void paintButton(QPainter *painter, const QRectF &button, bool close, bool hovered, bool pressed, bool windowActive, bool plain, bool dark = false);
+//* one caption button: a glossy face, red or the chosen colour for Close; brighter when hovered, darker when pressed
+void paintButton(QPainter *painter, const QRectF &button, bool close, bool hovered, bool pressed, bool windowActive, bool plain, bool dark = false,
+                 const QColor &closeColor = QColor());
 
 //* the lines of the row: dark around it and between the buttons, a light one inside
 void paintButtonLines(QPainter *painter, const QRectF &row, const QList<qreal> &separators, qreal radius, const Spec &spec, qreal scale);

@@ -452,8 +452,7 @@ QMarginsF Decoration::bordersFor(qreal scale) const
         const qreal frame = KDecoration3::snapToPixelGrid(Glass::FrameWidth * unit(), scale);
         qreal top = isTopEdge() ? 0 : frame;
         if (!hideTitleBar()) {
-            QFontMetrics fm(settings()->font());
-            const qreal height = std::max<qreal>(Glass::TitleBarHeight * unit(), fm.height() + 8 * unit());
+            const qreal height = titleBarHeight(Glass::TitleBarHeight);
             top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
         }
         return QMarginsF(isLeftEdge() ? 0 : frame, top, isRightEdge() ? 0 : frame, (window()->isShaded() || isBottomEdge()) ? 0 : frame);
@@ -467,9 +466,8 @@ QMarginsF Decoration::bordersFor(qreal scale) const
     if (hideTitleBar()) {
         top = bottom;
     } else {
-        // Windows' 32 px title bar; a very large title font still fits
-        QFontMetrics fm(settings()->font());
-        const qreal height = std::max<qreal>(DecorationMetrics::TitleBarHeight * unit(), fm.height() + 8 * unit());
+        // Windows' 32 px title bar
+        const qreal height = titleBarHeight(DecorationMetrics::TitleBarHeight);
         top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
     }
     return QMarginsF(left, top, right, bottom);
@@ -515,7 +513,7 @@ void Decoration::recalculateBorders()
                                                roundBottom ? c.bottomRight : 0,
                                                roundBottom ? c.bottomLeft : 0));
 
-    const QColor chosen(DecorationMetrics::chosenOutline(m_internalSettings->outlineColor()));
+    const QColor chosen(DecorationMetrics::chosenColor(m_internalSettings->outlineColor()));
     const int outlineWidth(m_internalSettings->outlineWidth());
     if (isMaximized() || !outlinesEnabled() || outlineWidth == 0 || (glassLook() && !chosen.isValid() && outlineWidth == 1)) {
         // the glass frame draws its own edges, until another line is chosen
@@ -555,13 +553,20 @@ void Decoration::updateButtonsGeometry()
     // caption buttons are 46x32 and touch each other, the top edge and the
     // right edge of the window, like Windows'
     const auto buttonList = m_leftButtons->buttons() + m_rightButtons->buttons();
+    const bool chosenHeight = m_internalSettings && m_internalSettings->titleBarHeight() > 0 && !hideTitleBar();
+    const auto sizes = buttonSizes();
     for (KDecoration3::DecorationButton *button : buttonList) {
         auto btn = static_cast<Button *>(button);
         // as tall as the title bar, which grows only for very large fonts
-        btn->setGeometry(QRectF(QPointF(0, 0), QSizeF(btn->preferredSize().width(), std::max<qreal>(borderTop(), btn->preferredSize().height()))));
-        if (glassButtons() && btn->type() != KDecoration3::DecorationButtonType::Menu && btn->type() != KDecoration3::DecorationButtonType::Spacer) {
+        qreal height = chosenHeight ? borderTop() : std::max<qreal>(borderTop(), btn->preferredSize().height());
+        if (sizes.height > 0 && btn->isCaptionButton()) {
+            height = std::min(height, KDecoration3::snapToPixelGrid(sizes.height * unit(), window()->scale()));
+        }
+        btn->setGeometry(QRectF(QPointF(0, 0), QSizeF(btn->preferredSize().width(), height)));
+        if (glassButtons() && btn->isCaptionButton()) {
             // the caption buttons of the glass look have their own height
-            btn->setGeometry(QRectF(QPointF(0, 0), btn->preferredSize()));
+            const QSizeF own = btn->preferredSize();
+            btn->setGeometry(QRectF(QPointF(0, 0), QSizeF(own.width(), hideTitleBar() ? own.height() : std::min<qreal>(own.height(), borderTop()))));
         }
         btn->setPadding(QMargins());
     }
@@ -570,7 +575,7 @@ void Decoration::updateButtonsGeometry()
     const qreal loose = looseButtons() ? KDecoration3::snapToPixelGrid(DecorationMetrics::LooseButtonsMargin * unit(), window()->scale()) : 0;
     const qreal glassMargin = glassButtons() ? KDecoration3::snapToPixelGrid(Glass::ButtonsRightMargin * unit(), window()->scale()) : 0;
     // under the two lines of the frame, or at the screen edge where there are none
-    const qreal top = (glassButtons() && !isTopEdge()) ? 2 * Glass::hairline(window()->scale()) : 0;
+    const qreal top = (glassButtons() && glassLook() && !isTopEdge()) ? 2 * Glass::hairline(window()->scale()) : 0;
 
     if (!m_leftButtons->buttons().isEmpty()) {
         const bool menuFirst = m_leftButtons->buttons().constFirst()->type() == KDecoration3::DecorationButtonType::Menu;
@@ -694,7 +699,7 @@ void Decoration::paintButtons(KDecoration3::DecorationButtonGroup *group, QPaint
         // one row, round at the bottom, a line between the buttons
         const QRectF row(group->geometry());
         const qreal radius = Glass::ButtonsRadius * unit();
-        const Glass::Spec spec = Glass::specFor(isDark(), window()->isActive(), glassPlain(), QColor());
+        const Glass::Spec spec = Glass::specFor(isDark(), window()->isActive(), buttonsPlain(), QColor());
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setClipPath(Glass::buttonsShape(row, radius), Qt::IntersectClip);
@@ -715,7 +720,44 @@ void Decoration::paintButtons(KDecoration3::DecorationButtonGroup *group, QPaint
 //________________________________________________________________
 bool Decoration::glassButtons() const
 {
-    return glassLook() && buttonStyle() == InternalSettings::ButtonsAuto;
+    return buttonStyle() == InternalSettings::ButtonsGlass || (glassLook() && buttonStyle() == InternalSettings::ButtonsAuto);
+}
+
+//________________________________________________________________
+bool Decoration::buttonsPlain() const
+{
+    return glassPlain() || !glassLook();
+}
+
+//________________________________________________________________
+QColor Decoration::closeColor() const
+{
+    return m_internalSettings ? DecorationMetrics::chosenColor(m_internalSettings->closeColor()) : QColor();
+}
+
+//________________________________________________________________
+DecorationMetrics::ButtonSizes Decoration::buttonSizes() const
+{
+    using DecorationMetrics::Family;
+    const Family family = glassButtons()                               ? Family::Glass
+        : buttonStyle() == InternalSettings::ButtonsRound ? Family::Round
+        : buttonStyle() == InternalSettings::ButtonsDots  ? Family::Dots
+                                                          : Family::Wide;
+    if (!m_internalSettings) {
+        return DecorationMetrics::buttonSizes(family, 0, 0, 0, family == Family::Glass);
+    }
+    const int wide = m_internalSettings->wideClose();
+    const bool wideClose = wide == InternalSettings::WideCloseYes || (wide == InternalSettings::WideCloseAuto && family == Family::Glass);
+    return DecorationMetrics::buttonSizes(family, m_internalSettings->buttonWidth(), m_internalSettings->buttonHeight(), m_internalSettings->signSize(), wideClose);
+}
+
+//________________________________________________________________
+qreal Decoration::titleBarHeight(int own) const
+{
+    const qreal font = QFontMetrics(settings()->font()).height();
+    const int chosen = m_internalSettings ? m_internalSettings->titleBarHeight() : 0;
+    // a very large title font still fits
+    return chosen > 0 ? std::max<qreal>(chosen * unit(), font + 4 * unit()) : std::max<qreal>(own * unit(), font + 8 * unit());
 }
 
 //________________________________________________________________

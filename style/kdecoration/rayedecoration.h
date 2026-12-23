@@ -82,6 +82,12 @@ public:
     bool looseButtons() const;
     //* [Windeco] ButtonStyle, an InternalSettings::EnumButtonStyle
     int buttonStyle() const;
+    //* the sizes a person chose for them, or their style's own
+    DecorationMetrics::ButtonSizes buttonSizes() const;
+    //* the colour chosen for Close; invalid for its own red
+    QColor closeColor() const;
+    //* no glass behind the glass buttons: solid faces
+    bool buttonsPlain() const;
     //* true when the title bar is dark (Raye Night)
     bool isDark() const;
     //@}
@@ -146,6 +152,8 @@ private:
     inline bool hasBorders() const;
     inline bool hasNoBorders() const;
     inline bool hasNoSideBorders() const;
+    //* the chosen height of the title bar, or \a own, in pixels of the decoration
+    qreal titleBarHeight(int own) const;
     QMarginsF bordersFor(qreal scale) const;
     //@}
 

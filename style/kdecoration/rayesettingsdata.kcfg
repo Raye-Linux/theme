@@ -112,9 +112,40 @@
           <choice name="ButtonsWide" value="wide" />
           <choice name="ButtonsRound" value="round" />
           <choice name="ButtonsDots" value="dots" />
+          <choice name="ButtonsGlass" value="glass" />
       </choices>
       <default>ButtonsAuto</default>
     </entry>
+    <!-- sizes in px at 100 %; 0 is the style's own size -->
+    <entry name="ButtonWidth" type = "Int">
+       <default>0</default>
+       <min>0</min>
+       <max>80</max>
+    </entry>
+    <entry name="ButtonHeight" type = "Int">
+       <default>0</default>
+       <min>0</min>
+       <max>48</max>
+    </entry>
+    <entry name="SignSize" type = "Int">
+       <default>0</default>
+       <min>0</min>
+       <max>20</max>
+    </entry>
+    <entry name="TitleBarHeight" type = "Int">
+       <default>0</default>
+       <min>0</min>
+       <max>56</max>
+    </entry>
+    <entry name="WideClose" type = "Enum">
+      <choices>
+          <choice name="WideCloseAuto" value="auto" />
+          <choice name="WideCloseYes" value="yes" />
+          <choice name="WideCloseNo" value="no" />
+      </choices>
+      <default>WideCloseAuto</default>
+    </entry>
+    <entry name="CloseColor" type = "String"/>
     <entry name="OutlineWidth" type = "Int">
        <default>1</default>
        <min>0</min>

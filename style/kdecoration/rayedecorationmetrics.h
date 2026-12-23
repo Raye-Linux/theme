@@ -57,8 +57,8 @@ qreal cornerRadiusFor(bool windows10);
 //* corner radii: square on any side that touches a screen edge, and when maximized
 Corners cornersFor(qreal radius, bool maximized, Qt::Edges adjacentScreenEdges);
 
-//* the 10 px glyph area centred in a caption button, on the device pixel grid
-QRectF glyphRect(const QRectF &buttonRect, qreal scale);
+//* the glyph area centred in a caption button, on the device pixel grid
+QRectF glyphRect(const QRectF &buttonRect, qreal scale, qreal size = GlyphSize);
 
 //* the outline of the close cross in \a glyph, to be filled: Qt draws a thin
 //* diagonal line half a pixel off, which leaves the cross grey and crooked
@@ -72,23 +72,40 @@ constexpr int DotButtonDisc = 14;
 //* kept free between them and the side of the window
 constexpr int LooseButtonsMargin = 6;
 
+//* how the caption buttons are drawn, whatever the look
+enum class Family { Wide, Round, Dots, Glass };
+struct ButtonSizes {
+    qreal minimize = ButtonWidth;
+    qreal other = ButtonWidth;
+    qreal close = ButtonWidth;
+    //* 0: as tall as the title bar
+    qreal height = 0;
+    //* round buttons and dots only
+    qreal disc = 0;
+    //* the sign, 10 being its own size
+    qreal sign = GlyphSize;
+};
+//* the sizes of [Windeco] ButtonWidth, ButtonHeight, SignSize and WideClose; 0 is
+//* the family's own. The height of a round button or a dot is its disc.
+ButtonSizes buttonSizes(Family family, int width, int height, int sign, bool wideClose);
+
 enum class Dot { Close, Minimize, Maximize, Other };
 //* a dot: its colour, grey while the window is not the one in use
-QColor dotColor(Dot dot, bool active, bool pressed, bool dark);
+QColor dotColor(Dot dot, bool active, bool pressed, bool dark, const QColor &close = QColor());
 //* the sign on a dot, dark on the colours
 QColor dotGlyph(Dot dot);
 
 //* the disc of a round button, always there, stronger under the pointer
-QColor roundButtonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark);
+QColor roundButtonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark, const QColor &closeColor = QColor());
 
-//* the colour of [Windeco] OutlineColor, "#rrggbb"; invalid for anything else
-QColor chosenOutline(const QString &value);
+//* the colour of [Windeco] OutlineColor or CloseColor, "#rrggbb"; invalid for anything else
+QColor chosenColor(const QString &value);
 
 //* backplate of a caption button; invalid when nothing is drawn
-QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark);
+QColor buttonBackground(bool close, bool hovered, bool pressed, const QColor &titleBar, bool dark, const QColor &closeColor = QColor());
 
-//* glyph colour on the red close button
-QColor closeGlyphOnRed();
+//* glyph colour on the close button: white on its red, dark on a light chosen colour
+QColor closeGlyph(const QColor &closeColor = QColor());
 
 //* 1 px window outline: stroke.surface over the title bar, or the accent with the accent
 //* border on. Always opaque: KWin adds a translucent outline at full strength.

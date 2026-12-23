@@ -166,12 +166,19 @@ QPainterPath buttonsShape(const QRectF &buttons, qreal radius)
     return shape;
 }
 
-void paintButton(QPainter *painter, const QRectF &button, bool close, bool hovered, bool pressed, bool windowActive, bool plain, bool dark)
+void paintButton(QPainter *painter, const QRectF &button, bool close, bool hovered, bool pressed, bool windowActive, bool plain, bool dark, const QColor &closeColor)
 {
     // the face: a light upper half and a deeper lower half, as a glossy key.
     // Under the pointer it lights up from below, blue, or orange on Close
     Face face;
-    if (close && pressed) {
+    if (close && closeColor.isValid() && (pressed || hovered || windowActive)) {
+        const QColor base(pressed ? closeColor.darker(135) : hovered ? closeColor.lighter(115) : closeColor);
+        const auto lit = [&base](qreal share) {
+            const auto channel = [share](int value) { return qRound(value + (255 - value) * share); };
+            return QColor(channel(base.red()), channel(base.green()), channel(base.blue()));
+        };
+        face = {lit(0.55), lit(0.25), base, lit(0.30)};
+    } else if (close && pressed) {
         face = {QColor(0xC9, 0x8E, 0x80), QColor(0xA6, 0x48, 0x38), QColor(0x7C, 0x19, 0x0A), QColor(0xC0, 0x62, 0x3A)};
     } else if (close && hovered) {
         face = {QColor(0xFA, 0xC3, 0xB4), QColor(0xEB, 0x7A, 0x62), QColor(0xD4, 0x3C, 0x1C), QColor(0xFF, 0xB0, 0x68)};

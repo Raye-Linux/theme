@@ -24,6 +24,9 @@ class Button : public KDecoration3::DecorationButton
     Q_OBJECT
 
 public:
+    //* not the menu nor a gap
+    bool isCaptionButton() const;
+
     //* constructor
     explicit Button(QObject *parent, const QVariantList &args);
 
