@@ -18,9 +18,11 @@ T.MenuItem {
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Tokens.sizeMenuItem
-    leftPadding: 12
-    rightPadding: 12
-    spacing: 12
+    leftPadding: Tokens.menuItemPadding
+    rightPadding: Tokens.menuItemPadding
+    // with a column for the icons every text starts after it
+    spacing: Tokens.menuGutter > 0 ? Tokens.menuGutter - Tokens.menuItemPadding - Tokens.sizeIconMenu + 6 : 12
+    readonly property bool lit: (highlighted || hovered) && enabled
     icon.width: Tokens.sizeIconMenu
     icon.height: Tokens.sizeIconMenu
 
@@ -30,7 +32,7 @@ T.MenuItem {
             anchors.verticalCenter: parent.verticalCenter
             width: Tokens.sizeIconMenu
             height: Tokens.sizeIconMenu
-            visible: item.hasIcon || item.checkable
+            visible: item.hasIcon || item.checkable || Tokens.menuGutter > 0
             source: item.checkable ? (item.checked ? "checkmark" : "") : (item.icon.name !== "" ? item.icon.name : item.icon.source)
             color: ShellTokens.text
             isMask: item.checkable
@@ -77,9 +79,14 @@ T.MenuItem {
         x: 0
         width: item.width
         height: item.height
-        radius: ShellTokens.radiusButton
-        color: item.down ? ShellTokens.pressFill
-             : (item.highlighted || item.hovered) && item.enabled ? ShellTokens.hoverFill : "transparent"
+        radius: Tokens.menuItemRadius
+        color: Tokens.menuFace ? "transparent" : item.down ? ShellTokens.pressFill
+             : item.lit ? ShellTokens.hoverFill : "transparent"
+        Loader {
+            active: Tokens.menuFace !== null && item.lit
+            anchors.fill: parent
+            sourceComponent: GlossFace { face: Tokens.menuFace; radius: Tokens.menuItemRadius }
+        }
         Behavior on color { ColorAnimation { duration: ShellTokens.durationFaster } }
     }
 }

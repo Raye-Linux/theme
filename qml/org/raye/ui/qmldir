@@ -4,6 +4,7 @@ Acrylic 1.0 Acrylic.qml
 AccentButton 1.0 AccentButton.qml
 Card 1.0 Card.qml
 FocusRing 1.0 FocusRing.qml
+GlossFace 1.0 GlossFace.qml
 InfoBar 1.0 InfoBar.qml
 MicaWindow 1.0 MicaWindow.qml
 Pill 1.0 Pill.qml

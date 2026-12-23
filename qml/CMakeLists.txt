@@ -62,6 +62,15 @@ foreach(_f IN LISTS RAYE_UI_FILES)
     install(FILES "${RAYE_UI_SOURCE_DIR}/${_f}" DESTINATION "${RAYE_UI_INSTALL_DIR}")
 endforeach()
 
+# what each look changes, one folder of plain data per look
+set(RAYE_LOOKS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../looks")
+file(GLOB _raye_looks CONFIGURE_DEPENDS RELATIVE "${RAYE_LOOKS_DIR}" "${RAYE_LOOKS_DIR}/*/look.json")
+foreach(_f IN LISTS _raye_looks)
+    get_filename_component(_look "${_f}" DIRECTORY)
+    configure_file("${RAYE_LOOKS_DIR}/${_f}" "${CMAKE_BINARY_DIR}/share/raye/looks/${_f}" COPYONLY)
+    install(FILES "${RAYE_LOOKS_DIR}/${_f}" DESTINATION "${KDE_INSTALL_DATADIR}/raye/looks/${_look}")
+endforeach()
+
 if(BUILD_TESTING)
     find_program(QMLTESTRUNNER qmltestrunner
         HINTS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS}" /usr/lib/qt6/bin REQUIRED)
@@ -92,7 +101,8 @@ if(BUILD_TESTING)
     set(_raye_ui_look_env ${_raye_ui_test_env})
     list(FILTER _raye_ui_look_env EXCLUDE REGEX "^XDG_CONFIG_HOME=")
     list(APPEND _raye_ui_look_env
-        XDG_CONFIG_HOME=${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-look/config)
+        XDG_CONFIG_HOME=${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-look/config
+        XDG_DATA_HOME=${CMAKE_BINARY_DIR}/share)
     add_test(NAME raye-ui-look
         COMMAND ${QMLTESTRUNNER} -input "${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-look"
                 -import "${CMAKE_BINARY_DIR}/qml")

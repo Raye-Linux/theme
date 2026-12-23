@@ -10,6 +10,7 @@ exec debian/install-built <<'LIST'
 ? usr/lib/*/qt6/plugins/org.kde.kdecoration3.kcm/kcm_rayedecoration.so
 ? usr/lib/*/qt6/plugins/plasma/kcms/*/kcm_raye*.so
 ? usr/lib/*/qt6/qml/org/raye/ui
+? usr/share/raye/looks
 ? usr/bin/raye-style-settings
 ? usr/share/applications/kcm_rayedecoration.desktop
 ? usr/share/applications/rayestyleconfig.desktop

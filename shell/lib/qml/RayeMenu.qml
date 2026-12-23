@@ -50,7 +50,27 @@ T.Menu {
     background: AcrylicSurface {
         implicitWidth: 200
         implicitHeight: Tokens.sizeMenuItem
-        radius: ShellTokens.radiusFlyout
+        radius: Tokens.menuFill.a > 0 ? Tokens.menuRadius : ShellTokens.radiusFlyout
+
+        // the sheet of the look, with its column for the icons
+        Loader {
+            active: Tokens.menuFill.a > 0
+            anchors.fill: parent
+            sourceComponent: Rectangle {
+                radius: Tokens.menuRadius
+                color: Tokens.menuFill
+                border.width: 1
+                border.color: Tokens.menuBorder
+                Rectangle {
+                    visible: Tokens.menuGutter > 0
+                    x: Tokens.sizeMenuPadding + Tokens.menuGutter
+                    y: Tokens.sizeMenuPadding
+                    width: 1
+                    height: parent.height - 2 * y
+                    color: Tokens.menuGutterLine
+                }
+            }
+        }
     }
 
     enter: Transition {

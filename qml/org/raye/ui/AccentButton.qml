@@ -19,7 +19,9 @@ T.Button {
                                                       : hovered ? Tokens.accentHover : Tokens.accent)
                                      : down ? Tokens.fillControlPressed
                                      : hovered ? Tokens.fillControlHover : Tokens.fillControl
-    readonly property color textColor: !enabled ? (accent ? Qt.alpha(Tokens.textOnAccent, 0.6) : Tokens.textDisabled)
+    // the glossy key of the look, or null
+    readonly property var face: Tokens.glossy ? Tokens.face(accent, enabled, hovered, down) : null
+    readonly property color textColor: face ? face.text : !enabled ? (accent ? Qt.alpha(Tokens.textOnAccent, 0.6) : Tokens.textDisabled)
                                      : accent ? Tokens.textOnAccent
                                      : down ? Tokens.textSecondary : Tokens.textPrimary
 
@@ -63,7 +65,7 @@ T.Button {
                 implicitWidth: control.icon.width
                 implicitHeight: control.icon.height
                 color: control.textColor
-                isMask: control.accent
+                isMask: control.accent && !Tokens.glossy
             }
             Text {
                 id: label
@@ -98,7 +100,7 @@ T.Button {
             y: lit ? 0 : parent.height - height
             height: Tokens.radiusControl
             clip: true
-            visible: control.enabled && !control.down
+            visible: control.enabled && !control.down && !Tokens.glossy
             Rectangle {
                 width: parent.width
                 height: control.height
@@ -108,6 +110,12 @@ T.Button {
                 border.width: 1
                 border.color: parent.lit ? Tokens.edgeLit : Tokens.strokeControlBottom
             }
+        }
+
+        Loader {
+            active: Tokens.glossy
+            anchors.fill: parent
+            sourceComponent: GlossFace { face: control.face }
         }
 
         FocusRing {

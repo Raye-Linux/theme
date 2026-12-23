@@ -11,7 +11,7 @@ T.Frame {
 
     // the colour of a card under the pointer, for cards that react to it
     property bool hoverable: false
-    property real radius: Tokens.radiusOverlay
+    property real radius: Tokens.radiusCard
 
     padding: Tokens.s5
     hoverEnabled: hoverable

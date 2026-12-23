@@ -33,7 +33,8 @@ QtObject {
     readonly property bool day: !night
 
     // --- accent -------------------------------------------------------
-    readonly property color accent: _scheme.accent
+    // a look may bring its own accent; one the user chose stays
+    readonly property color accent: _over.accent && Qt.colorEqual(_scheme.accent, "#7b3cff") ? _over.accent : _scheme.accent
     readonly property bool defaultAccent: Qt.colorEqual(accent, "#7b3cff")
     readonly property var _accent: defaultAccent ? (night ? _nightAccent : _dayAccent)
                                                  : deriveAccent(accent, night)
@@ -61,67 +62,67 @@ QtObject {
 
     // --- colours: drawn values (alpha over the surface below) -------
     // <name>Solid is the opaque value the KDE schemes store.
-    readonly property color acrylicTaskbar: night ? "#db131217" : "#dbf5f4f7"
-    readonly property color acrylicTaskbarSolid: night ? "#131217" : "#f5f4f7"
-    readonly property color acrylicTint: night ? "#cc1b1a20" : "#d1fafafb"
-    readonly property color acrylicTintSolid: night ? "#1a191e" : "#f9f9fa"
-    readonly property color bgBase: night ? "#141318" : "#f5f4f7"
-    readonly property color bgCard: night ? "#0dffffff" : "#d9ffffff"
-    readonly property color bgCardSolid: night ? "#212026" : "#ffffff"
-    readonly property color bgCardHover: night ? "#14ffffff" : "#f7f7f9"
-    readonly property color bgCardHoverSolid: night ? "#28272d" : "#f7f7f9"
-    readonly property color bgLayer: night ? "#08ffffff" : "#99ffffff"
-    readonly property color bgLayerSolid: night ? "#1b1a1f" : "#fbfbfc"
-    readonly property color bgQuarternary: night ? "#211f26" : "#ffffff"
-    readonly property color bgSecondary: night ? "#100f13" : "#eeedf1"
-    readonly property color bgSmoke: night ? "#73000000" : "#4c17151c"
-    readonly property color bgSmokeSolid: night ? "#0b0a0d" : "#b2b1b5"
-    readonly property color bgTertiary: night ? "#1a191f" : "#fafafb"
-    readonly property color bgTooltip: night ? "#2a292f" : "#ffffff"
-    readonly property color captionClose: night ? "#e5334f" : "#e5334f"
-    readonly property color captionClosePressed: night ? "#c22a44" : "#c22a44"
-    readonly property color edgeLit: night ? "#1fffffff" : "#1fffffff"
-    readonly property color edgeLitSolid: night ? "#302f34" : "#f6f5f8"
-    readonly property color fillControl: night ? "#12ffffff" : "#d9ffffff"
-    readonly property color fillControlSolid: night ? "#26252b" : "#fdfdfd"
-    readonly property color fillControlDisabled: night ? "#1c1b20" : "#f2f1f4"
-    readonly property color fillControlHover: night ? "#1affffff" : "#f7f7f9"
-    readonly property color fillControlHoverSolid: night ? "#2c2b31" : "#f7f7f9"
-    readonly property color fillControlPressed: night ? "#0affffff" : "#f2f1f4"
-    readonly property color fillControlPressedSolid: night ? "#201f25" : "#f2f1f4"
-    readonly property color fillInputActive: night ? "#100f13" : "#ffffff"
-    readonly property color fillSubtleHover: night ? "#0fffffff" : "#0a17151c"
-    readonly property color fillSubtleHoverSolid: night ? "#222126" : "#ecebee"
-    readonly property color fillSubtlePressed: night ? "#0affffff" : "#0617151c"
-    readonly property color fillSubtlePressedSolid: night ? "#1d1c21" : "#efeef2"
-    readonly property color fillSubtleSelected: Qt.alpha(accent, night ? 0.09 : 0.06)
-    readonly property color fillSubtleSelectedSolid: night ? "#29282d" : "#e8e7ea"
-    readonly property color focusInner: night ? "#b2000000" : "#b2ffffff"
-    readonly property color focusInnerSolid: night ? "#060607" : "#fcfcfd"
-    readonly property color focusOuter: night ? "#f1f0f4" : "#17151c"
-    readonly property color glow: night ? "#387b3cff" : "#247b3cff"
-    readonly property color glowSolid: night ? "#2b1c4b" : "#e4daf8"
-    readonly property color linkVisited: night ? "#d3a6ff" : "#8a35c8"
-    readonly property color shadow: night ? "#000000" : "#17151c"
-    readonly property color statusCaution: night ? "#ffc857" : "#945e00"
-    readonly property color statusCritical: night ? "#ff6b85" : "#c4264b"
-    readonly property color statusInfo: night ? "#8fb8ff" : "#2f5fc9"
-    readonly property color statusSuccess: night ? "#5fe0a1" : "#0e7a47"
-    readonly property color strokeCard: night ? "#33000000" : "#1217151c"
-    readonly property color strokeCardSolid: night ? "#100f13" : "#e5e4e8"
-    readonly property color strokeControl: night ? "#12ffffff" : "#1417151c"
-    readonly property color strokeControlSolid: night ? "#2a292f" : "#e1e0e4"
-    readonly property color strokeControlBottom: night ? "#0affffff" : "#2917151c"
-    readonly property color strokeControlBottomSolid: night ? "#1d1c21" : "#cfcdd4"
-    readonly property color strokeDivider: night ? "#14ffffff" : "#1417151c"
-    readonly property color strokeDividerSolid: night ? "#27262a" : "#e3e2e5"
-    readonly property color strokeStrong: night ? "#8b8893" : "#85828d"
-    readonly property color strokeSurface: night ? "#17ffffff" : "#1a17151c"
-    readonly property color strokeSurfaceSolid: night ? "#29282d" : "#dfdee1"
-    readonly property color textDisabled: night ? "#5d5b64" : "#aaa8b0"
-    readonly property color textPrimary: night ? "#f1f0f4" : "#17151c"
-    readonly property color textSecondary: night ? "#b5b3bc" : "#54525b"
-    readonly property color textTertiary: night ? "#97949f" : "#6c6975"
+    readonly property color acrylicTaskbar: _over.acrylicTaskbar ?? (night ? "#db131217" : "#dbf5f4f7")
+    readonly property color acrylicTaskbarSolid: _over.acrylicTaskbarSolid ?? (night ? "#131217" : "#f5f4f7")
+    readonly property color acrylicTint: _over.acrylicTint ?? (night ? "#cc1b1a20" : "#d1fafafb")
+    readonly property color acrylicTintSolid: _over.acrylicTintSolid ?? (night ? "#1a191e" : "#f9f9fa")
+    readonly property color bgBase: _over.bgBase ?? (night ? "#141318" : "#f5f4f7")
+    readonly property color bgCard: _over.bgCard ?? (night ? "#0dffffff" : "#d9ffffff")
+    readonly property color bgCardSolid: _over.bgCardSolid ?? (night ? "#212026" : "#ffffff")
+    readonly property color bgCardHover: _over.bgCardHover ?? (night ? "#14ffffff" : "#f7f7f9")
+    readonly property color bgCardHoverSolid: _over.bgCardHoverSolid ?? (night ? "#28272d" : "#f7f7f9")
+    readonly property color bgLayer: _over.bgLayer ?? (night ? "#08ffffff" : "#99ffffff")
+    readonly property color bgLayerSolid: _over.bgLayerSolid ?? (night ? "#1b1a1f" : "#fbfbfc")
+    readonly property color bgQuarternary: _over.bgQuarternary ?? (night ? "#211f26" : "#ffffff")
+    readonly property color bgSecondary: _over.bgSecondary ?? (night ? "#100f13" : "#eeedf1")
+    readonly property color bgSmoke: _over.bgSmoke ?? (night ? "#73000000" : "#4c17151c")
+    readonly property color bgSmokeSolid: _over.bgSmokeSolid ?? (night ? "#0b0a0d" : "#b2b1b5")
+    readonly property color bgTertiary: _over.bgTertiary ?? (night ? "#1a191f" : "#fafafb")
+    readonly property color bgTooltip: _over.bgTooltip ?? (night ? "#2a292f" : "#ffffff")
+    readonly property color captionClose: _over.captionClose ?? (night ? "#e5334f" : "#e5334f")
+    readonly property color captionClosePressed: _over.captionClosePressed ?? (night ? "#c22a44" : "#c22a44")
+    readonly property color edgeLit: _over.edgeLit ?? (night ? "#1fffffff" : "#1fffffff")
+    readonly property color edgeLitSolid: _over.edgeLitSolid ?? (night ? "#302f34" : "#f6f5f8")
+    readonly property color fillControl: _over.fillControl ?? (night ? "#12ffffff" : "#d9ffffff")
+    readonly property color fillControlSolid: _over.fillControlSolid ?? (night ? "#26252b" : "#fdfdfd")
+    readonly property color fillControlDisabled: _over.fillControlDisabled ?? (night ? "#1c1b20" : "#f2f1f4")
+    readonly property color fillControlHover: _over.fillControlHover ?? (night ? "#1affffff" : "#f7f7f9")
+    readonly property color fillControlHoverSolid: _over.fillControlHoverSolid ?? (night ? "#2c2b31" : "#f7f7f9")
+    readonly property color fillControlPressed: _over.fillControlPressed ?? (night ? "#0affffff" : "#f2f1f4")
+    readonly property color fillControlPressedSolid: _over.fillControlPressedSolid ?? (night ? "#201f25" : "#f2f1f4")
+    readonly property color fillInputActive: _over.fillInputActive ?? (night ? "#100f13" : "#ffffff")
+    readonly property color fillSubtleHover: _over.fillSubtleHover ?? (night ? "#0fffffff" : "#0a17151c")
+    readonly property color fillSubtleHoverSolid: _over.fillSubtleHoverSolid ?? (night ? "#222126" : "#ecebee")
+    readonly property color fillSubtlePressed: _over.fillSubtlePressed ?? (night ? "#0affffff" : "#0617151c")
+    readonly property color fillSubtlePressedSolid: _over.fillSubtlePressedSolid ?? (night ? "#1d1c21" : "#efeef2")
+    readonly property color fillSubtleSelected: _over.fillSubtleSelected ?? (Qt.alpha(accent, night ? 0.09 : 0.06))
+    readonly property color fillSubtleSelectedSolid: _over.fillSubtleSelectedSolid ?? (night ? "#29282d" : "#e8e7ea")
+    readonly property color focusInner: _over.focusInner ?? (night ? "#b2000000" : "#b2ffffff")
+    readonly property color focusInnerSolid: _over.focusInnerSolid ?? (night ? "#060607" : "#fcfcfd")
+    readonly property color focusOuter: _over.focusOuter ?? (night ? "#f1f0f4" : "#17151c")
+    readonly property color glow: _over.glow ?? (night ? "#387b3cff" : "#247b3cff")
+    readonly property color glowSolid: _over.glowSolid ?? (night ? "#2b1c4b" : "#e4daf8")
+    readonly property color linkVisited: _over.linkVisited ?? (night ? "#d3a6ff" : "#8a35c8")
+    readonly property color shadow: _over.shadow ?? (night ? "#000000" : "#17151c")
+    readonly property color statusCaution: _over.statusCaution ?? (night ? "#ffc857" : "#945e00")
+    readonly property color statusCritical: _over.statusCritical ?? (night ? "#ff6b85" : "#c4264b")
+    readonly property color statusInfo: _over.statusInfo ?? (night ? "#8fb8ff" : "#2f5fc9")
+    readonly property color statusSuccess: _over.statusSuccess ?? (night ? "#5fe0a1" : "#0e7a47")
+    readonly property color strokeCard: _over.strokeCard ?? (night ? "#33000000" : "#1217151c")
+    readonly property color strokeCardSolid: _over.strokeCardSolid ?? (night ? "#100f13" : "#e5e4e8")
+    readonly property color strokeControl: _over.strokeControl ?? (night ? "#12ffffff" : "#1417151c")
+    readonly property color strokeControlSolid: _over.strokeControlSolid ?? (night ? "#2a292f" : "#e1e0e4")
+    readonly property color strokeControlBottom: _over.strokeControlBottom ?? (night ? "#0affffff" : "#2917151c")
+    readonly property color strokeControlBottomSolid: _over.strokeControlBottomSolid ?? (night ? "#1d1c21" : "#cfcdd4")
+    readonly property color strokeDivider: _over.strokeDivider ?? (night ? "#14ffffff" : "#1417151c")
+    readonly property color strokeDividerSolid: _over.strokeDividerSolid ?? (night ? "#27262a" : "#e3e2e5")
+    readonly property color strokeStrong: _over.strokeStrong ?? (night ? "#8b8893" : "#85828d")
+    readonly property color strokeSurface: _over.strokeSurface ?? (night ? "#17ffffff" : "#1a17151c")
+    readonly property color strokeSurfaceSolid: _over.strokeSurfaceSolid ?? (night ? "#29282d" : "#dfdee1")
+    readonly property color textDisabled: _over.textDisabled ?? (night ? "#5d5b64" : "#aaa8b0")
+    readonly property color textPrimary: _over.textPrimary ?? (night ? "#f1f0f4" : "#17151c")
+    readonly property color textSecondary: _over.textSecondary ?? (night ? "#b5b3bc" : "#54525b")
+    readonly property color textTertiary: _over.textTertiary ?? (night ? "#97949f" : "#6c6975")
 
     // --- brand colours, the same in both modes ---------------------
     readonly property color brandCrash: "#2a1052"
@@ -142,6 +143,29 @@ QtObject {
                                              : _lookReader ? _lookReader.look : "windows11")
     readonly property bool windows10: look === "windows10"
     readonly property bool windows7: look === "windows7"
+    // what the look's own file changes (looks/README.md); nothing for the
+    // default look, which reads no file
+    readonly property var _over: _lookReader && look !== "windows11" ? _lookReader.values(look, night) : ({})
+    // glossy keys: { stops, border, light, text }, or null for flat ones
+    readonly property var faceRest: _over.faceRest ?? null
+    readonly property var faceHover: _over.faceHover ?? faceRest
+    readonly property var facePressed: _over.facePressed ?? faceRest
+    readonly property var faceDefault: _over.faceDefault ?? faceRest
+    readonly property var faceDisabled: _over.faceDisabled ?? faceRest
+    readonly property bool glossy: faceRest !== null
+    function face(primary, enabled, hovered, pressed) {
+        return !enabled ? faceDisabled : pressed ? facePressed : hovered ? faceHover : primary ? faceDefault : faceRest
+    }
+    // menus: a transparent fill keeps the surface the menu has without it
+    readonly property color menuFill: _over.menuFill ?? "transparent"
+    readonly property color menuBorder: _over.menuBorder ?? strokeSurface
+    readonly property real menuRadius: _over.menuRadius ?? radiusOverlay
+    readonly property real menuItemRadius: _over.menuItemRadius ?? radiusControl
+    readonly property int menuItemPadding: _over.menuItemPadding ?? 12
+    // the column of the icons, 0 for none, and the line at its end
+    readonly property int menuGutter: _over.menuGutter ?? 0
+    readonly property color menuGutterLine: _over.menuGutterLine ?? "transparent"
+    readonly property var menuFace: _over.menuFace ?? null
     // the mark of the selected row in a list: "pill" or "bar"
     readonly property string navIndicator: windows10 ? "bar" : "pill"
 
@@ -158,10 +182,11 @@ QtObject {
     }
 
     // --- corner radius ------------------------------------------------
-    readonly property real radiusControl: windows10 ? 0 : windows7 ? 3 : 4
-    readonly property real radiusOverlay: windows10 ? 0 : windows7 ? 6 : 8
+    readonly property real radiusControl: _over.radiusControl ?? (windows10 ? 0 : windows7 ? 3 : 4)
+    readonly property real radiusOverlay: _over.radiusOverlay ?? (windows10 ? 0 : windows7 ? 6 : 8)
     readonly property real radiusWindow: windows10 ? 0 : 8
-    readonly property real radiusTooltip: windows10 ? 0 : windows7 ? 3 : 4
+    readonly property real radiusTooltip: _over.radiusTooltip ?? (windows10 ? 0 : windows7 ? 3 : 4)
+    readonly property real radiusCard: _over.radiusCard ?? radiusOverlay
     readonly property real radiusSmall: windows10 ? 0 : 2
     readonly property real radiusNavPill: 1.5
     readonly property real radiusMaximized: 0
@@ -199,13 +224,13 @@ QtObject {
     readonly property int sizeRadioDotHover: 14
     readonly property int sizeRadioDotPressed: 10
     readonly property int sizeProgress: 3
-    readonly property int sizeMenuItem: 32
+    readonly property int sizeMenuItem: _over.sizeMenuItem ?? 32
     readonly property int sizeMenuItemShell: 36
-    readonly property int sizeMenuPadding: 4
+    readonly property int sizeMenuPadding: _over.sizeMenuPadding ?? 4
     readonly property int sizeListItem: 40
     readonly property int sizeTreeItem: 32
     readonly property int sizeNavItem: 36
-    readonly property int sizePillWidth: 3
+    readonly property int sizePillWidth: _over.sizePillWidth ?? 3
     readonly property int sizePillHeight: 16
     readonly property int sizeTitlebar: 32
     readonly property int sizeCaptionButtonWidth: 46

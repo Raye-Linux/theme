@@ -3,6 +3,12 @@
 
 #include <KConfigGroup>
 
+#include <QDebug>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
+
 namespace {
 const QString appearanceGroup = QStringLiteral("Appearance");
 }
@@ -27,6 +33,30 @@ QString LookReader::normalize(const QString &value)
     if (v == QLatin1String("windows7") || v == QLatin1String("7") || v == QLatin1String("win7"))
         return QStringLiteral("windows7");
     return QStringLiteral("windows11");
+}
+
+QVariantMap LookReader::values(const QString &look, bool night)
+{
+    const QString id = normalize(look);
+    if (id == QLatin1String("windows11"))
+        return {};
+    const QString key = id + (night ? QLatin1String("/night") : QLatin1String("/day"));
+    const auto known = m_values.constFind(key);
+    if (known != m_values.constEnd())
+        return *known;
+
+    QVariantMap found;
+    QFile file(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("raye/looks/%1/look.json").arg(id)));
+    if (file.open(QIODevice::ReadOnly)) {
+        QJsonParseError error;
+        const QJsonObject data = QJsonDocument::fromJson(file.readAll(), &error).object();
+        if (error.error != QJsonParseError::NoError)
+            qWarning() << file.fileName() << "is not a look:" << error.errorString();
+        found = data.value(QLatin1String("values")).toObject().toVariantMap();
+        found.insert(data.value(night ? QLatin1String("night") : QLatin1String("day")).toObject().toVariantMap());
+    }
+    m_values.insert(key, found);
+    return found;
 }
 
 void LookReader::reload()

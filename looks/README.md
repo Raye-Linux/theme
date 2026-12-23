@@ -1,0 +1,18 @@
+# Looks
+
+A look is one folder of plain data: `looks/<id>/look.json`, installed as
+`/usr/share/raye/looks/<id>/look.json`. It names only what differs from the
+default look (`windows11`), which has no file and costs nothing to read.
+
+- `values`: the same by day and by night
+- `day`, `night`: on top of `values`
+
+The names are those of `qml/org/raye/ui/Tokens.qml`. A colour is `#rrggbb` or
+`#aarrggbb`. A face is `{ "stops": [top, upper, lower, bottom], "border": colour,
+"light": colour, "text": colour }`: a glossy key, painted only where a look has it.
+
+Nothing here knows about KDE. Each desktop has a small reader that turns the
+file into its own values. In QML it is `LookReader` of `org.raye.ui`.
+
+Everything in these folders is drawn and chosen by Raye. No file, picture,
+sound, font or logo of another system belongs here.

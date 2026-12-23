@@ -1,0 +1,19 @@
+{
+    "format": 1,
+    "values": {
+        "radiusCard": 0,
+        "menuRadius": 0,
+        "menuItemRadius": 0,
+        "sizeMenuPadding": 4
+    },
+    "day": {
+        "menuFill": "#f0f0f1",
+        "menuBorder": "#a6a6aa",
+        "strokeControl": "#8a8a90"
+    },
+    "night": {
+        "menuFill": "#2a2a2d",
+        "menuBorder": "#8a8a90",
+        "strokeControl": "#8f8f96"
+    }
+}
