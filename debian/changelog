@@ -11,8 +11,12 @@ raye-theme (1.1.0~dev7) resolute; urgency=medium
   * The buttons and borders of windows can be chosen: side, order, style,
     size and colours.
   * Start has its own style, size and sections, whatever the desktop style.
+  * Folders, Raye's own app icons and the Start logo follow the accent colour.
+    With another accent than violet they change with this update; the switch
+    is in Settings > Personalization > Colors.
+  * Corners, transparency and density can be your own, over every look.
 
- -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 19:49:31 +0000
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 23:36:44 +0000
 
 raye-theme (1.1.0~dev6) resolute; urgency=medium
 
