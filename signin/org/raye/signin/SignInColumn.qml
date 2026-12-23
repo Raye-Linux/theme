@@ -79,6 +79,9 @@ FocusScope {
     signal recoveryRequested()
     signal recoveryEdited()
 
+    // said until the next try
+    onSubmitted: notice = ""
+
     function fail(text) {
         errorText = text !== undefined && text !== "" ? text : Strings.tr.wrongPassword
         field.clear()
@@ -299,7 +302,8 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(implicitWidth, Math.round(320 * RayePalette.textScale))
             visible: (column.message !== "" || column.notice !== "") && !column.failed && !capsLine.visible
-            text: column.message !== "" ? column.message : column.notice
+            // what was just done comes before anything PAM said before it
+            text: column.notice !== "" ? column.notice : column.message
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Math.round(14 * RayePalette.textScale)

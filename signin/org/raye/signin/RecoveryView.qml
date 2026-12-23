@@ -33,6 +33,8 @@ FocusScope {
     // "pin" or "password"; a PIN only for someone who has one
     property string kind: "password"
     readonly property bool hasPin: recovery !== null && recovery.hasPin === true
+    readonly property bool blocked: recovery !== null && recovery.blocked === true
+    readonly property bool diskEncrypted: recovery !== null && recovery.diskEncrypted === true
     readonly property string login: recovery && recovery.user ? String(recovery.user) : ""
     readonly property string chosenKind: hasPin && kind === "pin" ? "pin" : "password"
 
@@ -66,6 +68,8 @@ FocusScope {
     readonly property string serviceError: recovery && typeof recovery.error === "string" ? recovery.error : ""
 
     readonly property string errorText: {
+        if (blocked)
+            return Strings.tr.questionsClosed
         if (localError !== "")
             return words(localError)
         if (waiting)
@@ -197,7 +201,7 @@ FocusScope {
     }
 
     function submit() {
-        if (!opened || busy || waiting || !recovery)
+        if (!opened || busy || waiting || blocked || !recovery)
             return
         localError = ""
         var answers = []
@@ -564,6 +568,22 @@ FocusScope {
                 Accessible.name: text
             }
 
+            // said before the start, not after
+            Item { width: 1; height: diskNote.visible ? 10 : 0 }
+
+            ShadowText {
+                id: diskNote
+                objectName: "diskNote"
+                width: parent.width
+                visible: view.diskEncrypted
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                text: Strings.tr.diskNote
+                font.pixelSize: Math.round(13 * RayePalette.textScale)
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+            }
+
             Item { width: 1; height: 20 }
 
             Repeater {
@@ -690,20 +710,27 @@ FocusScope {
                 Accessible.name: text
             }
 
-            Item { width: 1; height: errorLine.visible ? 12 : 0 }
+            Item { width: 1; height: 12 }
 
-            ShadowText {
-                id: errorLine
-                objectName: "recoveryError"
+            // room for two lines, kept while empty: the form is centred, and a
+            // line that comes and goes would move every box under the pointer
+            Item {
                 width: parent.width
-                visible: view.errorText !== ""
-                text: view.errorText
-                wrapMode: Text.Wrap
-                horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: Math.round(14 * RayePalette.textScale)
-                color: RayePalette.highContrast ? "#ffffff" : RayePalette.error
-                Accessible.role: Accessible.AlertMessage
-                Accessible.name: text
+                height: Math.max(Math.round(40 * RayePalette.textScale), errorLine.visible ? errorLine.implicitHeight : 0)
+
+                ShadowText {
+                    id: errorLine
+                    objectName: "recoveryError"
+                    width: parent.width
+                    visible: view.errorText !== ""
+                    text: view.errorText
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: Math.round(14 * RayePalette.textScale)
+                    color: RayePalette.highContrast ? "#ffffff" : RayePalette.error
+                    Accessible.role: Accessible.AlertMessage
+                    Accessible.name: text
+                }
             }
 
             Item { width: 1; height: 18 }
@@ -717,7 +744,7 @@ FocusScope {
                     width: Math.floor((form.width - buttons.spacing) / 2)
                     primary: true
                     working: view.busy
-                    enabled: !view.busy && !view.waiting
+                    enabled: !view.busy && !view.waiting && !view.blocked
                     text: Strings.tr.recoverySubmit
                     onClicked: view.submit()
                 }

@@ -428,7 +428,7 @@ TestCase {
         var note = part(c, "walletNote")
         verify(note.visible, "the wallet note shows before anything is sent")
         compare(note.text, "Your saved passwords in KDE Wallet stay locked with your old password. "
-                + "If you don't remember it, Raye will offer to start a new wallet and keep the old one as a backup.")
+                + "If you don't remember it, the passwords saved there cannot be opened.")
         compare(fake.calls.length, 0)
         compare(part(c, "newSecret").placeholder, "New password")
         compare(part(c, "confirmSecret").placeholder, "Confirm password")
@@ -587,13 +587,65 @@ TestCase {
         verify(c.passwordField.visible)
     }
 
+    // the line about wrong answers goes at the first letter: no box moves
+    function test_the_error_line_does_not_move_the_boxes() {
+        var c = make()
+        open(c)
+        var box = part(c, "answer0")
+        fill(c, "2580")
+        send(c)
+        fake.answer("answers")
+        verify(errorText(c) !== "")
+        waitForRendering(c)
+        var before = box.mapToItem(c, 0, 0).y
+        box.text = "R"
+        compare(errorText(c), "")
+        waitForRendering(c)
+        compare(box.mapToItem(c, 0, 0).y, before)
+    }
+
+    // a "failure" PAM said before the reset must not read as the reset failing
+    function test_an_old_message_never_covers_the_success_words() {
+        var c = make({ hasPin: false })
+        c.message = "Authentication failure"
+        open(c)
+        fill(c, "a new one")
+        send(c)
+        fake.succeed("password")
+        var line = part(c, "messageLine")
+        verify(line.visible)
+        compare(line.text, "Your password has been changed. Sign in with it.")
+        c.passwordField.text = "a new one"
+        c.submitted("a new one")
+        compare(line.text, "Authentication failure", "what comes after the next try is shown")
+    }
+
+    function test_closed_questions_are_said_before_typing() {
+        var c = make({ blocked: true })
+        open(c)
+        verify(errorText(c).indexOf("closed") > 0, errorText(c))
+        verify(!part(c, "recoverySubmit").enabled)
+    }
+
+    function test_an_encrypted_disk_is_said_before_the_start() {
+        var c = make({ diskEncrypted: true, hasPin: false })
+        open(c)
+        var note = part(c, "diskNote")
+        verify(note.visible)
+        compare(note.text, "This PC's disk is encrypted. This does not change the disk password.")
+        verify(note.mapToItem(c, 0, 0).y < part(c, "answer0").mapToItem(c, 0, 0).y, "said before the questions")
+        var plain = make()
+        open(plain)
+        verify(!part(plain, "diskNote").visible)
+    }
+
     function test_strings_in_both_languages() {
         var keys = ["forgotPin", "forgotPassword", "pinOrPassword", "recoveryTitle", "answer",
                     "securityQuestion", "newPinChoice", "newPasswordChoice", "newPin", "confirmPin",
                     "newPassword", "confirmPassword", "recoverySubmit", "wrongAnswers", "tooManyTries",
                     "tooManyTriesOne", "walletNote", "pinChanged", "passwordChanged", "answerAll",
                     "pinLength", "pinDigits", "pinSimple", "passwordRule", "enterNewPassword",
-                    "pinMismatch", "passwordMismatch", "recoveryUnavailable"]
+                    "pinMismatch", "passwordMismatch", "recoveryUnavailable", "questionsClosed", "diskNote"]
         for (var i = 0; i < keys.length; ++i) {
             verify(typeof Strings.en[keys[i]] === "string" && Strings.en[keys[i]] !== "", "en." + keys[i])
             verify(typeof Strings.fr[keys[i]] === "string" && Strings.fr[keys[i]] !== "", "fr." + keys[i])

@@ -8,6 +8,8 @@ QtObject {
     property bool hasPin: true
     property var questions: ["pet", "street", "teacher"]
     property int wait: 0
+    property bool blocked: false
+    property bool diskEncrypted: false
     property bool busy: false
     property string error: ""
 
