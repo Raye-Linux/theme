@@ -1,3 +1,12 @@
+raye-theme (1.1.0~dev6) resolute; urgency=medium
+
+  * Win+G opens the game bar over a game: temperatures, screenshot, recording,
+    sound and microphone.
+  * An arrow key moves a volume or brightness slider from where it is, no
+    longer from the bottom.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 16:32:52 +0000
+
 raye-theme (1.1.0~dev5) resolute; urgency=medium
 
   * The sign-in and lock screens have a screen reader, from the accessibility
