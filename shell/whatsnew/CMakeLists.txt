@@ -31,9 +31,9 @@ foreach(_unit raye-whatsnew.timer raye-whatsnew.service)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${_unit} DESTINATION ${KDE_INSTALL_SYSTEMDUSERUNITDIR})
 endforeach()
 install(CODE "
-    file(MAKE_DIRECTORY \"\$ENV{DESTDIR}${KDE_INSTALL_SYSTEMDUSERUNITDIR}/graphical-session.target.wants\")
+    file(MAKE_DIRECTORY \"\$ENV{DESTDIR}${KDE_INSTALL_FULL_SYSTEMDUSERUNITDIR}/graphical-session.target.wants\")
     file(CREATE_LINK ../raye-whatsnew.timer
-        \"\$ENV{DESTDIR}${KDE_INSTALL_SYSTEMDUSERUNITDIR}/graphical-session.target.wants/raye-whatsnew.timer\" SYMBOLIC)
+        \"\$ENV{DESTDIR}${KDE_INSTALL_FULL_SYSTEMDUSERUNITDIR}/graphical-session.target.wants/raye-whatsnew.timer\" SYMBOLIC)
 ")
 
 if(BUILD_TESTING)
