@@ -1,3 +1,11 @@
+raye-theme (1.1.0~dev4) resolute; urgency=medium
+
+  * The reset screen says when the security questions are closed for a while
+    or when the disk is encrypted, its boxes no longer move, and an old error
+    no longer covers the words that say it worked.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 08:53:11 +0000
+
 raye-theme (1.1.0~dev3) resolute; urgency=medium
 
   * Win+M minimises every window, Win+Ctrl+D makes a new desktop, Win+Ctrl+F4
