@@ -22,7 +22,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGUAGES = ["es", "de", "pt_BR", "it", "uk", "ru"]
+LANGUAGES = ["es", "de", "pt_BR", "it", "uk", "ru", "hu"]
 CATALOGUES = sorted(str(p.relative_to(ROOT)) for pattern in ("shell/po/fr/*.po", "style/po/fr/*.po") for p in ROOT.glob(pattern))
 
 PLACEHOLDER = re.compile(r"%\d+|%n|%[sdi]|\{[A-Za-z_][A-Za-z0-9_]*\}|</?[A-Za-z][A-Za-z0-9]*[^>]*>")
