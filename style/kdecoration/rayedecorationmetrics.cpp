@@ -69,6 +69,14 @@ qreal cornerRadiusFor(bool windows10)
     return windows10 ? 0 : CornerRadius;
 }
 
+qreal cornerRadiusFor(Look look, int ownCorners)
+{
+    if (ownCorners < 0 || look == Look::Windows7) {
+        return cornerRadiusFor(look == Look::Windows10);
+    }
+    return CornerRadius * ownCorners / 100.0;
+}
+
 Corners cornersFor(qreal radius, bool maximized, Qt::Edges edges)
 {
     Corners corners;

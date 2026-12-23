@@ -109,6 +109,17 @@ if(BUILD_TESTING)
     set_tests_properties(raye-ui-look PROPERTIES
         ENVIRONMENT "${_raye_ui_look_env}"
         FAIL_REGULAR_EXPRESSION "plugin not loaded")
+
+    # and the person's own shapes ([Shapes]) go over any look
+    list(FILTER _raye_ui_look_env EXCLUDE REGEX "^XDG_CONFIG_HOME=")
+    list(APPEND _raye_ui_look_env
+        XDG_CONFIG_HOME=${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-shapes/config)
+    add_test(NAME raye-ui-shapes
+        COMMAND ${QMLTESTRUNNER} -input "${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-shapes"
+                -import "${CMAKE_BINARY_DIR}/qml")
+    set_tests_properties(raye-ui-shapes PROPERTIES
+        ENVIRONMENT "${_raye_ui_look_env}"
+        FAIL_REGULAR_EXPRESSION "plugin not loaded")
 endif()
 
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)

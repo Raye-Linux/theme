@@ -178,6 +178,48 @@ private Q_SLOTS:
         }
     }
 
+    // the person's own shapes go over every look, and a wrong value counts as none
+    void ownShapesWinOverTheLook()
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        QVERIFY(QDir().mkpath(dir));
+        const QString path = dir + QStringLiteral("/rayeshellrc");
+        const auto clean = qScopeGuard([path] {
+            QFile::remove(path);
+            QMetaObject::invokeMethod(QApplication::style(), "configurationChanged");
+        });
+        const auto write = [path](const QByteArray &text) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            file.write(text);
+            file.close();
+            QVERIFY(QMetaObject::invokeMethod(QApplication::style(), "configurationChanged"));
+        };
+        const auto height = [] {
+            return QPushButton(QStringLiteral("Restart now")).sizeHint().height();
+        };
+        // how far the corner pixel of an accent button is from the window
+        const auto cornerFilled = [] {
+            QPushButton button(QStringLiteral("OK"));
+            button.setPalette(nightPalette());
+            button.setDefault(true);
+            button.resize(80, 32);
+            return button.grab().toImage().pixelColor(0, 0).blue() - nightPalette().color(QPalette::Window).blue();
+        };
+        const int usual = cornerFilled();
+        write("[Shapes]\nCorners=0\nDensity=compact\n");
+        QCOMPARE(height(), 28);
+        // the edge covers a quarter of the corner pixel
+        const int sharp = cornerFilled();
+        QVERIFY2(sharp > usual + 30, qPrintable(QString::number(sharp) + u' ' + QString::number(usual)));
+        write("[Appearance]\nLook=windows10\n[Shapes]\nCorners=200\nDensity=roomy\n");
+        QCOMPARE(height(), 36);
+        QVERIFY(cornerFilled() <= usual);
+        write("[Shapes]\nCorners=900\nOpacity=2\nDensity=huge\n");
+        QCOMPARE(height(), 32);
+        QCOMPARE(cornerFilled(), usual);
+    }
+
     // the Windows 10 look: square corners, denser menus, and back, while the app runs
     void followsTheLook()
     {

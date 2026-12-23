@@ -32,6 +32,12 @@ public:
     //* internal settings for given decoration
     InternalSettingsPtr internalSettings(Decoration *) const;
 
+    //* the window corners the person chose, in % of Raye's own; -1: the look's
+    int corners() const
+    {
+        return m_corners;
+    }
+
     //* [Appearance] Look of rayeshellrc
     DecorationMetrics::Look look() const;
     bool windows10() const;
@@ -66,6 +72,8 @@ private:
     KSharedConfigPtr m_shellConfig;
     KConfigWatcher::Ptr m_shellWatcher;
     DecorationMetrics::Look m_look = DecorationMetrics::Look::Windows11;
+    //* [Shapes] Corners in %, the person's own; -1: the look's
+    int m_corners = -1;
     void readLook();
 
     //* kdeglobals, for the transparency effects

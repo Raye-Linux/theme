@@ -937,11 +937,11 @@ void Decoration::setScaledCornerRadius()
     // On X11, the smallSpacing value is used for scaling.
     // On Wayland, this value has constant factor of 2.
     // Removing it will break radius scaling on X11.
-    if (SettingsProvider::self()->windows10()) {
-        m_scaledCornerRadius = DecorationMetrics::cornerRadiusFor(true);
-        return;
-    }
-    m_scaledCornerRadius = KDecoration3::snapToPixelGrid(Metrics::Frame_FrameRadius * settings()->smallSpacing(), window()->nextScale());
+    const SettingsProvider *provider(SettingsProvider::self());
+    const qreal share(DecorationMetrics::cornerRadiusFor(provider->look(), provider->corners()) / DecorationMetrics::CornerRadius);
+    m_scaledCornerRadius = share <= 0
+        ? 0
+        : KDecoration3::snapToPixelGrid(Metrics::Frame_FrameRadius * settings()->smallSpacing() * share, window()->nextScale());
 }
 
 void Decoration::updateScale()

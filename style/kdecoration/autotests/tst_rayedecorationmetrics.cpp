@@ -73,6 +73,12 @@ private Q_SLOTS:
         QCOMPARE(lookFor(QStringLiteral("windows8")), Look::Windows11);
         QCOMPARE(cornerRadiusFor(true), 0.0);
         QCOMPARE(cornerRadiusFor(false), 8.0);
+        // the person's corners win, but the glass frame keeps its own
+        QCOMPARE(cornerRadiusFor(Look::Windows11, -1), 8.0);
+        QCOMPARE(cornerRadiusFor(Look::Windows10, -1), 0.0);
+        QCOMPARE(cornerRadiusFor(Look::Windows11, 0), 0.0);
+        QCOMPARE(cornerRadiusFor(Look::Windows10, 150), 12.0);
+        QCOMPARE(cornerRadiusFor(Look::Windows7, 0), 8.0);
     }
 
     void glyphIsCentredAndSnapped()

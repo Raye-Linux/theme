@@ -13,6 +13,10 @@ The names are those of `qml/org/raye/ui/Tokens.qml`. A colour is `#rrggbb` or
 `#aarrggbb`. A face is `{ "stops": [top, upper, lower, bottom], "border": colour,
 "light": colour, "text": colour }`: a glossy key, painted only where a look has it.
 
+What a person chose for the shapes (rayeshellrc `[Shapes]`: `Corners` 0 to
+200 %, `Opacity` 30 to 100 %, `Density` `compact` or `roomy`) goes over the
+look. A missing key is the look's value.
+
 Nothing here knows about KDE. Each desktop has a small reader that turns the
 file into its own values. In QML it is `LookReader` of `org.raye.ui`.
 

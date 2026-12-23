@@ -54,6 +54,10 @@ bool isWindows10Look(const QString &value);
 //* window corners: 8 px, square in the Windows 10 look
 qreal cornerRadiusFor(bool windows10);
 
+//* the same with the corners the person chose (% of 8 px, -1 for none). The glass
+//* frame of the Windows 7 look is drawn for its own corners and keeps them.
+qreal cornerRadiusFor(Look look, int ownCorners);
+
 //* corner radii: square on any side that touches a screen edge, and when maximized
 Corners cornersFor(qreal radius, bool maximized, Qt::Edges adjacentScreenEdges);
 

@@ -880,10 +880,17 @@ def test_qml_tokens_follow_the_look():
         prop = "radius" + name[:1].upper() + name[1:]
         if name in w10 and name in w7:
             # a look's own file comes first
-            assert "readonly property real %s: _over.%s ?? (windows10 ? %s : windows7 ? %s : %s)" % (
-                prop, prop, g.qml_num(w10[name]), g.qml_num(w7[name]), g.qml_num(value)) in qml
+            assert "readonly property real %s: rounded(%s, _over.%s ?? (windows10 ? %s : windows7 ? %s : %s))" % (
+                prop, g.qml_num(value), prop, g.qml_num(w10[name]), g.qml_num(w7[name]), g.qml_num(value)) in qml
         elif name in w10:
-            assert "readonly property real %s: windows10 ? %s : %s" % (
-                prop, g.qml_num(w10[name]), g.qml_num(value)) in qml
+            assert "readonly property real %s: rounded(%s, windows10 ? %s : %s)" % (
+                prop, g.qml_num(value), g.qml_num(w10[name]), g.qml_num(value)) in qml
         else:
             assert "readonly property real %s: %s" % (prop, g.qml_num(value)) in qml
+
+
+def test_a_density_changes_known_sizes_the_right_way():
+    size, density = TOKENS["size"], TOKENS["density"]
+    assert set(density["compact"]) == set(density["roomy"])
+    for name, value in density["compact"].items():
+        assert value < size[name] < density["roomy"][name], name

@@ -62,9 +62,9 @@ QtObject {
 
     // --- colours: drawn values (alpha over the surface below) -------
     // <name>Solid is the opaque value the KDE schemes store.
-    readonly property color acrylicTaskbar: _over.acrylicTaskbar ?? (night ? "#db131217" : "#dbf5f4f7")
+    readonly property color acrylicTaskbar: seeThrough(_over.acrylicTaskbar ?? (night ? "#db131217" : "#dbf5f4f7"))
     readonly property color acrylicTaskbarSolid: _over.acrylicTaskbarSolid ?? (night ? "#131217" : "#f5f4f7")
-    readonly property color acrylicTint: _over.acrylicTint ?? (night ? "#cc1b1a20" : "#d1fafafb")
+    readonly property color acrylicTint: seeThrough(_over.acrylicTint ?? (night ? "#cc1b1a20" : "#d1fafafb"))
     readonly property color acrylicTintSolid: _over.acrylicTintSolid ?? (night ? "#1a191e" : "#f9f9fa")
     readonly property color bgBase: _over.bgBase ?? (night ? "#141318" : "#f5f4f7")
     readonly property color bgCard: _over.bgCard ?? (night ? "#0dffffff" : "#d9ffffff")
@@ -159,8 +159,8 @@ QtObject {
     // menus: a transparent fill keeps the surface the menu has without it
     readonly property color menuFill: _over.menuFill ?? "transparent"
     readonly property color menuBorder: _over.menuBorder ?? strokeSurface
-    readonly property real menuRadius: _over.menuRadius ?? radiusOverlay
-    readonly property real menuItemRadius: _over.menuItemRadius ?? radiusControl
+    readonly property real menuRadius: rounded(8, _over.menuRadius ?? radiusOverlay)
+    readonly property real menuItemRadius: rounded(4, _over.menuItemRadius ?? radiusControl)
     readonly property int menuItemPadding: _over.menuItemPadding ?? 12
     // the column of the icons, 0 for none, and the line at its end
     readonly property int menuGutter: _over.menuGutter ?? 0
@@ -181,13 +181,34 @@ QtObject {
         }
     }
 
+    // --- the person's own shapes: rayeshellrc [Shapes] ----------------
+    // Settings > Personalization > Shapes. A key is there only when it was
+    // chosen, and then it wins over the look: corners in % of Raye's own
+    // (0 square, 200 twice as round), opacity in % of the see-through
+    // surfaces, density "compact" or "roomy".
+    readonly property var _shapes: (_lookReader ? _lookReader.shapes : null) ?? ({})
+    readonly property bool ownCorners: _shapes.corners !== undefined
+    readonly property bool ownOpacity: _shapes.opacity !== undefined
+    readonly property string density: _shapes.density ?? "normal"
+    function rounded(standard, look) {
+        return ownCorners ? Math.round(standard * _shapes.corners / 100) : look
+    }
+    function seeThrough(color) {
+        return ownOpacity ? Qt.alpha(color, _shapes.opacity / 100) : color
+    }
+    // a whole window (MicaWindow) stays readable: never under 65 %
+    readonly property real windowOpacity: ownOpacity ? 0.5 + _shapes.opacity / 200 : night ? 0.90 : 0.88
+    function sized(look, compact, roomy) {
+        return density === "compact" ? Math.min(look, compact) : density === "roomy" ? Math.max(look, roomy) : look
+    }
+
     // --- corner radius ------------------------------------------------
-    readonly property real radiusControl: _over.radiusControl ?? (windows10 ? 0 : windows7 ? 3 : 4)
-    readonly property real radiusOverlay: _over.radiusOverlay ?? (windows10 ? 0 : windows7 ? 6 : 8)
-    readonly property real radiusWindow: windows10 ? 0 : 8
-    readonly property real radiusTooltip: _over.radiusTooltip ?? (windows10 ? 0 : windows7 ? 3 : 4)
-    readonly property real radiusCard: _over.radiusCard ?? radiusOverlay
-    readonly property real radiusSmall: windows10 ? 0 : 2
+    readonly property real radiusControl: rounded(4, _over.radiusControl ?? (windows10 ? 0 : windows7 ? 3 : 4))
+    readonly property real radiusOverlay: rounded(8, _over.radiusOverlay ?? (windows10 ? 0 : windows7 ? 6 : 8))
+    readonly property real radiusWindow: rounded(8, windows10 ? 0 : 8)
+    readonly property real radiusTooltip: rounded(4, _over.radiusTooltip ?? (windows10 ? 0 : windows7 ? 3 : 4))
+    readonly property real radiusCard: rounded(8, _over.radiusCard ?? radiusOverlay)
+    readonly property real radiusSmall: rounded(2, windows10 ? 0 : 2)
     readonly property real radiusNavPill: 1.5
     readonly property real radiusMaximized: 0
 
@@ -205,8 +226,8 @@ QtObject {
     readonly property int s11: 56
 
     // --- sizes ---------------------------------------------------------
-    readonly property int sizeControlHeight: 32
-    readonly property int sizeControlCompact: 24
+    readonly property int sizeControlHeight: sized(32, 28, 36)
+    readonly property int sizeControlCompact: sized(24, 22, 28)
     readonly property int sizeCheckbox: 20
     readonly property int sizeRadio: 20
     readonly property int sizeToggleWidth: 40
@@ -224,12 +245,12 @@ QtObject {
     readonly property int sizeRadioDotHover: 14
     readonly property int sizeRadioDotPressed: 10
     readonly property int sizeProgress: 3
-    readonly property int sizeMenuItem: _over.sizeMenuItem ?? 32
-    readonly property int sizeMenuItemShell: 36
+    readonly property int sizeMenuItem: sized(_over.sizeMenuItem ?? 32, 26, 38)
+    readonly property int sizeMenuItemShell: sized(36, 30, 42)
     readonly property int sizeMenuPadding: _over.sizeMenuPadding ?? 4
-    readonly property int sizeListItem: 40
-    readonly property int sizeTreeItem: 32
-    readonly property int sizeNavItem: 36
+    readonly property int sizeListItem: sized(40, 32, 48)
+    readonly property int sizeTreeItem: sized(32, 26, 38)
+    readonly property int sizeNavItem: sized(36, 30, 42)
     readonly property int sizePillWidth: _over.sizePillWidth ?? 3
     readonly property int sizePillHeight: 16
     readonly property int sizeTitlebar: 32

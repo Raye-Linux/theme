@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <KConfigGroup>
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QHash>
@@ -19,11 +20,17 @@ class LookReader : public QObject
     // the user picked the accent, be it the default one: a look's own stays away
     Q_PROPERTY(bool accentChosen READ accentChosen NOTIFY lookChanged)
 
+    // what the person chose in [Shapes], laid over any look: "corners"
+    // (0..200 %), "opacity" (30..100 %), "density" ("compact", "roomy").
+    // Only the keys that are there; a wrong value counts as absent.
+    Q_PROPERTY(QVariantMap shapes READ shapes NOTIFY shapesChanged)
+
 public:
     explicit LookReader(QObject *parent = nullptr);
 
     QString look() const { return m_look; }
     bool accentChosen() const { return m_accentChosen; }
+    QVariantMap shapes() const { return m_shapes; }
     // the shell's table: windows10, 10 and win10 are Windows 10; windows7,
     // 7 and win7 are Windows 7; anything else is Windows 11
     static QString normalize(const QString &value);
@@ -34,13 +41,17 @@ public:
 
 Q_SIGNALS:
     void lookChanged();
+    void shapesChanged();
 
 private:
     void reload();
+    void reloadShapes();
+    static QVariantMap readShapes(const KConfigGroup &group);
 
     KSharedConfigPtr m_config;
     KConfigWatcher::Ptr m_watcher;
     QString m_look;
     bool m_accentChosen = false;
+    QVariantMap m_shapes;
     QHash<QString, QVariantMap> m_values;
 };

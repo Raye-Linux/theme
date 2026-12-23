@@ -1,0 +1,8 @@
+# what Settings > Personalization > Shapes writes
+[Appearance]
+Look=windows10
+
+[Shapes]
+Corners=150
+Opacity=60
+Density=compact

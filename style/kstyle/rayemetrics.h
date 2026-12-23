@@ -49,7 +49,7 @@ struct Metrics {
     static inline int Frame_FrameRadius = 4;
 
     // controls: buttons, fields and combo boxes are this tall
-    static constexpr int Control_MinHeight = 32;
+    static inline int Control_MinHeight = 32;
 
     // layout
     static constexpr int Layout_TopLevelMarginWidth = 12;
@@ -183,7 +183,7 @@ struct Metrics {
     static constexpr int ItemView_ArrowSize = ArrowSize;
     static constexpr int ItemView_ItemMarginWidth = 4;
     // list rows and side panels: 32 px rows, 4 px inset, a 3x16 accent pill on the selected one
-    static constexpr int ItemView_MinHeight = 32;
+    static inline int ItemView_MinHeight = 32;
     static constexpr int ItemView_PillWidth = 3;
     static constexpr int ItemView_PillHeight = 16;
     // the first cell's contents start after the pill: 4 px inset + 8 = 12 px from the row edge
@@ -196,20 +196,23 @@ struct Metrics {
     // shadow dimensions
     static constexpr int Shadow_Overlap = 2;
 
-    //* the sizes of the look in use; its file has the last word
+    //* the sizes of the look in use: its file goes over the defaults,
+    //* and the person's own shapes over both
     static void setLook(bool windows10)
     {
         const bool on = windows10;
-        Tokens::ControlRadius = Look::number("radiusControl", on ? 0 : 4);
+        Tokens::ControlRadius = Look::rounded(4, Look::number("radiusControl", on ? 0 : 4));
         Tokens::FocusRadius = Tokens::ControlRadius + Tokens::FocusMargin;
         Frame_FrameRadius = Tokens::ControlRadius;
         CheckBox_Radius = Tokens::ControlRadius;
-        ToolTip_Radius = Look::number("radiusTooltip", on ? 0 : 4);
-        Menu_Radius = Look::number("menuRadius", on ? 0 : 8);
+        ToolTip_Radius = Look::rounded(4, Look::number("radiusTooltip", on ? 0 : 4));
+        Menu_Radius = Look::rounded(8, Look::number("menuRadius", on ? 0 : 8));
         MenuItem_HighlightGap = Look::number("sizeMenuPadding", on ? 2 : 4);
-        MenuItem_MinHeight = Look::number("sizeMenuItem", on ? 24 : 32);
+        MenuItem_MinHeight = Look::sized(Look::number("sizeMenuItem", on ? 24 : 32), 26, 38);
         MenuItem_MarginHeight = MenuItem_MinHeight < 32 ? 3 : 4;
-        MenuItem_Radius = Look::number("menuItemRadius", Tokens::ControlRadius);
+        MenuItem_Radius = Look::rounded(4, Look::number("menuItemRadius", Tokens::ControlRadius));
+        Control_MinHeight = Look::sized(32, 28, 36);
+        ItemView_MinHeight = Look::sized(32, 26, 38);
         MenuItem_Gutter = Look::number("menuGutter", 0);
     }
 };

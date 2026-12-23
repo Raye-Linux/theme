@@ -99,9 +99,12 @@ bool Helper::loadLook()
     const KConfigGroup group = _shellConfig->group(QStringLiteral("Appearance"));
     const QString look = Look::normalize(group.readEntry("Look", QString()));
     const bool accentChosen = group.readEntry("AccentChosen", false);
-    if (look == _look && accentChosen == _accentChosen) {
+    const KConfigGroup own = _shellConfig->group(QStringLiteral("Shapes"));
+    const Look::Shapes shapes = Look::checked({own.readEntry("Corners", -1), own.readEntry("Opacity", -1), own.readEntry("Density", QString())});
+    if (look == _look && accentChosen == _accentChosen && shapes == Look::shapes()) {
         return false;
     }
+    Look::shapes() = shapes;
     _look = look;
     _accentChosen = accentChosen;
     Look::choose(look, accentChosen);
