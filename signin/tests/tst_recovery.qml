@@ -150,6 +150,22 @@ TestCase {
         verify(!c.recovering)
     }
 
+    function test_no_questions_says_why() {
+        var c = make({ questions: [] })
+        verify(!part(c, "noQuestionsLine").visible, "nothing before a wrong password")
+        c.fail("")
+        verify(part(c, "noQuestionsLine").visible, "why there is no link, and where to look")
+        c.reset()
+        verify(!part(c, "noQuestionsLine").visible)
+        // questions saved, or a service that does not answer: no such line
+        var d = make()
+        d.fail("")
+        verify(!part(d, "noQuestionsLine").visible)
+        var e = make({ available: false, questions: [] })
+        e.fail("")
+        verify(!part(e, "noQuestionsLine").visible)
+    }
+
     function test_link_hidden_without_field() {
         var c = make()
         verify(part(c, "forgotLink").visible)
