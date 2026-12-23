@@ -45,7 +45,13 @@ PlasmoidItem {
     }
     readonly property int appsWidth: taskbarApplet && taskbarApplet.configuration
                                      ? (taskbarApplet.configuration.rowWidth || 0) : 0
+    // where the taskbar ends in the panel, 0 when it has not said it yet
+    readonly property int appsEnd: taskbarApplet && taskbarApplet.configuration
+                                   ? (taskbarApplet.configuration.rowEnd || 0) : 0
+    // the space Plasma's panel leaves between two applets
+    readonly property int panelGap: 4
     onAppsWidthChanged: layoutTimer.restart()
+    onAppsEndChanged: layoutTimer.restart()
     onScreenRectChanged: layoutTimer.restart()
 
     // The menu's content (models, search, account, power) is made a while
@@ -272,8 +278,14 @@ PlasmoidItem {
         }
         // where the applet starts on its screen, without the room it leaves
         const startX = row.mapToGlobal(0, 0).x - screenRect.x
+        // the same in the panel, where the taskbar says it ends
+        const config = root.taskbarApplet.configuration
+        const appsFrom = Math.ceil(row.mapToItem(null, 0, 0).x) + row.rowWidth + root.panelGap
+        if (config.rowFrom !== appsFrom)
+            config.rowFrom = appsFrom
+        const spare = root.appsEnd > 0 ? root.appsEnd - appsFrom - root.appsWidth : undefined
         row.leadingSpace = Logic.leadingSpace(ShellSettings.alignment, screenRect.width, startX,
-                                              row.rowWidth, root.appsWidth)
+                                              row.rowWidth, root.appsWidth, spare)
     }
 
     Connections {

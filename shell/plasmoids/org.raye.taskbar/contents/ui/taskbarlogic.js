@@ -144,6 +144,14 @@ function fit(combine, smallButtons, grouped, ungrouped, available) {
     }
 }
 
+// The width the row would take with all the room the taskbar can get:
+// fullRoom, or the room it has now when that is not known (0). The Start
+// applet centres the group with it. Not the width shown now: the group
+// would be moved into the room its hidden buttons need, and hide more.
+function wantedWidth(combine, smallButtons, grouped, ungrouped, available, fullRoom, windows10) {
+    return fit(combine, smallButtons, grouped, ungrouped, fullRoom > 0 ? fullRoom : available, windows10).width
+}
+
 // Where the row starts in the taskbar's own width: centred, or at the
 // left edge. Used when the Start button is not next to the taskbar (the
 // Start applet centres the whole group when it is).

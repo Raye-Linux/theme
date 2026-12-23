@@ -55,11 +55,14 @@ function rowWidth(style, taskView) {
 // 8 px from the left edge. startX: where the applet begins on the screen
 // (screen coordinates, without that room). Never negative: when the
 // group is wider than what is left, it starts where the applet starts.
-function leadingSpace(alignment, screenWidth, startX, rowW, appsW) {
+// spare: the most it may leave with every app still fitting before the
+// clock; the group moves left of the middle rather than hide apps.
+function leadingSpace(alignment, screenWidth, startX, rowW, appsW, spare) {
     if (alignment === "left")
         return Math.max(0, edgeMargin - startX)
     var groupLeft = Math.round((screenWidth - (rowW + appsW)) / 2)
-    return Math.max(0, groupLeft - startX)
+    var room = groupLeft - startX
+    return Math.max(0, spare === undefined ? room : Math.min(room, Math.floor(spare)))
 }
 
 // The popup: 680 wide, 840 on a screen at least 1600 wide, as tall as

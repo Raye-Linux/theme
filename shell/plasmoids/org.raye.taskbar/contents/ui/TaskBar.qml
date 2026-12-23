@@ -44,7 +44,11 @@ FocusScope {
     readonly property bool windows10: settings.windows10 === true
     readonly property int visibleCount: Math.min(layout.visible, buttonCount)
     readonly property int buttonCount: repeater.count
-    // the room the row takes, for the Start applet's centring
+    // the room there is when nothing is left free before Start; 0: not known
+    property real fullRoom: 0
+    // the room the row wants, for the Start applet's centring
+    readonly property int wantedWidth: Logic.wantedWidth(vertical ? "always" : settings.combine, settings.smallButtons,
+                                                         counts.grouped, counts.ungrouped, alongLength, fullRoom, windows10)
     readonly property int rowWidth: Math.min(buttonCount, visibleCount) * layout.pitch + (overflowing ? Logic.overflowPitch : 0)
     readonly property int rowX: groupedWithStart || vertical ? 0 : Logic.rowStart(settings.alignment, rowWidth, width)
     property int currentIndex: -1

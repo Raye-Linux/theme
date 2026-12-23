@@ -358,6 +358,10 @@ private Q_SLOTS:
         QCOMPARE(call("leadingSpace", {u"center"_s, 1280, 0, 324, 1500}).toInt(), 0);
         QCOMPARE(call("leadingSpace", {u"left"_s, 1920, 0, 324, 440}).toInt(), 8);
         QCOMPARE(call("leadingSpace", {u"left"_s, 1920, 40, 324, 440}).toInt(), 0);
+        // the clock is near: the group moves left of the middle, never past the edge
+        QCOMPARE(call("leadingSpace", {u"center"_s, 1024, 0, 324, 352, 44}).toInt(), 44);
+        QCOMPARE(call("leadingSpace", {u"center"_s, 1920, 0, 324, 440, 900}).toInt(), 578);
+        QCOMPARE(call("leadingSpace", {u"center"_s, 853, 0, 324, 220, -8}).toInt(), 0);
     }
 
     void popup()
