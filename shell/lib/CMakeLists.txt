@@ -38,6 +38,7 @@ set(_raye_shell_lib_qml
     ShellTokens.qml
     AcrylicSurface.qml
     MenuSheet.qml
+    TrayLook.qml
     PanelButton.qml
     EdgeReach.qml
     RayeMenu.qml
