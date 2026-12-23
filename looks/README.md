@@ -4,6 +4,8 @@ A look is one folder of plain data: `looks/<id>/look.json`, installed as
 `/usr/share/raye/looks/<id>/look.json`. It names only what differs from the
 default look (`windows11`), which has no file and costs nothing to read.
 
+- `sounds`: the sound theme of the look (a folder of `sounds/`); the default
+  look's is `raye`
 - `values`: the same by day and by night
 - `day`, `night`: on top of `values`
 

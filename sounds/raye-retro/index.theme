@@ -1,0 +1,17 @@
+[Sound Theme]
+Name=Raye Bright
+Comment=Bright, cheerful sounds
+Comment[fr]=Des sons vifs et joyeux
+Comment[de]=Helle, fröhliche Klänge
+Comment[es]=Sonidos vivos y alegres
+Comment[hu]=Élénk, vidám hangok
+Comment[it]=Suoni vivaci e allegri
+Comment[pt_BR]=Sons vivos e alegres
+Comment[ru]=Яркие, весёлые звуки
+Comment[uk]=Яскраві, веселі звуки
+Inherits=raye
+Directories=stereo
+Example=theme-demo
+
+[stereo]
+OutputProfile=stereo

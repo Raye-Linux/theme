@@ -1,5 +1,6 @@
 {
     "format": 1,
+    "sounds": "raye-7",
     "values": {
         "radiusControl": 3,
         "radiusOverlay": 6,
