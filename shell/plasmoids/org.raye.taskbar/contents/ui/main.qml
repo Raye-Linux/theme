@@ -363,12 +363,17 @@ PlasmoidItem {
         }
     }
 
-    // the row's width, for the Start applet's centring (only written when it changes)
+    // the width the row wants and where the taskbar ends in the panel, for
+    // the Start applet's centring (only written when they change)
     Timer {
         id: publishTimer
         interval: 200
         onTriggered: {
-            const w = root.fullRepresentationItem ? root.fullRepresentationItem.rowWidth : 0
+            const bar = root.fullRepresentationItem
+            const end = bar && bar.Window.window ? Math.floor(bar.mapToItem(null, bar.width, 0).x) : 0
+            if (Plasmoid.configuration.rowEnd !== end)
+                Plasmoid.configuration.rowEnd = end
+            const w = bar ? bar.wantedWidth : 0
             if (Plasmoid.configuration.rowWidth !== w)
                 Plasmoid.configuration.rowWidth = w
         }
@@ -422,8 +427,12 @@ PlasmoidItem {
         controller: taskController
         badgeCounts: root.badgeCounts
         groupedWithStart: root.startApplet !== null
+        fullRoom: groupedWithStart && !vertical && Plasmoid.configuration.rowFrom > 0
+                  ? Math.max(0, Plasmoid.configuration.rowEnd - Plasmoid.configuration.rowFrom) : 0
 
-        onRowWidthChanged: publishTimer.restart()
+        onWantedWidthChanged: publishTimer.restart()
+        onWidthChanged: publishTimer.restart()
+        onXChanged: publishTimer.restart()
         onEscaped: root.taskbarFocused = false
         onEmptyMenuRequested: (x, y) => {
             taskbarMenuLoader.active = true
