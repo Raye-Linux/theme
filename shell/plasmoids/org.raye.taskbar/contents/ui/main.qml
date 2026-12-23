@@ -115,11 +115,16 @@ PlasmoidItem {
 
     // Plasma's panel is the bar: it takes the thickness of the look, unless
     // someone chose a height (Settings then sets it on the panel itself)
+    property int givenHeight: 0
     function matchPanel(switched) {
         const panel = root.fullRepresentationItem ? root.fullRepresentationItem.Window.window : null
         if (!panel || panel.thickness === undefined)
             return
-        const wanted = Logic.panelThickness(panel.thickness, ShellSettings.barHeight, switched)
+        const height = ShellSettings.barHeight
+        if (switched && height === givenHeight)
+            return
+        const wanted = Logic.panelThickness(panel.thickness, height, switched, givenHeight)
+        givenHeight = height
         if (wanted > 0)
             panel.thickness = wanted
     }
@@ -130,6 +135,9 @@ PlasmoidItem {
     property string appliedStyle: "auto"
     property string appliedOrder: usualOrder
     readonly property string usualOrder: "start,apps,tray,quick,clock"
+    property string appliedPosition: ""
+    readonly property var locations: ({ bottom: PlasmaCore.Types.BottomEdge, top: PlasmaCore.Types.TopEdge,
+                                        left: PlasmaCore.Types.LeftEdge, right: PlasmaCore.Types.RightEdge })
     function matchBar() {
         const panel = root.fullRepresentationItem ? root.fullRepresentationItem.Window.window : null
         if (!panel || panel.floating === undefined)
@@ -138,6 +146,13 @@ PlasmoidItem {
         if (style !== appliedStyle) {
             appliedStyle = style
             panel.floating = style === "floating"
+        }
+        const position = ShellSettings.position
+        if (position !== appliedPosition) {
+            // at the start the panel is where it was left
+            if (appliedPosition !== "" && panel.location !== undefined)
+                panel.location = locations[position]
+            appliedPosition = position
         }
         const order = ShellSettings.taskbarOrder
         if (order.join() === appliedOrder)
@@ -165,6 +180,7 @@ PlasmoidItem {
         }
         function onTaskbarChanged() {
             tasksModel.updateLaunchers()
+            Qt.callLater(root.matchPanel, true)
             Qt.callLater(root.matchBar)
         }
     }

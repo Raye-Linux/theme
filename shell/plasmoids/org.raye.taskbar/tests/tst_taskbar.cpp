@@ -726,6 +726,10 @@ private Q_SLOTS:
         // made by hand, or chosen in Settings
         QCOMPARE(call("panelThickness", {56, 40, true}).toInt(), 0);
         QCOMPARE(call("panelThickness", {48, 60, true}).toInt(), 0);
+        // a panel at the height of Settings follows undo, reset and another look
+        QCOMPARE(call("panelThickness", {60, 48, true, 60}).toInt(), 48);
+        QCOMPARE(call("panelThickness", {48, 60, true, 48}).toInt(), 60);
+        QCOMPARE(call("panelThickness", {56, 40, true, 60}).toInt(), 0);
     }
 
     // the order chosen in Settings, on a bar that also has somebody's own

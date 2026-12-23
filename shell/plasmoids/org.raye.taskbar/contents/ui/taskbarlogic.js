@@ -157,7 +157,11 @@ function fit(combine, smallButtons, grouped, ungrouped, available, windows10, wi
 // At the start only a panel still as thick as the Windows 11 look's goes
 // to the Windows 10 one's; a panel made thicker or thinner in Plasma's own
 // edit mode is the user's and stays.
-function panelThickness(now, wanted, switched) {
+//   given:     the height followed until now: a panel that has it goes on
+//              following, to any height (undo, reset, another saved look)
+function panelThickness(now, wanted, switched, given) {
+    if (switched && now === given && wanted !== now)
+        return wanted
     if (now === wanted || barHeights.indexOf(now) < 0 || barHeights.indexOf(wanted) < 0)
         return 0
     return switched || wanted < now ? wanted : 0
