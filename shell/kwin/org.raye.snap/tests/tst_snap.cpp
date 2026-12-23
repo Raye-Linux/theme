@@ -1430,6 +1430,53 @@ private Q_SLOTS:
         QVERIFY(d->property("minimized").toBool());
     }
 
+    void minimizeAll()
+    {
+        auto run = start();
+        QVERIFY(run);
+        QObject *a = addWindow(run.get(), u"A"_s, QRectF(0, 0, 400, 300));
+        QObject *b = addWindow(run.get(), u"B"_s, QRectF(2000, 100, 400, 300), 1);
+        QObject *panel = addWindow(run.get(), u"Panel"_s, QRectF(0, 1032, 1920, 48));
+        panel->setProperty("normalWindow", false);
+        QObject *elsewhere = addWindow(run.get(), u"C"_s, QRectF(0, 0, 400, 300));
+        elsewhere->setProperty("desktops", QVariantList{2});
+        run->workspace->setProperty("activeWindow", QVariant::fromValue(a));
+        QCOMPARE(run->shortcut(u"Raye Minimize All"_s)->property("sequence").toString(), u"Meta+M"_s);
+        run->press(u"Raye Minimize All"_s);
+        QVERIFY(a->property("minimized").toBool());
+        // on every screen, but only on this desktop
+        QVERIFY(b->property("minimized").toBool());
+        QVERIFY(!panel->property("minimized").toBool());
+        QVERIFY(!elsewhere->property("minimized").toBool());
+    }
+
+    void desktops()
+    {
+        auto run = start();
+        QVERIFY(run);
+        const auto count = [&] { return run->workspace->property("desktops").toList().size(); };
+        const auto current = [&] { return run->workspace->property("currentDesktop").toInt(); };
+        QCOMPARE(run->shortcut(u"Raye New Desktop"_s)->property("sequence").toString(), u"Meta+Ctrl+D"_s);
+        QCOMPARE(run->shortcut(u"Raye Close Desktop"_s)->property("sequence").toString(), u"Meta+Ctrl+F4"_s);
+        // the last desktop stays
+        run->press(u"Raye Close Desktop"_s);
+        QCOMPARE(count(), 1);
+        // a new one comes last and is shown
+        run->press(u"Raye New Desktop"_s);
+        QCOMPARE(count(), 2);
+        QCOMPARE(current(), 2);
+        // KWin refuses more than it can hold: stay where we are
+        run->workspace->setProperty("maxDesktops", 2);
+        run->workspace->setProperty("currentDesktop", 1);
+        run->press(u"Raye New Desktop"_s);
+        QCOMPARE(count(), 2);
+        QCOMPARE(current(), 1);
+        run->workspace->setProperty("currentDesktop", 2);
+        run->press(u"Raye Close Desktop"_s);
+        QCOMPARE(count(), 1);
+        QCOMPARE(current(), 1);
+    }
+
     void french()
     {
         // every string of the script has its French

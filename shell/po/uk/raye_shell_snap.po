@@ -34,3 +34,12 @@ msgstr "Розтягнути вікно на всю висоту"
 
 msgid "Minimize all but the active window"
 msgstr "Згорнути всі вікна, крім активного"
+
+msgid "Minimize all windows"
+msgstr "Згорнути всі вікна"
+
+msgid "Add a desktop and go to it"
+msgstr "Додати стільницю й перейти до неї"
+
+msgid "Close this desktop"
+msgstr "Закрити цю стільницю"

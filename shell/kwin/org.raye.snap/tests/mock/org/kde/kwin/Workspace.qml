@@ -9,6 +9,22 @@ QtObject {
     property var stackingOrder: windows
     property var activeWindow: null
     property int currentDesktop: 1
+    property var desktops: [1]
+    property int maxDesktops: 20
+
+    function createDesktop(position, name) {
+        if (desktops.length < maxDesktops) {
+            const list = desktops.slice();
+            list.splice(position, 0, Math.max(...list) + 1);
+            desktops = list;
+        }
+    }
+    function removeDesktop(desktop) {
+        desktops = desktops.filter(d => d !== desktop);
+        if (currentDesktop === desktop) {
+            currentDesktop = desktops[desktops.length - 1];
+        }
+    }
     property point cursorPos: Qt.point(0, 0)
     signal windowAdded(var window)
     signal windowRemoved(var window)

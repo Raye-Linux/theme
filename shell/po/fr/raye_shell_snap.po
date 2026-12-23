@@ -34,3 +34,12 @@ msgstr "Étirer la fenêtre sur toute la hauteur"
 
 msgid "Minimize all but the active window"
 msgstr "Réduire toutes les fenêtres sauf la fenêtre active"
+
+msgid "Minimize all windows"
+msgstr "Réduire toutes les fenêtres"
+
+msgid "Add a desktop and go to it"
+msgstr "Ajouter un bureau et y aller"
+
+msgid "Close this desktop"
+msgstr "Fermer ce bureau"

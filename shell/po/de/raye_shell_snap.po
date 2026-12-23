@@ -35,3 +35,11 @@ msgstr "Fenster auf volle Höhe strecken"
 msgid "Minimize all but the active window"
 msgstr "Alle Fenster außer dem aktiven minimieren"
 
+msgid "Minimize all windows"
+msgstr "Alle Fenster minimieren"
+
+msgid "Add a desktop and go to it"
+msgstr "Desktop hinzufügen und dorthin wechseln"
+
+msgid "Close this desktop"
+msgstr "Diesen Desktop schließen"

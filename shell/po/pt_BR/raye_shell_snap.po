@@ -35,3 +35,11 @@ msgstr "Esticar a janela até a altura total"
 msgid "Minimize all but the active window"
 msgstr "Minimizar todas as janelas, exceto a ativa"
 
+msgid "Minimize all windows"
+msgstr "Minimizar todas as janelas"
+
+msgid "Add a desktop and go to it"
+msgstr "Adicionar uma área de trabalho e ir para ela"
+
+msgid "Close this desktop"
+msgstr "Fechar esta área de trabalho"

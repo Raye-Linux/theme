@@ -62,3 +62,15 @@ msgstr "Ablak nyújtása teljes magasságra"
 #, kde-format
 msgid "Minimize all but the active window"
 msgstr "Minden ablak kis méretre állítása az aktív kivételével"
+
+# Machine translation (2026-12), please review.
+msgid "Minimize all windows"
+msgstr "Minden ablak kis méretre állítása"
+
+# Machine translation (2026-12), please review.
+msgid "Add a desktop and go to it"
+msgstr "Asztal hozzáadása és váltás rá"
+
+# Machine translation (2026-12), please review.
+msgid "Close this desktop"
+msgstr "Az asztal bezárása"
