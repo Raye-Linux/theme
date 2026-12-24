@@ -68,3 +68,11 @@ msgstr "Não mostrar novamente"
 # Machine translation (2026-12), please review.
 msgid "Your choice could not be saved. The disk may be full."
 msgstr "Não foi possível salvar sua escolha. O disco pode estar cheio."
+
+# Machine translation (2026-12), please review.
+msgid "In the Raye look, the list stays on the left, on the first page too."
+msgstr "No estilo Raye, a lista fica à esquerda, também na primeira página."
+
+# Machine translation (2026-12), please review.
+msgid "Tiles, a look like Windows 10"
+msgstr "Tiles, um estilo como o do Windows 10"

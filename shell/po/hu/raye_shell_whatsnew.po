@@ -68,3 +68,11 @@ msgstr "Ne jelenjen meg többé"
 # Machine translation (2026-12), please review.
 msgid "Your choice could not be saved. The disk may be full."
 msgstr "A választását nem sikerült menteni. Lehet, hogy a lemez megtelt."
+
+# Machine translation (2026-12), please review.
+msgid "In the Raye look, the list stays on the left, on the first page too."
+msgstr "A Raye stílusban a lista balra marad, az első oldalon is."
+
+# Machine translation (2026-12), please review.
+msgid "Tiles, a look like Windows 10"
+msgstr "Tiles, a Windows 10-hez hasonló stílus"
