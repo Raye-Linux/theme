@@ -1,3 +1,24 @@
+raye-theme (1.1.0~dev8) resolute; urgency=medium
+
+  * The arrow and the popup of the hidden icons are drawn by the look: a small
+    grid without a heading. This needs plasma-workspace +raye13; with an older
+    one Plasma's own popup stays.
+  * Raye's icons take the colour of the look (blue in the Windows 7 one) until
+    you pick an accent.
+  * In the Windows 10 and 7 looks a notification has a large icon before its
+    text.
+  * The buttons of a window with its own title bar hang from the top edge in
+    the Windows 7 look.
+  * The card that says what is new lies under the windows until its tour
+    starts.
+  * With a hiding taskbar, the bar goes away again after Start is closed.
+  * Undo, Reset and a saved look change the height, the place and the hiding
+    of the taskbar at once.
+  * With a floating taskbar, Start keeps the gap to the edge of the screen in
+    every look.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 24 Dec 2026 01:12:43 +0000
+
 raye-theme (1.1.0~dev7) resolute; urgency=medium
 
   * Menus and buttons of every program follow the look of the desktop: the
