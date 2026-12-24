@@ -1,0 +1,97 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+# Machine translation (2026-12), please review.
+msgid "%1 °C"
+msgstr "%1 °C"
+
+# Machine translation (2026-12), please review.
+msgid "The frame counter is off. Turn on “Frame rate overlay” in Settings, then sign in again."
+msgstr "Счётчик кадров выключен. Включите «Наложение частоты кадров» в параметрах и войдите в систему снова."
+
+# Machine translation (2026-12), please review.
+msgid "The frame counter starts the next time you sign in."
+msgstr "Счётчик кадров заработает при следующем входе в систему."
+
+# Machine translation (2026-12), please review.
+msgid "not known"
+msgstr "неизвестно"
+
+# Machine translation (2026-12), please review.
+msgid "Game bar"
+msgstr "Игровая панель"
+
+# Machine translation (2026-12), please review.
+msgid "Esc to close"
+msgstr "Esc — закрыть"
+
+# Machine translation (2026-12), please review.
+msgid "Close"
+msgstr "Закрыть"
+
+# Machine translation (2026-12), please review.
+msgid "Processor"
+msgstr "Процессор"
+
+# Machine translation (2026-12), please review.
+msgid "Graphics card"
+msgstr "Видеокарта"
+
+# Machine translation (2026-12), please review.
+msgid "Open Game Mode settings"
+msgstr "Настройки игрового режима"
+
+# Machine translation (2026-12), please review.
+msgid "Screenshot"
+msgstr "Снимок экрана"
+
+# Machine translation (2026-12), please review.
+msgid "Stop recording"
+msgstr "Остановить запись"
+
+# Machine translation (2026-12), please review.
+msgid "Record"
+msgstr "Запись"
+
+# Machine translation (2026-12), please review.
+msgid "Recording. Screenshots come back when you stop."
+msgstr "Идёт запись. Снимки экрана снова доступны после остановки."
+
+# Machine translation (2026-12), please review.
+msgid "After Record, click the screen to start. No sound for now."
+msgstr "После нажатия «Запись» щёлкните по экрану, чтобы начать. Пока без звука."
+
+# Machine translation (2026-12), please review.
+msgid "Sound"
+msgstr "Звук"
+
+# Machine translation (2026-12), please review.
+msgid "Turn the sound on"
+msgstr "Включить звук"
+
+# Machine translation (2026-12), please review.
+msgid "Mute the sound"
+msgstr "Выключить звук"
+
+# Machine translation (2026-12), please review.
+msgid "Microphone"
+msgstr "Микрофон"
+
+# Machine translation (2026-12), please review.
+msgid "Turn the microphone on"
+msgstr "Включить микрофон"
+
+# Machine translation (2026-12), please review.
+msgid "Mute the microphone"
+msgstr "Выключить микрофон"
+
+# Machine translation (2026-12), please review.
+msgid "Close the game bar"
+msgstr "Закрыть игровую панель"
+
+# Machine translation (2026-12), please review.
+msgid "The game shows its frame rate in a corner. Some games cannot."
+msgstr "Игра показывает частоту кадров в углу. Некоторые игры этого не умеют."

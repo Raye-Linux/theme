@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Machine translation (2026-12), please review.
+msgid "Settings keeps its list of categories"
+msgstr "Die Einstellungen behalten ihre Kategorienliste"
+
+# Machine translation (2026-12), please review.
+msgid "In the Windows 11 style, the list stays on the left, on the first page too."
+msgstr "Im Windows-11-Stil bleibt die Liste links, auch auf der ersten Seite."
+
+# Machine translation (2026-12), please review.
+msgid "A new menu on the desktop"
+msgstr "Ein neues Menü auf dem Desktop"
+
+# Machine translation (2026-12), please review.
+msgid "Right-click the desktop for View, Sort by, New and Personalize."
+msgstr "Ein Rechtsklick auf den Desktop bietet Ansicht, Sortieren, Neu und Anpassen."
+
+# Machine translation (2026-12), please review.
+msgid "A closer Windows 10 style"
+msgstr "Ein Windows-10-Stil, näher am Original"
+
+# Machine translation (2026-12), please review.
+msgid "Square menus, flat tiles in three sizes and a lower taskbar. You choose the style in Settings."
+msgstr "Eckige Menüs, flache Kacheln in drei Größen und eine niedrigere Taskleiste. Den Stil wählen Sie in den Einstellungen."
+
+# Machine translation (2026-12), please review.
+msgid "What is new in Raye %1"
+msgstr "Neu in Raye %1"
+
+# Machine translation (2026-12), please review.
+msgid "This could not be opened. You can find it in Start."
+msgstr "Das konnte nicht geöffnet werden. Sie finden es in Start."
+
+# Machine translation (2026-12), please review.
+msgctxt "which point of the tour, of how many"
+msgid "%1 of %2"
+msgstr "%1 von %2"
+
+# Machine translation (2026-12), please review.
+msgid "Show me"
+msgstr "Zeigen"
+
+# Machine translation (2026-12), please review.
+msgid "Next"
+msgstr "Weiter"
+
+# Machine translation (2026-12), please review.
+msgid "Done"
+msgstr "Fertig"
+
+# Machine translation (2026-12), please review.
+msgid "Close"
+msgstr "Schließen"
+
+# Machine translation (2026-12), please review.
+msgid "Not now"
+msgstr "Nicht jetzt"
+
+# Machine translation (2026-12), please review.
+msgid "Do not show again"
+msgstr "Nicht mehr anzeigen"
+
+# Machine translation (2026-12), please review.
+msgid "Your choice could not be saved. The disk may be full."
+msgstr "Ihre Wahl konnte nicht gespeichert werden. Der Datenträger ist vielleicht voll."

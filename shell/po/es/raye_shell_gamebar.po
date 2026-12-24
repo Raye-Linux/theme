@@ -1,0 +1,97 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Machine translation (2026-12), please review.
+msgid "%1 °C"
+msgstr "%1 °C"
+
+# Machine translation (2026-12), please review.
+msgid "The frame counter is off. Turn on “Frame rate overlay” in Settings, then sign in again."
+msgstr "El contador de fotogramas está desactivado. Activa «Superposición de velocidad de fotogramas» en Configuración y vuelve a iniciar sesión."
+
+# Machine translation (2026-12), please review.
+msgid "The frame counter starts the next time you sign in."
+msgstr "El contador de fotogramas empieza la próxima vez que inicies sesión."
+
+# Machine translation (2026-12), please review.
+msgid "not known"
+msgstr "desconocido"
+
+# Machine translation (2026-12), please review.
+msgid "Game bar"
+msgstr "Barra de juego"
+
+# Machine translation (2026-12), please review.
+msgid "Esc to close"
+msgstr "Esc para cerrar"
+
+# Machine translation (2026-12), please review.
+msgid "Close"
+msgstr "Cerrar"
+
+# Machine translation (2026-12), please review.
+msgid "Processor"
+msgstr "Procesador"
+
+# Machine translation (2026-12), please review.
+msgid "Graphics card"
+msgstr "Tarjeta gráfica"
+
+# Machine translation (2026-12), please review.
+msgid "Open Game Mode settings"
+msgstr "Abrir ajustes del Modo de juego"
+
+# Machine translation (2026-12), please review.
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+# Machine translation (2026-12), please review.
+msgid "Stop recording"
+msgstr "Detener grabación"
+
+# Machine translation (2026-12), please review.
+msgid "Record"
+msgstr "Grabar"
+
+# Machine translation (2026-12), please review.
+msgid "Recording. Screenshots come back when you stop."
+msgstr "Grabando. Las capturas vuelven cuando pares."
+
+# Machine translation (2026-12), please review.
+msgid "After Record, click the screen to start. No sound for now."
+msgstr "Después de Grabar, haz clic en la pantalla para empezar. De momento sin sonido."
+
+# Machine translation (2026-12), please review.
+msgid "Sound"
+msgstr "Sonido"
+
+# Machine translation (2026-12), please review.
+msgid "Turn the sound on"
+msgstr "Activar el sonido"
+
+# Machine translation (2026-12), please review.
+msgid "Mute the sound"
+msgstr "Silenciar el sonido"
+
+# Machine translation (2026-12), please review.
+msgid "Microphone"
+msgstr "Micrófono"
+
+# Machine translation (2026-12), please review.
+msgid "Turn the microphone on"
+msgstr "Activar el micrófono"
+
+# Machine translation (2026-12), please review.
+msgid "Mute the microphone"
+msgstr "Silenciar el micrófono"
+
+# Machine translation (2026-12), please review.
+msgid "Close the game bar"
+msgstr "Cerrar la barra de juego"
+
+# Machine translation (2026-12), please review.
+msgid "The game shows its frame rate in a corner. Some games cannot."
+msgstr "El juego muestra sus fotogramas por segundo en una esquina. Algunos juegos no pueden."
