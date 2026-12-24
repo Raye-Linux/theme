@@ -36,7 +36,7 @@ Item {
     property bool resizePartnerOn: true
     property bool onHoverOn: true
     // what the look does by itself; a choice made in Settings holds in every look
-    readonly property bool classicLook: Tokens.windows7 || Tokens.retro
+    readonly property bool classicLook: Tokens.windows7 === true || Tokens.retro === true
     readonly property bool barByLook: !classicLook && !Tokens.windows10
     onClassicLookChanged: readSettings()
     onBarByLookChanged: readSettings()
