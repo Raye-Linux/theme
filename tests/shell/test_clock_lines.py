@@ -135,7 +135,7 @@ def button_height():
     # trayButtonSize: the whole bar in the Windows 10 and 7 looks, else buttonSize,
     # which is min(taskbarHeight - 8, 56). The bar is as tall as each look
     # makes it (BarHeight=auto); the smaller of the two is the room there is
-    assert re.search(r'property\s+\w+\s+%s:\s*windows10 \|\| windows7 \? taskbarHeight : buttonSize\b' % re.escape(token),
+    assert re.search(r'property\s+\w+\s+%s:\s*windows10 \|\| classic \? taskbarHeight : buttonSize\b' % re.escape(token),
                      text(TOKENS)), "ShellTokens.%s is gone or no longer follows the bar" % token
     m3 = re.search(r'property\s+\w+\s+buttonSize:\s*Math\.min\(taskbarHeight - (\d+), (\d+)\)', text(TOKENS))
     assert m3, "ShellTokens.buttonSize is no longer cut from the bar's height"
