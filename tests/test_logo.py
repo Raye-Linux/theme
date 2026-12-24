@@ -58,7 +58,8 @@ def test_the_default_wallpaper_draws_the_logo_not_the_eye():
     """The desktop, sign-in and lock screens kept the eye wallpaper: it is
     drawn by art/wallpapers.py night(), which now traces the logo."""
     text = (ROOT / "art" / "wallpapers.py").read_text()
-    night = text[text.index("def night("):text.index("# --- the packages")]
+    start = text.index("def night(")
+    night = text[start:text.index("\ndef ", start)]  # the pictures after it have a sun and a moon
     assert "logo_outline(" in night
     assert "lid(" not in night and "ellipse" not in night
 
