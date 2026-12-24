@@ -196,7 +196,7 @@ FocusScope {
                 width: plateFill.width + (index + 1) * 16
                 height: plateFill.height + (index + 1) * 16
                 radius: plateFill.radius + (index + 1) * 8
-                color: Qt.rgba(0.02, 0.01, 0.05, 0.10)
+                color: RayePalette.plateShadow
             }
         }
 
@@ -208,7 +208,7 @@ FocusScope {
             height: card.implicitHeight + 2 * padding
             readonly property int padding: Math.round(20 * RayePalette.textScale)
             radius: 16
-            color: RayePalette.highContrast ? "#000000" : Qt.rgba(0x1a / 255, 0x10 / 255, 0x28 / 255, 0.72)
+            color: RayePalette.plateFill
             border.width: 1
             border.color: RayePalette.highContrast ? "#ffffff" : RayePalette.flyoutBorder
         }

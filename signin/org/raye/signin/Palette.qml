@@ -117,6 +117,9 @@ QtObject {
     readonly property color ring: highContrast ? "#ffffff" : "#33f1f0f4"
 
     readonly property color flyoutFill: highContrast ? "#000000" : blue ? "#eb1c2f4d" : "#eb1b1a20"
+    // the plate of the security screen, on the blurred picture
+    readonly property color plateFill: highContrast ? "#000000" : blue ? "#d11c2f4d" : "#b81a1028"
+    readonly property color plateShadow: blue ? "#1a020810" : "#1a05030d"
     readonly property color flyoutBorder: highContrast ? "#ffffff" : blue ? "#59ffffff" : "#1af1f0f4"
 
     readonly property color shadow: "#73000000"

@@ -32,6 +32,7 @@ TestCase {
         verify(Qt.colorEqual(RayePalette.glow, RayePalette.accent))
         verify(RayePalette.accentHover.b > RayePalette.accentHover.r)
         verify(RayePalette.accentPressed.b > RayePalette.accentPressed.r)
+        verify(RayePalette.plateFill.b > RayePalette.plateFill.r * 2, "no violet on the security screen")
         compare(RayePalette.controlRadius, 3)
         compare(RayePalette.fieldRadius, 3)
         compare(RayePalette.flyoutRadius, 6)
@@ -43,6 +44,7 @@ TestCase {
         RayePalette.forceLook = "glass9"
         compare(RayePalette.look, "windows11")
         verify(Qt.colorEqual(RayePalette.accent, "#7b3cff"))
+        verify(Qt.colorEqual(RayePalette.plateFill, "#b81a1028"))
         compare(RayePalette.fieldRadius, 6)
     }
 
