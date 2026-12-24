@@ -13,6 +13,7 @@ set(rayedecoration_SRCS
     rayeexceptionlist.cpp
     rayedecorationmetrics.cpp
     rayeglass.cpp
+    rayeretro.cpp
 )
 
 ### build library

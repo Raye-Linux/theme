@@ -6,6 +6,7 @@
 #include "rayedecorationmetrics.h"
 
 #include "rayeglass.h"
+#include "rayeretro.h"
 
 #include <QPainterPathStroker>
 #include <QtMath>
@@ -55,6 +56,9 @@ Look lookFor(const QString &value)
     }
     if (v == QLatin1String("windows7") || v == QLatin1String("win7") || v == QLatin1String("7")) {
         return Look::Windows7;
+    }
+    if (v == QLatin1String("retro")) {
+        return Look::Retro;
     }
     return Look::Windows11;
 }
@@ -118,6 +122,10 @@ ButtonSizes buttonSizes(Family family, int width, int height, int sign, bool wid
         sizes.minimize = sizes.other + Glass::MinimizeButtonWidth - Glass::ButtonWidth;
         sizes.close = wideClose ? qRound(sizes.other * Glass::CloseButtonWidth / Glass::ButtonWidth) : sizes.other;
         sizes.height = height > 0 ? height : Glass::ButtonHeight;
+    } else if (family == Family::Retro) {
+        sizes.minimize = sizes.other = width > 0 ? width : Retro::ButtonSize;
+        sizes.close = wideClose ? qRound(sizes.other * 1.5) : sizes.other;
+        sizes.height = height > 0 ? height : Retro::ButtonSize;
     } else {
         sizes.minimize = sizes.other = width > 0 ? width : ButtonWidth;
         sizes.close = wideClose ? qRound(sizes.other * 1.5) : sizes.other;

@@ -848,7 +848,7 @@ def test_the_qt_style_carries_the_tables_default_shades():
 def test_looks_name_the_three_layouts_and_square_the_windows10_corners():
     looks = TOKENS["looks"]
     assert looks["default"] == "windows11"
-    assert set(looks["names"]) == {"windows11", "windows10", "windows7"}
+    assert set(looks["names"]) == {"windows11", "windows10", "windows7", "retro"}
     # every name has its block, and only the windows7 frame is glass
     assert all(name in looks for name in looks["names"])
     assert looks["windows7"]["frame"] == "glass"

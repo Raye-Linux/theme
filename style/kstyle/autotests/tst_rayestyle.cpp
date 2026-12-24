@@ -274,6 +274,9 @@ private Q_SLOTS:
             QVERIFY(key.pixelColor(20, 14).lightness() > key.pixelColor(20, 18).lightness() + 10);
         }
         pictures(QStringLiteral("windows7"));
+        choose("retro");
+        QCOMPARE(rowHeight(), 24);
+        pictures(QStringLiteral("retro"));
         choose("windows11");
         QCOMPARE(rowHeight(), 32);
         QCOMPARE(cornerFilled(), rounded);

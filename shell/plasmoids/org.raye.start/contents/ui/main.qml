@@ -275,7 +275,7 @@ PlasmoidItem {
         // the Windows 10 look starts at the very edge when left aligned;
         // centred, it is centred like the Windows 11 one
         // on a side the buttons stack from the top, as Windows 10 does
-        if (!root.taskbarApplet || root.vertical || (ShellSettings.windows10 && ShellSettings.alignment === "left")) {
+        if (!root.taskbarApplet || root.vertical || ((ShellSettings.windows10 || ShellSettings.retro) && ShellSettings.alignment === "left")) {
             row.leadingSpace = 0
             return
         }

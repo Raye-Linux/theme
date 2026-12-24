@@ -17,6 +17,8 @@ Item {
     readonly property int columns: 3
     // between the popup and the taskbar
     readonly property int gap: ShellTokens.windows10 ? 0 : 8
+    // the line of the Plasma theme over the open arrow: the other looks fill the arrow only
+    readonly property bool themeLine: !ShellTokens.windows10 && !ShellTokens.classic
 
     readonly property Component surface: Rectangle {
         radius: Tokens.menuRadius

@@ -25,10 +25,13 @@ class ShellSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [Appearance] "windows11", "windows10" or "windows7"
+    // [Appearance] "windows11", "windows10", "windows7" or "retro"
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY lookChanged)
     Q_PROPERTY(bool windows7 READ windows7 NOTIFY lookChanged)
+    Q_PROPERTY(bool retro READ retro NOTIFY lookChanged)
+    // the two looks with a two-column Start and names on the taskbar
+    Q_PROPERTY(bool classic READ classic NOTIFY lookChanged)
     // [Taskbar]; the alignment in use: always "left" in the Windows 10 look
     Q_PROPERTY(QString alignment READ alignment NOTIFY taskbarChanged)
     Q_PROPERTY(int iconSize READ iconSize NOTIFY taskbarChanged)
@@ -112,6 +115,8 @@ public:
     QString look() const;
     bool windows10() const;
     bool windows7() const;
+    bool retro() const;
+    bool classic() const;
 
     QString alignment() const;
     QString taskbarStyle() const;
@@ -228,7 +233,7 @@ Q_SIGNALS:
 private:
     void watch();
     void notifyGroup(const QString &group);
-    bool offInWindows7(const QString &key) const;
+    bool offInClassic(const QString &key) const;
     void write(const QString &group, const QString &key, const QVariant &value);
 
     KSharedConfig::Ptr m_config;

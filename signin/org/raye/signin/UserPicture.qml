@@ -22,7 +22,7 @@ Item {
     Accessible.ignored: true
 
     // the glass frame: light from above, a dark rim with a light line in it
-    readonly property bool framed: RayePalette.windows7 && !RayePalette.highContrast
+    readonly property bool framed: RayePalette.blue && !RayePalette.highContrast
     readonly property int frameWidth: Math.max(3, Math.round(size * 0.07))
 
     Rectangle {

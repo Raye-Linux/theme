@@ -8,8 +8,8 @@
 # default.
 
 [Appearance]
-# windows11, windows10, windows7: the taskbar, Start, the corners of windows
-# and flyouts. windows10 and windows7 keep the taskbar on the left whatever
+# windows11, windows10, windows7, retro: the taskbar, Start, the corners of
+# windows and flyouts. All but windows11 keep the taskbar on the left whatever
 # Alignment says.
 Look=windows11
 
@@ -20,7 +20,7 @@ Alignment=center
 AlignIcons=auto
 # icon size, in pixels
 IconSize=24
-# auto (follow the look: 48, or 40 in windows10), or 40 to 72 pixels
+# auto (follow the look: 48, or 40 in the others), or 40 to 72 pixels
 BarHeight=auto
 # bottom, top, left, right: the screen edge the bar sits on
 Position=bottom
@@ -47,8 +47,8 @@ AllDisplays=false
 MultiDisplayApps=all
 ShareWindow=false
 ShowDesktopCorner=true
-# always, full, never
-Combine=always
+# auto (follow the look: always, or never in retro), always, full, never
+Combine=auto
 # never, always, full
 SmallButtons=never
 RecentSearches=true

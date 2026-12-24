@@ -42,6 +42,7 @@ public:
     DecorationMetrics::Look look() const;
     bool windows10() const;
     bool windows7() const;
+    bool retro() const;
 
     //* kdeglobals [Raye] TransparencyEffects (Settings > Personalization > Colors), true when not set
     bool transparencyEffects() const;

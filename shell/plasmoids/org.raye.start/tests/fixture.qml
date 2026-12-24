@@ -64,6 +64,7 @@ Window {
         property string alignment: "center"
         property bool windows10: false
         property bool windows7: false
+        property bool retro: false
         property string taskbarLogo: "eye"
     }
 

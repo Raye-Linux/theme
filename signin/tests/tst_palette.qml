@@ -63,6 +63,19 @@ TestCase {
         compare(b.tint, RayePalette.signInTint)
     }
 
+    // the retro look: the same blue, its own picture by night, small flyouts
+    function test_retro_look() {
+        RayePalette.forceLook = "retro"
+        compare(RayePalette.look, "retro")
+        verify(!RayePalette.windows7)
+        verify(Qt.colorEqual(RayePalette.accent, "#2f6fcf"))
+        compare(RayePalette.flyoutRadius, 4)
+        verify(RayePalette.defaultPicture(1080).toString().match(/Raye-Bay\/contents\/images_dark\/1920x1080\.jpg$/))
+        var b = createTemporaryObject(sevenBackdrop, test)
+        verify(b.art)
+        compare(b.tint, RayePalette.artTint)
+    }
+
     // the account picture: square in a glass frame, round in the other looks
     function test_windows7_account_picture() {
         var p = createTemporaryObject(sevenFace, test)

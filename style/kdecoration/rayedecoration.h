@@ -10,6 +10,7 @@
 #include "raye.h"
 #include "rayedecorationmetrics.h"
 #include "rayeglass.h"
+#include "rayeretro.h"
 #include "rayesettings.h"
 
 #include <KDecoration3/DecoratedWindow>
@@ -74,6 +75,9 @@ public:
 
     //* the Windows 7 look: a glass frame around the window
     bool glassLook() const;
+    //* the frame and the buttons of the retro look
+    bool retroLook() const;
+    bool retroButtons() const;
     //* its plain version: transparency effects off, or no alpha channel
     bool glassPlain() const;
     //* the caption buttons of the glass look, unless the person chose another style

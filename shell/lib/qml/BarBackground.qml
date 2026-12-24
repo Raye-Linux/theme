@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What the taskbar is painted with, per look: Raye's flat shade in the
 // Windows 11 and Windows 10 looks, blue glass with a light line along its
-// inner edge in the Windows 7 look. Without blur the shade is opaque; the
-// glass keeps its gloss then, so the bar stays blue behind a maximised window.
+// inner edge in the Windows 7 look, plain blue in the retro one. Without
+// blur the shade is opaque; the glass keeps its gloss then, so the bar stays
+// blue behind a maximised window.
 //
 //   BarBackground { anchors.fill: parent; edge: "bottom"; frosted: blur.active }
 import QtQuick
@@ -32,6 +33,23 @@ Item {
         radius: bar.radius
         color: bar.glass ? (bar.frosted ? Qt.alpha(ShellTokens.glassTint, ShellTokens.glassBarAlpha) : ShellTokens.glassSolid)
                          : (bar.frosted ? ShellTokens.taskbar : ShellTokens.taskbarSolid)
+    }
+
+    Loader {
+        objectName: "barRetro"
+        anchors.fill: parent
+        active: ShellTokens.retro
+        sourceComponent: Rectangle {
+            radius: bar.radius
+            // from the inner edge to the edge of the screen
+            gradient: Gradient {
+                orientation: bar.vertical ? Gradient.Horizontal : Gradient.Vertical
+                GradientStop { position: bar.innerAtStart ? 0.00 : 1.00; color: ShellTokens.retroBar[0] }
+                GradientStop { position: bar.innerAtStart ? 0.10 : 0.90; color: ShellTokens.retroBar[1] }
+                GradientStop { position: bar.innerAtStart ? 0.85 : 0.15; color: ShellTokens.retroBar[2] }
+                GradientStop { position: bar.innerAtStart ? 1.00 : 0.00; color: Qt.darker(ShellTokens.retroBar[2], 1.25) }
+            }
+        }
     }
 
     // the gloss: light on the half towards the desktop

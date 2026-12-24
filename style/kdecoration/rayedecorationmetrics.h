@@ -43,8 +43,8 @@ struct Corners {
 };
 
 //* the look [Appearance] Look of rayeshellrc names: "windows10", "win10" or
-//* "10"; "windows7", "win7" or "7"; anything else is the Windows 11 look
-enum class Look { Windows11, Windows10, Windows7 };
+//* "10"; "windows7", "win7" or "7"; "retro"; anything else is the Windows 11 look
+enum class Look { Windows11, Windows10, Windows7, Retro };
 Look lookFor(const QString &value);
 
 //* [Appearance] Look of rayeshellrc names the Windows 10 look ("windows10",
@@ -77,7 +77,7 @@ constexpr int DotButtonDisc = 14;
 constexpr int LooseButtonsMargin = 6;
 
 //* how the caption buttons are drawn, whatever the look
-enum class Family { Wide, Round, Dots, Glass };
+enum class Family { Wide, Round, Dots, Glass, Retro };
 struct ButtonSizes {
     qreal minimize = ButtonWidth;
     qreal other = ButtonWidth;

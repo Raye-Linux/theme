@@ -46,6 +46,9 @@ QString normalize(const QString &value)
     if (v == QLatin1String("windows7") || v == QLatin1String("7") || v == QLatin1String("win7")) {
         return QStringLiteral("windows7");
     }
+    if (v == QLatin1String("retro")) {
+        return v;
+    }
     return QStringLiteral("windows11");
 }
 

@@ -155,6 +155,23 @@ private Q_SLOTS:
         ShellSettings shortSeven(config("[Appearance]\nLook=Win7\n"));
         QVERIFY(shortSeven.windows7());
         QVERIFY(!eleven.windows7());
+        QVERIFY(seven.classic());
+        QCOMPARE(seven.combine(), u"always"_s);
+        // the retro look: the same bar and Start, with a name on every button
+        ShellSettings retro(config("[Appearance]\nLook=Retro\n"));
+        QCOMPARE(retro.look(), u"retro"_s);
+        QVERIFY(retro.retro() && retro.classic());
+        QVERIFY(!retro.windows7() && !retro.windows10());
+        QCOMPARE(retro.alignment(), u"left"_s);
+        QCOMPARE(retro.barHeight(), 40);
+        QCOMPARE(retro.searchMode(), u"hidden"_s);
+        QVERIFY(!retro.taskView());
+        QCOMPARE(retro.startStyle(), u"columns"_s);
+        QCOMPARE(retro.combine(), u"never"_s);
+        ShellSettings ownRetro(config("[Appearance]\nLook=retro\n[Taskbar]\nCombine=always\nAlignIcons=center\n"));
+        QCOMPARE(ownRetro.combine(), u"always"_s);
+        QCOMPARE(ownRetro.alignment(), u"center"_s);
+        QVERIFY(!eleven.classic());
         ShellSettings odd(config("[Appearance]\nLook=vista\n"));
         QCOMPARE(odd.look(), u"windows11"_s);
     }

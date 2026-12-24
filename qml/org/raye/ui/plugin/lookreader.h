@@ -15,7 +15,7 @@
 class LookReader : public QObject
 {
     Q_OBJECT
-    // "windows11", "windows10" or "windows7"
+    // "windows11", "windows10", "windows7" or "retro"
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
     // the user picked the accent, be it the default one: a look's own stays away
     Q_PROPERTY(bool accentChosen READ accentChosen NOTIFY lookChanged)
