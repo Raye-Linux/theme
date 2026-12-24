@@ -890,6 +890,38 @@ private Q_SLOTS:
         QCOMPARE(v->item->property("width").toInt(), 364 + 8 + 12);
     }
 
+    void toastWithItsIconFirst()
+    {
+        const QVariantMap buttons{{u"actionNames"_s, QStringList{u"open"_s}}, {u"actionLabels"_s, QStringList{u"Open"_s}}};
+        auto v = view(u"toast"_s, toastOf(buttons));
+        QVERIFY(v);
+        QVERIFY(!child(v->item, u"appNameUnder"_s)->isVisible());
+
+        QVariantMap first = toastOf(buttons);
+        first[u"iconFirst"_s] = true;
+        v = view(u"toast"_s, first);
+        QVERIFY(v);
+        const QQuickItem *icon = child(v->item, u"appIcon"_s);
+        QQuickItem *summary = child(v->item, u"summary"_s);
+        QQuickItem *name = child(v->item, u"appNameUnder"_s);
+        QQuickItem *more = child(v->item, u"more"_s);
+        const auto x = [&](const QQuickItem *i, qreal at) { return i->mapToItem(v->item, QPointF(at, 0)).x(); };
+        const auto y = [&](const QQuickItem *i, qreal at) { return i->mapToItem(v->item, QPointF(0, at)).y(); };
+        QCOMPARE(icon->width(), 48.0);
+        QVERIFY(x(icon, icon->width()) < x(summary, 0));
+        // the title ends before the buttons in the corner
+        QVERIFY(x(summary, summary->width()) <= x(more, 0));
+        QCOMPARE(name->property("text").toString(), u"Chat"_s);
+        QVERIFY(name->isVisible());
+        QVERIFY(!child(v->item, u"appName"_s)->isVisible());
+        QTRY_VERIFY(child(v->item, u"action:open"_s));
+        QVERIFY(y(child(v->item, u"action:open"_s), 0) >= y(icon, icon->height()));
+        click(v.get(), more);
+        QCOMPARE(calls(v.get()), QStringList{u"menu"_s});
+        click(v.get(), child(v->item, u"close"_s));
+        QTRY_VERIFY(calls(v.get()).contains(u"close"_s));
+    }
+
     void toastWordsOfTheDesktop()
     {
         auto v = view(u"toast"_s, toastOf({{u"applicationName"_s, u"Plasma Desktop Workspace"_s}, {u"applicationIconName"_s, u"plasmashell"_s},
