@@ -485,7 +485,7 @@ FocusScope {
         anchors.fill: parent
         source: ui.picture
         blurred: true
-        visible: lockView.opacity < 1
+        visible: lockView.opacity < 1 || ui.direct
     }
 
     SignInColumn {
@@ -606,6 +606,7 @@ FocusScope {
         objectName: "lockView"
         anchors.fill: parent
         shown: !ui.shared.signingIn
+        visible: opacity > 0 && !ui.direct
         fadeIn: true
         focus: !ui.shared.signingIn
         picture: ui.picture

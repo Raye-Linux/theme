@@ -75,23 +75,26 @@ FocusScope {
             hintTimer.restart()
         }
     }
-    opacity: 1
+    // fading in and leaving are two values: a key may come during the first
+    property real entered: 1
+    property real gone: 0
+    opacity: entered * (1 - gone)
     visible: opacity > 0
     focus: true
 
     states: State {
         name: "hidden"
         when: !view.shown
-        PropertyChanges { view.opacity: 0; slide.y: -Math.round(view.height * 0.3) }
+        PropertyChanges { view.gone: 1; slide.y: -Math.round(view.height * 0.3) }
     }
     transitions: [
         Transition {
             to: "hidden"
-            NumberAnimation { properties: "opacity,y"; duration: Motion.slow; easing.type: Motion.enter }
+            NumberAnimation { properties: "gone,y"; duration: Motion.slow; easing.type: Motion.enter }
         },
         Transition {
             to: ""
-            NumberAnimation { properties: "opacity,y"; duration: Motion.normal; easing.type: Motion.enter }
+            NumberAnimation { properties: "gone,y"; duration: Motion.normal; easing.type: Motion.enter }
         }
     ]
 
@@ -99,7 +102,7 @@ FocusScope {
 
     Component.onCompleted: {
         if (fadeIn && Motion.normal > 0) {
-            opacity = 0
+            entered = 0
             appear.start()
         }
         hintTimer.start()
@@ -108,7 +111,7 @@ FocusScope {
     NumberAnimation {
         id: appear
         target: view
-        property: "opacity"
+        property: "entered"
         to: 1
         duration: Motion.normal
         easing.type: Motion.enter

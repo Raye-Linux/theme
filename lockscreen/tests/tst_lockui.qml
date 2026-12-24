@@ -264,6 +264,33 @@ TestCase {
         compare(auth.starts, 2)
     }
 
+    // with animations: the clock page must be gone, not stand half way over
+    // the password, also when a key comes while it still fades in
+    function test_clockPageLeavesWithAnimations_data() {
+        return [{ tag: "direct", props: { clockPage: "false" } },
+                { tag: "look known later", look: "windows7" },
+                { tag: "quick key", key: true }]
+    }
+    function test_clockPageLeavesWithAnimations(data) {
+        Motion.reducedMotion = false
+        var ui = make(data.props)
+        if (data.look)
+            adapter.look = data.look
+        if (data.key) {
+            wait(40)
+            ui.openSignIn("")
+        }
+        verify(ui.signingIn)
+        wait(Motion.slow + Motion.normal + 200)
+        compare(ui.lockView.visible, false)
+        verify(findChild(ui, "signInBackdrop").visible)
+        compare(ui.column.opacity, 1)
+        if (data.key) {
+            ui.closeSignIn()
+            tryCompare(ui.lockView, "opacity", 1)
+        }
+    }
+
     function test_directEscapeOnlyClears() {
         var ui = make({ clockPage: "false" })
         ui.column.focusField()
