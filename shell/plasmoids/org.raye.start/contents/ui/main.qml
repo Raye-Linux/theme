@@ -25,7 +25,10 @@ PlasmoidItem {
     // the popup is this applet's own window, placed in the middle of the screen
     activationTogglesExpanded: false
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    Plasmoid.status: popup.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
+    // keeps a hiding taskbar out while Start is open. Not a binding: Plasma's
+    // dialog did not take that one back on closing, and the bar stayed
+    readonly property bool holdsBar: popup.visible
+    onHoldsBarChanged: Plasmoid.status = holdsBar ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
     Plasmoid.icon: "raye-eye"
     toolTipMainText: ""
     toolTipSubText: ""
