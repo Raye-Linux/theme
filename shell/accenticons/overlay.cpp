@@ -265,25 +265,30 @@ QString Overlay::folder(const QColor &color)
     }
     const QString name = QStringLiteral("folder-raye-") + color.name(QColor::HexRgb).mid(1);
     const Recolour recolour(color);
-    const QDir places(m_system + QStringLiteral("/Raye/places"));
     bool any = false;
-    const QStringList sizes = places.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-    for (const QString &size : sizes) {
-        const QString source = places.filePath(size + QStringLiteral("/folder.svg"));
-        const QString target = QStringLiteral("/places/%1/%2.svg").arg(size, name);
-        if (QFileInfo::exists(m_user + QStringLiteral("/Raye") + target)) {
+    // both: neither falls back on the other, and a program that does not find
+    // the name shows the normal folder
+    for (const QString &theme : {QStringLiteral("Raye"), QStringLiteral("Raye-Dark")}) {
+        const QDir places(m_system + QLatin1Char('/') + theme + QStringLiteral("/places"));
+        const QByteArray full = readAll(places.filePath(QStringLiteral("48/folder.svg")));
+        const QStringList sizes = places.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QString &size : sizes) {
+            QByteArray source = readAll(places.filePath(size + QStringLiteral("/folder.svg")));
+            // the small ones are lines in the colours of the palette: they can not
+            // hold a colour of their own, the full drawing can
+            if (source.contains("current-color-scheme")) {
+                source = full;
+            }
+            const QByteArray data = recolour.svg(source);
+            if (data.isEmpty()) {
+                continue;
+            }
+            const QString target = QStringLiteral("%1/%2/places/%3/%4.svg").arg(m_user, theme, size, name);
+            if (readAll(target) != data && !writeAll(target, data)) {
+                return {};
+            }
             any = true;
-            continue;
         }
-        const QByteArray data = recolour.svg(readAll(source));
-        if (data.isEmpty()) {
-            continue;
-        }
-        // Raye-Dark falls back on Raye for the icons it does not have
-        if (!writeAll(m_user + QStringLiteral("/Raye") + target, data)) {
-            return {};
-        }
-        any = true;
     }
     return any ? name : QString();
 }

@@ -97,6 +97,7 @@ private Q_SLOTS:
         const QByteArray sheet("<svg><style id=\"current-color-scheme\">.ColorScheme-Highlight{color:#6A2FE6}</style>");
         put(sys + QStringLiteral("/Raye/places/48/line.svg"), sheet + "</svg>");
         put(sys + QStringLiteral("/Raye/places/48/mixed.svg"), sheet + "<path fill=\"#7b3cff\"/></svg>");
+        put(sys + QStringLiteral("/Raye/places/16/folder.svg"), sheet + "</svg>");
         // the person's own file
         put(user + QStringLiteral("/hicolor/scalable/apps/org.raye.mine.svg"), "mine");
 
@@ -129,12 +130,16 @@ private Q_SLOTS:
 
         QCOMPARE(o.folder(QColor(0xE8, 0x73, 0x0C)), QStringLiteral("folder-raye-e8730c"));
         QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/places/48/folder-raye-e8730c.svg")));
+        // in the dark theme too, and the small line icon becomes the full drawing
+        const QByteArray orange = Recolour(QColor(0xE8, 0x73, 0x0C)).svg(violet);
+        QCOMPARE(get(user + QStringLiteral("/Raye-Dark/places/48/folder-raye-e8730c.svg")), orange);
+        QCOMPARE(get(user + QStringLiteral("/Raye/places/16/folder-raye-e8730c.svg")), orange);
 
         // back to the shipped accent: ours go, theirs stay
         QCOMPARE(o.update(QColor()), Overlay::Result::Changed);
         QVERIFY(o.settle());
         QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye/places/48/folder.svg")));
-        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye-Dark")));
+        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye-Dark/places/48/folder.svg")));
         QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/places/48/folder-raye-e8730c.svg")));
         QCOMPARE(get(user + QStringLiteral("/hicolor/scalable/apps/org.raye.mine.svg")), QByteArray("mine"));
         QCOMPARE(o.update(QColor()), Overlay::Result::Unchanged);
