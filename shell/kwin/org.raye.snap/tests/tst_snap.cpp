@@ -693,6 +693,61 @@ private Q_SLOTS:
         QVERIFY(flyout->property("visible").toBool());
     }
 
+    void noSnapBarInWindows10()
+    {
+        auto run = start();
+        QVERIFY(run);
+        QObject *tokens = run->engine->singletonInstance<QObject *>("org.raye.ui", "Tokens");
+        QVERIFY(tokens);
+        tokens->setProperty("forceLook", u"windows10"_s);
+        QObject *w = addWindow(run.get(), u"Notes"_s, QRectF(200, 150, 800, 600));
+        w->setProperty("move", true);
+        QMetaObject::invokeMethod(w, "interactiveMoveResizeStarted");
+        run->workspace->setProperty("cursorPos", QPointF(960, 2));
+        QMetaObject::invokeMethod(w, "interactiveMoveResizeStepped", Q_ARG(QRectF, QRectF()));
+        QVERIFY(!run->child(u"snapBar"_s)->property("shown").toBool());
+    }
+
+    // the 7 and retro looks: neither the bar nor the offer of other windows,
+    // unless the person turned them on; the keys work as ever
+    void olderLooksKeepSnapQuiet_data()
+    {
+        QTest::addColumn<QString>("look");
+        QTest::addColumn<QVariantMap>("config");
+        QTest::addColumn<bool>("shown");
+        const QVariantMap own{{u"SnapBar"_s, true}, {u"SnapAssist"_s, true}};
+        QTest::newRow("7") << u"windows7"_s << QVariantMap() << false;
+        QTest::newRow("retro") << u"retro"_s << QVariantMap() << false;
+        QTest::newRow("7, chosen") << u"windows7"_s << own << true;
+        QTest::newRow("retro, chosen") << u"retro"_s << own << true;
+        QTest::newRow("default") << u"windows11"_s << QVariantMap() << true;
+    }
+
+    void olderLooksKeepSnapQuiet()
+    {
+        QFETCH(QString, look);
+        QFETCH(QVariantMap, config);
+        QFETCH(bool, shown);
+        auto run = start(config);
+        QVERIFY(run);
+        QObject *tokens = run->engine->singletonInstance<QObject *>("org.raye.ui", "Tokens");
+        QVERIFY(tokens);
+        tokens->setProperty("forceLook", look);
+        addWindow(run.get(), u"Files"_s, QRectF(500, 300, 900, 600));
+        QObject *w = addWindow(run.get(), u"Notes"_s, QRectF(200, 150, 800, 600));
+        w->setProperty("move", true);
+        QMetaObject::invokeMethod(w, "interactiveMoveResizeStarted");
+        run->workspace->setProperty("cursorPos", QPointF(960, 2));
+        QMetaObject::invokeMethod(w, "interactiveMoveResizeStepped", Q_ARG(QRectF, QRectF()));
+        QCOMPARE(run->child(u"snapBar"_s)->property("shown").toBool(), shown);
+        w->setProperty("move", false);
+        QMetaObject::invokeMethod(w, "interactiveMoveResizeFinished");
+        run->workspace->setProperty("activeWindow", QVariant::fromValue(w));
+        run->press(u"Raye Snap Left"_s);
+        QCOMPARE(frame(w), QRect(0, 0, 960, 1032));
+        QCOMPARE(run->child(u"snapAssist"_s)->property("visible").toBool(), shown);
+    }
+
     void snapBar()
     {
         auto run = start();
