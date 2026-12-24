@@ -85,6 +85,7 @@ Window {
         property bool flashing: true
         property bool windows10: false
         property bool windows7: false
+        property bool retro: false
     }
 
     QtObject {
@@ -95,13 +96,15 @@ Window {
         }
         function counts() {
             const apps = {}
+            const closed = []
             let grouped = 0, ungrouped = 0
             for (let i = 0; i < tasks.count; ++i) {
                 const t = tasks.get(i)
                 if (!apps[t.AppId]) { apps[t.AppId] = true; ++grouped }
                 ungrouped += Math.max(1, t.ChildCount)
+                closed.push(...Array(Math.max(1, t.ChildCount)).fill(t.IsLauncher))
             }
-            return { grouped: grouped, ungrouped: ungrouped }
+            return { grouped: grouped, ungrouped: ungrouped, closed: closed }
         }
         function launch(i) { record("launch " + i) }
         function newInstance(i) { record("newInstance " + i) }

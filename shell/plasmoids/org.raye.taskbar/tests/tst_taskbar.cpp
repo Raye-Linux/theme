@@ -605,6 +605,45 @@ private Q_SLOTS:
         QCOMPARE(call("clampedShift", {0, 50, 44, 1}).toNumber(), 0.0);
     }
 
+    void trayStandsAfterTheApps()
+    {
+        const auto after = [&](const QStringList &order) { return call("trayAfterApps", {m_js.toScriptValue(order)}).toBool(); };
+        QVERIFY(after({u"start"_s, u"apps"_s, u"tray"_s, u"quick"_s, u"clock"_s}));
+        QVERIFY(!after({u"start"_s, u"tray"_s, u"quick"_s, u"clock"_s, u"apps"_s}));
+        QVERIFY(!after({u"apps"_s, u"tray"_s, u"start"_s}));
+    }
+
+    // Names beside the icons: a pinned app with no window keeps to its icon,
+    // and the room it leaves goes to the windows
+    void closedAppsKeepToTheirIcon()
+    {
+        const QJSValue row = m_js.toScriptValue(QVariantList{true, false, true, false});
+        const auto fit = [&](int room) {
+            return call("fit", {u"never"_s, u"never"_s, 4, 4, room, false, false, row}).toVariant().toMap();
+        };
+        const QVariantMap wide = fit(1000);
+        QCOMPARE(wide.value(u"steps"_s).toList(), (QVariantList{44, 204, 44, 204}));
+        QCOMPARE(wide.value(u"width"_s).toInt(), 496);
+        QCOMPARE(wide.value(u"visible"_s).toInt(), 4);
+        // 88 px of icons and two names of 160 + 4 px just fit
+        QCOMPARE(fit(416).value(u"overflow"_s).toBool(), false);
+        const QVariantMap tight = fit(415);
+        QCOMPARE(tight.value(u"overflow"_s).toBool(), true);
+        QCOMPARE(tight.value(u"visible"_s).toInt(), 3);
+        QVERIFY(tight.value(u"width"_s).toInt() <= 415);
+        // icons alone, or no closed app: one width for all, as before
+        QVERIFY(call("fit", {u"always"_s, u"never"_s, 4, 4, 1000, false, false, row}).property(u"steps"_s).isNull());
+        QVERIFY(call("fit", {u"never"_s, u"never"_s, 4, 4, 1000, false, false, m_js.toScriptValue(QVariantList{false, false})}).property(u"steps"_s).isNull());
+        // held and dropped over the wide ones: passed at their middles, never past the row
+        const QJSValue steps = m_js.toScriptValue(wide.value(u"steps"_s).toList());
+        QCOMPARE(call("clampedShift", {0, 900, 204, 4, steps}).toNumber(), 452.0);
+        QCOMPARE(call("clampedShift", {2, -900, 204, 4, steps}).toNumber(), -248.0);
+        QCOMPARE(call("dragSlot", {0, -1, 145, 204, 200, 4, steps}).toInt(), 0);
+        QCOMPARE(call("dragSlot", {0, -1, 147, 204, 200, 4, steps}).toInt(), 1);
+        QCOMPARE(call("dragSlot", {0, 1, 110, 204, 200, 4, steps}).toInt(), 1);
+        QCOMPARE(call("dragSlot", {0, 1, 100, 204, 200, 4, steps}).toInt(), 0);
+    }
+
     void dragSlots()
     {
         QList<int> seen;
@@ -684,6 +723,23 @@ private Q_SLOTS:
         QQuickItem *line = button(v.get(), 2)->findChild<QQuickItem *>(u"pill"_s);
         QCOMPARE(line->mapToScene(QPointF(0, line->height())).y(), 48.0);
         QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 48.0);
+    }
+
+    // a blue key under each window in the retro look, none under a pinned app
+    void retroButtons()
+    {
+        auto v = view({{u"retro"_s, true}, {u"alignment"_s, u"left"_s}, {u"combine"_s, u"never"_s}},
+                      {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                       app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}})},
+                      1000, u"bottom"_s, 40);
+        QVERIFY(v);
+        auto key = [this, &v](int i) { return button(v.get(), i)->findChild<QQuickItem *>(u"retroPlate"_s); };
+        QVERIFY(key(0) && key(1));
+        QVERIFY(!key(0)->property("active").toBool());
+        QVERIFY(key(1)->property("active").toBool());
+        QVERIFY(key(1)->property("item").value<QQuickItem *>()->property("sunken").toBool());
+        QCOMPARE(button(v.get(), 1)->findChild<QQuickItem *>(u"pill"_s)->opacity(), 0.0);
+        QVERIFY(button(v.get(), 1)->width() > 100);
     }
 
     // glass plates in the Windows 7 look: none under a pinned app, brighter

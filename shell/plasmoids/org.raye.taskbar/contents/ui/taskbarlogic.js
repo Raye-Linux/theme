@@ -104,14 +104,19 @@ function sameList(a, b) {
 // row takes.
 //   windows10:    buttons side by side, pitch10 wide
 //   windows7:     glass buttons, pitch7 wide
-function fit(combine, smallButtons, grouped, ungrouped, available, windows10, windows7) {
+//   closed:       one true per pinned app with no window, in the order of
+//                 the row: beside names it keeps to its icon. `steps` then
+//                 has the way from each button to the next (else null)
+function fit(combine, smallButtons, grouped, ungrouped, available, windows10, windows7, closed) {
     var normal = windows10 ? pitch10 : windows7 ? pitch7 : pitch
     available = Math.max(0, Math.floor(available))
+    var iconsOnly = closed ? closed.filter(c => c).length : 0
+    var iconStep = smallButtons === "always" ? smallPitch : normal
     var labels = false
     if (combine === "never")
         labels = true
     else if (combine === "full")
-        labels = ungrouped * (labelMin + labelGap) <= available
+        labels = iconsOnly * iconStep + (ungrouped - iconsOnly) * (labelMin + labelGap) <= available
     var count = labels ? ungrouped : grouped
 
     var small = smallButtons === "always"
@@ -121,7 +126,8 @@ function fit(combine, smallButtons, grouped, ungrouped, available, windows10, wi
     var buttonWidth, step
     if (labels) {
         // as wide as the room allows, between the two sizes
-        var each = count > 0 ? Math.floor(available / count) - labelGap : labelMax
+        var named = count - iconsOnly
+        var each = named > 0 ? Math.floor((available - iconsOnly * iconStep) / named) - labelGap : labelMax
         buttonWidth = Math.max(labelMin, Math.min(labelMax, each))
         step = buttonWidth + labelGap
     } else {
@@ -131,6 +137,19 @@ function fit(combine, smallButtons, grouped, ungrouped, available, windows10, wi
 
     var visible = count
     var overflow = false
+    if (labels && iconsOnly > 0) {
+        var steps = []
+        for (var i = 0; i < count; ++i)
+            steps.push(closed[i] ? iconStep : step)
+        overflow = startOf(count, steps, step) > available
+        while (overflow && visible > 0 && startOf(visible, steps, step) > available - overflowPitch)
+            --visible
+        return {
+            labels: true, small: small, count: count, buttonWidth: buttonWidth, pitch: step,
+            visible: visible, overflow: overflow, steps: steps,
+            width: startOf(visible, steps, step) + (overflow ? overflowPitch : 0)
+        }
+    }
     if (count * step > available) {
         overflow = true
         visible = Math.max(0, Math.floor((available - overflowPitch) / step))
@@ -138,8 +157,27 @@ function fit(combine, smallButtons, grouped, ungrouped, available, windows10, wi
     var width = visible * step + (overflow ? overflowPitch : 0)
     return {
         labels: labels, small: small, count: count, buttonWidth: buttonWidth,
-        pitch: step, visible: visible, overflow: overflow, width: width
+        pitch: step, visible: visible, overflow: overflow, width: width, steps: null
     }
+}
+
+// Where button i starts in the row
+function startOf(i, steps, pitch) {
+    if (!steps)
+        return i * pitch
+    var x = 0
+    for (var j = 0; j < i; ++j)
+        x += j < steps.length ? steps[j] : pitch
+    return x
+}
+
+// The steps in the order shown while the button `from` is held over `to`
+function shownSteps(steps, from, to) {
+    if (!steps || from < 0 || to < 0 || from === to)
+        return steps
+    var shown = steps.slice()
+    shown.splice(to, 0, shown.splice(from, 1)[0])
+    return shown
 }
 
 // The thickness Plasma's panel should have, or 0 to leave it alone.
@@ -184,12 +222,18 @@ function startBeside(order) {
     return order.indexOf("start") + 1 === order.indexOf("apps")
 }
 
+// What follows the apps is the icons and the clock, and nothing else
+function trayAfterApps(order) {
+    const after = order.slice(order.indexOf("apps") + 1)
+    return after.length > 0 && after.indexOf("start") < 0
+}
+
 // The width the row would take with all the room the taskbar can get:
 // fullRoom, or the room it has now when that is not known (0). The Start
 // applet centres the group with it. Not the width shown now: the group
 // would be moved into the room its hidden buttons need, and hide more.
-function wantedWidth(combine, smallButtons, grouped, ungrouped, available, fullRoom, windows10) {
-    return fit(combine, smallButtons, grouped, ungrouped, fullRoom > 0 ? fullRoom : available, windows10).width
+function wantedWidth(combine, smallButtons, grouped, ungrouped, available, fullRoom, windows10, closed) {
+    return fit(combine, smallButtons, grouped, ungrouped, fullRoom > 0 ? fullRoom : available, windows10, false, closed).width
 }
 
 // Where the row starts in the taskbar's own width: centred, or at the
@@ -385,14 +429,27 @@ function findTask(target, controller) {
 // shaky hand never makes two buttons swap and swap back.
 // How far a dragged button may follow the pointer: from the first slot of
 // the row to the last, never over the Start button or past the end.
-function clampedShift(index, dx, pitch, count) {
-    var lowest = -index * pitch
-    var highest = Math.max(0, count - 1 - index) * pitch
+function clampedShift(index, dx, pitch, count, steps) {
+    var lowest = -startOf(index, steps, pitch)
+    var highest = steps ? Math.max(0, startOf(count, steps, pitch) - startOf(index + 1, steps, pitch))
+                        : Math.max(0, count - 1 - index) * pitch
     return Math.max(lowest, Math.min(highest, dx))
 }
 
-function dragSlot(from, current, pointerX, pitch, width, count) {
+function dragSlot(from, current, pointerX, pitch, width, count, steps) {
     var t = current < 0 ? from : current
+    if (steps) {
+        // the middle of the button shown at place i now
+        var middle = i => {
+            var shown = shownSteps(steps, from, t)
+            return startOf(i, shown, pitch) + shown[i] / 2
+        }
+        while (t + 1 < count && pointerX > middle(t + 1))
+            ++t
+        while (t > 0 && pointerX < middle(t - 1))
+            --t
+        return t
+    }
     while (t + 1 < count && pointerX > (t + 1) * pitch + width / 2)
         ++t
     while (t > 0 && pointerX < (t - 1) * pitch + width / 2)

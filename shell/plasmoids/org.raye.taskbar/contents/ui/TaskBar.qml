@@ -1,7 +1,7 @@
 // The row of app buttons. It knows nothing of Plasma: the tasks come
 // from `model` (Plasma's tasks model in the applet, a list in the tests)
 // and every action goes to `controller`, which gives:
-//   counts()            { grouped, ungrouped } buttons, see Logic.fit()
+//   counts()            { grouped, ungrouped, closed } buttons, see Logic.fit()
 //   revision            changes when counts() would answer differently
 //   launch(i) newInstance(i) activate(i) minimize(i) cycle(i)
 //   openUrls(i, urls) move(from, to) (gives the new place) isPinned(i) togglePin(i) close(i)
@@ -37,7 +37,7 @@ FocusScope {
     }
     readonly property var layout: Logic.fit(vertical ? "always" : settings.combine, settings.smallButtons,
                                             counts.grouped, counts.ungrouped, alongLength, windows10,
-                                            windows7 && !vertical)
+                                            windows7 && !vertical, counts.closed)
     readonly property bool labels: layout.labels
     // What the model is asked: a button for each window. A moment after the
     // labels: the model regroups at once, which changes the counts the layout
@@ -53,14 +53,16 @@ FocusScope {
     readonly property bool windows10: settings.windows10 === true
     // glass buttons, nearly as tall as the taskbar
     readonly property bool windows7: settings.windows7 === true
+    readonly property bool retro: settings.retro === true
     readonly property int visibleCount: Math.min(layout.visible, buttonCount)
     readonly property int buttonCount: repeater.count
     // the room there is when nothing is left free before Start; 0: not known
     property real fullRoom: 0
     // the room the row wants, for the Start applet's centring
     readonly property int wantedWidth: Logic.wantedWidth(vertical ? "always" : settings.combine, settings.smallButtons,
-                                                         counts.grouped, counts.ungrouped, alongLength, fullRoom, windows10)
-    readonly property int rowWidth: Math.min(buttonCount, visibleCount) * layout.pitch + (overflowing ? Logic.overflowPitch : 0)
+                                                         counts.grouped, counts.ungrouped, alongLength, fullRoom, windows10,
+                                                         counts.closed)
+    readonly property int rowWidth: Logic.startOf(visibleCount, layout.steps, layout.pitch) + (overflowing ? Logic.overflowPitch : 0)
     readonly property int rowX: groupedWithStart || vertical ? 0 : Logic.rowStart(settings.alignment, rowWidth, width)
     property int currentIndex: -1
     // a button being dragged to a new place: from where, to where for now
@@ -82,10 +84,12 @@ FocusScope {
     // pointer into its own.
     function drop(from, dx) {
         // from where it was shown, held in the row, not from the pointer
-        dx = Logic.clampedShift(from, dx, layout.pitch, visibleCount)
+        dx = Logic.clampedShift(from, dx, layout.pitch, visibleCount, layout.steps)
         const to = dragTo < 0 ? from : dragTo
         settling = true
         landing.stop()
+        // the widths before the move: the model may change them at once
+        const steps = layout.steps
         dragFrom = -1
         dragTo = -1
         const b = buttonAt(from)
@@ -93,7 +97,8 @@ FocusScope {
             b.dragOffset = 0
         // among the windows of an app that keep together it can land before
         const place = to !== from && controller ? controller.move(from, to) ?? to : to
-        landOffset = (from - place) * layout.pitch + dx
+        landOffset = Logic.startOf(from, steps, layout.pitch) + dx
+                   - Logic.startOf(place, Logic.shownSteps(steps, from, place), layout.pitch)
         landIndex = place
         landing.restart()
         Qt.callLater(() => settling = false)
@@ -256,18 +261,24 @@ FocusScope {
                 // middle.
                 readonly property real shift: dragging ? dragOffset
                                                        : index === taskBar.landIndex ? taskBar.landOffset : 0
+                readonly property real place: Logic.startOf(slot, Logic.shownSteps(taskBar.layout.steps, taskBar.dragFrom, taskBar.dragTo),
+                                                            taskBar.layout.pitch)
+                // the way to the next button: an app with no window keeps to its icon
+                readonly property bool iconOnly: isLauncher && taskBar.layout.steps !== null
+                readonly property real step: taskBar.layout.steps ? taskBar.layout.steps[index] || taskBar.layout.pitch : taskBar.layout.pitch
                 // its size along the bar, and across it
-                readonly property real alongSize: taskBar.windows10 ? taskBar.layout.pitch - (taskBar.labels ? 2 : 0) : taskBar.layout.buttonWidth
+                readonly property real alongSize: taskBar.windows10 ? step - (labelShown ? 2 : 0)
+                                                : iconOnly ? step - (taskBar.windows7 ? 2 : 4) : taskBar.layout.buttonWidth
                 readonly property real acrossSize: taskBar.windows10 ? taskBar.acrossLength : taskBar.windows7 ? taskBar.acrossLength - 4 : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
                 edge: taskBar.edge
-                x: taskBar.vertical ? Math.round((row.width - width) / 2) : slot * taskBar.layout.pitch
-                y: taskBar.vertical ? slot * taskBar.layout.pitch : Math.round((row.height - height) / 2)
+                x: taskBar.vertical ? Math.round((row.width - width) / 2) : place
+                y: taskBar.vertical ? place : Math.round((row.height - height) / 2)
                 transform: Translate { x: taskBar.vertical ? 0 : taskButton.shift; y: taskBar.vertical ? taskButton.shift : 0 }
                 z: dragging || index === taskBar.landIndex ? 1 : 0
                 width: taskBar.vertical ? acrossSize : alongSize
                 height: taskBar.vertical ? alongSize : acrossSize
                 // the panel window ends the reach: generous on purpose
-                reachX: taskBar.vertical ? ShellTokens.taskbarHeight : Math.max(0, (taskBar.layout.pitch - width) / 2)
+                reachX: taskBar.vertical ? ShellTokens.taskbarHeight : Math.max(0, (step - width) / 2)
                 reachY: taskBar.vertical ? Math.max(0, (taskBar.layout.pitch - height) / 2) : ShellTokens.taskbarHeight
                 visible: index < taskBar.visibleCount
                 Behavior on x {
@@ -290,7 +301,8 @@ FocusScope {
                 small: taskBar.small
                 windows10: taskBar.windows10
                 windows7: taskBar.windows7
-                labelShown: taskBar.labels
+                retro: taskBar.retro
+                labelShown: taskBar.labels && !iconOnly
                 flashing: taskBar.settings.flashing
                 count: taskBar.settings.badges ? (taskBar.badgeCounts[Logic.appKey(model.LauncherUrlWithoutIcon, model.AppId)] || 0) : 0
                 keyboardCurrent: taskBar.activeFocus && taskBar.currentIndex === index
@@ -306,10 +318,10 @@ FocusScope {
                 onDragHeld: if (!isLauncher) taskBar.trigger(index, "activate")
                 onFilesDropped: urls => { if (taskBar.controller) taskBar.controller.openUrls(index, urls) }
                 onMoving: (dx, px) => {
-                    dragOffset = Logic.clampedShift(index, dx, taskBar.layout.pitch, taskBar.visibleCount)
+                    dragOffset = Logic.clampedShift(index, dx, taskBar.layout.pitch, taskBar.visibleCount, taskBar.layout.steps)
                     taskBar.dragFrom = index
                     taskBar.dragTo = Logic.dragSlot(index, taskBar.dragTo, px, taskBar.layout.pitch,
-                                                    taskBar.layout.buttonWidth, taskBar.visibleCount)
+                                                    taskBar.layout.buttonWidth, taskBar.visibleCount, taskBar.layout.steps)
                 }
                 onMoveRequested: dx => taskBar.drop(index, dx)
                 // the window manager learns where this button is, for the
@@ -343,7 +355,7 @@ FocusScope {
                     // running apps get the hover preview instead
                     visible: taskButton.hovered && !taskButton.pressed && !taskBar.menuOpen
                              && (!thumbnails.available || taskButton.isLauncher)
-                             && !taskBar.labels && taskButton.title !== ""
+                             && !taskButton.labelShown && taskButton.title !== ""
                     text: taskButton.title
                 }
             }
@@ -355,7 +367,7 @@ FocusScope {
             objectName: "overflowButton"
             readonly property int hiddenCount: taskBar.buttonCount - taskBar.visibleCount
             visible: taskBar.overflowing && hiddenCount > 0
-            x: taskBar.vertical ? Math.round((row.width - width) / 2) : taskBar.visibleCount * taskBar.layout.pitch
+            x: taskBar.vertical ? Math.round((row.width - width) / 2) : Logic.startOf(taskBar.visibleCount, taskBar.layout.steps, taskBar.layout.pitch)
             y: taskBar.vertical ? taskBar.visibleCount * taskBar.layout.pitch : Math.round((row.height - height) / 2)
             width: taskBar.windows10 && !taskBar.vertical ? Logic.overflowPitch : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
             height: taskBar.windows10 && !taskBar.vertical ? row.height : width

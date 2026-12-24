@@ -237,6 +237,7 @@ PlasmoidItem {
 
         function counts() {
             const apps = {}
+            const closed = []
             let grouped = 0
             let ungrouped = 0
             for (let i = 0; i < taskOrder.count; ++i) {
@@ -246,9 +247,11 @@ PlasmoidItem {
                     apps[key] = true
                     ++grouped
                 }
-                ungrouped += Math.max(1, data(i, TaskManager.AbstractTasksModel.ChildCount) || 0)
+                const windows = Math.max(1, data(i, TaskManager.AbstractTasksModel.ChildCount) || 0)
+                ungrouped += windows
+                closed.push(...Array(windows).fill(!!data(i, TaskManager.AbstractTasksModel.IsLauncher)))
             }
-            return { grouped: grouped, ungrouped: ungrouped }
+            return { grouped: grouped, ungrouped: ungrouped, closed: closed }
         }
 
         function launch(i) { tasksModel.requestActivate(index(i)) }
@@ -510,6 +513,14 @@ PlasmoidItem {
         groupedWithStart: root.startApplet !== null && Logic.startBeside(ShellSettings.taskbarOrder)
         fullRoom: groupedWithStart && !vertical && Plasmoid.configuration.rowFrom > 0
                   ? Math.max(0, Plasmoid.configuration.rowEnd - Plasmoid.configuration.rowFrom) : 0
+
+        // the retro look: the icons and the clock stand on a lighter blue
+        Loader {
+            active: ShellTokens.retro && taskBarItem.edge === "bottom" && Logic.trayAfterApps(ShellSettings.taskbarOrder)
+            x: parent.width
+            height: parent.height
+            sourceComponent: TrayPlate {}
+        }
 
         onWantedWidthChanged: publishTimer.restart()
         onWidthChanged: publishTimer.restart()
