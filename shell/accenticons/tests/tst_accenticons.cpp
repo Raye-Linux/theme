@@ -4,6 +4,7 @@
  */
 
 #include "lookaccent.h"
+#include "onecolor.h"
 #include "overlay.h"
 #include "recolour.h"
 
@@ -11,10 +12,12 @@
 #include <QElapsedTimer>
 #include <QDirIterator>
 #include <QFile>
+#include <QPainter>
 #include <QTemporaryDir>
 #include <QTest>
 
 #include <cmath>
+#include <functional>
 
 using namespace Raye::Icons;
 
@@ -202,6 +205,163 @@ private Q_SLOTS:
         QCOMPARE(get(store), Recolour(green).svg(violet));
     }
 
+    // a tile with a sign, a shape of its own, and what must stay as it is
+    void oneColor()
+    {
+        const auto paint = [](const std::function<void(QPainter &)> &draw) {
+            QImage image(128, 128, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter p(&image);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setPen(Qt::NoPen);
+            draw(p);
+            return image;
+        };
+        const QColor accent(0x26, 0x72, 0xD9);
+        const OneColor tile(paint([](QPainter &p) {
+            p.setBrush(QColor(200, 40, 60));
+            p.drawRoundedRect(4, 4, 120, 120, 24, 24);
+            p.fillRect(48, 48, 32, 32, Qt::white);
+        }));
+        QVERIFY(tile.usable() && tile.tile());
+        for (const int size : {16, 20, 22, 24, 48}) {
+            const QList<QImage> both = tile.draw(size, {{accent, Qt::white}, {accent, Qt::black}});
+            const QImage night = both.at(0), day = both.at(1);
+            QCOMPARE(night.size(), QSize(2 * size, 2 * size));
+            QCOMPARE(night.pixelColor(size, size), QColor(Qt::white));
+            QCOMPARE(day.pixelColor(size, size), QColor(Qt::black));
+            // empty between the sign and the outline, the outline in the accent
+            QVERIFY2(night.pixelColor(size, size / 2).alpha() < 30, qPrintable(QString::number(size)));
+            bool line = false;
+            for (int x = 0; x < size / 2; ++x) {
+                const QColor c = night.pixelColor(x, size);
+                line = line || (c.alpha() > 240 && std::abs(c.hue() - accent.hue()) < 6);
+            }
+            QVERIFY2(line, qPrintable(QString::number(size)));
+        }
+        const OneColor free(paint([](QPainter &p) {
+            p.setBrush(QColor(250, 220, 40));
+            p.drawPolygon(QPolygon({QPoint(64, 4), QPoint(124, 124), QPoint(64, 80), QPoint(4, 124)}));
+            p.fillRect(56, 40, 16, 30, QColor(120, 30, 10));
+        }));
+        QVERIFY(free.usable() && !free.tile());
+        // a tile with nothing on it, an empty picture, a speck, no picture
+        QVERIFY(!OneColor(paint([](QPainter &p) {
+                     p.setBrush(QColor(200, 40, 60));
+                     p.drawRoundedRect(4, 4, 120, 120, 24, 24);
+                 })).usable());
+        QVERIFY(!OneColor(paint([](QPainter &) {})).usable());
+        QVERIFY(!OneColor(paint([](QPainter &p) { p.fillRect(3, 3, 4, 4, Qt::red); })).usable());
+        QVERIFY(!OneColor(QImage()).usable());
+        QVERIFY(OneColor(QImage()).draw(24, {{accent, Qt::white}}).isEmpty());
+    }
+
+    // the line is seen on the taskbar whatever the accent
+    void linesAreSeen()
+    {
+        for (const char *hex : {"#101018", "#2f5a3f", "#000000", "#ffffff", "#ffee33", "#7a7a80"}) {
+            const double night = luminance(paintFor(QColor(QLatin1String(hex)), true).line), day = luminance(paintFor(QColor(QLatin1String(hex)), false).line);
+            QVERIFY2((night + 0.05) / (luminance(QColor(0x1B, 0x1A, 0x20)) + 0.05) >= 2.55, hex);
+            QVERIFY2((luminance(QColor(0xF3, 0xF2, 0xF6)) + 0.05) / (day + 0.05) >= 2.55, hex);
+        }
+        // one that is seen stays what the person chose
+        QCOMPARE(paintFor(QColor(0x26, 0x72, 0xD9), true).line, QColor(0x26, 0x72, 0xD9));
+        QCOMPARE(paintFor(shippedAccent, true).line, shippedAccent);
+        QCOMPARE(paintFor(shippedAccent, false).line, shippedAccent);
+    }
+
+    void appsInOneColor()
+    {
+        QTemporaryDir dir;
+        const QString share = dir.filePath(QStringLiteral("share")), home = dir.filePath(QStringLiteral("home"));
+        const QString sys = share + QStringLiteral("/icons"), user = home + QStringLiteral("/icons");
+        const QByteArray sign("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"9\" fill=\"#7b3cff\"/>"
+                              "<path d=\"M16 16h16v16h-16z\" fill=\"#fff\"/></svg>");
+        const QByteArray plain("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"9\" fill=\"#c03040\"/></svg>");
+        for (const char *theme : {"/Raye", "/Raye-Dark"}) {
+            put(sys + QLatin1String(theme) + QStringLiteral("/apps/scalable/files.svg"), sign);
+            put(sys + QLatin1String(theme) + QStringLiteral("/apps/24/files.svg"), sign);
+            QVERIFY(QFile::link(QStringLiteral("files.svg"), sys + QLatin1String(theme) + QStringLiteral("/apps/scalable/file-manager.svg")));
+        }
+        put(sys + QStringLiteral("/Raye/places/48/folder.svg"), sign);
+        put(sys + QStringLiteral("/hicolor/scalable/apps/game.svg"), sign);
+        put(sys + QStringLiteral("/hicolor/scalable/apps/blank.svg"), plain);
+        put(sys + QStringLiteral("/hicolor/scalable/apps/own.svg"), sign);
+        put(sys + QStringLiteral("/hicolor/scalable/apps/raye-eye.svg"), sign);
+        const auto app = [&](const QString &where, const char *id, const QByteArray &rest) {
+            put(where + QStringLiteral("/applications/") + QLatin1String(id), "[Desktop Entry]\nType=Application\n" + rest + "\n[Desktop Action x]\nIcon=wrong\n");
+        };
+        // the picture people see: Papirus comes before the app's own
+        put(sys + QStringLiteral("/Papirus/64x64/apps/game.svg"), sign + "<!-- papirus -->");
+        app(share, "files.desktop", "Icon=files");
+        app(share, "game.desktop", "Icon=game");
+        app(share, "blank.desktop", "Icon=blank");
+        app(share, "own.desktop", "Icon=own");
+        app(share, "none.desktop", "Icon=not-there");
+        app(share, "path.desktop", "Icon=/usr/share/x.png");
+        app(share, "up.desktop", "Icon=../../x");
+        app(share, "logo.desktop", "Icon=raye-eye");
+        app(share, "part.desktop", "Icon=part\nNoDisplay=true");
+        app(share, "gone.desktop", "Icon=game2");
+        app(home, "gone.desktop", "Icon=game2\nHidden=true");
+
+        const auto look = [&] { return appPictures(home, {share}); };
+        QStringList names;
+        for (const AppPicture &a : look()) {
+            names << a.name;
+        }
+        QCOMPARE(names, (QStringList{QStringLiteral("blank"), QStringLiteral("files"), QStringLiteral("game"), QStringLiteral("own"), QStringLiteral("file-manager")}));
+
+        for (const AppPicture &a : look()) {
+            QCOMPARE(a.file.contains(QLatin1String("/Papirus/")), a.name == QLatin1String("game"));
+        }
+
+        const QByteArray picture("<!-- raye-app-icon --><svg/>");
+        put(user + QStringLiteral("/Raye/apps/24/own.svg"), picture);
+        Overlay o(sys, user, dir.filePath(QStringLiteral("state")));
+        // off: nothing is looked at and nothing is written
+        QCOMPARE(o.update(QColor()), Overlay::Result::Unchanged);
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("state"))));
+
+        QList<AppPicture> apps = look();
+        QCOMPARE(o.update(QColor(), &apps, shippedAccent), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        const QByteArray night = get(user + QStringLiteral("/Raye-Dark/apps/24/files.svg")), day = get(user + QStringLiteral("/Raye/apps/24/files.svg"));
+        QVERIFY(night.startsWith("<svg") && day.startsWith("<svg") && night != day);
+        QCOMPARE(get(user + QStringLiteral("/Raye-Dark/apps/24/file-manager.svg")), night);
+        QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/apps/scalable/game.svg")));
+        // no drawing: the app keeps its icon. A folder is not an app.
+        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye/apps/24/blank.svg")));
+        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye/places")));
+        QCOMPARE(get(user + QStringLiteral("/Raye/apps/24/own.svg")), picture);
+
+        // our own drawings are never drawn from: nothing to do the next time
+        apps = look();
+        QCOMPARE(o.update(QColor(), &apps, shippedAccent), Overlay::Result::Unchanged);
+        // another accent, then an app that comes
+        const QColor blue(0x26, 0x72, 0xD9);
+        QCOMPARE(o.update(blue, &apps, blue), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QVERIFY(get(user + QStringLiteral("/Raye-Dark/apps/24/files.svg")) != night);
+        QCOMPARE(get(user + QStringLiteral("/Raye/places/48/folder.svg")), Recolour(blue).svg(sign));
+        put(sys + QStringLiteral("/hicolor/48x48/apps/new.svg"), sign);
+        app(home, "new.desktop", "Icon=new");
+        apps = look();
+        QCOMPARE(o.update(blue, &apps, blue), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/apps/24/new.svg")));
+
+        // off again: Raye's icons in the accent, the rest gone, the person's picture there
+        QCOMPARE(o.update(blue), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QCOMPARE(get(user + QStringLiteral("/Raye/apps/24/files.svg")), Recolour(blue).svg(sign));
+        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye/apps/24/new.svg")));
+        QCOMPARE(o.update(QColor()), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye-Dark")));
+        QCOMPARE(get(user + QStringLiteral("/Raye/apps/24/own.svg")), picture);
+    }
+
     // the icons Raye ships: how many change and how long one accent takes
     void shippedIcons()
     {
@@ -232,5 +392,5 @@ private Q_SLOTS:
     }
 };
 
-QTEST_GUILESS_MAIN(AccentIconsTest)
+QTEST_MAIN(AccentIconsTest)
 #include "tst_accenticons.moc"

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "onecolor.h"
+
 #include <QColor>
 #include <QString>
 #include <QStringList>
@@ -25,7 +27,9 @@ public:
     //* An invalid accent, or the shipped one, takes the icons away again.
     //* Nothing is read beyond a small note when nothing changed since the last time.
     //* Changed: the icons are there to be shown, settle() is still to be called.
-    Result update(const QColor &accent);
+    //* `oneColor`: the apps to draw in one colour, with `stroke` as the
+    //* accent; null: every app shows its own icon.
+    Result update(const QColor &accent, const QList<AppPicture> *oneColor = nullptr, const QColor &stroke = QColor());
 
     //* Notes that the update is done, once the icons are safe on the disk. A PC
     //* switched off before that does the update again.
@@ -35,8 +39,9 @@ public:
     QString folder(const QColor &color);
 
 private:
-    QString stamp(const QColor &accent) const;
+    QString stamp(const QColor &accent, const QList<AppPicture> *oneColor, const QColor &stroke) const;
     QStringList written() const;
+    QStringList drawApps(const QList<AppPicture> &apps, const QColor &stroke, QHash<QString, QByteArray> &drawings, QHash<QString, QString> &targets) const;
 
     QString m_system;
     QString m_user;
