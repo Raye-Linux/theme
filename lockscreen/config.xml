@@ -23,5 +23,9 @@
     <entry name="showDate" type="Bool">
       <default>true</default>
     </entry>
+    <entry name="clockPage" type="String">
+      <label>The clock comes before the password: auto (the look decides), true or false.</label>
+      <default>auto</default>
+    </entry>
   </group>
 </kcfg>

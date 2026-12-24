@@ -49,6 +49,12 @@ FocusScope {
     property bool showDate: true
     readonly property bool windows10: adapter && adapter.look === "windows10" ? true : false
     property bool showMedia: true
+    // the clock comes before the password: "auto" (not in the 7 and retro
+    // looks), "true" or "false"
+    property string clockPage: "auto"
+    readonly property bool direct: clockPage === "false"
+                                   || (clockPage !== "true" && adapter !== null
+                                       && (adapter.look === "windows7" || adapter.look === "retro"))
     property var adapter: null
     // the sign-in state shared with the other screens' views (a LockShare);
     // null: this view keeps its own (one screen, tests)
@@ -91,7 +97,12 @@ FocusScope {
         shared.join(ui)
         if (shared.password !== "")
             column.passwordField.text = shared.password
+        if (direct)
+            openSignIn("")
     }
+    // the look may be known a little later; before the view has joined there
+    // is nobody to answer the authenticator, and onCompleted does it
+    onDirectChanged: if (direct && shared.driver) openSignIn("")
     Component.onDestruction: shared.leave(ui)
 
     // --- pictures ----------------------------------------------------
@@ -143,7 +154,10 @@ FocusScope {
         restart.stop()
         clearPassword()
         setKeyboard(false)
-        shared.signingIn = false
+        if (direct)
+            shared.resting = true
+        else
+            shared.signingIn = false
     }
 
     function clearPassword() {
@@ -234,8 +248,14 @@ FocusScope {
     }
 
     function poke() {
-        if (shared.signingIn)
-            shared.poked()
+        if (!shared.signingIn)
+            return
+        if (shared.resting) {
+            shared.resting = false
+            startAuth()
+            refreshRecovery()
+        }
+        shared.poked()
     }
 
     // --- what every screen does when the shared state moves -------------
@@ -336,7 +356,7 @@ FocusScope {
                 // start too soon after the last one, a PAM error): not a
                 // wrong password; start again a little later, the typed
                 // password still waits for the prompt
-                if (st.signingIn)
+                if (st.signingIn && !st.resting)
                     restart.restart()
                 return
             }
@@ -350,7 +370,7 @@ FocusScope {
             st.failRequested(text)
             // a new conversation for the next try, once the greeter has
             // closed this one (starting at once fails again, forever)
-            if (st.signingIn)
+            if (st.signingIn && !st.resting)
                 restart.restart()
         }
         function onSucceeded() {
@@ -436,7 +456,7 @@ FocusScope {
     Timer {
         id: idle
         interval: Motion.idleToLock
-        running: ui.driving && ui.shared.signingIn && !ui.shared.busy && !ui.shared.unlocking
+        running: ui.driving && ui.shared.signingIn && !ui.shared.resting && !ui.shared.busy && !ui.shared.unlocking
         onTriggered: ui.closeSignIn()
     }
 

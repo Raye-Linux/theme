@@ -21,6 +21,9 @@ QtObject {
 
     // the sign-in view is open
     property bool signingIn: false
+    // the sign-in view stays, untouched for a while (a look without the
+    // clock page): the next input starts a new conversation
+    property bool resting: false
     // a password went out, or waits for PAM to ask
     property bool busy: false
     // PAM has asked for the password and has not had it yet
@@ -73,6 +76,7 @@ QtObject {
     // back to a fresh lock screen: nothing open, nothing typed
     function clear() {
         signingIn = false
+        resting = false
         busy = false
         secretAsked = false
         responded = false

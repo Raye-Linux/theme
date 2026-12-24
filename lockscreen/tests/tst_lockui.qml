@@ -222,6 +222,59 @@ TestCase {
     }
 
     // the key that lifts the curtain is not typed; the next ones are
+    // the 7 and retro looks have no clock page: picture and password at once
+    function test_olderLooksAskAtOnce_data() {
+        return [{ tag: "windows7" }, { tag: "retro" }]
+    }
+    function test_olderLooksAskAtOnce(data) {
+        var ui = make()
+        verify(!ui.signingIn)
+        adapter.look = data.tag
+        verify(ui.signingIn)
+        compare(auth.starts, 1)
+        auth.askPassword()
+        ui.submit("right")
+        compare(auth.responses, ["right"])
+    }
+
+    function test_clockPageChosenByHand() {
+        var ui = make({ clockPage: "true" })
+        adapter.look = "windows7"
+        verify(!ui.signingIn)
+        ui.destroy()
+        ui = make({ clockPage: "false" })
+        verify(ui.signingIn, "chosen in the default look too")
+    }
+
+    // left alone, it stays on the password but forgets what was typed; the
+    // next input asks anew
+    function test_directRestsAndWakes() {
+        var ui = make({ clockPage: "false" })
+        compare(auth.starts, 1)
+        ui.column.typeText("abc")
+        adapter.aboutToSuspend()
+        verify(ui.signingIn)
+        compare(ui.column.passwordField.text, "")
+        auth.failed(0, null)
+        verify(!findChild(ui, "restartTimer").running)
+        compare(auth.starts, 1)
+        ui.poke()
+        compare(auth.starts, 2)
+        ui.poke()
+        compare(auth.starts, 2)
+    }
+
+    function test_directEscapeOnlyClears() {
+        var ui = make({ clockPage: "false" })
+        ui.column.focusField()
+        ui.column.typeText("abc")
+        keyClick(Qt.Key_Escape)
+        verify(ui.signingIn)
+        compare(ui.column.passwordField.text, "")
+        ui.column.typeText("d")
+        compare(ui.column.passwordField.text, "d")
+    }
+
     function test_keyOnCurtainOnlyLiftsIt() {
         var ui = make()
         keyClick(Qt.Key_A)
