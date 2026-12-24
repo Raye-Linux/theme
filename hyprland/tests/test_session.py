@@ -1248,3 +1248,20 @@ def test_a_hyprland_that_stops_gives_the_sign_in_screen_back(tmp_path, code):
                RAYE_HYPRLAND_CONFIG_TOOL=str(CONFIG_TOOL), PATH="%s:%s" % (bindir, os.environ["PATH"]))
     run = subprocess.run(["sh", str(SESSION)], env=env, timeout=60)
     assert run.returncode != 1
+
+
+def test_idle_lock_follows_the_switch_of_settings(tmp_path):
+    # Settings writes LockBeforeTurnOffDisplay for Plasma; no answer locks
+    conf = (TOP / "config" / "hypridle.conf").read_text()
+    line = next(l for l in conf.splitlines() if "on-timeout" in l and "lock-session" in l)
+    command = line.split("=", 1)[1].strip()
+    log = tmp_path / "locked"
+    (tmp_path / "loginctl").write_text(f'#!/bin/sh\necho "$@" >> {log}\n')
+    env = {**os.environ, "PATH": f"{tmp_path}:/usr/bin:/bin"}
+    for answer, locks in (("true", True), ("false", False), ("", True)):
+        (tmp_path / "kreadconfig6").write_text(f"#!/bin/sh\necho {answer}\n")
+        for tool in ("loginctl", "kreadconfig6"):
+            (tmp_path / tool).chmod(0o755)
+        log.unlink(missing_ok=True)
+        subprocess.run(["/bin/sh", "-c", command], env=env)
+        assert log.exists() == locks, answer
