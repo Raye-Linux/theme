@@ -1329,6 +1329,29 @@ private Q_SLOTS:
         QCOMPARE(calls(v.get()), QStringList{u"close kate"_s});
     }
 
+    // The first button at the left end: the preview stays on the screen. In a
+    // plain window, as the panel is: QML does not see its screen.
+    void previewStaysOnTheScreen()
+    {
+        auto v = view({{u"alignment"_s, u"left"_s}}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s)});
+        QVERIFY(v);
+        QQuickWindow panel;
+        panel.setGeometry(v->window->geometry());
+        v->bar->setParentItem(panel.contentItem());
+        panel.setPosition(panel.screen()->geometry().topLeft() + QPoint(0, 400));
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        QTest::qWait(300);
+        const QPoint files = button(v.get(), 0)->mapToScene(QPointF(12, 24)).toPoint();
+        QTest::mouseMove(&panel, QPoint(900, 2));
+        QTest::mouseMove(&panel, files);
+        QTRY_VERIFY(popupItem(v.get(), "text", u"files"_s));
+        const QWindow *preview = popupItem(v.get(), "text", u"files"_s)->window();
+        const int left = preview->x(), edge = panel.screen()->geometry().left();
+        v->bar->setParentItem(v->window->contentItem());
+        QVERIFY2(left >= edge, qPrintable(QString::number(left)));
+    }
+
     // the button under the preview is gone: the preview goes too
     void previewClosesWithItsButton()
     {

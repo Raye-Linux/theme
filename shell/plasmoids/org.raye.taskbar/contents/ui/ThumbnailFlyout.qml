@@ -111,23 +111,22 @@ Item {
     function place() {
         if (!button)
             return
-        const w = button.Window.window
+        // asked of the button: the panel does not tell QML its screen
+        const screen = Qt.rect(button.Screen.virtualX, button.Screen.virtualY, button.Screen.width, button.Screen.height)
         const p = button.mapToGlobal(0, 0)
         const width = cards.implicitWidth + 2 * frame.padding
         const height = cards.implicitHeight + frame.volumeHeight + 2 * frame.padding
         // a taskbar on another edge: centred on the button, off that edge
-        if (BarEdge.normal(edge) !== "bottom" && w && w.screen) {
-            const at = BarEdge.place(edge, Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height),
+        if (BarEdge.normal(edge) !== "bottom") {
+            const at = BarEdge.place(edge, screen,
                                      ShellTokens.taskbarHeight, ShellTokens.flyoutGap, width, height, "anchor",
                                      { x: p.x, y: p.y, width: button.width, height: button.height }, 8)
             flyout.x = at.x
             flyout.y = at.y
             return
         }
-        let x = Math.round(p.x + (button.width - width) / 2)
-        if (w && w.screen)
-            x = Math.max(w.screen.virtualX + ShellTokens.screenGap, Math.min(x, w.screen.virtualX + w.screen.width - width - ShellTokens.screenGap))
-        flyout.x = x
+        const x = Math.round(p.x + (button.width - width) / 2)
+        flyout.x = BarEdge.clamp(x, screen.x + ShellTokens.screenGap, screen.x + screen.width - width - ShellTokens.screenGap)
         flyout.y = Math.round(p.y - (ShellTokens.taskbarHeight - button.height) / 2 - ShellTokens.flyoutGap - height)
     }
 
