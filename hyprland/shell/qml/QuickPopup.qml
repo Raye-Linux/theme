@@ -51,6 +51,8 @@ Flyout {
         panelLoader.item.shown = true
         visible = true
         requestActivate()
+        // Esc and the arrows are for the panel, not its frame
+        panelLoader.item.forceActiveFocus()
     }
     function close() {
         if (visible && panelLoader.item)

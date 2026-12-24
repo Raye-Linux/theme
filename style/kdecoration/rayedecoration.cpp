@@ -123,6 +123,18 @@ bool Decoration::glassLook() const
 }
 
 //________________________________________________________________
+bool Decoration::retroLook() const
+{
+    return SettingsProvider::self()->retro();
+}
+
+//________________________________________________________________
+bool Decoration::retroButtons() const
+{
+    return retroLook() && buttonStyle() == InternalSettings::ButtonsAuto;
+}
+
+//________________________________________________________________
 bool Decoration::glassPlain() const
 {
     return !SettingsProvider::self()->transparencyEffects() || !settings()->isAlphaChannelSupported();
@@ -325,7 +337,7 @@ void Decoration::init()
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateTitleBar);
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateOpaque);
     connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, [this]() {
-        if (glassLook()) {
+        if (glassLook() || retroLook()) {
             update();
         }
     });
@@ -453,11 +465,23 @@ void Decoration::reconfigure()
 QMarginsF Decoration::bordersFor(qreal scale) const
 {
     if (glassLook()) {
-        // the glass frame: 8 px at the sides and the bottom, a 30 px title bar
+        // the glass frame: 8 px at the sides and the bottom, a 30 px title bar.
+        // A window with a title bar of its own starts right under the two edge
+        // lines, so its buttons hang where those of every other window do.
         const qreal frame = KDecoration3::snapToPixelGrid(Glass::FrameWidth * unit(), scale);
-        qreal top = isTopEdge() ? 0 : frame;
+        qreal top = isTopEdge() ? 0 : 2 * Glass::hairline(scale);
         if (!hideTitleBar()) {
             const qreal height = titleBarHeight(Glass::TitleBarHeight);
+            top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
+        }
+        return QMarginsF(isLeftEdge() ? 0 : frame, top, isRightEdge() ? 0 : frame, (window()->isShaded() || isBottomEdge()) ? 0 : frame);
+    }
+
+    if (retroLook()) {
+        const qreal frame = KDecoration3::snapToPixelGrid(Retro::FrameWidth * unit(), scale);
+        qreal top = isTopEdge() ? 0 : frame;
+        if (!hideTitleBar()) {
+            const qreal height = titleBarHeight(Retro::TitleBarHeight);
             top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
         }
         return QMarginsF(isLeftEdge() ? 0 : frame, top, isRightEdge() ? 0 : frame, (window()->isShaded() || isBottomEdge()) ? 0 : frame);
@@ -488,7 +512,15 @@ void Decoration::recalculateBorders()
     qreal extTop = 0;
     qreal extBottom = 0;
     if (glassLook()) {
-        // the frame itself is the resize area
+        // the frame itself is the resize area, where it is wide enough
+        if (hideTitleBar() && !isTopEdge()) {
+            extTop = extSize;
+        }
+    } else if (retroLook()) {
+        // the thin frame and a band of the same width outside it
+        const qreal band = KDecoration3::snapToPixelGrid(Retro::FrameWidth * unit(), window()->nextScale());
+        extSides = isMaximizedHorizontally() ? 0 : band;
+        extTop = extBottom = isMaximizedVertically() ? 0 : band;
     } else if (hasNoBorders()) {
         if (!isMaximizedHorizontally()) {
             extSides = extSize;
@@ -511,8 +543,8 @@ void Decoration::recalculateBorders()
     // bar), the client surface extends to the top edge, so KWin must round the
     // top corners too or the square client covers the rounded outline arc.
     const auto c(corners());
-    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook());
-    const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook());
+    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook() && !retroLook());
+    const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook() && !retroLook());
     setBorderRadius(KDecoration3::BorderRadius(roundTop ? c.topLeft : 0,
                                                roundTop ? c.topRight : 0,
                                                roundBottom ? c.bottomRight : 0,
@@ -520,8 +552,8 @@ void Decoration::recalculateBorders()
 
     const QColor chosen(DecorationMetrics::chosenColor(m_internalSettings->outlineColor()));
     const int outlineWidth(m_internalSettings->outlineWidth());
-    if (isMaximized() || !outlinesEnabled() || outlineWidth == 0 || (glassLook() && !chosen.isValid() && outlineWidth == 1)) {
-        // the glass frame draws its own edges, until another line is chosen
+    if (isMaximized() || !outlinesEnabled() || outlineWidth == 0 || ((glassLook() || retroLook()) && !chosen.isValid() && outlineWidth == 1)) {
+        // these frames draw their own edges, until another line is chosen
         setBorderOutline(KDecoration3::BorderOutline());
     } else {
         // 1 px stroke.surface outline, or the accent with the accent border on
@@ -582,6 +614,23 @@ void Decoration::updateButtonsGeometry()
     // under the two lines of the frame, or at the screen edge where there are none
     const qreal top = (glassButtons() && glassLook() && !isTopEdge()) ? 2 * Glass::hairline(window()->scale()) : 0;
 
+    if (retroButtons()) {
+        // separate buttons in the middle of the title bar's height
+        const qreal scale = window()->scale();
+        const qreal side = KDecoration3::snapToPixelGrid(Retro::ButtonsMargin * unit(), scale);
+        for (auto *group : {m_leftButtons, m_rightButtons}) {
+            if (group->buttons().isEmpty()) {
+                continue;
+            }
+            const bool icon = group->buttons().constFirst()->type() == KDecoration3::DecorationButtonType::Menu;
+            group->setSpacing(KDecoration3::snapToPixelGrid(Retro::ButtonsSpacing * unit(), scale));
+            const qreal y = icon ? 0 : KDecoration3::snapToPixelGrid(std::max(0.0, borderTop() - group->geometry().height()) / 2, scale);
+            group->setPos(QPointF(group == m_rightButtons ? size().width() - group->geometry().width() - side : icon ? 0 : side, y));
+        }
+        update();
+        return;
+    }
+
     if (!m_leftButtons->buttons().isEmpty()) {
         const bool menuFirst = m_leftButtons->buttons().constFirst()->type() == KDecoration3::DecorationButtonType::Menu;
         m_leftButtons->setSpacing(0);
@@ -611,6 +660,17 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
         edges.setFlag(Qt::RightEdge, !isRightEdge());
         edges.setFlag(Qt::BottomEdge, !isBottomEdge());
         Glass::paintFrame(painter, frame, client, glassRadius(), Glass::specFor(isDark(), window()->isActive(), glassPlain(), accent), window()->scale(), edges);
+        if (!hideTitleBar()) {
+            paintTitleBar(painter, repaintRegion);
+        }
+        return;
+    }
+    if (retroLook()) {
+        const QRectF frame(QPointF(0, 0), size());
+        const QRectF client = window()->isShaded() ? QRectF() : frame.adjusted(borderLeft(), borderTop(), -borderRight(), -borderBottom());
+        const auto c(corners());
+        Retro::paintFrame(painter, frame, client, hideTitleBar() ? 0 : borderTop(), c.topLeft, c.topRight,
+                          Retro::specFor(isDark(), window()->isActive()), isMaximized() ? 0 : Glass::hairline(window()->scale()));
         if (!hideTitleBar()) {
             paintTitleBar(painter, repaintRegion);
         }
@@ -655,7 +715,7 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     }
 
     // the title bar continues the window: same colour active or not (Mica)
-    if (!glassLook()) {
+    if (!glassLook() && !retroLook()) {
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(Qt::NoPen);
@@ -688,6 +748,11 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
             painter->drawText(captionRectangle.translated(offset), alignment | Qt::TextSingleLine, caption);
         }
         painter->setPen(Glass::captionColor(isDark()));
+    } else if (retroLook()) {
+        const Retro::Spec spec(Retro::specFor(isDark(), window()->isActive()));
+        painter->setPen(spec.captionShadow);
+        painter->drawText(captionRectangle.translated(unit(), unit()), alignment | Qt::TextSingleLine, caption);
+        painter->setPen(spec.caption);
     }
     painter->drawText(captionRectangle, alignment | Qt::TextSingleLine, caption);
 
@@ -745,6 +810,7 @@ DecorationMetrics::ButtonSizes Decoration::buttonSizes() const
 {
     using DecorationMetrics::Family;
     const Family family = glassButtons()                               ? Family::Glass
+        : retroButtons()                                  ? Family::Retro
         : buttonStyle() == InternalSettings::ButtonsRound ? Family::Round
         : buttonStyle() == InternalSettings::ButtonsDots  ? Family::Dots
                                                           : Family::Wide;

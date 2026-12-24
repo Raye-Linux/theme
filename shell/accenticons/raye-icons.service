@@ -2,6 +2,8 @@
 Description=Raye: icons in the accent colour
 ConditionUser=!@system
 ConditionEnvironment=!RAYE_PROFILE=standard
+# many colour changes in a row (a drag in the picker) must not stop the watcher
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot

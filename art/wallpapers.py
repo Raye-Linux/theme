@@ -344,6 +344,117 @@ def aurora(w, h, grain=1.5):
     return finish(vignette(img.convert("RGB"), 0.28, rgb("#06183A")), grain, seed=71)
 
 
+def bay(w, h, dark=False, grain=1.4):
+    """For the retro look: a quiet bay at sunrise, headlands in layers of blue
+    mist, the light on the water and one small sail. By night the same bay
+    under a moon."""
+    def pick(day, night):
+        return rgb(night if dark else day)
+
+    ss = 2
+    W, H = w * ss, h * ss
+    sea = 0.60
+    sky = vertical(w, h, [(0, pick("#2F6FB8", "#0A1226")), (0.34, pick("#7FB2DC", "#142443")),
+                          (0.50, pick("#F4DDBE", "#24375A")), (sea, pick("#FBE9CC", "#30466B")), (1, pick("#FBE9CC", "#30466B"))])
+    a = np.asarray(sky, np.float32)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    sx, sy = 0.64, 0.43
+    d2 = ((x / w - sx) * w / h) ** 2 + (y / h - sy) ** 2
+    halo = np.exp(-d2 / (2 * 0.17 ** 2))[..., None] * (0.30 if dark else 0.60)
+    a = a * (1 - halo) + np.array(pick("#FFF3D6", "#7D93BC"), np.float32) * halo
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+    d = ImageDraw.Draw(img)
+    if dark:
+        rng = np.random.default_rng(83)
+        for _ in range(150):
+            px, py = rng.uniform(0, W), rng.uniform(0, 0.36 * H)
+            r = rng.uniform(0.6, 1.7) * W / 3840
+            v = int(rng.uniform(110, 210))
+            d.ellipse((px - r, py - r, px + r, py + r), fill=(v, v, min(255, v + 14)))
+    r = (0.030 if dark else 0.040) * H
+    d.ellipse((sx * W - r, sy * H - r, sx * W + r, sy * H + r), fill=pick("#FFFBEE", "#E3E9F4"))
+
+    # headlands from far to near: each falls to the water on its inner side
+    def land(side, reach, top, colour, seed):
+        rr = np.random.default_rng(seed)
+        ph = rr.uniform(0, 6.28, 4)
+        pts = []
+        for i in range(401):
+            u = i / 400
+            hill = (1 - u ** 2.2) * (0.72 + 0.16 * math.sin(5.1 * u + ph[0]) + 0.08 * math.sin(11.7 * u + ph[1])
+                                      + 0.035 * math.sin(27 * u + ph[2]) + 0.012 * math.sin(71 * u + ph[3]))
+            px = u * reach
+            pts.append(((px if side == "left" else 1 - px) * W, (sea - top * max(0.0, hill)) * H))
+        edge = 0 if side == "left" else W
+        d.polygon(pts + [(pts[-1][0], sea * H + 2), (edge, sea * H + 2)], fill=colour)
+
+    land("left", 0.78, 0.115, pick("#A9C3DA", "#2A3D60"), 1)
+    land("right", 0.52, 0.150, pick("#8CAFCF", "#23355A"), 2)
+    land("left", 0.50, 0.215, pick("#5F8DB8", "#1B2B4C"), 3)
+    land("right", 0.26, 0.260, pick("#3F729F", "#152341"), 4)
+
+    # the water: its own ramp, and the light in short strokes that widen
+    ramp = np.asarray(vertical(W, H - round(sea * H), [(0, pick("#C9D8DF", "#2B4066")), (0.25, pick("#7CAACB", "#1C2E50")),
+                                                        (1, pick("#1F5C93", "#0B1730"))]))
+    img.paste(Image.fromarray(ramp), (0, round(sea * H)))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(89)
+    light = Image.new("L", (W, H), 0)
+    ld = ImageDraw.Draw(light)
+    for _ in range(620):
+        u = rng.uniform(0, 1) ** 1.5
+        py = (sea + 0.004 + u * (0.985 - sea)) * H
+        spread = (0.012 + 0.13 * u) * W
+        px = sx * W + rng.normal(0, 1) * spread * 0.55
+        half = rng.uniform(0.006, 0.020) * (0.5 + 2.0 * u) * W
+        thick = max(1.0, (0.0008 + 0.0030 * u) * H)
+        ld.ellipse((px - half, py - thick, px + half, py + thick), fill=int(rng.uniform(60, 190) * (1 - 0.45 * u)))
+    light = light.filter(ImageFilter.GaussianBlur(0.0006 * W))
+    img = Image.composite(Image.new("RGB", (W, H), pick("#FFF1D2", "#B9C8E4")), img, light)
+
+    # the sail
+    d = ImageDraw.Draw(img)
+    bx, by, k = 0.405 * W, 0.668 * H, 0.070 * H
+    d.polygon([(bx, by - k), (bx + 0.03 * k, by - 0.10 * k), (bx + 0.50 * k, by - 0.10 * k)], fill=pick("#FFFDF6", "#C7D2E8"))
+    d.polygon([(bx - 0.05 * k, by - 0.86 * k), (bx - 0.05 * k, by - 0.10 * k), (bx - 0.36 * k, by - 0.10 * k)], fill=pick("#F0D9C0", "#93A4C4"))
+    d.polygon([(bx - 0.44 * k, by - 0.05 * k), (bx + 0.58 * k, by - 0.05 * k), (bx + 0.40 * k, by + 0.10 * k), (bx - 0.30 * k, by + 0.10 * k)],
+              fill=pick("#23486D", "#0A1226"))
+    return finish(img.resize((w, h), Image.LANCZOS), grain, seed=97)
+
+
+def folds(w, h, dark=False, grain=1.3):
+    """For the flat look: large sheets of blue paper folded across the
+    picture, each a little lighter towards its fold, over an even ground."""
+    ss = 2
+    W, H = w * ss, h * ss
+    top, bottom = ("#0B1A30", "#0F2A4A") if dark else ("#DCEAF7", "#B9D5EE")
+    img = vertical(W, H, [(0, rgb(top)), (1, rgb(bottom))])
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    # corners as fractions of the picture, the fold's side first, back to front
+    sheets = (
+        ((0.36, -0.05), (1.05, 0.40), (1.05, 1.05), (0.60, 1.05), "#8DBDE8", "#5E9FDB", "#17406F", "#0F2F57"),
+        ((0.62, 1.05), (0.30, 0.34), (-0.05, 0.62), (-0.05, 1.05), "#A9CDEE", "#76AEE2", "#1B4A80", "#123661"),
+        ((0.86, 1.05), (1.05, 0.22), (0.58, 0.52), (0.44, 1.05), "#4F94D6", "#2F78C0", "#2560A0", "#184679"),
+        ((0.44, 1.05), (0.58, 0.52), (0.18, 0.80), (0.10, 1.05), "#6FA9E0", "#4488CC", "#2C6CB0", "#1C5088"),
+    )
+    for a, b, c, d, day1, day2, night1, night2 in sheets:
+        poly = [(px * W, py * H) for px, py in (a, b, c, d)]
+        mask = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(mask).polygon(poly, fill=255)
+        shade = mask.resize((w, h), Image.BILINEAR).filter(ImageFilter.GaussianBlur(0.016 * w))
+        shade = shade.resize((W, H), Image.BICUBIC).point(lambda v: round(v * (0.34 if dark else 0.20)))
+        img = Image.composite(Image.new("RGB", (W, H), rgb("#040A16" if dark else "#1C3E63")), img, shade)
+        # from the fold (the line a-b) to the far side
+        nx, ny = (b[1] - a[1]) * h, -(b[0] - a[0]) * w
+        length = math.hypot(nx, ny)
+        far = max(abs((q[0] - a[0]) * w * nx + (q[1] - a[1]) * h * ny) / length for q in (c, d))
+        t = np.clip(np.abs((x - a[0] * w) * nx + (y - a[1] * h) * ny) / length / far, 0, 1)[..., None]
+        near, away = (np.array(rgb(v), np.float32) for v in ((night1, night2) if dark else (day1, day2)))
+        sheet = Image.fromarray((near + (away - near) * t).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+        img = Image.composite(sheet, img, mask)
+    return finish(img.resize((w, h), Image.LANCZOS), grain, seed=103)
+
+
 # --- the packages ------------------------------------------------------
 
 # folder: (Name, Name[fr], draw)
@@ -355,7 +466,11 @@ WALLPAPERS = {
     "Raye-Dune": ("Dune", "Dune", dune),
     "Raye-Lumen": ("Lumen", "Lumen", lumen),
     "Raye-Aurora": ("Aurora", "Aurore", aurora),
+    "Raye-Bay": ("Bay", "Baie", bay),
+    "Raye-Folds": ("Folds", "Plis", folds),
 }
+# the ones with a second picture for the dark appearance
+DARK = {"Raye-Bay": lambda w, h: bay(w, h, dark=True), "Raye-Folds": lambda w, h: folds(w, h, dark=True)}
 # Machine translation (2026-12), please review.
 # the names in the other languages
 MORE_NAMES = {
@@ -380,6 +495,12 @@ MORE_NAMES = {
     "Aurora": {
         "de": "Aurora", "es": "Aurora", "hu": "Aurora", "it": "Aurora",
         "pt_BR": "Aurora", "ru": "Аврора", "uk": "Аврора"},
+    "Bay": {
+        "de": "Bucht", "es": "Bahía", "hu": "Öböl", "it": "Baia",
+        "pt_BR": "Baía", "ru": "Залив", "uk": "Затока"},
+    "Folds": {
+        "de": "Falten", "es": "Pliegues", "hu": "Hajtások", "it": "Pieghe",
+        "pt_BR": "Dobras", "ru": "Складки", "uk": "Складки"},
 }
 SIZES = ((3840, 2160), (1920, 1080))
 
@@ -406,11 +527,16 @@ def write(folder):
         big.save(os.path.join(d, "3840x2160.png"), optimize=True)
         big.resize(SIZES[1], Image.LANCZOS).save(os.path.join(d, "1920x1080.png"), optimize=True)
     else:
-        big = draw(*SIZES[0])
-        # JPEG keeps the grain at a sane size; 4:4:4 keeps thin lines sharp
-        big.save(os.path.join(d, "3840x2160.jpg"), quality=90, subsampling=0, optimize=True)
-        big.resize(SIZES[1], Image.LANCZOS).save(os.path.join(d, "1920x1080.jpg"),
-                                                  quality=90, subsampling=0, optimize=True)
+        for sub, paint in (("images", draw), ("images_dark", DARK.get(folder))):
+            if not paint:
+                continue
+            d = os.path.join(OUT, folder, "contents", sub)
+            os.makedirs(d, exist_ok=True)
+            big = paint(*SIZES[0])
+            # JPEG keeps the grain at a sane size; 4:4:4 keeps thin lines sharp
+            big.save(os.path.join(d, "3840x2160.jpg"), quality=90, subsampling=0, optimize=True)
+            big.resize(SIZES[1], Image.LANCZOS).save(os.path.join(d, "1920x1080.jpg"),
+                                                      quality=90, subsampling=0, optimize=True)
     with open(os.path.join(OUT, folder, "metadata.json"), "w", encoding="utf-8") as fh:
         fh.write(metadata(folder, name, name_fr))
     print("wrote", folder)

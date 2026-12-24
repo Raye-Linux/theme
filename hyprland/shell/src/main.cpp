@@ -14,6 +14,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "popuplayer.h"
 #include "shellbus.h"
 #include "stdioguard.h"
 
@@ -77,7 +78,14 @@ int main(int argc, char **argv)
 {
     // apps started from here inherit these; a closed one stops Electron apps
     RayeStdio::mend();
+    // On Wayland Qt keeps every window at the corner of its screen. The bar
+    // and its menus say where they are, as in Plasma's shell; read once, and
+    // not for the apps started from here.
+    constexpr const char *freePositions = "QT_WAYLAND_DISABLE_FIXED_POSITIONS";
+    const bool freed = !qEnvironmentVariableIsSet(freePositions) && qputenv(freePositions, "1");
     QGuiApplication app(argc, argv);
+    if (freed)
+        qunsetenv(freePositions);
     app.setApplicationName(QStringLiteral("raye-hypr-shell"));
     app.setDesktopFileName(QStringLiteral("org.raye.hyprshell"));
     app.setQuitOnLastWindowClosed(false);
@@ -128,6 +136,9 @@ int main(int argc, char **argv)
 
     // the notifications of every app come to this shell
     NotificationManager::Server::self().init();
+
+    // the menu and the previews of the taskbar, where they belong
+    new PopupLayer(&app);
 
     QQmlApplicationEngine engine;
     KLocalization::setupLocalizedContext(&engine);

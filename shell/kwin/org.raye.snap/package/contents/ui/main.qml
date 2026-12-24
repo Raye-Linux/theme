@@ -10,9 +10,10 @@
 //   Under Pointer"), except in the Windows 10 look.
 // - Dragging a window to the top middle of the screen slides down the
 //   snap bar with the same layouts (SnapBar). The zone under the pointer
-//   shows full size on the screen, with the window itself in it.
+//   shows full size on the screen, with the window itself in it. Off by
+//   default in the older looks.
 // - After a snap, snap assist offers the other windows for the free zones
-//   (SnapAssist), and two windows snapped together resize together
+//   (SnapAssist, off by default in the 7 and retro looks), and two windows snapped together resize together
 //   (ResizePartner).
 // Edge snapping while dragging stays KWin's own.
 //
@@ -34,11 +35,16 @@ Item {
     property bool snapAssistOn: true
     property bool resizePartnerOn: true
     property bool onHoverOn: true
+    // what the look does by itself; a choice made in Settings holds in every look
+    readonly property bool classicLook: Tokens.windows7 === true || Tokens.retro === true
+    readonly property bool barByLook: !classicLook && !Tokens.windows10
+    onClassicLookChanged: readSettings()
+    onBarByLookChanged: readSettings()
 
     // read again when Settings changes them (KWin reloads its config)
     function readSettings() {
-        snapBarOn = KWin.readConfig("SnapBar", true);
-        snapAssistOn = KWin.readConfig("SnapAssist", true);
+        snapBarOn = KWin.readConfig("SnapBar", barByLook);
+        snapAssistOn = KWin.readConfig("SnapAssist", !classicLook);
         resizePartnerOn = KWin.readConfig("ResizePartner", true);
         onHoverOn = KWin.readConfig("SnapLayoutsOnHover", true);
     }

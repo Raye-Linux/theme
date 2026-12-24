@@ -12,8 +12,8 @@
 // picture. The software scene graph draws no MultiEffect: it then uses
 // the pre-blurred file when there is one (its tint is baked in), or the
 // sharp picture under a stronger tint. High contrast: plain black. The
-// Windows 7 look draws its own picture sharp on both views; a picture the
-// person chose is blurred and tinted as in the other looks.
+// Windows 7 and retro looks draw their own picture sharp on both views; a
+// picture the person chose is blurred and tinted as in the other looks.
 import QtQuick
 import QtQuick.Effects
 
@@ -22,8 +22,8 @@ Item {
 
     readonly property real pixelHeight: height * Screen.devicePixelRatio
     property url source: RayePalette.defaultPicture(pixelHeight)
-    // the Windows 7 look's own picture
-    readonly property bool art: RayePalette.windows7 && RayePalette.isDefaultPicture(source)
+    // the own picture of a blue look
+    readonly property bool art: RayePalette.blue && RayePalette.isDefaultPicture(source)
     property url blurredSource: RayePalette.isDefaultPicture(source) && !art
                                 ? RayePalette.defaultBlurred(pixelHeight) : ""
     property bool blurred: false

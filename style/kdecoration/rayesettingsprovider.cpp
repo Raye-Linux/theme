@@ -104,6 +104,12 @@ bool SettingsProvider::windows7() const
 }
 
 //__________________________________________________________________
+bool SettingsProvider::retro() const
+{
+    return m_look == DecorationMetrics::Look::Retro;
+}
+
+//__________________________________________________________________
 SettingsProvider::~SettingsProvider()
 {
     s_self = nullptr;

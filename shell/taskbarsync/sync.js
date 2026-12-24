@@ -16,6 +16,8 @@
 // [Raye] Role=secondary in their containment settings, so they are the
 // only ones this script adds or removes. Running it again changes nothing
 // that already matches.
+//
+// The other displays also take the main one's desktop picture.
 
 var STOCK_TASKS = ["org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"];
 var RAYE_TASKS = "org.raye.taskbar";
@@ -45,8 +47,10 @@ var QUICK_SETTINGS_REPLACES = ["org.kde.plasma.networkmanagement", "org.kde.plas
                                "org.kde.plasma.brightness", "org.kde.plasma.mediacontroller"];
 var ROLE_GROUP = ["Raye"];
 var SECONDARY = "secondary";
+// on a desktop: the picture it has from the main display
+var PICTURE_TAKEN = "PictureTaken";
 // task manager settings the script decides itself, never copied
-var OWN_TASK_KEYS = ["launchers", "showOnlyCurrentScreen", "rowWidth"];
+var OWN_TASK_KEYS = ["launchers", "showOnlyCurrentScreen", "rowWidth", "arrangedAs"];
 var PANEL_PROPS = ["location", "height", "hiding", "floating", "alignment", "lengthMode", "opacity"];
 
 function readSettings() {
@@ -513,7 +517,62 @@ function useRayeQuickSettings(panel) {
     }
 }
 
+// The desktop picture of a display: its kind and that kind's settings, as
+// one text; "" when nothing was chosen, and Raye's own is shown.
+function pictureOf(desktop) {
+    var plugin = String(desktop.wallpaperPlugin);
+    desktop.currentConfigGroup = ["Wallpaper", plugin, "General"];
+    var out = desktop.configKeys.slice().sort().map(function (key) {
+        return key + "=" + desktop.readConfig(key, "");
+    });
+    return out.length == 0 ? "" : [plugin].concat(out).join("\n");
+}
+
+// The picture on screen takes each value as it is written: a number has to
+// be one, and the folders of a slideshow a list.
+function pictureValue(key, text) {
+    if (/^(SlidePaths|UncheckedSlides)$/.test(key))
+        return listOf(text);
+    if (/^-?\d+$/.test(text))
+        return parseInt(text, 10);
+    return text == "true" ? true : text == "false" ? false : text;
+}
+
+function copyPicture(from, to) {
+    var group = ["Wallpaper", String(from.wallpaperPlugin), "General"];
+    from.currentConfigGroup = group;
+    var keys = from.configKeys;
+    for (var i = 0; i < keys.length; ++i)
+        setConfig(to, group, keys[i], pictureValue(keys[i], String(from.readConfig(keys[i], ""))));
+}
+
+// A display plugged in later comes up with Raye's own picture, and one that
+// was away keeps the picture of before. Both take the main display's; a
+// picture the person gave to that display alone stays.
+function matchPictures() {
+    var all = typeof desktops == "function" ? desktops() : [];
+    var main = all.filter(function (d) { return d.screen == 0; })[0];
+    var picture = main ? pictureOf(main) : "";
+    if (picture == "")
+        return;
+    for (var i = 0; i < all.length; ++i) {
+        var d = all[i];
+        if (d === main || d.screen <= 0)
+            continue;
+        var own = pictureOf(d);
+        d.currentConfigGroup = ROLE_GROUP;
+        if (own != picture && own != "" && own != String(d.readConfig(PICTURE_TAKEN, "")))
+            continue;
+        if (own != picture) {
+            d.wallpaperPlugin = main.wallpaperPlugin;
+            copyPicture(main, d);
+        }
+        setConfig(d, ROLE_GROUP, PICTURE_TAKEN, pictureOf(d));
+    }
+}
+
 function sync() {
+    matchPictures();
     var settings = readSettings();
     var all = panels();
     var main = findMain(all);

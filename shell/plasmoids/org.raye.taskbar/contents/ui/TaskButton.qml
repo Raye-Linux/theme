@@ -32,6 +32,8 @@ Item {
     property bool small: false
     property bool windows10: false
     property bool windows7: false
+    // a blue key for each open window
+    property bool retro: false
     readonly property real plateRadius: windows10 ? 0 : ShellTokens.radiusButton
     property bool labelShown: false
     property int count: 0                 // the badge, 0 for none
@@ -90,7 +92,7 @@ Item {
         objectName: "backplate"
         anchors.fill: parent
         radius: button.plateRadius
-        color: button.windows7 ? "transparent"
+        color: button.windows7 || retroPlate.active ? "transparent"
              : button.pressed ? ShellTokens.taskbarPressFill
              : button.isActive && !button.isMinimized ? ShellTokens.taskbarSelectedFill
              : button.hovered ? ShellTokens.taskbarHoverFill : "transparent"
@@ -137,6 +139,26 @@ Item {
         }
     }
 
+    // only made in the retro look, for an app with a window
+    Loader {
+        id: retroPlate
+        objectName: "retroPlate"
+        anchors.fill: parent
+        active: button.retro && button.indicator !== "none"
+        sourceComponent: Rectangle {
+            readonly property bool sunken: button.pressed || (button.isActive && !button.isMinimized)
+            readonly property color base: ShellTokens.retroKey[sunken ? 2 : button.hovered ? 1 : 0]
+            radius: button.plateRadius
+            border.width: 1
+            border.color: Qt.darker(base, 1.4)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: sunken ? Qt.darker(base, 1.2) : Qt.lighter(base, 1.3) }
+                GradientStop { position: 0.2; color: base }
+                GradientStop { position: 1.0; color: sunken ? Qt.lighter(base, 1.15) : Qt.darker(base, 1.08) }
+            }
+        }
+    }
+
     // amber when the app asks for attention: three pulses, then steady
     Rectangle {
         id: attentionPlate
@@ -169,12 +191,28 @@ Item {
         scale: button.pressed ? ShellTokens.pressScale : 1
         Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint } }
 
+        // only made in the retro look, under an icon its blue would swallow
+        Loader {
+            id: lightPlate
+            objectName: "lightPlate"
+            active: button.retro && IconContrast.lost(button.iconSource, ShellTokens.retroBar[1], ShellTokens.retroBar[2])
+            anchors.centerIn: icon
+            width: button.iconSize + 2
+            height: width
+            sourceComponent: Rectangle {
+                radius: 5
+                color: Tokens.night ? "#dfe6f6" : "#f6f8fd"
+            }
+        }
+
         Kirigami.Icon {
             id: icon
             objectName: "icon"
-            width: button.iconSize
-            height: button.iconSize
-            x: button.labelShown ? 8 : Math.round((parent.width - width) / 2)
+            // on its plate, as large as the signs of the other icons
+            readonly property int inset: lightPlate.active ? 2 : 0
+            width: button.iconSize - 2 * inset
+            height: width
+            x: button.labelShown ? 8 + inset : Math.round((parent.width - width) / 2)
             y: Math.round((parent.height - height) / 2) + hopOffset
             property real hopOffset: 0
             source: button.iconSource
@@ -193,7 +231,7 @@ Item {
         Text {
             objectName: "label"
             visible: button.labelShown
-            anchors { left: icon.right; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+            anchors { left: icon.right; leftMargin: 8 + icon.inset; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: button.title
             elide: Text.ElideRight
             color: ShellTokens.taskbarText
@@ -250,7 +288,7 @@ Item {
             height: button.vertical ? pillLength : pillThickness
             radius: button.windows10 ? 0 : pillThickness / 2
             color: button.indicator === "focused" || button.windows10 ? ShellTokens.accent : ShellTokens.pillRunningOnTaskbar
-            opacity: button.indicator === "none" || button.windows7 ? 0 : 1
+            opacity: button.indicator === "none" || button.windows7 || button.retro ? 0 : 1
 
             // loading: the short pill breathes until the window shows (runs
             // only while the app starts)

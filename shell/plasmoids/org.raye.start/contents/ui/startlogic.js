@@ -202,6 +202,16 @@ function sideLinks7() {
             "settings"]
 }
 
+// How far a floating taskbar stands from the left edge of the screen, read
+// on the panel around `item`; 0 for one that is attached.
+function barInset(item) {
+    for (var i = item; i; i = i.parent) {
+        if (i.leftFloatingPadding !== undefined)
+            return i.leftFloatingPadding
+    }
+    return 0
+}
+
 // startX: where the Start button is (screen coordinates), the left edge
 // when it is not given; the popup opens above it, never off the screen
 function popupPosition10(screen, panelTop, width, height, startX) {

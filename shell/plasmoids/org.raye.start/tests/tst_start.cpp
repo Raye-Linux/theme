@@ -913,6 +913,13 @@ private Q_SLOTS:
         QCOMPARE(centred.property(u"x"_s).toInt(), 1280 + 700);
         const QJSValue clamped = call("popupPosition10", {rect(1280, 0, 1920, 1080), 1032, 1048, 720, 1280 + 1500});
         QCOMPARE(clamped.property(u"x"_s).toInt(), 1280 + 1920 - 1048);
+        // floating taskbar: Start keeps the bar's own gap to the screen
+        QJSValue panel = m_js.newObject();
+        panel.setProperty(u"leftFloatingPadding"_s, 8);
+        QJSValue row = m_js.newObject();
+        QCOMPARE(call("barInset", {row}).toInt(), 0);
+        row.setProperty(u"parent"_s, panel);
+        QCOMPARE(call("barInset", {row}).toInt(), 8);
     }
 
     // The Windows 7 look: two columns, on the taskbar against the left edge
@@ -1321,6 +1328,54 @@ private Q_SLOTS:
         QVERIFY(!child(eleven->item, u"startOrbBall"_s));
     }
 
+    // a teal key with the word Start in the retro look, as tall as the bar
+    void retroStartButton()
+    {
+        auto v = view(u"row"_s, {{u"retro"_s, true}, {u"alignment"_s, u"left"_s}, {u"searchMode"_s, u"hidden"_s}, {u"taskView"_s, false}});
+        QVERIFY(v);
+        QQuickItem *start = child(v->item, u"startButton"_s);
+        QQuickItem *key = child(v->item, u"retroKey"_s);
+        QVERIFY(key);
+        QCOMPARE(start->height(), v->item->height());
+        QVERIFY(start->width() > 80);
+        QCOMPARE(key->width(), start->width());
+        // the mark stands before the word, both on the key
+        QQuickItem *eye = child(v->item, u"eye"_s);
+        QCOMPARE(eye->mapToItem(key, QPointF(eye->width() / 2, 0)).x(), 23.0);
+        click(v.get(), start);
+        QCOMPARE(calls(v.get()), QStringList({u"start"_s}));
+        auto eleven = view(u"row"_s, {});
+        QVERIFY(eleven);
+        QVERIFY(!child(eleven->item, u"retroKey"_s));
+    }
+
+    // teal, or the person's accent when the blue bar does not swallow it
+    void retroStartColour_data()
+    {
+        QTest::addColumn<QColor>("accent");
+        QTest::addColumn<bool>("own");
+        QTest::newRow("the look's blue") << QColor("#2c62c9") << false;
+        QTest::newRow("another blue") << QColor("#0a84ff") << false;
+        QTest::newRow("grey") << QColor("#7a7f88") << false;
+        QTest::newRow("orange") << QColor("#e8590c") << true;
+        QTest::newRow("light yellow") << QColor("#ffe066") << true;
+        QTest::newRow("violet") << QColor("#7b3cff") << true;
+    }
+    void retroStartColour()
+    {
+        QFETCH(QColor, accent);
+        QFETCH(bool, own);
+        auto v = view(u"row"_s, {{u"retro"_s, true}, {u"alignment"_s, u"left"_s}});
+        QVERIFY(v);
+        auto *start = child(v->item, u"retroStart"_s)->property("item").value<QQuickItem *>();
+        QVERIFY(start);
+        for (const char *bar : {"#3a78e6", "#2a56a4"}) {
+            QVariant colour;
+            QVERIFY(QMetaObject::invokeMethod(start, "ownColour", Q_RETURN_ARG(QVariant, colour), Q_ARG(QVariant, accent), Q_ARG(QVariant, QColor(bar))));
+            QCOMPARE(colour.value<QColor>().alpha() > 0, own);
+        }
+    }
+
     // another picture on the Start button replaces the eye, and is not even
     // made while the eye is there
     void startLogo()
@@ -1427,6 +1482,29 @@ private Q_SLOTS:
         // Shut down, and its arrow with the other ways to leave
         QVERIFY(child(v->item, u"start7PowerArrow"_s)->isVisible());
         QVERIFY(!child(v->item, u"updateDot"_s)->isVisible());
+        click(v.get(), child(v->item, u"start7ShutDown"_s));
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"power shutdown"_s));
+    }
+
+    // the retro look: the same two columns between two blue bands
+    void retroStart()
+    {
+        StartConfig config(u"[Appearance]\nLook=retro\n"_s);
+        auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+        QVERIFY(v);
+        QQuickItem *top = child(v->item, u"retroBandTop"_s);
+        QQuickItem *bottom = child(v->item, u"retroBandBottom"_s);
+        QQuickItem *panel = child(v->item, u"start7Panel"_s);
+        QVERIFY(top && bottom && panel);
+        QTRY_COMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 3);
+        const auto topOf = [](QQuickItem *item) { return item->mapToScene(QPointF(0, 0)).y(); };
+        QVERIFY(topOf(panel) >= topOf(top) + top->height());
+        QVERIFY(topOf(panel) + panel->height() <= topOf(bottom));
+        // nothing of the right column under the bands
+        const auto links = visibleNamed(v->item, u"start7Link"_s);
+        QVERIFY(links.size() >= 8);
+        QVERIFY(topOf(links.first()) >= topOf(top) + top->height());
+        QVERIFY(topOf(links.last()) + links.last()->height() <= topOf(bottom));
         click(v.get(), child(v->item, u"start7ShutDown"_s));
         QTRY_VERIFY(backendCalls(v.get()).contains(u"power shutdown"_s));
     }

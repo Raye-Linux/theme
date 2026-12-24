@@ -16,8 +16,8 @@ FocusScope {
     property date now: new Date()
     property bool doNotDisturb: false
     property bool calendarCollapsed: false
-    // the Windows 10 look: the notifications are in the Action Center
-    // (Win+A), so the clock's flyout is the calendar alone
+    // the calendar alone: the notifications are in the Action Center (the
+    // Windows 10 look), or there are none and the taskbar has no bell
     property bool calendarOnly: false
     property int focusRemaining: 0
     property int focusMinutes: 30

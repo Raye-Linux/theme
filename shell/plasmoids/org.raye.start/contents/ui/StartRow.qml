@@ -6,7 +6,8 @@
 // of the screen. In the Windows 10 look the buttons fill the taskbar's
 // height side by side from the left edge, and the search box is a wide
 // square field ("Type here to search"). In the Windows 7 look the eye sits
-// in a round glass button.
+// in a round glass button; in the retro look the first button is a teal
+// key with the word Start.
 import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
@@ -26,6 +27,9 @@ Item {
 
     readonly property bool windows10: settings.windows10 === true
     readonly property bool windows7: settings.windows7 === true
+    readonly property bool retro: settings.retro === true && !vertical
+    // the key is wider than a button and as tall as the bar
+    readonly property int startExtra: retro && retroKey.item ? retroKey.item.preferredWidth - Logic.buttonSize : 0
     // the taskbar stands on a side of the screen: the buttons are stacked
     // from the top, and search is a button (a box does not fit)
     property bool vertical: ShellTokens.barVertical
@@ -38,7 +42,7 @@ Item {
     readonly property string logo: settings.taskbarLogo || "eye"
     readonly property bool taskViewShown: settings.taskView
     readonly property int rowWidth: windows10 ? Logic.rowWidth10(searchStyle, taskViewShown)
-                                              : Logic.rowWidth(searchStyle, taskViewShown)
+                                              : Logic.rowWidth(searchStyle, taskViewShown) + startExtra
     // a button of the row: 40 x 40, or the taskbar's height and 48 wide
     // stacked, a button fills the bar's width in the Windows 10 look
     readonly property int buttonWidth: vertical ? (windows10 ? width : Math.min(Logic.buttonSize, width - 8))
@@ -92,13 +96,13 @@ Item {
         PanelButton {
             id: startButton
             objectName: "startButton"
-            width: row.buttonWidth
-            height: row.buttonHeight
+            width: row.buttonWidth + row.startExtra
+            height: row.retro ? row.height : row.buttonHeight
             reachLeft: row.vertical ? row.acrossReach : row.leadReach
             reachRight: row.vertical ? row.acrossReach : row.gapReach
             reachTop: row.vertical ? row.leadReach : row.barReach
             reachBottom: row.vertical ? row.gapReach : row.barReach
-            plain: row.windows7
+            plain: row.windows7 || row.retro
             selected: row.expanded && row.mode === "start"
             toolTipText: row.expanded || row.quickLinksOpen ? "" : i18nd("raye_shell_start", "Start")
             Accessible.role: Accessible.ButtonMenu
@@ -125,19 +129,33 @@ Item {
                 }
             }
 
+            // only made in the retro look
+            Loader {
+                id: retroKey
+                objectName: "retroStart"
+                anchors.fill: parent
+                active: row.retro
+                sourceComponent: RetroStart {
+                    label: i18nd("raye_shell_start", "Start")
+                    hovered: startButton.hovered
+                    pressed: startButton.down || startButton.selected
+                }
+            }
+
             Kirigami.Icon {
                 id: eye
                 objectName: "eye"
                 // 1 open, near 0 closed: the lid squeezes the eye from top and bottom
                 property real lid: 1
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: row.retro ? 23 - parent.width / 2 : 0
                 // the eye is wide and flat: 32 wide gives it the weight of
                 // a 24 px square glyph
-                width: row.windows7 ? 24 : 32
+                width: row.windows7 ? 24 : row.retro ? 28 : 32
                 height: width
                 visible: row.logo === "eye"
                 source: "raye-eye"
-                isMask: row.windows7
+                isMask: row.windows7 || row.retro
                 color: "white"
                 transform: Scale {
                     origin.x: eye.width / 2
@@ -156,12 +174,13 @@ Item {
             Loader {
                 objectName: "logo"
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: row.retro ? 23 - parent.width / 2 : 0
                 active: row.logo !== "eye"
                 sourceComponent: StartGlyph {
                     kind: row.logo
-                    width: row.windows7 ? 18 : 22
+                    width: row.windows7 || row.retro ? 18 : 22
                     height: width
-                    color: row.windows7 ? "white" : ShellTokens.accent
+                    color: row.windows7 || row.retro ? "white" : ShellTokens.accent
                     scale: startButton.down ? ShellTokens.pressScale : 1
                     Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster } }
                 }

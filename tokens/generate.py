@@ -740,8 +740,8 @@ QML_SHAPES = """\
 
 QML_LOOK = """\
     // --- the look: rayeshellrc [Appearance] Look ----------------------
-    // "windows11" (the default), "windows10" or "windows7", the one switch every Raye
-    // app follows. The plugin's LookReader follows the file live; without
+    // "windows11" (the default), "windows10", "windows7" or "retro", the one switch
+    // every Raye app follows. The plugin's LookReader follows the file live; without
     // the plugin (the source tree, a login screen) the look is the
     // default. forceLook pins it, like forceMode.
     property string forceLook: ""
@@ -751,6 +751,7 @@ QML_LOOK = """\
                                              : _lookReader ? _lookReader.look : %(default)s)
     readonly property bool windows10: look === "windows10"
     readonly property bool windows7: look === "windows7"
+    readonly property bool retro: look === "retro"
     // what the look's own file changes (looks/README.md); nothing for the
     // default look, which reads no file
     readonly property var _over: _lookReader && look !== %(default)s ? _lookReader.values(look, night) : ({})

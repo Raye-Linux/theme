@@ -38,6 +38,30 @@ Window {
             tasks.append(t)
         controller.revision++
     }
+    // as Plasma's model: a button for each window, or one for each app,
+    // changed at once when the row asks
+    property bool regroups: false
+    readonly property bool ungrouped: regroups && bar !== null && bar.ungrouped
+    onUngroupedChanged: {
+        const all = []
+        for (let i = 0; i < tasks.count; ++i) {
+            const t = Object.assign({}, tasks.get(i))
+            const before = all.find(other => other.AppId === t.AppId)
+            if (!ungrouped && before)
+                before.ChildCount = Math.max(1, before.ChildCount) + 1
+            else if (ungrouped && t.ChildCount > 1)
+                for (let c = 0; c < t.ChildCount; ++c)
+                    all.push(Object.assign({}, t, { ChildCount: 0 }))
+            else
+                all.push(t)
+        }
+        tasks.clear()
+        controller.revision++
+        for (const t of all) {
+            tasks.append(t)
+            controller.revision++
+        }
+    }
     function setOption(key, value) {
         settings[key] = value
     }
@@ -61,6 +85,7 @@ Window {
         property bool flashing: true
         property bool windows10: false
         property bool windows7: false
+        property bool retro: false
     }
 
     QtObject {
@@ -71,13 +96,15 @@ Window {
         }
         function counts() {
             const apps = {}
+            const closed = []
             let grouped = 0, ungrouped = 0
             for (let i = 0; i < tasks.count; ++i) {
                 const t = tasks.get(i)
                 if (!apps[t.AppId]) { apps[t.AppId] = true; ++grouped }
                 ungrouped += Math.max(1, t.ChildCount)
+                closed.push(...Array(Math.max(1, t.ChildCount)).fill(t.IsLauncher))
             }
-            return { grouped: grouped, ungrouped: ungrouped }
+            return { grouped: grouped, ungrouped: ungrouped, closed: closed }
         }
         function launch(i) { record("launch " + i) }
         function newInstance(i) { record("newInstance " + i) }

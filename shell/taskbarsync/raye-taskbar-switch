@@ -25,6 +25,15 @@ value() {
     printf '%s' "$1" | sed -n "s/.*$2: \([^\\\\\"]*\).*/\1/p" | head -n1
 }
 
+# write GROUP KEY VALUE in rayeshellrc and tell the shell. kwriteconfig6
+# --notify may end before its message left: busctl waits.
+write() {
+    kwriteconfig6 --file rayeshellrc --group "$1" --key "$2" "$3"
+    # shellcheck disable=SC2046 # one number for each letter of the key
+    busctl --user emit /rayeshellrc org.kde.kconfig.notify ConfigChanged 'a{saay}' \
+        1 "$1" 1 "${#2}" $(printf '%s' "$2" | od -An -v -tu1) || true
+}
+
 case "${1:-}" in
 --back)
     [ -d "$saved" ] || { echo "raye-taskbar-switch: nothing saved" >&2; exit 1; }
@@ -81,9 +90,9 @@ for f in $files; do
 done
 
 # the Raye taskbar reads both from rayeshellrc, before it is made
-[ -n "$pins" ] && kwriteconfig6 --notify --file rayeshellrc --group Taskbar --key Pinned "$pins"
-[ -n "$alignment" ] && kwriteconfig6 --notify --file rayeshellrc --group Taskbar --key Alignment "$alignment"
-[ -n "$startpins" ] && kwriteconfig6 --notify --file rayeshellrc --group Start --key Pinned "$startpins"
+[ -n "$pins" ] && write Taskbar Pinned "$pins"
+[ -n "$alignment" ] && write Taskbar Alignment "$alignment"
+[ -n "$startpins" ] && write Start Pinned "$startpins"
 
 out=$(evaluate apply)
 case "$out" in

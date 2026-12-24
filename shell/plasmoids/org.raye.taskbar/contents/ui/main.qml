@@ -55,7 +55,7 @@ PlasmoidItem {
         // taskbar only
         readonly property bool mainScreen: Plasmoid.containment ? Plasmoid.containment.screen <= 0 : true
         readonly property bool showPins: Logic.showPins(ShellSettings.multiDisplayApps, mainScreen)
-        onShowPinsChanged: if (ready) launcherList = wantedLaunchers()
+        onShowPinsChanged: if (ready) updateLaunchers()
 
         // saved pins left out of the row: their app is not installed
         property var missingPins: []
@@ -65,11 +65,24 @@ PlasmoidItem {
             return showPins ? Logic.launchersForPinned(ShellSettings.taskbarPinned.filter(id => missingPins.indexOf(id) < 0)) : []
         }
 
+        // Pins come and go one at a time: given a whole list again, the model
+        // loses the button of an open app. Their order is taskOrder's.
         function updateLaunchers() {
-            const urls = wantedLaunchers()
-            if (!Logic.sameList(urls, Logic.launchersForPinned(Logic.pinnedForLaunchers(launcherList))))
-                launcherList = urls
+            const wanted = wantedLaunchers()
+            syncing = true
+            for (const url of Array.from(launcherList)) {
+                const id = Logic.desktopIdForLauncher(url)
+                if (id !== "" && wanted.indexOf(Logic.launcherForDesktopId(id)) < 0)
+                    requestRemoveLauncher(url)
+            }
+            const shown = Logic.launchersForPinned(Logic.pinnedForLaunchers(launcherList))
+            for (const url of wanted) {
+                if (shown.indexOf(url) < 0)
+                    requestAddLauncher(url)
+            }
+            syncing = false
         }
+        property bool syncing: false
 
         virtualDesktop: virtualDesktopInfo.currentDesktop
         screenGeometry: Plasmoid.containment ? Plasmoid.containment.screenGeometry : Qt.rect(0, 0, 0, 0)
@@ -87,7 +100,7 @@ PlasmoidItem {
         separateLaunchers: false
         hideActivatedLaunchers: true
         sortMode: TaskManager.TasksModel.SortManual
-        groupMode: root.fullRepresentationItem && root.fullRepresentationItem.labels
+        groupMode: root.fullRepresentationItem && root.fullRepresentationItem.ungrouped
                    ? TaskManager.TasksModel.GroupDisabled : TaskManager.TasksModel.GroupApplications
         groupInline: false
 
@@ -97,15 +110,15 @@ PlasmoidItem {
         }
         property bool ready: false
 
-        // a pin added or removed here (the jump list, a drag) goes back
-        // to rayeshellrc; one changed in Raye Settings comes in below
+        // a pin added or removed here (the jump list) goes back to
+        // rayeshellrc; one changed elsewhere comes in above
         onLauncherListChanged: {
             // a taskbar without the pins never writes them
-            if (!ready || !showPins)
+            if (!ready || syncing || !showPins)
                 return
-            const ids = Logic.withMissingPins(Logic.pinnedForLaunchers(launcherList), ShellSettings.taskbarPinned, missingPins)
+            const ids = Logic.pinsAfter(Logic.pinnedForLaunchers(launcherList), ShellSettings.taskbarPinned, missingPins)
             if (!Logic.sameList(ids, ShellSettings.taskbarPinned))
-                ShellSettings.taskbarPinned = ids
+                taskOrder.setPinned(ids)
         }
 
         onCountChanged: taskController.revision++
@@ -113,13 +126,25 @@ PlasmoidItem {
         onModelReset: taskController.revision++
     }
 
+    // the row's order: the same on every bar, kept when a button is dropped
+    TaskbarModel {
+        id: taskOrder
+        settings: ShellSettings
+        sourceModel: tasksModel
+    }
+
     // Plasma's panel is the bar: it takes the thickness of the look, unless
     // someone chose a height (Settings then sets it on the panel itself)
+    property int givenHeight: 0
     function matchPanel(switched) {
         const panel = root.fullRepresentationItem ? root.fullRepresentationItem.Window.window : null
         if (!panel || panel.thickness === undefined)
             return
-        const wanted = Logic.panelThickness(panel.thickness, ShellSettings.barHeight, switched)
+        const height = ShellSettings.barHeight
+        if (switched && height === givenHeight)
+            return
+        const wanted = Logic.panelThickness(panel.thickness, height, switched, givenHeight)
+        givenHeight = height
         if (wanted > 0)
             panel.thickness = wanted
     }
@@ -130,6 +155,10 @@ PlasmoidItem {
     property string appliedStyle: "auto"
     property string appliedOrder: usualOrder
     readonly property string usualOrder: "start,apps,tray,quick,clock"
+    property string appliedPosition: ""
+    property var appliedAutoHide: undefined
+    readonly property var locations: ({ bottom: PlasmaCore.Types.BottomEdge, top: PlasmaCore.Types.TopEdge,
+                                        left: PlasmaCore.Types.LeftEdge, right: PlasmaCore.Types.RightEdge })
     function matchBar() {
         const panel = root.fullRepresentationItem ? root.fullRepresentationItem.Window.window : null
         if (!panel || panel.floating === undefined)
@@ -139,8 +168,23 @@ PlasmoidItem {
             appliedStyle = style
             panel.floating = style === "floating"
         }
+        const position = ShellSettings.position
+        if (position !== appliedPosition) {
+            // at the start the panel is where it was left
+            if (appliedPosition !== "" && panel.location !== undefined)
+                panel.location = locations[position]
+            appliedPosition = position
+        }
+        const hides = ShellSettings.autoHide
+        if (hides !== appliedAutoHide) {
+            // 1 and 0: AutoHide and NormalPanel of Plasma's PanelView
+            if (appliedAutoHide !== undefined && panel.visibilityMode !== undefined)
+                panel.visibilityMode = hides ? 1 : 0
+            appliedAutoHide = hides
+        }
         const order = ShellSettings.taskbarOrder
-        if (order.join() === appliedOrder)
+        const arranged = Plasmoid.configuration.arrangedAs
+        if (order.join() === appliedOrder && (!arranged || arranged === appliedOrder))
             return
         let bar = root.parent
         while (bar && typeof bar.reorderApplets !== "function")
@@ -157,6 +201,7 @@ PlasmoidItem {
         const wanted = Logic.appletOrder(now, kinds, order)
         if (!Logic.sameList(wanted, now))
             bar.reorderApplets(wanted)
+        Plasmoid.configuration.arrangedAs = appliedOrder === usualOrder ? "" : appliedOrder
     }
     Connections {
         target: ShellSettings
@@ -165,6 +210,7 @@ PlasmoidItem {
         }
         function onTaskbarChanged() {
             tasksModel.updateLaunchers()
+            Qt.callLater(root.matchPanel, true)
             Qt.callLater(root.matchBar)
         }
     }
@@ -183,7 +229,7 @@ PlasmoidItem {
         property int revision: 0
 
         function index(i) {
-            return tasksModel.makeModelIndex(i)
+            return tasksModel.makeModelIndex(taskOrder.sourceRow(i))
         }
         function data(i, role) {
             return tasksModel.data(index(i), role)
@@ -191,18 +237,21 @@ PlasmoidItem {
 
         function counts() {
             const apps = {}
+            const closed = []
             let grouped = 0
             let ungrouped = 0
-            for (let i = 0; i < tasksModel.count; ++i) {
+            for (let i = 0; i < taskOrder.count; ++i) {
                 const key = Logic.appKey(data(i, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon),
                                          data(i, TaskManager.AbstractTasksModel.AppId)) || ("#" + i)
                 if (!apps[key]) {
                     apps[key] = true
                     ++grouped
                 }
-                ungrouped += Math.max(1, data(i, TaskManager.AbstractTasksModel.ChildCount) || 0)
+                const windows = Math.max(1, data(i, TaskManager.AbstractTasksModel.ChildCount) || 0)
+                ungrouped += windows
+                closed.push(...Array(windows).fill(!!data(i, TaskManager.AbstractTasksModel.IsLauncher)))
             }
-            return { grouped: grouped, ungrouped: ungrouped }
+            return { grouped: grouped, ungrouped: ungrouped, closed: closed }
         }
 
         function launch(i) { tasksModel.requestActivate(index(i)) }
@@ -226,7 +275,7 @@ PlasmoidItem {
         // the app of a button and its windows by their own ids, which stay
         // the same wherever the button moves (null: no such button)
         function taskAt(i) {
-            if (i < 0 || i >= tasksModel.count)
+            if (i < 0 || i >= taskOrder.count)
                 return null
             const windows = []
             const n = data(i, TaskManager.AbstractTasksModel.ChildCount) || 0
@@ -250,7 +299,7 @@ PlasmoidItem {
         // the windows behind a button, for the hover preview:
         // [{ title, icon, winId, active, child }] (child -1: the button itself)
         function windowsOf(i) {
-            if (i < 0 || i >= tasksModel.count || data(i, TaskManager.AbstractTasksModel.IsLauncher))
+            if (i < 0 || i >= taskOrder.count || data(i, TaskManager.AbstractTasksModel.IsLauncher))
                 return []
             const one = (idx, child) => ({
                 title: String(tasksModel.data(idx, Qt.DisplayRole) || ""),
@@ -264,11 +313,11 @@ PlasmoidItem {
                 return [one(index(i), -1)]
             const out = []
             for (let c = 0; c < n; ++c)
-                out.push(one(tasksModel.makeModelIndex(i, c), c))
+                out.push(one(windowIndex(i, c), c))
             return out
         }
         function windowIndex(i, child) {
-            return child < 0 ? index(i) : tasksModel.makeModelIndex(i, child)
+            return child < 0 ? index(i) : tasksModel.makeModelIndex(taskOrder.sourceRow(i), child)
         }
         function activateWindow(i, child) { tasksModel.requestActivate(windowIndex(i, child)) }
         function closeWindow(i, child) { tasksModel.requestClose(windowIndex(i, child)) }
@@ -283,7 +332,7 @@ PlasmoidItem {
         property var pidMatched: ({})
 
         function audioStreams(i) {
-            if (!appAudio.item || i < 0 || i >= tasksModel.count)
+            if (!appAudio.item || i < 0 || i >= taskOrder.count)
                 return []
             const n = data(i, TaskManager.AbstractTasksModel.ChildCount) || 0
             const pids = []
@@ -319,20 +368,17 @@ PlasmoidItem {
             const n = data(i, TaskManager.AbstractTasksModel.ChildCount) || 0
             let active = -1
             for (let c = 0; c < n; ++c) {
-                if (tasksModel.data(tasksModel.makeModelIndex(i, c), TaskManager.AbstractTasksModel.IsActive)) {
+                if (tasksModel.data(windowIndex(i, c), TaskManager.AbstractTasksModel.IsActive)) {
                     active = c
                     break
                 }
             }
             const next = Logic.nextInGroup(n, active)
             if (next >= 0)
-                tasksModel.requestActivate(tasksModel.makeModelIndex(i, next))
+                tasksModel.requestActivate(windowIndex(i, next))
         }
 
-        function move(from, to) {
-            if (tasksModel.move(from, to))
-                tasksModel.syncLaunchers()
-        }
+        function move(from, to) { return taskOrder.move(from, to) }
 
         function isPinned(i) {
             return !!data(i, TaskManager.AbstractTasksModel.IsLauncher)
@@ -459,7 +505,7 @@ PlasmoidItem {
         Layout.preferredHeight: vertical ? buttonCount * ShellTokens.taskPitch : -1
         edge: BarEdge.of(Plasmoid.location, ShellSettings.position)
 
-        model: tasksModel
+        model: taskOrder
         // not "controller: controller": inside TaskBar that name is its own
         // property, so the row would get nothing
         controller: taskController
@@ -467,6 +513,14 @@ PlasmoidItem {
         groupedWithStart: root.startApplet !== null && Logic.startBeside(ShellSettings.taskbarOrder)
         fullRoom: groupedWithStart && !vertical && Plasmoid.configuration.rowFrom > 0
                   ? Math.max(0, Plasmoid.configuration.rowEnd - Plasmoid.configuration.rowFrom) : 0
+
+        // the retro look: the icons and the clock stand on a lighter blue
+        Loader {
+            active: ShellTokens.retro && taskBarItem.edge === "bottom" && Logic.trayAfterApps(ShellSettings.taskbarOrder)
+            x: parent.width
+            height: parent.height
+            sourceComponent: TrayPlate {}
+        }
 
         onWantedWidthChanged: publishTimer.restart()
         onWidthChanged: publishTimer.restart()

@@ -7,6 +7,7 @@
 #include "recolour.h"
 
 #include <QBuffer>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
@@ -104,6 +105,9 @@ QStringList candidates(const QString &system, const QString &theme)
     return out;
 }
 
+const QString lightTheme = QStringLiteral("Raye");
+const QString darkTheme = QStringLiteral("Raye-Dark");
+
 QByteArray recoloured(const Recolour &recolour, const QString &path)
 {
     if (!path.endsWith(QLatin1String(".png"))) {
@@ -135,7 +139,7 @@ Overlay::Overlay(const QString &system, const QString &user, const QString &stat
 {
 }
 
-QString Overlay::stamp(const QColor &accent) const
+QString Overlay::stamp(const QColor &accent, const QList<AppPicture> *oneColor, const QColor &stroke) const
 {
     QString out = QStringLiteral("%1 %2").arg(Version).arg(accent.isValid() ? accent.name() : QStringLiteral("shipped"));
     for (const QString &theme : themes) {
@@ -143,7 +147,53 @@ QString Overlay::stamp(const QColor &accent) const
         const QFileInfo cache(m_system + QLatin1Char('/') + theme + QStringLiteral("/icon-theme.cache"));
         out += QStringLiteral(" %1").arg(cache.exists() ? cache.lastModified().toMSecsSinceEpoch() : 0);
     }
+    if (oneColor) {
+        QCryptographicHash apps(QCryptographicHash::Sha1);
+        for (const AppPicture &app : *oneColor) {
+            const QFileInfo file(app.file);
+            apps.addData(QStringLiteral("%1\n%2\n%3\n").arg(app.name, app.file).arg(file.lastModified().toMSecsSinceEpoch()).toUtf8());
+        }
+        out += QStringLiteral(" one-color %1 %2").arg(stroke.name(), QString::fromLatin1(apps.result().toHex()));
+    }
     return out + QLatin1Char('\n');
+}
+
+QStringList Overlay::drawApps(const QList<AppPicture> &apps, const QColor &stroke, QHash<QString, QByteArray> &drawings,
+                              QHash<QString, QString> &targets) const
+{
+    QStringList names;
+    const QList<Paint> paints{paintFor(stroke, false), paintFor(stroke, true)}; // as the themes below
+    const QString root = QFileInfo(m_system).canonicalFilePath() + QLatin1Char('/');
+    QHash<QString, QString> first; // the app that brought a picture first
+    for (const AppPicture &app : apps) {
+        const QString shown = first.value(app.file, app.name);
+        const bool again = first.contains(app.file);
+        const OneColor drawing(again ? QImage() : readPicture(app.file));
+        if (!again && !drawing.usable()) {
+            continue;
+        }
+        first.insert(app.file, shown);
+        // both themes have the same folders
+        const QStringList folders = QDir(root + lightTheme + QStringLiteral("/apps")).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QString &folder : folders) {
+            constexpr int Large = 128; // "scalable"
+            const int size = folder.toInt() > 0 ? folder.toInt() : Large;
+            const QStringList both{lightTheme, darkTheme};
+            const QList<QImage> pictures = again ? QList<QImage>() : drawing.draw(size, paints);
+            for (qsizetype i = 0; i < both.size(); ++i) {
+                const QString &theme = both.at(i);
+                const QString place = theme + QStringLiteral("/apps/") + folder + QLatin1Char('/');
+                const QString name = place + app.name + QStringLiteral(".svg");
+                const QString target = root + place + shown + QStringLiteral(".svg");
+                if (!again) {
+                    drawings.insert(target, svgAround(pictures.at(i), size));
+                }
+                names << name;
+                targets.insert(name, target);
+            }
+        }
+    }
+    return names;
 }
 
 QStringList Overlay::written() const
@@ -151,15 +201,15 @@ QStringList Overlay::written() const
     return QString::fromUtf8(readAll(m_state + QStringLiteral("/files"))).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
 }
 
-Overlay::Result Overlay::update(const QColor &wanted)
+Overlay::Result Overlay::update(const QColor &wanted, const QList<AppPicture> *oneColor, const QColor &stroke)
 {
     const QColor accent = wanted.isValid() && wanted.rgb() != shippedAccent.rgb() ? wanted : QColor();
     const QString note = m_state + QStringLiteral("/stamp");
     const QStringList before = written();
-    if (!accent.isValid() && before.isEmpty()) {
+    if (!accent.isValid() && before.isEmpty() && !oneColor) {
         return Result::Unchanged;
     }
-    const QString now = stamp(accent);
+    const QString now = stamp(accent, oneColor, stroke);
     if (QString::fromUtf8(readAll(note)) == now) {
         return Result::Unchanged;
     }
@@ -171,27 +221,38 @@ Overlay::Result Overlay::update(const QColor &wanted)
     const auto remember = [this](const QStringList &files) {
         return writeAll(m_state + QStringLiteral("/files"), files.join(QLatin1Char('\n')).toUtf8() + '\n');
     };
-    if (accent.isValid()) {
-        const Recolour recolour(accent);
+    if (accent.isValid() || oneColor) {
+        QHash<QString, QByteArray> drawings;
+        QHash<QString, QString> drawn;
+        const QStringList apps = oneColor ? drawApps(*oneColor, stroke, drawings, drawn) : QStringList();
+        const Recolour recolour(accent.isValid() ? accent : shippedAccent);
         const QString root = QFileInfo(m_system).canonicalFilePath() + QLatin1Char('/');
         QHash<QString, QByteArray> made; // by the file a name leads to
         QStringList names;
         for (const QString &theme : themes) {
-            names += candidates(m_system, theme);
+            if (accent.isValid()) {
+                names += candidates(m_system, theme);
+            }
         }
+        names.removeIf([&drawn](const QString &name) {
+            return drawn.contains(name);
+        });
+        names += apps;
         QHash<QString, QString> targets;
         for (const QString &name : std::as_const(names)) {
-            const QString target = QFileInfo(m_system + QLatin1Char('/') + name).canonicalFilePath();
+            const QString own = drawn.value(name);
+            const QString target = own.isEmpty() ? QFileInfo(m_system + QLatin1Char('/') + name).canonicalFilePath() : own;
             // a name that leads out of the icon folder is not our drawing
             if (!target.startsWith(root)) {
                 continue;
             }
-            if (!made.contains(target)) {
-                made.insert(target, recoloured(recolour, target));
+            const QString key = own.isEmpty() ? target : name;
+            if (!made.contains(key)) {
+                made.insert(key, own.isEmpty() ? recoloured(recolour, target) : drawings.value(target));
             }
             const QFileInfo there(user.filePath(name));
             const bool foreign = (there.exists() || there.isSymLink()) && (!ours.contains(name) || isPersons(there.filePath()));
-            if (!made.value(target).isEmpty() && !foreign) {
+            if (!made.value(key).isEmpty() && !foreign) {
                 after << name;
                 targets.insert(name, target);
             }
@@ -218,7 +279,7 @@ Overlay::Result Overlay::update(const QColor &wanted)
                 if (QFileInfo(path).isSymLink()) {
                     QFile::remove(path);
                 }
-                if (!writeIcon(path, made.value(targets.value(name)))) {
+                if (!writeIcon(path, made.value(drawn.contains(name) ? name : targets.value(name)))) {
                     return Result::Failed;
                 }
             }
@@ -265,25 +326,30 @@ QString Overlay::folder(const QColor &color)
     }
     const QString name = QStringLiteral("folder-raye-") + color.name(QColor::HexRgb).mid(1);
     const Recolour recolour(color);
-    const QDir places(m_system + QStringLiteral("/Raye/places"));
     bool any = false;
-    const QStringList sizes = places.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-    for (const QString &size : sizes) {
-        const QString source = places.filePath(size + QStringLiteral("/folder.svg"));
-        const QString target = QStringLiteral("/places/%1/%2.svg").arg(size, name);
-        if (QFileInfo::exists(m_user + QStringLiteral("/Raye") + target)) {
+    // both: neither falls back on the other, and a program that does not find
+    // the name shows the normal folder
+    for (const QString &theme : {QStringLiteral("Raye"), QStringLiteral("Raye-Dark")}) {
+        const QDir places(m_system + QLatin1Char('/') + theme + QStringLiteral("/places"));
+        const QByteArray full = readAll(places.filePath(QStringLiteral("48/folder.svg")));
+        const QStringList sizes = places.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QString &size : sizes) {
+            QByteArray source = readAll(places.filePath(size + QStringLiteral("/folder.svg")));
+            // the small ones are lines in the colours of the palette: they can not
+            // hold a colour of their own, the full drawing can
+            if (source.contains("current-color-scheme")) {
+                source = full;
+            }
+            const QByteArray data = recolour.svg(source);
+            if (data.isEmpty()) {
+                continue;
+            }
+            const QString target = QStringLiteral("%1/%2/places/%3/%4.svg").arg(m_user, theme, size, name);
+            if (readAll(target) != data && !writeAll(target, data)) {
+                return {};
+            }
             any = true;
-            continue;
         }
-        const QByteArray data = recolour.svg(readAll(source));
-        if (data.isEmpty()) {
-            continue;
-        }
-        // Raye-Dark falls back on Raye for the icons it does not have
-        if (!writeAll(m_user + QStringLiteral("/Raye") + target, data)) {
-            return {};
-        }
-        any = true;
     }
     return any ? name : QString();
 }

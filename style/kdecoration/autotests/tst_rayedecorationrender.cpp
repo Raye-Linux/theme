@@ -366,6 +366,7 @@ private Q_SLOTS:
         QTest::newRow("windows11") << QByteArray("windows11");
         QTest::newRow("windows10") << QByteArray("windows10");
         QTest::newRow("windows7") << QByteArray("windows7");
+        QTest::newRow("retro") << QByteArray("retro");
     }
     void chosenButtonsAndOutline()
     {
@@ -446,7 +447,7 @@ private Q_SLOTS:
     {
         QTest::addColumn<QByteArray>("look");
         QTest::addColumn<QByteArray>("style");
-        for (const char *look : {"windows11", "windows10", "windows7"}) {
+        for (const char *look : {"windows11", "windows10", "windows7", "retro"}) {
             for (const char *style : {"wide", "round", "dots", "glass"}) {
                 QTest::newRow(qPrintable(QString::fromLatin1(look) + QLatin1Char('-') + QString::fromLatin1(style))) << QByteArray(look) << QByteArray(style);
             }
@@ -481,7 +482,7 @@ private Q_SLOTS:
         QTest::qWait(50);
         const QImage usual(paint());
         const qreal ownBar = m_decoration->borderTop();
-        QCOMPARE(ownBar, look == "windows7" ? 30.0 : 32.0);
+        QCOMPARE(ownBar, look == "windows7" || look == "retro" ? 30.0 : 32.0);
 
         write(QStringLiteral("rayerc"), head + "ButtonWidth=40\nButtonHeight=24\nSignSize=14\nTitleBarHeight=44\nWideClose=yes\nCloseColor=#2060ff\n");
         Q_EMIT m_settings->reconfigured();

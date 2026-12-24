@@ -14,6 +14,8 @@ Overview=Meta+W\tMeta+Tab,Meta+W,Toggle Overview
 Edit Tiles=none,Meta+T,Toggle Tiles Editor
 # Win+G opens the game bar, as in Windows
 Grid View=none,Meta+G,Toggle Grid View
+# Alt+Space opens the window's own menu, as in Windows; search keeps Alt+F2
+Window Operations Menu=Alt+Space\tAlt+F3,Alt+F3,Window Menu
 
 [services][org.raye.settings.desktop]
 _launch=Meta+I
@@ -29,6 +31,9 @@ RecordRegion=Meta+Shift+R
 # Win+PrtSc takes the whole screen and Alt+PrtSc the window, as in Windows
 FullScreenScreenShot=Meta+Print\tShift+Print
 ActiveWindowScreenShot=Alt+Print
+
+[services][org.kde.krunner.desktop]
+_launch=Alt+F2\tSearch
 
 # Win+R: the Run box (its .desktop asks for it too)
 [services][org.raye.run.desktop]

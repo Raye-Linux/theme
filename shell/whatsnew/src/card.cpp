@@ -25,6 +25,7 @@ QVariantList Card::points() const
 
 void Card::show(int point)
 {
+    Q_EMIT toured();
     const NewsPoint wanted = News::points().value(point);
     if (wanted.program.isEmpty())
         return;

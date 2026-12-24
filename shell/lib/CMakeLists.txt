@@ -15,6 +15,8 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS JobWidgets)
 # without loading a plugin.
 set(_raye_shell_lib_sources
     src/shellsettings.cpp
+    src/taskbarorder.cpp
+    src/taskbarmodel.cpp
     src/updatestate.cpp
     src/recentlyadded.cpp
     src/launcher.cpp
@@ -26,7 +28,8 @@ set(_raye_shell_lib_sources
     src/activeoutput.cpp
     src/launcherentry.cpp
     src/volumechime.cpp
-    src/looksound.cpp)
+    src/looksound.cpp
+    src/iconcontrast.cpp)
 set(_raye_shell_lib_libs
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     KF6::ConfigCore KF6::GlobalAccel KF6::KIOGui KF6::JobWidgets KF6::Service KF6::WindowSystem
@@ -38,6 +41,7 @@ set(_raye_shell_lib_qml
     ShellTokens.qml
     AcrylicSurface.qml
     MenuSheet.qml
+    TrayLook.qml
     PanelButton.qml
     EdgeReach.qml
     RayeMenu.qml

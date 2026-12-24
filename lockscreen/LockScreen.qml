@@ -55,6 +55,8 @@ Item {
                                      || config.showDate !== false
     readonly property bool showMedia: typeof config === "undefined" || !config
                                       || config.showMediaControls !== false
+    readonly property string clockPage: typeof config !== "undefined" && config && config.clockPage
+                                        ? String(config.clockPage) : "auto"
 
     implicitWidth: 800
     implicitHeight: 600
@@ -99,6 +101,7 @@ Item {
         showClock: root.showClock
         showDate: root.showDate
         showMedia: root.showMedia
+        clockPage: root.clockPage
         adapter: lockAdapter
         // the greeter draws one of these per screen: they all show one
         // sign-in state (see LockShare.qml)

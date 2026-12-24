@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hu\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Machine translation (2026-12), please review.
+msgid "Settings keeps its list of categories"
+msgstr "A Beállítások megtartja a kategórialistát"
+
+# Machine translation (2026-12), please review.
+msgid "In the Windows 11 style, the list stays on the left, on the first page too."
+msgstr "A Windows 11 stílusban a lista balra marad, az első oldalon is."
+
+# Machine translation (2026-12), please review.
+msgid "A new menu on the desktop"
+msgstr "Új menü az asztalon"
+
+# Machine translation (2026-12), please review.
+msgid "Right-click the desktop for View, Sort by, New and Personalize."
+msgstr "Kattintson jobb gombbal az asztalra: Nézet, Rendezés, Új és Testreszabás."
+
+# Machine translation (2026-12), please review.
+msgid "A closer Windows 10 style"
+msgstr "Hűbb Windows 10 stílus"
+
+# Machine translation (2026-12), please review.
+msgid "Square menus, flat tiles in three sizes and a lower taskbar. You choose the style in Settings."
+msgstr "Szögletes menük, háromméretű lapos csempék és alacsonyabb tálca. A stílust a Beállításokban választhatja ki."
+
+# Machine translation (2026-12), please review.
+msgid "What is new in Raye %1"
+msgstr "A Raye %1 újdonságai"
+
+# Machine translation (2026-12), please review.
+msgid "This could not be opened. You can find it in Start."
+msgstr "Nem sikerült megnyitni. A Startban megtalálja."
+
+# Machine translation (2026-12), please review.
+msgctxt "which point of the tour, of how many"
+msgid "%1 of %2"
+msgstr "%1/%2"
+
+# Machine translation (2026-12), please review.
+msgid "Show me"
+msgstr "Mutasd"
+
+# Machine translation (2026-12), please review.
+msgid "Next"
+msgstr "Tovább"
+
+# Machine translation (2026-12), please review.
+msgid "Done"
+msgstr "Kész"
+
+# Machine translation (2026-12), please review.
+msgid "Close"
+msgstr "Bezárás"
+
+# Machine translation (2026-12), please review.
+msgid "Not now"
+msgstr "Most nem"
+
+# Machine translation (2026-12), please review.
+msgid "Do not show again"
+msgstr "Ne jelenjen meg többé"
+
+# Machine translation (2026-12), please review.
+msgid "Your choice could not be saved. The disk may be full."
+msgstr "A választását nem sikerült menteni. Lehet, hogy a lemez megtelt."
+
+# Machine translation (2026-12), please review.
+msgid "In the Raye look, the list stays on the left, on the first page too."
+msgstr "A Raye stílusban a lista balra marad, az első oldalon is."
+
+# Machine translation (2026-12), please review.
+msgid "Tiles, a look like Windows 10"
+msgstr "Tiles, a Windows 10-hez hasonló stílus"

@@ -2,7 +2,8 @@
 // pinned programs, then the most used ones, "All programs" (the whole list,
 // A to Z, in the same panel) and the search box at the bottom; what it
 // finds shows in the panel too, in the place of the list. On the right, on the glass: the picture and name of the person, their folders,
-// Settings, and Shut down with its menu.
+// Settings, and Shut down with its menu. In the retro look the picture and the
+// name are in a blue band over both columns, and Shut down in one under them.
 //
 // The frame (StartFrame.qml) uses the same names as start/StartView.qml:
 //   signal requestClose(), signal requestSearch(string),
@@ -160,15 +161,65 @@ FocusScope {
         }
     }
 
+    // the retro look: a band above and below, and a pale blue right column
+    readonly property bool retro: ShellTokens.retro
+    readonly property int bandTop: retro ? 64 : 0
+    readonly property int bandBottom: retro ? 42 : 0
+    readonly property color bandText: "#ffffff"
+    component Band: Rectangle {
+        property bool upper: true
+        anchors { left: parent.left; right: parent.right }
+        topLeftRadius: upper ? ShellTokens.radiusFlyout : 0
+        topRightRadius: topLeftRadius
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: ShellTokens.retroBar[0] }
+            GradientStop { position: 0.12; color: ShellTokens.retroBar[1] }
+            GradientStop { position: 1.0; color: ShellTokens.retroBar[2] }
+        }
+    }
+    Loader {
+        anchors.fill: parent
+        active: view.retro
+        sourceComponent: Item {
+            Rectangle {
+                anchors { fill: parent; topMargin: view.bandTop; bottomMargin: view.bandBottom }
+                color: Tokens.bgSecondary
+            }
+            Band {
+                objectName: "retroBandTop"
+                anchors.top: parent.top
+                height: view.bandTop
+                Text {
+                    anchors { left: parent.left; leftMargin: 68; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    text: view.fullName
+                    color: view.bandText
+                    style: Text.Raised
+                    styleColor: "#66001040"
+                    font: Tokens.subtitle
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    Accessible.ignored: true // the first link says it
+                }
+            }
+            Band {
+                objectName: "retroBandBottom"
+                upper: false
+                anchors.bottom: parent.bottom
+                height: view.bandBottom
+            }
+        }
+    }
+
     // ---- left: the panel ------------------------------------------------
     Rectangle {
         id: panel
         objectName: "start7Panel"
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Logic.w7.pad }
-        width: Logic.w7.leftWidth
-        radius: 4
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: view.retro ? 1 : Logic.w7.pad
+                  topMargin: view.retro ? view.bandTop : Logic.w7.pad; bottomMargin: view.retro ? view.bandBottom : Logic.w7.pad }
+        width: Logic.w7.leftWidth + (view.retro ? Logic.w7.pad - 1 : 0)
+        radius: view.retro ? 0 : 4
         color: Tokens.bgCardSolid
-        border.width: 1
+        border.width: view.retro ? 0 : 1
         border.color: Tokens.strokeControlSolid
 
         ListView {
@@ -467,15 +518,17 @@ FocusScope {
         id: side
         objectName: "start7Side"
         anchors { left: panel.right; leftMargin: Logic.w7.gap; right: parent.right; rightMargin: Logic.w7.pad
-                  top: parent.top; bottom: parent.bottom; topMargin: Logic.w7.pad; bottomMargin: Logic.w7.pad }
+                  top: parent.top; bottom: parent.bottom; topMargin: Logic.w7.pad; bottomMargin: view.retro ? 0 : Logic.w7.pad }
 
         // the picture of the person, in a small glass frame
         Rectangle {
             id: picture
             objectName: "start7Picture"
-            anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
-            width: Logic.w7.pictureSize
-            height: Logic.w7.pictureSize
+            // in the band it is at the left, over the panel
+            x: view.retro ? 10 - side.x : (parent.width - width) / 2
+            y: 0
+            width: view.retro ? view.bandTop - 2 * Logic.w7.pad : Logic.w7.pictureSize
+            height: width
             radius: 5
             color: Qt.alpha(ShellTokens.text, 0.10)
             border.width: 1
@@ -486,8 +539,8 @@ FocusScope {
                 radius: 3
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Tokens.brandViolet }
-                    GradientStop { position: 1; color: Tokens.brandMagenta }
+                    GradientStop { position: 0; color: Qt.lighter(ShellTokens.accent, 1.15) }
+                    GradientStop { position: 1; color: Qt.darker(ShellTokens.accent, 1.15) }
                 }
                 visible: faceImage.status !== Image.Ready
                 Text {
@@ -511,7 +564,7 @@ FocusScope {
         ListView {
             id: links
             objectName: "start7Links"
-            anchors { left: parent.left; right: parent.right; top: picture.bottom; topMargin: 8; bottom: shutDown.top; bottomMargin: 8 }
+            anchors { left: parent.left; right: parent.right; top: picture.bottom; topMargin: view.retro ? Logic.w7.pad + 4 : 8; bottom: shutDown.top; bottomMargin: view.retro ? 12 : 8 }
             interactive: false
             clip: true
             activeFocusOnTab: true
@@ -586,7 +639,7 @@ FocusScope {
         Item {
             id: shutDown
             objectName: "start7ShutDown"
-            anchors { left: parent.left; leftMargin: 6; bottom: parent.bottom; bottomMargin: 2 }
+            anchors { left: parent.left; leftMargin: 6; bottom: parent.bottom; bottomMargin: view.retro ? (view.bandBottom - height) / 2 : 2 }
             width: Math.min(shutDownLabel.implicitWidth + 24, parent.width - 6 - powerArrow.width - 6)
             height: Logic.w7.powerHeight
             activeFocusOnTab: true
@@ -615,7 +668,7 @@ FocusScope {
                 verticalAlignment: Text.AlignVCenter
                 text: i18nd("raye_shell_start", "Shut down")
                 font: Tokens.body
-                color: ShellTokens.text
+                color: view.retro ? view.bandText : ShellTokens.text
                 elide: Text.ElideRight
             }
             MouseArea {
@@ -651,7 +704,7 @@ FocusScope {
                 anchors.centerIn: parent
                 width: 6
                 height: 8
-                property color ink: ShellTokens.text
+                property color ink: view.retro ? view.bandText : ShellTokens.text
                 onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d")
@@ -687,16 +740,17 @@ FocusScope {
         property bool hovered: false
         property bool pressed: false
         property bool leftRound: true
+        readonly property color ink: view.retro ? view.bandText : ShellTokens.text
         Rectangle {
             anchors.fill: parent
             radius: 3
             border.width: 1
             border.color: ShellTokens.stroke
             gradient: Gradient {
-                GradientStop { position: 0.00; color: Qt.alpha(ShellTokens.text, pressed ? 0.20 : hovered ? 0.22 : 0.14) }
-                GradientStop { position: 0.48; color: Qt.alpha(ShellTokens.text, pressed ? 0.14 : hovered ? 0.12 : 0.06) }
-                GradientStop { position: 0.50; color: Qt.alpha(ShellTokens.text, pressed ? 0.10 : hovered ? 0.06 : 0.02) }
-                GradientStop { position: 1.00; color: Qt.alpha(ShellTokens.text, pressed ? 0.16 : hovered ? 0.14 : 0.08) }
+                GradientStop { position: 0.00; color: Qt.alpha(ink, pressed ? 0.20 : hovered ? 0.22 : 0.14) }
+                GradientStop { position: 0.48; color: Qt.alpha(ink, pressed ? 0.14 : hovered ? 0.12 : 0.06) }
+                GradientStop { position: 0.50; color: Qt.alpha(ink, pressed ? 0.10 : hovered ? 0.06 : 0.02) }
+                GradientStop { position: 1.00; color: Qt.alpha(ink, pressed ? 0.16 : hovered ? 0.14 : 0.08) }
             }
         }
         // square where the two buttons meet
@@ -704,7 +758,7 @@ FocusScope {
             width: 3
             anchors { top: parent.top; bottom: parent.bottom; topMargin: 1; bottomMargin: 1 }
             x: leftRound ? parent.width - width - 1 : 1
-            color: Qt.alpha(ShellTokens.text, hovered ? 0.10 : 0.05)
+            color: Qt.alpha(ink, hovered ? 0.10 : 0.05)
         }
     }
 

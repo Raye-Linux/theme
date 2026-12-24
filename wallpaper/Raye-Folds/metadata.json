@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "techoraye"
+            }
+        ],
+        "Id": "Raye-Folds",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Folds",
+        "Name[fr]": "Plis",
+        "Name[de]": "Falten",
+        "Name[es]": "Pliegues",
+        "Name[hu]": "Hajtások",
+        "Name[it]": "Pieghe",
+        "Name[pt_BR]": "Dobras",
+        "Name[ru]": "Складки",
+        "Name[uk]": "Складки"
+    }
+}

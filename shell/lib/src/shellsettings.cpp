@@ -29,7 +29,7 @@ struct Key {
 // Every key of rayeshellrc. Keep it the same as shell/lib/rayeshellrc
 // (the tests check it) and as shell.md 3.21.
 constexpr Key Table[] = {
-    {"Appearance", "Look", Kind::Choice, "windows11", "windows11,windows10,windows7|11=windows11,10=windows10,7=windows7,win11=windows11,win10=windows10,win7=windows7"},
+    {"Appearance", "Look", Kind::Choice, "windows11", "windows11,windows10,windows7,retro|11=windows11,10=windows10,7=windows7,win11=windows11,win10=windows10,win7=windows7"},
     {"Taskbar", "Alignment", Kind::Choice, "center", "center,left"},
     // "auto" follows the look (centre for Windows 11, left for Windows 10);
     // the person's own choice then holds for either look
@@ -54,12 +54,14 @@ constexpr Key Table[] = {
     {"Taskbar", "MultiDisplayApps", Kind::Choice, "all", "all,main-and-open,open|mainandopen=main-and-open"},
     {"Taskbar", "ShareWindow", Kind::Bool, "false"},
     {"Taskbar", "ShowDesktopCorner", Kind::Bool, "true"},
+    {"Taskbar", "Bell", Kind::Bool, "true"},
     {"Taskbar", "Combine", Kind::Choice, "always", "always,full,never|whenfull=full"},
     {"Taskbar", "SmallButtons", Kind::Choice, "never", "never,always,full|whenfull=full"},
     {"Taskbar", "RecentSearches", Kind::Bool, "true"},
     {"Taskbar", "EndTask", Kind::Bool, "false"},
     {"Taskbar", "Pinned", Kind::DesktopIds,
      "org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop,raye-community.desktop"},
+    {"Taskbar", "AppsOrder", Kind::Strings, ""},
     {"Tray", "HiddenMenu", Kind::Bool, "true"},
     {"Tray", "Shown", Kind::Strings, ""},
     {"Tray", "Hidden", Kind::Strings, ""},
@@ -88,6 +90,7 @@ constexpr Key Table[] = {
     {"Clock", "Use24h", Kind::Choice, "auto", "auto,true,false"},
     {"Clock", "DateFormat", Kind::Choice, "short", "short,weekday,medium,long,iso"},
     {"Clock", "Lines", Kind::Choice, "two", "two,one"},
+    {"Clock", "FocusTimer", Kind::Bool, "true"},
     {"Focus", "Until", Kind::Time, ""},
     {"QuickSettings", "Tiles", Kind::Tokens, "wifi,bluetooth,airplane,energysaver,nightlight,accessibility"},
     {"Notifications", "ToastSeconds", Kind::Int, "5", "1,300"},
@@ -373,11 +376,11 @@ RAYE_BOOL(allDisplays, "Taskbar", "AllDisplays")
 RAYE_STRING(multiDisplayApps, "Taskbar", "MultiDisplayApps")
 RAYE_BOOL(shareWindow, "Taskbar", "ShareWindow")
 RAYE_BOOL(showDesktopCorner, "Taskbar", "ShowDesktopCorner")
-RAYE_STRING(combine, "Taskbar", "Combine")
 RAYE_STRING(smallButtons, "Taskbar", "SmallButtons")
 RAYE_BOOL(recentSearches, "Taskbar", "RecentSearches")
 RAYE_BOOL(endTask, "Taskbar", "EndTask")
 RAYE_LIST(taskbarPinned, "Taskbar", "Pinned")
+RAYE_LIST(taskbarAppsOrder, "Taskbar", "AppsOrder")
 RAYE_BOOL(trayHiddenMenu, "Tray", "HiddenMenu")
 RAYE_LIST(trayShown, "Tray", "Shown")
 RAYE_LIST(trayHidden, "Tray", "Hidden")
@@ -418,14 +421,24 @@ bool ShellSettings::windows7() const
     return look() == u"windows7"_s;
 }
 
+bool ShellSettings::retro() const
+{
+    return look() == u"retro"_s;
+}
+
+bool ShellSettings::classic() const
+{
+    return windows7() || retro();
+}
+
 // AlignIcons says left or center, in either look; "auto" follows the
-// look (the Windows 10 and 7 ones at the left edge, as those do)
+// look (at the left edge in every one but the Windows 11 look)
 QString ShellSettings::alignment() const
 {
     const QString own = value(u"Taskbar"_s, u"AlignIcons"_s).toString();
     if (own == u"center"_s || own == u"left"_s)
         return own;
-    if (windows10() || windows7())
+    if (windows10() || classic())
         return u"left"_s;
     return value(u"Taskbar"_s, u"Alignment"_s).toString();
 }
@@ -437,7 +450,7 @@ QString ShellSettings::startStyle() const
     const QString style = value(u"Start"_s, u"Style"_s).toString();
     if (style != u"auto"_s)
         return style;
-    return windows10() ? u"tiles"_s : windows7() ? u"columns"_s : u"grid"_s;
+    return windows10() ? u"tiles"_s : classic() ? u"columns"_s : u"grid"_s;
 }
 
 QStringList ShellSettings::taskbarOrder() const
@@ -456,24 +469,43 @@ int ShellSettings::iconSize() const
     return value(u"Taskbar"_s, u"IconSize"_s).toInt();
 }
 
-// The Windows 7 look has its search box in Start and no Task view button;
-// someone who chose one of them keeps it.
-bool ShellSettings::offInWindows7(const QString &key) const
+// The Windows 7 and retro looks have their search box in Start, no Task view
+// button, no bell and no focus timer; someone who chose one of them keeps it.
+bool ShellSettings::offInClassic(const QString &key, const QString &group) const
 {
-    if (!windows7())
+    if (!classic())
         return false;
-    const QString own = m_config->group(u"Taskbar"_s).readEntry(key, QString()).trimmed();
+    const QString own = m_config->group(group).readEntry(key, QString()).trimmed();
     return own.isEmpty() || own == u"auto"_s;
 }
 
 QString ShellSettings::searchMode() const
 {
-    return offInWindows7(u"Search"_s) ? u"hidden"_s : value(u"Taskbar"_s, u"Search"_s).toString();
+    return offInClassic(u"Search"_s) ? u"hidden"_s : value(u"Taskbar"_s, u"Search"_s).toString();
 }
 
 bool ShellSettings::taskView() const
 {
-    return !offInWindows7(u"TaskView"_s) && value(u"Taskbar"_s, u"TaskView"_s).toBool();
+    return !offInClassic(u"TaskView"_s) && value(u"Taskbar"_s, u"TaskView"_s).toBool();
+}
+
+bool ShellSettings::bell() const
+{
+    return !offInClassic(u"Bell"_s) && value(u"Taskbar"_s, u"Bell"_s).toBool();
+}
+
+bool ShellSettings::focusTimer() const
+{
+    return !offInClassic(u"FocusTimer"_s, u"Clock"_s) && value(u"Clock"_s, u"FocusTimer"_s).toBool();
+}
+
+// The retro look names the open windows; someone who chose keeps the choice.
+QString ShellSettings::combine() const
+{
+    const QString own = m_config->group(u"Taskbar"_s).readEntry("Combine", QString()).trimmed();
+    if (retro() && (own.isEmpty() || own == u"auto"_s))
+        return u"never"_s;
+    return value(u"Taskbar"_s, u"Combine"_s).toString();
 }
 
 int ShellSettings::barHeight() const
@@ -482,7 +514,7 @@ int ShellSettings::barHeight() const
     // all, is the look's own
     bool chosen = false;
     m_config->group(u"Taskbar"_s).readEntry("BarHeight", QString()).trimmed().toInt(&chosen);
-    if (!chosen && (windows10() || windows7()))
+    if (!chosen && (windows10() || classic()))
         return BarHeight10;
     return value(u"Taskbar"_s, u"BarHeight"_s).toInt();
 }
@@ -510,6 +542,27 @@ void ShellSettings::setTaskbarPinned(const QStringList &ids)
 {
     const Key *k = find(u"Taskbar"_s, u"Pinned"_s);
     write(u"Taskbar"_s, u"Pinned"_s, check(*k, {}, ids));
+}
+
+void ShellSettings::setTaskbarApps(const QStringList &pinned, const QStringList &order)
+{
+    const QStringList pins = check(*find(u"Taskbar"_s, u"Pinned"_s), {}, pinned).toStringList();
+    const QStringList apps = check(*find(u"Taskbar"_s, u"AppsOrder"_s), {}, order).toStringList();
+    QStringList written;
+    KConfigGroup g = m_config->group(u"Taskbar"_s);
+    if (pins != taskbarPinned()) {
+        g.writeEntry("Pinned", pins, KConfig::Notify);
+        written << u"Pinned"_s;
+    }
+    if (apps != taskbarAppsOrder()) {
+        g.writeEntry("AppsOrder", apps, KConfig::Notify);
+        written << u"AppsOrder"_s;
+    }
+    if (written.isEmpty())
+        return;
+    m_config->sync();
+    notifyGroup(u"Taskbar"_s);
+    Q_EMIT changed(u"Taskbar"_s, written);
 }
 
 void ShellSettings::setStartPinned(const QStringList &ids)

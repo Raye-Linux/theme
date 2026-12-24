@@ -3,23 +3,28 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-// raye-icons update            Raye's icons in the accent colour of the account
+// raye-icons update            Raye's icons in the accent colour of the account,
+//                              the apps' in one colour when that is on
 // raye-icons folder '#2672d9'  a folder icon in one colour; prints its name
 //
 // 0: done, or nothing to do. 1: a file could not be written. 2: wrong use.
 
+#include "lookaccent.h"
 #include "overlay.h"
+#include "recolour.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include <QCoreApplication>
+#include <QGuiApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QFile>
 #include <QLockFile>
 #include <QStandardPaths>
 
 #include <cstdio>
+#include <memory>
 
 using Raye::Icons::Overlay;
 
@@ -39,14 +44,9 @@ QColor readColor(const KConfigGroup &group, const char *key)
     return QColor(parts.at(0).toInt(), parts.at(1).toInt(), parts.at(2).toInt());
 }
 
-//* invalid: the icons stay as they ship
-QColor accentOfAccount()
+//* the accent of the person; invalid while it is the one Raye ships
+QColor pickedAccent(const KSharedConfig::Ptr &globals)
 {
-    const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
-    globals->reparseConfiguration();
-    if (!globals->group(QStringLiteral("Raye")).readEntry("IconsFollowAccent", true)) {
-        return {};
-    }
     const KConfigGroup general = globals->group(QStringLiteral("General"));
     const QColor picked = readColor(general, "AccentColor");
     if (picked.isValid()) {
@@ -57,6 +57,55 @@ QColor accentOfAccount()
         return {};
     }
     return readColor(globals->group(QStringLiteral("Colors:Selection")), "BackgroundNormal");
+}
+
+//* the accent in use; invalid while it is the one Raye ships
+QColor accentOfAccount()
+{
+    const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    globals->reparseConfiguration();
+    const KSharedConfig::Ptr shell = KSharedConfig::openConfig(QStringLiteral("rayeshellrc"), KConfig::NoGlobals);
+    shell->reparseConfiguration();
+    const KConfigGroup appearance = shell->group(QStringLiteral("Appearance"));
+    QColor look;
+    const QString name = Raye::Icons::lookFile(appearance.readEntry("Look", QString()));
+    QFile file(name.isEmpty() ? QString() : QStandardPaths::locate(QStandardPaths::GenericDataLocation, name));
+    if (!file.fileName().isEmpty() && file.open(QIODevice::ReadOnly)) {
+        look = Raye::Icons::accentOfLook(file.readAll());
+    }
+    return Raye::Icons::accentInUse(pickedAccent(globals), appearance.readEntry("AccentChosen", false), look);
+}
+
+bool chosen(const char *key, bool otherwise)
+{
+    const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    globals->reparseConfiguration();
+    return globals->group(QStringLiteral("Raye")).readEntry(key, otherwise);
+}
+
+QList<Raye::Icons::AppPicture> appsOfAccount()
+{
+    QStringList data = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
+    const QString home = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    // the session may not name them to this service
+    for (const QString &flatpak : QStringList{home + QStringLiteral("/flatpak/exports/share"), QStringLiteral("/var/lib/flatpak/exports/share")}) {
+        if (!data.contains(flatpak)) {
+            data.prepend(flatpak);
+        }
+    }
+    data.removeAll(home);
+    return Raye::Icons::appPictures(home, data);
+}
+
+Overlay::Result updateOnce(Overlay &overlay)
+{
+    const QColor accent = accentOfAccount();
+    const QColor followed = chosen("IconsFollowAccent", true) ? accent : QColor();
+    if (!chosen("OneColorIcons", false)) {
+        return overlay.update(followed);
+    }
+    const QList<Raye::Icons::AppPicture> apps = appsOfAccount();
+    return overlay.update(followed, &apps, accent.isValid() ? accent : Raye::Icons::shippedAccent);
 }
 
 void tellPrograms()
@@ -83,8 +132,16 @@ int usage()
 
 int main(int argc, char **argv)
 {
-    QCoreApplication app(argc, argv);
-    const QStringList arguments = app.arguments().mid(1);
+    // an app's icon can hold letters, and those need a screen or this. Only
+    // the drawing in one colour reads such icons.
+    std::unique_ptr<QCoreApplication> app;
+    if (chosen("OneColorIcons", false)) {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+        app = std::make_unique<QGuiApplication>(argc, argv);
+    } else {
+        app = std::make_unique<QCoreApplication>(argc, argv);
+    }
+    const QStringList arguments = app->arguments().mid(1);
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     Overlay overlay(QStringLiteral("/usr/share/icons"), data + QStringLiteral("/icons"), data + QStringLiteral("/raye/accent-icons"));
 
@@ -98,7 +155,7 @@ int main(int argc, char **argv)
         }
         // the colour may change again while the icons are written
         for (int round = 0; round < Rounds; ++round) {
-            switch (overlay.update(accentOfAccount())) {
+            switch (updateOnce(overlay)) {
             case Overlay::Result::Unchanged:
                 return 0;
             case Overlay::Result::Changed:

@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+# Machine translation (2026-12), please review.
+msgid "Settings keeps its list of categories"
+msgstr "У параметрах залишається список категорій"
+
+# Machine translation (2026-12), please review.
+msgid "In the Windows 11 style, the list stays on the left, on the first page too."
+msgstr "У стилі Windows 11 список залишається ліворуч і на першій сторінці."
+
+# Machine translation (2026-12), please review.
+msgid "A new menu on the desktop"
+msgstr "Нове меню стільниці"
+
+# Machine translation (2026-12), please review.
+msgid "Right-click the desktop for View, Sort by, New and Personalize."
+msgstr "Клацніть стільницю правою кнопкою: Вигляд, Сортування, Створити та Персоналізація."
+
+# Machine translation (2026-12), please review.
+msgid "A closer Windows 10 style"
+msgstr "Стиль Windows 10 став ближчим"
+
+# Machine translation (2026-12), please review.
+msgid "Square menus, flat tiles in three sizes and a lower taskbar. You choose the style in Settings."
+msgstr "Прямі меню, пласкі плитки трьох розмірів і нижча панель завдань. Стиль вибирається в параметрах."
+
+# Machine translation (2026-12), please review.
+msgid "What is new in Raye %1"
+msgstr "Що нового в Raye %1"
+
+# Machine translation (2026-12), please review.
+msgid "This could not be opened. You can find it in Start."
+msgstr "Не вдалося відкрити. Це можна знайти в меню «Пуск»."
+
+# Machine translation (2026-12), please review.
+msgctxt "which point of the tour, of how many"
+msgid "%1 of %2"
+msgstr "%1 з %2"
+
+# Machine translation (2026-12), please review.
+msgid "Show me"
+msgstr "Показати"
+
+# Machine translation (2026-12), please review.
+msgid "Next"
+msgstr "Далі"
+
+# Machine translation (2026-12), please review.
+msgid "Done"
+msgstr "Готово"
+
+# Machine translation (2026-12), please review.
+msgid "Close"
+msgstr "Закрити"
+
+# Machine translation (2026-12), please review.
+msgid "Not now"
+msgstr "Не зараз"
+
+# Machine translation (2026-12), please review.
+msgid "Do not show again"
+msgstr "Більше не показувати"
+
+# Machine translation (2026-12), please review.
+msgid "Your choice could not be saved. The disk may be full."
+msgstr "Не вдалося зберегти ваш вибір. Можливо, диск заповнений."
+
+# Machine translation (2026-12), please review.
+msgid "In the Raye look, the list stays on the left, on the first page too."
+msgstr "У стилі Raye список залишається ліворуч і на першій сторінці."
+
+# Machine translation (2026-12), please review.
+msgid "Tiles, a look like Windows 10"
+msgstr "Tiles, стиль як у Windows 10"

@@ -25,10 +25,13 @@ class ShellSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // [Appearance] "windows11", "windows10" or "windows7"
+    // [Appearance] "windows11", "windows10", "windows7" or "retro"
     Q_PROPERTY(QString look READ look NOTIFY lookChanged)
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY lookChanged)
     Q_PROPERTY(bool windows7 READ windows7 NOTIFY lookChanged)
+    Q_PROPERTY(bool retro READ retro NOTIFY lookChanged)
+    // the two looks with a two-column Start and names on the taskbar
+    Q_PROPERTY(bool classic READ classic NOTIFY lookChanged)
     // [Taskbar]; the alignment in use: always "left" in the Windows 10 look
     Q_PROPERTY(QString alignment READ alignment NOTIFY taskbarChanged)
     Q_PROPERTY(int iconSize READ iconSize NOTIFY taskbarChanged)
@@ -40,6 +43,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(QString taskbarLogo READ taskbarLogo NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
+    Q_PROPERTY(bool bell READ bell NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY taskbarChanged)
     Q_PROPERTY(bool badges READ badges NOTIFY taskbarChanged)
@@ -54,6 +58,8 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool recentSearches READ recentSearches NOTIFY taskbarChanged)
     Q_PROPERTY(bool endTask READ endTask NOTIFY taskbarChanged)
     Q_PROPERTY(QStringList taskbarPinned READ taskbarPinned WRITE setTaskbarPinned NOTIFY taskbarChanged)
+    // the pinned and the open apps together, written by TaskbarOrder
+    Q_PROPERTY(QStringList taskbarAppsOrder READ taskbarAppsOrder NOTIFY taskbarChanged)
     // [Tray]
     Q_PROPERTY(bool trayHiddenMenu READ trayHiddenMenu NOTIFY trayChanged)
     Q_PROPERTY(QStringList trayShown READ trayShown NOTIFY trayChanged)
@@ -83,6 +89,7 @@ class ShellSettings : public QObject
     // [Focus]
     Q_PROPERTY(QString clockDateFormat READ clockDateFormat NOTIFY clockChanged)
     Q_PROPERTY(QString clockLines READ clockLines NOTIFY clockChanged)
+    Q_PROPERTY(bool focusTimer READ focusTimer NOTIFY clockChanged)
     Q_PROPERTY(QDateTime focusUntil READ focusUntil WRITE setFocusUntil NOTIFY focusChanged)
     // [QuickSettings]
     Q_PROPERTY(QStringList quickSettingsTiles READ quickSettingsTiles WRITE setQuickSettingsTiles NOTIFY quickSettingsChanged)
@@ -110,6 +117,8 @@ public:
     QString look() const;
     bool windows10() const;
     bool windows7() const;
+    bool retro() const;
+    bool classic() const;
 
     QString alignment() const;
     QString taskbarStyle() const;
@@ -117,6 +126,7 @@ public:
     QString taskbarLogo() const;
     QString searchMode() const;
     bool taskView() const;
+    bool bell() const;
     bool widgets() const;
     bool autoHide() const;
     bool onScreenKeyboard() const;
@@ -133,6 +143,9 @@ public:
     bool endTask() const;
     QStringList taskbarPinned() const;
     void setTaskbarPinned(const QStringList &ids);
+    QStringList taskbarAppsOrder() const;
+    // both in one write: a dropped button changes the two
+    void setTaskbarApps(const QStringList &pinned, const QStringList &order);
 
     bool trayHiddenMenu() const;
     QStringList trayShown() const;
@@ -164,6 +177,7 @@ public:
     QString clockUse24h() const;
     QString clockDateFormat() const;
     QString clockLines() const;
+    bool focusTimer() const;
 
     QDateTime focusUntil() const;
     void setFocusUntil(const QDateTime &until);
@@ -224,7 +238,7 @@ Q_SIGNALS:
 private:
     void watch();
     void notifyGroup(const QString &group);
-    bool offInWindows7(const QString &key) const;
+    bool offInClassic(const QString &key, const QString &group = QStringLiteral("Taskbar")) const;
     void write(const QString &group, const QString &key, const QVariant &value);
 
     KSharedConfig::Ptr m_config;

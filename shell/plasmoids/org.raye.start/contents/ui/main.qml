@@ -25,7 +25,10 @@ PlasmoidItem {
     // the popup is this applet's own window, placed in the middle of the screen
     activationTogglesExpanded: false
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    Plasmoid.status: popup.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
+    // keeps a hiding taskbar out while Start is open. Not a binding: Plasma's
+    // dialog did not take that one back on closing, and the bar stayed
+    readonly property bool holdsBar: popup.visible
+    onHoldsBarChanged: Plasmoid.status = holdsBar ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
     Plasmoid.icon: "raye-eye"
     toolTipMainText: ""
     toolTipSubText: ""
@@ -132,7 +135,7 @@ PlasmoidItem {
         } else if (ShellTokens.startGap === 0) {
             const button = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
             const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height,
-                                            ShellSettings.alignment === "left" ? screenRect.x : button)
+                                            ShellSettings.alignment === "left" ? screenRect.x + Logic.barInset(row) : button)
             popup.x = p.x
             popup.y = p.y - popupMargin
         } else {
@@ -272,7 +275,7 @@ PlasmoidItem {
         // the Windows 10 look starts at the very edge when left aligned;
         // centred, it is centred like the Windows 11 one
         // on a side the buttons stack from the top, as Windows 10 does
-        if (!root.taskbarApplet || root.vertical || (ShellSettings.windows10 && ShellSettings.alignment === "left")) {
+        if (!root.taskbarApplet || root.vertical || ((ShellSettings.windows10 || ShellSettings.retro) && ShellSettings.alignment === "left")) {
             row.leadingSpace = 0
             return
         }

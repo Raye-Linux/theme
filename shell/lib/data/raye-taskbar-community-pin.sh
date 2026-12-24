@@ -42,4 +42,8 @@ if [ "$inserted" -eq 0 ]; then
     out="${out:+$out,}$community"
 fi
 
-kwriteconfig6 --file rayeshellrc --group Taskbar --key Pinned --notify "$out"
+kwriteconfig6 --file rayeshellrc --group Taskbar --key Pinned "$out"
+# kwriteconfig6 --notify may end before its message left: busctl waits.
+# The numbers are the letters of "Pinned".
+busctl --user emit /rayeshellrc org.kde.kconfig.notify ConfigChanged 'a{saay}' \
+    1 Taskbar 1 6 80 105 110 110 101 100 || true

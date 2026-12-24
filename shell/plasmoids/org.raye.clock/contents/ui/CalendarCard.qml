@@ -30,6 +30,8 @@ Item {
     // seconds left of a Focus session, 0 when none runs
     property int focusRemaining: 0
     property int focusMinutes: Logic.focusDefault
+    // the timer's row; a session that runs shows it in any case
+    property bool focusTimer: ShellSettings.focusTimer
 
     property int shownYear: now.getFullYear()
     property int shownMonth: now.getMonth()
@@ -400,7 +402,8 @@ Item {
         objectName: "focusStrip"
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 56
+        height: visible ? 56 : 0
+        visible: card.focusTimer || running
 
         readonly property bool running: card.focusRemaining > 0
 

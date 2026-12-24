@@ -22,6 +22,7 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Gui Qml Quick DBus N
 # the title bar plugin uses QtWayland's private decoration API
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS GuiPrivate WaylandClient WaylandClientPrivate)
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config CoreAddons I18n KIO Service)
+find_package(LayerShellQt REQUIRED)
 find_package(LibNotificationManager ${PLASMA_MIN_VERSION} REQUIRED)
 
 set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
@@ -47,13 +48,14 @@ qt_add_qml_module(raye-hypr-shell
         shell/src/hyprland.cpp shell/src/hyprland.h
         shell/src/appinfo.cpp shell/src/appinfo.h
         shell/src/views.cpp shell/src/views.h
+        shell/src/popuplayer.cpp shell/src/popuplayer.h
         shell/src/shellbus.h
     QML_FILES ${_hypr_qml_files})
 
 target_link_libraries(raye-hypr-shell PRIVATE
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Network
     KF6::ConfigCore KF6::I18n KF6::I18nQml KF6::KIOGui KF6::Service KF6::CoreAddons
-    PW::LibNotificationManager)
+    PW::LibNotificationManager LayerShellQt::Interface)
 
 install(TARGETS raye-hypr-shell ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 

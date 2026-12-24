@@ -32,6 +32,7 @@ TestCase {
         verify(Qt.colorEqual(RayePalette.glow, RayePalette.accent))
         verify(RayePalette.accentHover.b > RayePalette.accentHover.r)
         verify(RayePalette.accentPressed.b > RayePalette.accentPressed.r)
+        verify(RayePalette.plateFill.b > RayePalette.plateFill.r * 2, "no violet on the security screen")
         compare(RayePalette.controlRadius, 3)
         compare(RayePalette.fieldRadius, 3)
         compare(RayePalette.flyoutRadius, 6)
@@ -43,6 +44,7 @@ TestCase {
         RayePalette.forceLook = "glass9"
         compare(RayePalette.look, "windows11")
         verify(Qt.colorEqual(RayePalette.accent, "#7b3cff"))
+        verify(Qt.colorEqual(RayePalette.plateFill, "#b81a1028"))
         compare(RayePalette.fieldRadius, 6)
     }
 
@@ -61,6 +63,19 @@ TestCase {
         b.source = "file:///tmp/other.png"
         verify(!b.art)
         compare(b.tint, RayePalette.signInTint)
+    }
+
+    // the retro look: the same blue, its own picture by night, small flyouts
+    function test_retro_look() {
+        RayePalette.forceLook = "retro"
+        compare(RayePalette.look, "retro")
+        verify(!RayePalette.windows7)
+        verify(Qt.colorEqual(RayePalette.accent, "#2f6fcf"))
+        compare(RayePalette.flyoutRadius, 4)
+        verify(RayePalette.defaultPicture(1080).toString().match(/Raye-Bay\/contents\/images_dark\/1920x1080\.jpg$/))
+        var b = createTemporaryObject(sevenBackdrop, test)
+        verify(b.art)
+        compare(b.tint, RayePalette.artTint)
     }
 
     // the account picture: square in a glass frame, round in the other looks

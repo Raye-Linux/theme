@@ -48,6 +48,11 @@ Item {
 
     readonly property var source: Logic.source(applicationName, applicationIconName || Logic.themeIcon(iconName), desktopEntry, notifyRcName, isJob)
     readonly property var networkEvent: Logic.networkEvent(notifyRcName, body)
+    // the looks of Windows 10 and 7 put the icon, or the sender's picture,
+    // large before the text and the name of the app under it
+    property bool iconFirst: ShellTokens.windows10 || ShellTokens.windows7
+    readonly property int iconSize: !iconFirst ? 16 : ShellTokens.windows7 ? 32 : 48
+    readonly property int textLeft: iconFirst ? 12 + iconSize + 12 : 12
     readonly property string thumbnailUrl: isJob ? "" : Logic.thumbnail(urls)
     readonly property bool hovered: pointer.hovered
     property bool replying: false
@@ -133,11 +138,26 @@ Item {
             anchors.fill: parent
             focused: toast.critical
         }
+        // the plain sheet of these two looks, over the glass
+        Loader {
+            anchors.fill: parent
+            active: toast.iconFirst
+            sourceComponent: Rectangle {
+                objectName: "sheet"
+                radius: ShellTokens.radiusFlyout
+                border.width: 1
+                border.color: toast.critical ? ShellTokens.accent : Tokens.menuBorder
+                gradient: Gradient {
+                    GradientStop { position: 0; color: ShellTokens.windows7 ? Tokens.bgLayerSolid : Tokens.menuFill }
+                    GradientStop { position: 1; color: ShellTokens.windows7 ? Tokens.bgSecondary : Tokens.menuFill }
+                }
+            }
+        }
 
         Item {
             id: card
             width: parent.width
-            height: column.implicitHeight + 8 + 12
+            height: column.anchors.topMargin + column.implicitHeight + 12
 
             TapHandler {
                 enabled: toast.hasDefaultAction
@@ -148,70 +168,81 @@ Item {
                 onTapped: toast.closeRequested()
             }
 
-            Column {
-                id: column
-                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
-                spacing: 4
-
-                // the header: icon, app, "...", close
-                Item {
-                    anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 8 }
-                    height: 28
-                    Kirigami.Icon {
-                        id: appIcon
-                        objectName: "appIcon"
-                        anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                        width: 16
-                        height: 16
-                        source: toast.source.icon
-                    }
-                    Text {
-                        objectName: "appName"
-                        anchors { left: appIcon.right; leftMargin: 8; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                        text: words.nameOf(toast.source)
-                        color: ShellTokens.textSecondary
-                        font: ShellTokens.caption
-                        elide: Text.ElideRight
-                        textFormat: Text.PlainText
-                    }
-                    Row {
-                        id: controls
-                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        spacing: 2
-                        FlyoutButton {
-                            id: moreButton
-                            objectName: "more"
-                            width: 28
-                            height: 28
-                            visible: !toast.isJob
-                            toolTipText: i18nd("raye_shell_clock", "More options")
-                            contentItem: Item {
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: 2
-                                    Repeater {
-                                        model: 3
-                                        Rectangle { width: 3; height: 3; radius: 1.5; color: ShellTokens.text }
-                                    }
+            // the header: icon, app, "...", close; with the icon first
+            // the words stand beside the icon and under the buttons' corner
+            Item {
+                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 12; rightMargin: 8; topMargin: toast.iconFirst ? 6 : 8 }
+                height: 28
+                z: 1 // over the words
+                Kirigami.Icon {
+                    id: appIcon
+                    objectName: "appIcon"
+                    anchors.left: parent.left
+                    y: 6
+                    width: toast.iconSize
+                    height: toast.iconSize
+                    source: toast.iconFirst && sidePicture.source !== "" ? sidePicture.source : toast.source.icon
+                }
+                Text {
+                    objectName: "appName"
+                    visible: !toast.iconFirst
+                    anchors { left: appIcon.right; leftMargin: 8; right: controls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    text: words.nameOf(toast.source)
+                    color: ShellTokens.textSecondary
+                    font: ShellTokens.caption
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                }
+                Row {
+                    id: controls
+                    anchors.right: parent.right
+                    spacing: 2
+                    FlyoutButton {
+                        id: moreButton
+                        objectName: "more"
+                        width: 28
+                        height: 28
+                        visible: !toast.isJob
+                        toolTipText: i18nd("raye_shell_clock", "More options")
+                        contentItem: Item {
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 2
+                                Repeater {
+                                    model: 3
+                                    Rectangle { width: 3; height: 3; radius: 1.5; color: ShellTokens.text }
                                 }
                             }
-                            onClicked: toast.menuRequested(moreButton)
                         }
-                        FlyoutButton {
-                            objectName: "close"
-                            width: 28
-                            height: 28
-                            icon.name: "window-close-symbolic"
-                            toolTipText: toast.isJob && toast.jobState !== 0 ? i18nd("raye_shell_clock", "Hide") : i18nd("raye_shell_clock", "Close")
-                            onClicked: toast.leave(() => toast.closeRequested())
-                        }
+                        onClicked: toast.menuRequested(moreButton)
                     }
+                    FlyoutButton {
+                        objectName: "close"
+                        width: 28
+                        height: 28
+                        icon.name: "window-close-symbolic"
+                        toolTipText: toast.isJob && toast.jobState !== 0 ? i18nd("raye_shell_clock", "Hide") : i18nd("raye_shell_clock", "Close")
+                        onClicked: toast.leave(() => toast.closeRequested())
+                    }
+                }
+            }
+
+            Column {
+                id: column
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: toast.iconFirst ? 12 : 8 }
+                spacing: 4
+
+                // the room of the header
+                Item {
+                    width: 1
+                    height: 28
+                    visible: !toast.iconFirst
                 }
 
                 // a picture of its own beside the words (a sender's photo)
                 Item {
-                    anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
-                    implicitHeight: Math.max(words2.implicitHeight, sidePicture.visible ? sidePicture.height : 0)
+                    anchors { left: parent.left; right: parent.right; leftMargin: toast.textLeft; rightMargin: 12 }
+                    implicitHeight: Math.max(words2.implicitHeight, toast.iconFirst ? toast.iconSize + 2 : sidePicture.visible ? sidePicture.height : 0)
                     height: implicitHeight
 
                     Kirigami.Icon {
@@ -220,7 +251,7 @@ Item {
                         anchors { left: parent.left; top: parent.top; topMargin: 2 }
                         width: 40
                         height: 40
-                        visible: Logic.pictureFile(toast.iconName) !== ""
+                        visible: source !== "" && !toast.iconFirst
                         source: Logic.pictureFile(toast.iconName)
                     }
 
@@ -231,12 +262,12 @@ Item {
 
                         Text {
                             objectName: "summary"
-                            width: parent.width
+                            width: parent.width - (toast.iconFirst ? controls.width : 0)
                             text: toast.shownTitle
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
-                            color: ShellTokens.text
+                            color: ShellTokens.windows7 ? Tokens.accentText : ShellTokens.text
                             font: ShellTokens.bodyStrong
                             textFormat: Text.PlainText
                             visible: text !== ""
@@ -244,7 +275,7 @@ Item {
                         Text {
                             id: bodyText
                             objectName: "body"
-                            width: parent.width
+                            width: parent.width - (toast.iconFirst && toast.shownTitle === "" ? controls.width : 0)
                             text: toast.isJob && toast.jobError !== "" ? Logic.plain(toast.jobError) : toast.shownBody
                             wrapMode: Text.Wrap
                             maximumLineCount: toast.bodyOpen ? Logic.BODY_LINES_OPEN : Logic.BODY_LINES
@@ -263,13 +294,23 @@ Item {
                             font: ShellTokens.caption
                             TapHandler { onTapped: toast.bodyOpen = true }
                         }
+                        Text {
+                            objectName: "appNameUnder"
+                            visible: toast.iconFirst
+                            width: parent.width
+                            text: words.nameOf(toast.source)
+                            color: ShellTokens.textSecondary
+                            font: ShellTokens.caption
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                        }
                     }
                 }
 
                 // a job's progress: the bar and the percentage
                 Item {
                     objectName: "progress"
-                    anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
+                    anchors { left: parent.left; right: parent.right; leftMargin: toast.textLeft; rightMargin: 12 }
                     visible: toast.isJob && toast.jobState !== 0
                     height: visible ? 24 : 0
                     Rectangle {
@@ -349,6 +390,7 @@ Item {
                     Repeater {
                         model: buttons.entries
                         FlyoutButton {
+                            id: choice
                             required property var modelData
                             objectName: modelData.id === "action" ? "action:" + modelData.name : modelData.id
                             width: (buttons.width - (buttons.entries.length - 1) * buttons.spacing) / buttons.entries.length
@@ -358,6 +400,12 @@ Item {
                                 color: parent.down ? Tokens.fillControlPressed : parent.hovered ? Tokens.fillControlHover : Tokens.fillControl
                                 border.width: 1
                                 border.color: Tokens.strokeControl
+                                Loader {
+                                    anchors.fill: parent
+                                    active: Tokens.glossy
+                                    sourceComponent: GlossFace { face: Tokens.face(false, true, choice.hovered, choice.down) }
+                                }
+                                FocusRing { radius: ShellTokens.radiusButton; target: choice }
                             }
                             onClicked: {
                                 switch (modelData.id) {

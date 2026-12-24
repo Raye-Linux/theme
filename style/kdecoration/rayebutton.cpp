@@ -162,9 +162,13 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
     painter->setClipPath(d->titleBarShape(), Qt::IntersectClip);
 
     const bool glass(d->glassButtons() && type() != KDecoration3::DecorationButtonType::Menu);
-    const QColor background(glass ? QColor() : backgroundColor());
+    const bool retro(d->retroButtons() && isCaptionButton());
+    const QColor background(glass || retro ? QColor() : backgroundColor());
     if (glass) {
         Glass::paintButton(painter, geometry(), type() == KDecoration3::DecorationButtonType::Close, isHovered(), isPressed(), d->window()->isActive(), d->buttonsPlain(), d->isDark(), d->closeColor());
+    }
+    if (retro) {
+        Retro::paintButton(painter, geometry(), d->unit(), type() == DecorationButtonType::Close, isHovered(), isPressed(), d->window()->isActive(), isEnabled(), d->isDark(), d->closeColor());
     }
     if (background.isValid()) {
         painter->setPen(Qt::NoPen);
@@ -214,8 +218,8 @@ void Button::drawIcon(QPainter *painter) const
         painter->scale(0.7, 0.7);
         painter->translate(-centre);
     }
-    if (d->glassButtons()) {
-        // the bold signs of the glass row
+    if (d->glassButtons() || d->retroButtons()) {
+        // the bold signs of these buttons
         using Glass::Sign;
         const bool minimize(type() == DecorationButtonType::Minimize);
         if (minimize || type() == DecorationButtonType::Maximize || type() == DecorationButtonType::Close) {
@@ -413,6 +417,9 @@ QColor Button::foregroundColor() const
     }
     if (isDot(d)) {
         return DecorationMetrics::dotGlyph(d->window()->isActive() ? dot() : DecorationMetrics::Dot::Other);
+    }
+    if (d->retroButtons() && isCaptionButton()) {
+        return type() == DecorationButtonType::Close ? DecorationMetrics::closeGlyph(d->closeColor()) : QColor(Qt::white);
     }
     if (d->glassButtons() && type() != DecorationButtonType::Menu) {
         // white on glass and on a coloured face; dark ink on the pale plain face of the day

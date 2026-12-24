@@ -146,8 +146,14 @@ void paintFrame(QPainter *painter, const QRectF &frame, const QRectF &client, qr
 
     // around the window: the light line, then the dark one against the window
     if (client.isValid()) {
-        painter->fillPath(ring(client.adjusted(-2 * line, -2 * line, 2 * line, 2 * line), line, 0), spec.innerEdge);
-        painter->fillPath(ring(client.adjusted(-line, -line, line, line), line, 0), spec.outerEdge);
+        QRectF inside = client;
+        if (inside.top() - frame.top() <= 2 * line) {
+            // the edge lines are the top of the window: only the sides go on
+            painter->setClipRect(frame.adjusted(0, 2 * line, 0, 0), Qt::IntersectClip);
+            inside.setTop(frame.top() - away);
+        }
+        painter->fillPath(ring(inside.adjusted(-2 * line, -2 * line, 2 * line, 2 * line), line, 0), spec.innerEdge);
+        painter->fillPath(ring(inside.adjusted(-line, -line, line, line), line, 0), spec.outerEdge);
     }
     painter->restore();
 }

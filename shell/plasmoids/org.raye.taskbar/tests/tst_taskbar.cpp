@@ -9,6 +9,8 @@
 
 #include <functional>
 
+#include <QIcon>
+#include <QPixmap>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -305,15 +307,30 @@ private Q_SLOTS:
                  QStringList{u"gone2.desktop"_s});
         // what the row left out stays, installed again or not
         const auto merged = [&](const QStringList &shown) {
-            return strings(call("withMissingPins", {list(shown), list(saved), list(missing)}));
+            return strings(call("pinsAfter", {list(shown), list(saved), list(missing)}));
         };
         // nothing was changed: nothing is written
         QCOMPARE(merged({u"a.desktop"_s, u"b.desktop"_s, u"c.desktop"_s}), saved);
-        // b unpinned, c moved first, d pinned
+        // the order of the row's launchers is not the order of the pins
+        QCOMPARE(merged({u"c.desktop"_s, u"b.desktop"_s, u"a.desktop"_s}), saved);
+        // b unpinned, d pinned
         QCOMPARE(merged({u"c.desktop"_s, u"a.desktop"_s, u"d.desktop"_s}),
-                 (QStringList{u"gone1.desktop"_s, u"c.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"d.desktop"_s}));
+                 (QStringList{u"gone1.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"c.desktop"_s, u"d.desktop"_s}));
         // the last shown one unpinned
         QCOMPARE(merged({}), (QStringList{u"gone1.desktop"_s, u"gone2.desktop"_s}));
+    }
+
+    // Plasma's tasks model shows an app twice or drops one when a bar asks
+    // it to line up with another: the order is TaskbarModel's alone.
+    void theTasksModelIsNeverReordered()
+    {
+        QFile f(QStringLiteral(RAYE_TASKBAR_DIR "/contents/ui/main.qml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString code = QString::fromUtf8(f.readAll());
+        QVERIFY(!code.contains(u"tasksModel.move"_s));
+        QVERIFY(!code.contains(u"syncLaunchers"_s));
+        QCOMPARE(code.count(u"launcherList = "_s), 1);
+        QVERIFY(code.contains(u"model: taskOrder"_s));
     }
 
     void webAppPinKeepsItsOwnEntry()
@@ -590,6 +607,45 @@ private Q_SLOTS:
         QCOMPARE(call("clampedShift", {0, 50, 44, 1}).toNumber(), 0.0);
     }
 
+    void trayStandsAfterTheApps()
+    {
+        const auto after = [&](const QStringList &order) { return call("trayAfterApps", {m_js.toScriptValue(order)}).toBool(); };
+        QVERIFY(after({u"start"_s, u"apps"_s, u"tray"_s, u"quick"_s, u"clock"_s}));
+        QVERIFY(!after({u"start"_s, u"tray"_s, u"quick"_s, u"clock"_s, u"apps"_s}));
+        QVERIFY(!after({u"apps"_s, u"tray"_s, u"start"_s}));
+    }
+
+    // Names beside the icons: a pinned app with no window keeps to its icon,
+    // and the room it leaves goes to the windows
+    void closedAppsKeepToTheirIcon()
+    {
+        const QJSValue row = m_js.toScriptValue(QVariantList{true, false, true, false});
+        const auto fit = [&](int room) {
+            return call("fit", {u"never"_s, u"never"_s, 4, 4, room, false, false, row}).toVariant().toMap();
+        };
+        const QVariantMap wide = fit(1000);
+        QCOMPARE(wide.value(u"steps"_s).toList(), (QVariantList{44, 204, 44, 204}));
+        QCOMPARE(wide.value(u"width"_s).toInt(), 496);
+        QCOMPARE(wide.value(u"visible"_s).toInt(), 4);
+        // 88 px of icons and two names of 160 + 4 px just fit
+        QCOMPARE(fit(416).value(u"overflow"_s).toBool(), false);
+        const QVariantMap tight = fit(415);
+        QCOMPARE(tight.value(u"overflow"_s).toBool(), true);
+        QCOMPARE(tight.value(u"visible"_s).toInt(), 3);
+        QVERIFY(tight.value(u"width"_s).toInt() <= 415);
+        // icons alone, or no closed app: one width for all, as before
+        QVERIFY(call("fit", {u"always"_s, u"never"_s, 4, 4, 1000, false, false, row}).property(u"steps"_s).isNull());
+        QVERIFY(call("fit", {u"never"_s, u"never"_s, 4, 4, 1000, false, false, m_js.toScriptValue(QVariantList{false, false})}).property(u"steps"_s).isNull());
+        // held and dropped over the wide ones: passed at their middles, never past the row
+        const QJSValue steps = m_js.toScriptValue(wide.value(u"steps"_s).toList());
+        QCOMPARE(call("clampedShift", {0, 900, 204, 4, steps}).toNumber(), 452.0);
+        QCOMPARE(call("clampedShift", {2, -900, 204, 4, steps}).toNumber(), -248.0);
+        QCOMPARE(call("dragSlot", {0, -1, 145, 204, 200, 4, steps}).toInt(), 0);
+        QCOMPARE(call("dragSlot", {0, -1, 147, 204, 200, 4, steps}).toInt(), 1);
+        QCOMPARE(call("dragSlot", {0, 1, 110, 204, 200, 4, steps}).toInt(), 1);
+        QCOMPARE(call("dragSlot", {0, 1, 100, 204, 200, 4, steps}).toInt(), 0);
+    }
+
     void dragSlots()
     {
         QList<int> seen;
@@ -671,6 +727,48 @@ private Q_SLOTS:
         QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 48.0);
     }
 
+    // a blue key under each window in the retro look, none under a pinned app
+    void retroButtons()
+    {
+        auto v = view({{u"retro"_s, true}, {u"alignment"_s, u"left"_s}, {u"combine"_s, u"never"_s}},
+                      {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                       app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}})},
+                      1000, u"bottom"_s, 40);
+        QVERIFY(v);
+        auto key = [this, &v](int i) { return button(v.get(), i)->findChild<QQuickItem *>(u"retroPlate"_s); };
+        QVERIFY(key(0) && key(1));
+        QVERIFY(!key(0)->property("active").toBool());
+        QVERIFY(key(1)->property("active").toBool());
+        QVERIFY(key(1)->property("item").value<QQuickItem *>()->property("sunken").toBool());
+        QCOMPARE(button(v.get(), 1)->findChild<QQuickItem *>(u"pill"_s)->opacity(), 0.0);
+        QVERIFY(button(v.get(), 1)->width() > 100);
+    }
+
+    // a dark icon gets a light plate on the blue bar, in the retro look only
+    void retroLightPlate()
+    {
+        for (const bool retro : {true, false}) {
+            auto v = view({{u"retro"_s, retro}, {u"alignment"_s, u"left"_s}},
+                          {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                           app(u"Firefox"_s, u"firefox"_s)},
+                          1000, u"bottom"_s, 40);
+            QVERIFY(v);
+            const auto plate = [this, &v](int i) { return button(v.get(), i)->findChild<QQuickItem *>(u"lightPlate"_s); };
+            const auto give = [this, &v](int i, const QColor &color) {
+                QPixmap map(32, 32);
+                map.fill(color);
+                button(v.get(), i)->setProperty("iconSource", QVariant::fromValue(QIcon(map)));
+            };
+            give(0, QColor(0x1d, 0x4f, 0xb8));
+            give(1, Qt::white);
+            QCOMPARE(plate(0)->property("active").toBool(), retro);
+            QVERIFY(!plate(1)->property("active").toBool());
+            // the icon stays in the middle of its button
+            auto *icon = button(v.get(), 0)->findChild<QQuickItem *>(u"icon"_s);
+            QCOMPARE(icon->x() + icon->width() / 2, button(v.get(), 0)->width() / 2);
+        }
+    }
+
     // glass plates in the Windows 7 look: none under a pinned app, brighter
     // for the window in use, the edges of the others behind a group
     void windows7Buttons()
@@ -726,6 +824,10 @@ private Q_SLOTS:
         // made by hand, or chosen in Settings
         QCOMPARE(call("panelThickness", {56, 40, true}).toInt(), 0);
         QCOMPARE(call("panelThickness", {48, 60, true}).toInt(), 0);
+        // a panel at the height of Settings follows undo, reset and another look
+        QCOMPARE(call("panelThickness", {60, 48, true, 60}).toInt(), 48);
+        QCOMPARE(call("panelThickness", {48, 60, true, 48}).toInt(), 60);
+        QCOMPARE(call("panelThickness", {56, 40, true, 60}).toInt(), 0);
     }
 
     // the order chosen in Settings, on a bar that also has somebody's own
@@ -954,6 +1056,30 @@ private Q_SLOTS:
         QVERIFY(button(v.get(), 0)->property("labelShown").toBool());
     }
 
+    // The labels ask the model to regroup, and the layout is made from its
+    // counts: asked in the middle of that, the row kept the old way until the
+    // shell was started again.
+    void combineFollowsAtOnce()
+    {
+        auto v = view({{u"combine"_s, u"always"_s}}, {app(u"Files"_s, u"org.kde.dolphin"_s),
+                                                      app(u"Kate"_s, u"org.kde.kate"_s, {{u"ChildCount"_s, 3}})});
+        QVERIFY(v);
+        v->fixture->setProperty("regroups", true);
+        const auto choose = [&](const QString &combine) {
+            QMetaObject::invokeMethod(v->fixture.get(), "setOption", Q_ARG(QVariant, u"combine"_s), Q_ARG(QVariant, combine));
+        };
+        for (int i = 0; i < 5; ++i) {
+            for (const QString &apart : {u"never"_s, u"full"_s}) {
+                choose(apart);
+                QTRY_COMPARE(v->bar->property("buttonCount").toInt(), 4);
+                QVERIFY(v->bar->property("labels").toBool());
+                choose(u"always"_s);
+                QTRY_COMPARE(v->bar->property("buttonCount").toInt(), 2);
+                QVERIFY(!v->bar->property("labels").toBool());
+            }
+        }
+    }
+
     void overflow()
     {
         QVariantList many;
@@ -968,6 +1094,16 @@ private Q_SLOTS:
         QQuickItem *more = v->bar->findChild<QQuickItem *>(u"overflowButton"_s);
         QVERIFY(more && more->isVisible());
         QCOMPARE(more->property("hiddenCount").toInt(), 12);
+        // its size is known before it opens: Wayland places it only once
+        QObject *flyout = v->bar->findChild<QObject *>(u"overflowFlyout"_s);
+        QVERIFY(flyout);
+        const auto size = [flyout] { return QSizeF(flyout->property("implicitWidth").toReal(), flyout->property("implicitHeight").toReal()); };
+        QCOMPARE(size(), QSizeF(5 * 44 - 4 + 16, 3 * 44 - 4 + 16));
+        // and it is the size of what is in it
+        QVERIFY(QMetaObject::invokeMethod(v->bar, "openOverflow"));
+        const auto *content = flyout->property("contentItem").value<QQuickItem *>();
+        QVERIFY(content);
+        QTRY_COMPARE(QSizeF(content->implicitWidth() + 16, content->implicitHeight() + 16), size());
     }
 
     void smallButtons()
@@ -1201,6 +1337,29 @@ private Q_SLOTS:
         QVERIFY(close);
         QMetaObject::invokeMethod(close, "clicked");
         QCOMPARE(calls(v.get()), QStringList{u"close kate"_s});
+    }
+
+    // The first button at the left end: the preview stays on the screen. In a
+    // plain window, as the panel is: QML does not see its screen.
+    void previewStaysOnTheScreen()
+    {
+        auto v = view({{u"alignment"_s, u"left"_s}}, {app(u"Files"_s, u"files"_s), app(u"Kate"_s, u"kate"_s)});
+        QVERIFY(v);
+        QQuickWindow panel;
+        panel.setGeometry(v->window->geometry());
+        v->bar->setParentItem(panel.contentItem());
+        panel.setPosition(panel.screen()->geometry().topLeft() + QPoint(0, 400));
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        QTest::qWait(300);
+        const QPoint files = button(v.get(), 0)->mapToScene(QPointF(12, 24)).toPoint();
+        QTest::mouseMove(&panel, QPoint(900, 2));
+        QTest::mouseMove(&panel, files);
+        QTRY_VERIFY(popupItem(v.get(), "text", u"files"_s));
+        const QWindow *preview = popupItem(v.get(), "text", u"files"_s)->window();
+        const int left = preview->x(), edge = panel.screen()->geometry().left();
+        v->bar->setParentItem(v->window->contentItem());
+        QVERIFY2(left >= edge, qPrintable(QString::number(left)));
     }
 
     // the button under the preview is gone: the preview goes too

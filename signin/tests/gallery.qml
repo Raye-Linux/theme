@@ -42,6 +42,7 @@ Window {
         RayePalette.assets = Qt.resolvedUrl("../../assets/signin/")
         RayePalette.wallpaperDir = Qt.resolvedUrl("../../wallpaper/Raye/contents/images/")
         RayePalette.auroraDir = Qt.resolvedUrl("../../wallpaper/Raye-Aurora/contents/images/")
+        RayePalette.bayDir = Qt.resolvedUrl("../../wallpaper/Raye-Bay/contents/images_dark/")
         RayePalette.forceLook = arg("--look", "")
         RayePalette.eye = Qt.resolvedUrl("../../assets/logo/raye-eye.png")
         Strings.lang = arg("--lang", "")

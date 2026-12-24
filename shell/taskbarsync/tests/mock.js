@@ -163,6 +163,22 @@ function __shown(p) {
     return out.map(function (w) { return w.plugin; }).join(",");
 }
 
+// the desktop of a screen, with its picture ("" for none chosen)
+var __desktops = [];
+function __desktop(screen, image) {
+    var d = __widget("org.kde.plasma.folder");
+    d.screen = screen;
+    d.wallpaperPlugin = "org.kde.image";
+    if (image)
+        d.set("Wallpaper/org.kde.image/General", "Image", image);
+    __desktops.push(d);
+    return d;
+}
+function desktops() { return __desktops.slice(); }
+function __picture(d) {
+    return d.wallpaperPlugin + " " + (d.get("Wallpaper/" + d.wallpaperPlugin + "/General", "Image") || "none");
+}
+
 function desktopById(id) {
     for (var i = 0; i < __panels.length; ++i) {
         var apps = __panels[i].applets;

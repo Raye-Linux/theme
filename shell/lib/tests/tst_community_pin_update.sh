@@ -12,6 +12,14 @@ trap 'rm -rf "$dir"' EXIT
 export XDG_CONFIG_HOME="$dir"
 file="$dir/rayeshellrc"
 fail() { echo "FAIL: $1"; [ -f "$file" ] && cat "$file"; exit 1; }
+# the message for the running shell, sent once the value is written
+mkdir "$dir/bin"
+cat > "$dir/bin/busctl" <<'X'
+#!/bin/sh
+grep -q raye-community "$XDG_CONFIG_HOME/rayeshellrc" && echo "$*" >> "$XDG_CONFIG_HOME/bus.log"
+X
+chmod +x "$dir/bin/busctl"
+PATH="$dir/bin:$PATH"
 read_pinned() { kreadconfig6 --file "$file" --group Taskbar --key Pinned --default __unset__; }
 
 # 1. No user rayeshellrc: do not create one (inherits /etc/xdg/rayeshellrc)
@@ -28,6 +36,9 @@ printf '[Taskbar]\nPinned=org.kde.dolphin.desktop,firefox.desktop,org.raye.store
 sh "$script"
 want="org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop,raye-community.desktop"
 [ "$(read_pinned)" = "$want" ] || fail "expected $want, got $(read_pinned)"
+
+grep -qx -- "--user emit /rayeshellrc org.kde.kconfig.notify ConfigChanged a{saay} 1 Taskbar 1 6 80 105 110 110 101 100" "$dir/bus.log" \
+    || fail "the running shell was not told"
 
 # 4. Customized pins with extra apps after Settings: insert right after Settings
 printf '[Taskbar]\nPinned=org.kde.dolphin.desktop,org.raye.settings.desktop,steam.desktop\n' > "$file"

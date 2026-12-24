@@ -32,6 +32,13 @@ target_include_directories(tst_views PRIVATE ../shell/src)
 target_link_libraries(tst_views PRIVATE Qt6::Test Qt6::Gui Qt6::Qml KF6::ConfigCore)
 add_test(NAME hyprland-wallpaper COMMAND tst_views)
 
+add_executable(tst_popuplayer tst_popuplayer.cpp ../shell/src/popuplayer.cpp ../shell/src/popuplayer.h)
+set_target_properties(tst_popuplayer PROPERTIES AUTOMOC ON)
+target_include_directories(tst_popuplayer PRIVATE ../shell/src)
+target_link_libraries(tst_popuplayer PRIVATE Qt6::Test Qt6::Gui LayerShellQt::Interface)
+add_test(NAME hyprland-popups COMMAND tst_popuplayer)
+set_tests_properties(hyprland-popups PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 add_test(NAME hyprland-single-instance
     COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/single-instance.sh $<TARGET_FILE:raye-hypr-shell>)
 set_tests_properties(hyprland-single-instance PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
