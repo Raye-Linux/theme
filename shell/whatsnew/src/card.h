@@ -24,6 +24,8 @@ public:
 
 Q_SIGNALS:
     void openFailed();
+    // the tour has started
+    void toured();
 
 private:
     Choices m_choices;

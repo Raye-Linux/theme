@@ -83,20 +83,25 @@ private:
 // Bottom left, above the taskbar wherever it is. Notifications come up at the
 // right, so the two never lie on each other. After a sign-in it does not take
 // the keyboard. KWin gives it to a surface of this layer as soon as that may
-// have it, so the card asks for it only when it is clicked.
-void placeOnScreen(QQuickWindow *window, bool takesKeyboard)
+// have it, so the card asks for it only when it is clicked. It lies on the
+// desktop, under the windows, so it covers no window a person works in; its
+// tour opens windows and comes in front of them.
+void placeOnScreen(QQuickWindow *window, const Card *card, bool takesKeyboard)
 {
     if (!QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
         return;
     auto *layer = LayerShellQt::Window::get(window);
     layer->setScope(QStringLiteral("raye-whatsnew"));
-    layer->setLayer(LayerShellQt::Window::LayerTop);
+    layer->setLayer(takesKeyboard ? LayerShellQt::Window::LayerTop : LayerShellQt::Window::LayerBottom);
     layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorBottom | LayerShellQt::Window::AnchorLeft));
     layer->setKeyboardInteractivity(takesKeyboard ? LayerShellQt::Window::KeyboardInteractivityOnDemand
                                                   : LayerShellQt::Window::KeyboardInteractivityNone);
     layer->setActivateOnShow(takesKeyboard);
     if (takesKeyboard)
         return;
+    QObject::connect(card, &Card::toured, layer, [layer] {
+        layer->setLayer(LayerShellQt::Window::LayerTop);
+    });
     window->installEventFilter(new KeyboardOnClick(layer, window));
 }
 } // namespace
@@ -138,7 +143,7 @@ int main(int argc, char **argv)
             app.exit(1);
             return;
         }
-        placeOnScreen(window, !afterSignIn);
+        placeOnScreen(window, &card, !afterSignIn);
         window->show();
     };
 
