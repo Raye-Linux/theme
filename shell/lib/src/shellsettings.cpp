@@ -265,9 +265,10 @@ void ShellSettings::notifyGroup(const QString &group)
 {
     if (group == u"Appearance"_s) {
         Q_EMIT lookChanged();
-        // the alignment in use, the search box and Start change with it
+        // the alignment in use, the search box, Start and the focus timer change with it
         Q_EMIT taskbarChanged();
         Q_EMIT startChanged();
+        Q_EMIT clockChanged();
     } else if (group == u"Taskbar"_s) {
         Q_EMIT taskbarChanged();
         // RecentSearches off hides the list

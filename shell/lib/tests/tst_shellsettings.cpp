@@ -547,11 +547,14 @@ private Q_SLOTS:
         // the look: Start, the taskbar and every surface follow at once
         QSignalSpy look(&s, &ShellSettings::lookChanged);
         taskbar.clear();
+        clock.clear();
         writer.group(u"Appearance"_s).writeEntry("Look", u"windows10"_s, KConfig::Notify);
         writer.sync();
         QVERIFY(look.wait(5000));
         QVERIFY(s.windows10());
         QVERIFY(taskbar.count() >= 1);
+        // the focus timer under the calendar depends on the look too
+        QVERIFY(clock.count() >= 1);
     }
 };
 
