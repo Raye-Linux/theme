@@ -305,7 +305,11 @@ private Q_SLOTS:
         app(share, "gone.desktop", "Icon=game2");
         app(home, "gone.desktop", "Icon=game2\nHidden=true");
 
-        const auto look = [&] { return appPictures(home, {share}); };
+        // kept out of Start by a file of Raye's: its window shows the icon
+        const QString raye = dir.filePath(QStringLiteral("raye"));
+        app(raye, "game.desktop", "Icon=other\nNoDisplay=true");
+
+        const auto look = [&] { return appPictures(home, {raye, share}); };
         QStringList names;
         for (const AppPicture &a : look()) {
             names << a.name;

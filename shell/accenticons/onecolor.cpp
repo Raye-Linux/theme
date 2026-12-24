@@ -389,13 +389,17 @@ bool isIconName(const QString &name)
     return shape.match(name).hasMatch();
 }
 
-//* the icon of an app's file; empty when the app is not shown to people
-QString iconOf(const QString &path)
+struct AppFile {
+    QString icon;
+    bool shown = true; // in Start
+    bool gone = false; // taken away by the person
+};
+AppFile readApp(const QString &path)
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
         return {};
-    QString icon;
+    AppFile app;
     bool entry = false;
     while (!file.atEnd()) {
         const QByteArray line = file.readLine(4096).trimmed();
@@ -404,12 +408,14 @@ QString iconOf(const QString &path)
                 break;
             entry = line == "[Desktop Entry]";
         } else if (entry && line.startsWith("Icon=")) {
-            icon = QString::fromUtf8(line.mid(5)).trimmed();
-        } else if (entry && (line == "NoDisplay=true" || line == "Hidden=true")) {
-            return {};
+            app.icon = QString::fromUtf8(line.mid(5)).trimmed();
+        } else if (entry && line == "NoDisplay=true") {
+            app.shown = false;
+        } else if (entry && line == "Hidden=true") {
+            app.gone = true;
         }
     }
-    return icon;
+    return app;
 }
 
 QString largestIn(const QString &theme, const QString &name)
@@ -469,8 +475,13 @@ QList<AppPicture> appPictures(const QString &home, const QStringList &system)
             const QString id = path.mid(base.size()).replace(QLatin1Char('/'), QLatin1Char('-'));
             if (seenApps.contains(id))
                 continue;
-            seenApps.insert(id);
-            const QString icon = iconOf(path);
+            const AppFile app = readApp(path);
+            // Raye keeps some programs out of Start with a file of its own
+            // (Okular): their window is on the taskbar all the same, so the
+            // program's file below it is read too
+            if (app.shown || app.gone)
+                seenApps.insert(id);
+            const QString icon = app.shown && !app.gone ? app.icon : QString();
             if (isIconName(icon) && icon != logo && !seenIcons.contains(icon)) {
                 seenIcons.insert(icon);
                 names << icon;

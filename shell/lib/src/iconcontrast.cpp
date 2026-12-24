@@ -14,6 +14,9 @@ constexpr int sampleSize = 32;
 // this share of it does: the white sign of the terminal is a twentieth
 constexpr double enoughContrast = 2.0;
 constexpr double enoughPixels = 0.04;
+// an icon that covers less than this is a drawing in lines, not a tile: dark
+// lines on the colour of the bar are hard to see long before they are lost
+constexpr double fullPicture = 0.55;
 
 double linear(double value)
 {
@@ -45,6 +48,7 @@ bool IconContrast::lost(const QVariant &icon, const QColor &from, const QColor &
     const double last = luminance(to);
     int drawn = 0;
     int seen = 0;
+    int lighter = 0;
     for (int y = 0; y < image.height(); ++y) {
         for (int x = 0; x < image.width(); ++x) {
             const QColor color = image.pixelColor(x, y);
@@ -52,8 +56,11 @@ bool IconContrast::lost(const QVariant &icon, const QColor &from, const QColor &
                 continue;
             const double own = luminance(color);
             ++drawn;
-            seen += std::min(contrast(own, first), contrast(own, last)) >= enoughContrast;
+            const bool stands = std::min(contrast(own, first), contrast(own, last)) >= enoughContrast;
+            seen += stands;
+            lighter += stands && own > std::max(first, last);
         }
     }
-    return drawn > 0 && seen < drawn * enoughPixels;
+    const bool lines = drawn < image.width() * image.height() * fullPicture;
+    return drawn > 0 && (lines ? lighter : seen) < drawn * enoughPixels;
 }

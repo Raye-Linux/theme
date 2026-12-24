@@ -31,6 +31,9 @@ private Q_SLOTS:
         QTest::newRow("only seen on the light end") << icon({}, "#0d3f8c") << true << true;
         QTest::newRow("white sign on a blue tile") << icon("#3f6fd8", Qt::white) << false << false;
         QTest::newRow("orange") << icon({}, "#ffb020") << false << false;
+        // app icons in one color: lines with nothing behind them
+        QTest::newRow("dark lines") << icon({}, "#16141c") << true << true;
+        QTest::newRow("white lines") << icon({}, Qt::white) << false << false;
         QTest::newRow("nothing drawn") << QVariant::fromValue(QIcon()) << false << false;
         QTest::newRow("unknown name") << QVariant(QStringLiteral("no-such-icon")) << false << false;
     }
