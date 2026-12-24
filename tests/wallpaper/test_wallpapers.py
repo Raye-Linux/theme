@@ -62,3 +62,20 @@ def test_violet_is_a_detail(pkg):
 def test_default_keeps_the_names_the_sign_in_screen_reads():
     names = {f.name for f in pictures(WALL / "Raye")}
     assert {"3840x2160.png", "1920x1080.png"} <= names
+
+
+def test_every_look_names_a_picture_that_is_there():
+    looks = sorted((REPO / "looks").glob("*/look.json"))
+    assert looks
+    for look in looks:
+        name = json.loads(look.read_text(encoding="utf-8"))["wallpaper"]
+        assert name in {p.name for p in FIXED}, look
+
+
+def test_the_dark_pictures_are_darker():
+    pairs = [p for p in FIXED if (p / "contents" / "images_dark").is_dir()]
+    assert pairs
+    for pkg in pairs:
+        dark = sorted((pkg / "contents" / "images_dark").iterdir())
+        assert [f.name for f in dark] == [f.name for f in pictures(pkg)]
+        assert brightness(Image.open(dark[0])) < 70 < brightness(Image.open(pictures(pkg)[0]))

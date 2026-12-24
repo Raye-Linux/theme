@@ -6,6 +6,8 @@ default look (`windows11`), which has no file and costs nothing to read.
 
 - `sounds`: the sound theme of the look (a folder of `sounds/`); the default
   look's is `raye`
+- `wallpaper`: the folder of `wallpaper/` the look brings; a picture the person
+  chose stays. Without it: Raye by night, Raye-Lumen by day
 - `values`: the same by day and by night
 - `day`, `night`: on top of `values`
 
