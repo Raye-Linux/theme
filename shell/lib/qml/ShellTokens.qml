@@ -77,7 +77,7 @@ QtObject {
     readonly property bool windows10: ShellSettings.windows10
     // [Appearance] Look=windows7: glass, with small corners
     readonly property bool windows7: ShellSettings.windows7
-    // [Appearance] Look=retro: a blue bar, a green Start button, plain sheets
+    // [Appearance] Look=retro: a blue bar, a teal Start button, plain sheets
     readonly property bool retro: ShellSettings.retro
     readonly property bool classic: ShellSettings.classic
     // the bar, and the bands of Start: its top line, its light, its shade

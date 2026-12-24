@@ -1328,7 +1328,7 @@ private Q_SLOTS:
         QVERIFY(!child(eleven->item, u"startOrbBall"_s));
     }
 
-    // a green key with the word Start in the retro look, as tall as the bar
+    // a teal key with the word Start in the retro look, as tall as the bar
     void retroStartButton()
     {
         auto v = view(u"row"_s, {{u"retro"_s, true}, {u"alignment"_s, u"left"_s}, {u"searchMode"_s, u"hidden"_s}, {u"taskView"_s, false}});
@@ -1347,6 +1347,33 @@ private Q_SLOTS:
         auto eleven = view(u"row"_s, {});
         QVERIFY(eleven);
         QVERIFY(!child(eleven->item, u"retroKey"_s));
+    }
+
+    // teal, or the person's accent when the blue bar does not swallow it
+    void retroStartColour_data()
+    {
+        QTest::addColumn<QColor>("accent");
+        QTest::addColumn<bool>("own");
+        QTest::newRow("the look's blue") << QColor("#2c62c9") << false;
+        QTest::newRow("another blue") << QColor("#0a84ff") << false;
+        QTest::newRow("grey") << QColor("#7a7f88") << false;
+        QTest::newRow("orange") << QColor("#e8590c") << true;
+        QTest::newRow("light yellow") << QColor("#ffe066") << true;
+        QTest::newRow("violet") << QColor("#7b3cff") << true;
+    }
+    void retroStartColour()
+    {
+        QFETCH(QColor, accent);
+        QFETCH(bool, own);
+        auto v = view(u"row"_s, {{u"retro"_s, true}, {u"alignment"_s, u"left"_s}});
+        QVERIFY(v);
+        auto *start = child(v->item, u"retroStart"_s)->property("item").value<QQuickItem *>();
+        QVERIFY(start);
+        for (const char *bar : {"#3a78e6", "#2a56a4"}) {
+            QVariant colour;
+            QVERIFY(QMetaObject::invokeMethod(start, "ownColour", Q_RETURN_ARG(QVariant, colour), Q_ARG(QVariant, accent), Q_ARG(QVariant, QColor(bar))));
+            QCOMPARE(colour.value<QColor>().alpha() > 0, own);
+        }
     }
 
     // another picture on the Start button replaces the eye, and is not even

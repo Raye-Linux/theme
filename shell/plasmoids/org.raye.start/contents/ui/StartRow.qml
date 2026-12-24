@@ -6,7 +6,7 @@
 // of the screen. In the Windows 10 look the buttons fill the taskbar's
 // height side by side from the left edge, and the search box is a wide
 // square field ("Type here to search"). In the Windows 7 look the eye sits
-// in a round glass button; in the retro look the first button is a green
+// in a round glass button; in the retro look the first button is a teal
 // key with the word Start.
 import QtQuick
 import QtQuick.Templates as T
@@ -28,7 +28,7 @@ Item {
     readonly property bool windows10: settings.windows10 === true
     readonly property bool windows7: settings.windows7 === true
     readonly property bool retro: settings.retro === true && !vertical
-    // the green key is wider than a button and as tall as the bar
+    // the key is wider than a button and as tall as the bar
     readonly property int startExtra: retro && retroKey.item ? retroKey.item.preferredWidth - Logic.buttonSize : 0
     // the taskbar stands on a side of the screen: the buttons are stacked
     // from the top, and search is a button (a box does not fit)
