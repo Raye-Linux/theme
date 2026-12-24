@@ -9,6 +9,8 @@
 
 #include <functional>
 
+#include <QIcon>
+#include <QPixmap>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -740,6 +742,31 @@ private Q_SLOTS:
         QVERIFY(key(1)->property("item").value<QQuickItem *>()->property("sunken").toBool());
         QCOMPARE(button(v.get(), 1)->findChild<QQuickItem *>(u"pill"_s)->opacity(), 0.0);
         QVERIFY(button(v.get(), 1)->width() > 100);
+    }
+
+    // a dark icon gets a light plate on the blue bar, in the retro look only
+    void retroLightPlate()
+    {
+        for (const bool retro : {true, false}) {
+            auto v = view({{u"retro"_s, retro}, {u"alignment"_s, u"left"_s}},
+                          {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                           app(u"Firefox"_s, u"firefox"_s)},
+                          1000, u"bottom"_s, 40);
+            QVERIFY(v);
+            const auto plate = [this, &v](int i) { return button(v.get(), i)->findChild<QQuickItem *>(u"lightPlate"_s); };
+            const auto give = [this, &v](int i, const QColor &color) {
+                QPixmap map(32, 32);
+                map.fill(color);
+                button(v.get(), i)->setProperty("iconSource", QVariant::fromValue(QIcon(map)));
+            };
+            give(0, QColor(0x1d, 0x4f, 0xb8));
+            give(1, Qt::white);
+            QCOMPARE(plate(0)->property("active").toBool(), retro);
+            QVERIFY(!plate(1)->property("active").toBool());
+            // the icon stays in the middle of its button
+            auto *icon = button(v.get(), 0)->findChild<QQuickItem *>(u"icon"_s);
+            QCOMPARE(icon->x() + icon->width() / 2, button(v.get(), 0)->width() / 2);
+        }
     }
 
     // glass plates in the Windows 7 look: none under a pinned app, brighter

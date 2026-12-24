@@ -191,12 +191,28 @@ Item {
         scale: button.pressed ? ShellTokens.pressScale : 1
         Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint } }
 
+        // only made in the retro look, under an icon its blue would swallow
+        Loader {
+            id: lightPlate
+            objectName: "lightPlate"
+            active: button.retro && IconContrast.lost(button.iconSource, ShellTokens.retroBar[1], ShellTokens.retroBar[2])
+            anchors.centerIn: icon
+            width: button.iconSize + 2
+            height: width
+            sourceComponent: Rectangle {
+                radius: 5
+                color: Tokens.night ? "#dfe6f6" : "#f6f8fd"
+            }
+        }
+
         Kirigami.Icon {
             id: icon
             objectName: "icon"
-            width: button.iconSize
-            height: button.iconSize
-            x: button.labelShown ? 8 : Math.round((parent.width - width) / 2)
+            // on its plate, as large as the signs of the other icons
+            readonly property int inset: lightPlate.active ? 2 : 0
+            width: button.iconSize - 2 * inset
+            height: width
+            x: button.labelShown ? 8 + inset : Math.round((parent.width - width) / 2)
             y: Math.round((parent.height - height) / 2) + hopOffset
             property real hopOffset: 0
             source: button.iconSource
@@ -215,7 +231,7 @@ Item {
         Text {
             objectName: "label"
             visible: button.labelShown
-            anchors { left: icon.right; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+            anchors { left: icon.right; leftMargin: 8 + icon.inset; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: button.title
             elide: Text.ElideRight
             color: ShellTokens.taskbarText
