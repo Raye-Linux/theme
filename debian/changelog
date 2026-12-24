@@ -1,3 +1,13 @@
+raye-theme (1.1.0~dev10) resolute; urgency=medium
+
+  * A new look, Retro: Start with two columns, a blue taskbar with labels, its
+    own window frames and its own pictures for day and night. You choose it in
+    Settings > Personalization > Desktop style.
+  * A display that you plug in later takes the desktop picture of the first
+    one, in every look.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 24 Dec 2026 11:09:48 +0000
+
 raye-theme (1.1.0~dev9) resolute; urgency=medium
 
   * The color you give a folder shows in dark mode and in small icons too.
