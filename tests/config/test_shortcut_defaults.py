@@ -175,3 +175,10 @@ def test_a_second_run_waits_until_the_first_has_written(tmp_path):
     holder.stdout.readline()
     run(tmp_path)
     assert holder.poll() == 0
+
+
+def test_alt_space_opens_the_window_menu_not_the_search(tmp_path):
+    # as an account that has signed in before holds them
+    user = run(tmp_path, "[kwin]\nWindow Operations Menu=Alt+F3,Alt+F3,Window Menu\n")
+    assert read(user, "kwin", key="Window Operations Menu").split(",")[0] == "Alt+Space\tAlt+F3"
+    assert read(user, "services", "org.kde.krunner.desktop", key="_launch") == "Alt+F2\tSearch"
