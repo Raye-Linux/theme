@@ -69,20 +69,12 @@ function missingPins(ids, installed, launchers) {
     return ids.filter(id => !installed(id) && fromFiles.indexOf(id) < 0)
 }
 
-// What to save when the row shows `shown`: the pins it was not given
-// (`missing`) stay, each after the pin that came before it. Not asked again
+// The apps pinned once the row's launchers are `shown`: the saved ones still
+// there or left out of the row (`missing`), then the new ones. Not asked again
 // here: an app installed a moment ago is not in the row yet.
-function withMissingPins(shown, saved, missing) {
-    var out = shown.slice()
-    for (var i = 0; i < saved.length; ++i) {
-        if (out.indexOf(saved[i]) >= 0 || missing.indexOf(saved[i]) < 0)
-            continue
-        var before = -1
-        for (var j = i - 1; j >= 0 && before < 0; --j)
-            before = out.indexOf(saved[j])
-        out.splice(before + 1, 0, saved[i])
-    }
-    return out
+function pinsAfter(shown, saved, missing) {
+    return saved.filter(id => shown.indexOf(id) >= 0 || missing.indexOf(id) >= 0)
+                .concat(shown.filter(id => saved.indexOf(id) < 0))
 }
 
 function sameList(a, b) {

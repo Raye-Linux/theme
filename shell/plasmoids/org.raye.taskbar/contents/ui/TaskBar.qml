@@ -4,7 +4,7 @@
 //   counts()            { grouped, ungrouped } buttons, see Logic.fit()
 //   revision            changes when counts() would answer differently
 //   launch(i) newInstance(i) activate(i) minimize(i) cycle(i)
-//   openUrls(i, urls) move(from, to) isPinned(i) togglePin(i) close(i)
+//   openUrls(i, urls) move(from, to) (gives the new place) isPinned(i) togglePin(i) close(i)
 // Options come from `settings` (ShellSettings in the applet).
 import QtQuick
 import org.raye.ui
@@ -75,15 +75,15 @@ FocusScope {
         const to = dragTo < 0 ? from : dragTo
         settling = true
         landing.stop()
-        landOffset = from * layout.pitch + dx - to * layout.pitch
-        landIndex = to
         dragFrom = -1
         dragTo = -1
         const b = buttonAt(from)
         if (b)
             b.dragOffset = 0
-        if (to !== from && controller)
-            controller.move(from, to)
+        // among the windows of an app that keep together it can land before
+        const place = to !== from && controller ? controller.move(from, to) ?? to : to
+        landOffset = (from - place) * layout.pitch + dx
+        landIndex = place
         landing.restart()
         Qt.callLater(() => settling = false)
     }

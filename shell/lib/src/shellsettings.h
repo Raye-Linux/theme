@@ -49,6 +49,8 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool recentSearches READ recentSearches NOTIFY taskbarChanged)
     Q_PROPERTY(bool endTask READ endTask NOTIFY taskbarChanged)
     Q_PROPERTY(QStringList taskbarPinned READ taskbarPinned WRITE setTaskbarPinned NOTIFY taskbarChanged)
+    // the pinned and the open apps together, written by TaskbarOrder
+    Q_PROPERTY(QStringList taskbarAppsOrder READ taskbarAppsOrder NOTIFY taskbarChanged)
     // [Tray]
     Q_PROPERTY(bool trayHiddenMenu READ trayHiddenMenu NOTIFY trayChanged)
     Q_PROPERTY(QStringList trayShown READ trayShown NOTIFY trayChanged)
@@ -117,6 +119,8 @@ public:
     bool endTask() const;
     QStringList taskbarPinned() const;
     void setTaskbarPinned(const QStringList &ids);
+    QStringList taskbarAppsOrder() const;
+    void setTaskbarAppsOrder(const QStringList &keys);
 
     bool trayHiddenMenu() const;
     QStringList trayShown() const;

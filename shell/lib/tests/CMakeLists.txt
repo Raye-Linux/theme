@@ -1,6 +1,7 @@
 # Tests of org.raye.shell, run by ctest (and so by the package build).
 #
 #   shellsettings   rayeshellrc: defaults, checks, writes, live changes
+#   taskbarorder    one order of the taskbar's apps for every bar
 #   updatestate     Raye Update's state file and "Update and restart"
 #   recentlyadded   which apps are new, and for how long
 #   components      the QML pieces load cleanly; tokens, curves, helpers
@@ -22,7 +23,7 @@ set(_raye_lib_test_env
 
 find_program(RAYE_DBUS_RUN_SESSION dbus-run-session)
 
-foreach(_test shellsettings updatestate recentlyadded components appjumplist launcherentry volumechime stdioguard)
+foreach(_test shellsettings taskbarorder updatestate recentlyadded components appjumplist launcherentry volumechime stdioguard)
     add_executable(tst_lib_${_test} tst_${_test}.cpp)
     target_link_libraries(tst_lib_${_test} PRIVATE rayeshell_logic Qt6::Test)
     target_compile_definitions(tst_lib_${_test} PRIVATE

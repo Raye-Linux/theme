@@ -303,15 +303,30 @@ private Q_SLOTS:
                  QStringList{u"gone2.desktop"_s});
         // what the row left out stays, installed again or not
         const auto merged = [&](const QStringList &shown) {
-            return strings(call("withMissingPins", {list(shown), list(saved), list(missing)}));
+            return strings(call("pinsAfter", {list(shown), list(saved), list(missing)}));
         };
         // nothing was changed: nothing is written
         QCOMPARE(merged({u"a.desktop"_s, u"b.desktop"_s, u"c.desktop"_s}), saved);
-        // b unpinned, c moved first, d pinned
+        // the order of the row's launchers is not the order of the pins
+        QCOMPARE(merged({u"c.desktop"_s, u"b.desktop"_s, u"a.desktop"_s}), saved);
+        // b unpinned, d pinned
         QCOMPARE(merged({u"c.desktop"_s, u"a.desktop"_s, u"d.desktop"_s}),
-                 (QStringList{u"gone1.desktop"_s, u"c.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"d.desktop"_s}));
+                 (QStringList{u"gone1.desktop"_s, u"a.desktop"_s, u"gone2.desktop"_s, u"c.desktop"_s, u"d.desktop"_s}));
         // the last shown one unpinned
         QCOMPARE(merged({}), (QStringList{u"gone1.desktop"_s, u"gone2.desktop"_s}));
+    }
+
+    // Plasma's tasks model shows an app twice or drops one when a bar asks
+    // it to line up with another: the order is TaskbarModel's alone.
+    void theTasksModelIsNeverReordered()
+    {
+        QFile f(QStringLiteral(RAYE_TASKBAR_DIR "/contents/ui/main.qml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString code = QString::fromUtf8(f.readAll());
+        QVERIFY(!code.contains(u"tasksModel.move"_s));
+        QVERIFY(!code.contains(u"syncLaunchers"_s));
+        QCOMPARE(code.count(u"launcherList = "_s), 1);
+        QVERIFY(code.contains(u"model: taskOrder"_s));
     }
 
     void webAppPinKeepsItsOwnEntry()

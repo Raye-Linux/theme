@@ -41,6 +41,8 @@ SmallButtons=never
 RecentSearches=true
 EndTask=false
 Pinned=org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop,raye-community.desktop
+# the place of every app, open ones too, written by the taskbar
+AppsOrder=
 
 [Tray]
 HiddenMenu=true
