@@ -1,3 +1,9 @@
+raye-theme (1.1.0~dev9) resolute; urgency=medium
+
+  * The color you give a folder shows in dark mode and in small icons too.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 24 Dec 2026 03:10:29 +0000
+
 raye-theme (1.1.0~dev8) resolute; urgency=medium
 
   * The arrow and the popup of the hidden icons are drawn by the look: a small
