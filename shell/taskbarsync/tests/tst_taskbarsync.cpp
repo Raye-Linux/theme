@@ -258,6 +258,10 @@ private Q_SLOTS:
         // the script writes neither, nor the width it publishes
         QCOMPARE(run(scene, u"var t = __secondaries()[0].widgets('org.raye.taskbar')[0]; [t.get('General','launchers'), t.get('General','showOnlyCurrentScreen'), t.get('General','rowWidth'), m.widgets('org.raye.taskbar')[0].get('General','showOnlyCurrentScreen')].map(String).join(' ')"_s),
                  u"undefined undefined undefined undefined"_s);
+        // each bar says itself which order it last took
+        QCOMPARE(run(scene + u"m.widgets('org.raye.taskbar')[0].set('General','arrangedAs','clock,start,apps,tray,quick');"_s,
+                     u"String(__secondaries()[0].widgets('org.raye.taskbar')[0].get('General','arrangedAs'))"_s),
+                 u"undefined"_s);
         QCOMPARE(run(scene, u"__log.join(';')"_s, 2), QString());
     }
 

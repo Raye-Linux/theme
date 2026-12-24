@@ -20,5 +20,10 @@
     <entry name="rowFrom" type="Int">
       <default>0</default>
     </entry>
+    <!-- the chosen order this bar last took, empty for the usual one: the
+         bar of a display that was unplugged meanwhile goes back too -->
+    <entry name="arrangedAs" type="String">
+      <default></default>
+    </entry>
   </group>
 </kcfg>

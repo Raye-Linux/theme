@@ -46,7 +46,7 @@ var QUICK_SETTINGS_REPLACES = ["org.kde.plasma.networkmanagement", "org.kde.plas
 var ROLE_GROUP = ["Raye"];
 var SECONDARY = "secondary";
 // task manager settings the script decides itself, never copied
-var OWN_TASK_KEYS = ["launchers", "showOnlyCurrentScreen", "rowWidth"];
+var OWN_TASK_KEYS = ["launchers", "showOnlyCurrentScreen", "rowWidth", "arrangedAs"];
 var PANEL_PROPS = ["location", "height", "hiding", "floating", "alignment", "lengthMode", "opacity"];
 
 function readSettings() {

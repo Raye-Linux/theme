@@ -136,6 +136,7 @@ PlasmoidItem {
     property string appliedOrder: usualOrder
     readonly property string usualOrder: "start,apps,tray,quick,clock"
     property string appliedPosition: ""
+    property var appliedAutoHide: undefined
     readonly property var locations: ({ bottom: PlasmaCore.Types.BottomEdge, top: PlasmaCore.Types.TopEdge,
                                         left: PlasmaCore.Types.LeftEdge, right: PlasmaCore.Types.RightEdge })
     function matchBar() {
@@ -154,8 +155,16 @@ PlasmoidItem {
                 panel.location = locations[position]
             appliedPosition = position
         }
+        const hides = ShellSettings.autoHide
+        if (hides !== appliedAutoHide) {
+            // 1 and 0: AutoHide and NormalPanel of Plasma's PanelView
+            if (appliedAutoHide !== undefined && panel.visibilityMode !== undefined)
+                panel.visibilityMode = hides ? 1 : 0
+            appliedAutoHide = hides
+        }
         const order = ShellSettings.taskbarOrder
-        if (order.join() === appliedOrder)
+        const arranged = Plasmoid.configuration.arrangedAs
+        if (order.join() === appliedOrder && (!arranged || arranged === appliedOrder))
             return
         let bar = root.parent
         while (bar && typeof bar.reorderApplets !== "function")
@@ -172,6 +181,7 @@ PlasmoidItem {
         const wanted = Logic.appletOrder(now, kinds, order)
         if (!Logic.sameList(wanted, now))
             bar.reorderApplets(wanted)
+        Plasmoid.configuration.arrangedAs = appliedOrder === usualOrder ? "" : appliedOrder
     }
     Connections {
         target: ShellSettings
