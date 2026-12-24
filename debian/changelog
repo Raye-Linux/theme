@@ -3,6 +3,7 @@ raye-theme (1.1.0~dev12) resolute; urgency=medium
   * The focus timer under the calendar comes and goes at once when the look
     changes, not only after the next sign-in.
   * Hyprland: the taskbar's menu and previews open at their button.
+  * Hyprland: the lock after a while follows the switch in Settings.
 
  -- techoraye <techoraye@users.noreply.github.com>  Thu, 24 Dec 2026 15:14:31 +0000
 
