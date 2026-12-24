@@ -83,6 +83,39 @@ private Q_SLOTS:
                  u"1 0 false"_s);
     }
 
+    // the desktop picture of a display plugged in later
+    void newDisplayTakesThePicture_data()
+    {
+        QTest::addColumn<QString>("scene");
+        QTest::addColumn<QString>("second");
+        const QString two = u"screenCount = 2; __mainTaskbar(); "_s;
+        QTest::newRow("nothing of its own") << two + u"__desktop(0, 'bay'); var d = __desktop(1);"_s << u"org.kde.image bay"_s;
+        QTest::newRow("its own") << two + u"__desktop(0, 'bay'); var d = __desktop(1, 'mine');"_s << u"org.kde.image mine"_s;
+        QTest::newRow("nothing chosen at all") << two + u"__desktop(0); var d = __desktop(1);"_s << u"org.kde.image none"_s;
+        QTest::newRow("the main display last in the list") << two + u"var d = __desktop(1); __desktop(0, 'bay');"_s << u"org.kde.image bay"_s;
+        QTest::newRow("a colour") << two + u"var m = __desktop(0, 'old'); m.wallpaperPlugin = 'org.kde.color';"
+                                           "m.set('Wallpaper/org.kde.color/General', 'Color', '1,2,3'); var d = __desktop(1);"_s
+                                  << u"org.kde.color none"_s;
+    }
+    void newDisplayTakesThePicture()
+    {
+        QFETCH(QString, scene);
+        QFETCH(QString, second);
+        QCOMPARE(run(scene, u"__picture(d)"_s), second);
+        // a second run writes nothing to it
+        QCOMPARE(run(scene, u"__log.filter(function (l) { return l.indexOf(d.id + '|') == 0; }).join(' ')"_s, 2), QString());
+    }
+
+    // away while the picture changed: it follows when it is back, unless the
+    // person gave it another one
+    void returningDisplayTakesTheNewPicture()
+    {
+        const QString scene = u"screenCount = 2; __mainTaskbar(); var m = __desktop(0, 'bay'); var d = __desktop(1, 'bay');"_s;
+        const QString change = u"m.set('Wallpaper/org.kde.image/General', 'Image', 'folds'); %1 sync(); __picture(d)"_s;
+        QCOMPARE(run(scene, change.arg(QString())), u"org.kde.image folds"_s);
+        QCOMPARE(run(scene, change.arg(u"d.set('Wallpaper/org.kde.image/General', 'Image', 'mine');"_s)), u"org.kde.image mine"_s);
+    }
+
     void secondScreenGetsATaskbar()
     {
         const QString scene = u"screenCount = 2; var m = __mainTaskbar(); m.height = 52; m.hiding = 'autohide';"_s;
