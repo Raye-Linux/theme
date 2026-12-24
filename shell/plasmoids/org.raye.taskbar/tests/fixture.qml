@@ -38,6 +38,30 @@ Window {
             tasks.append(t)
         controller.revision++
     }
+    // as Plasma's model: a button for each window, or one for each app,
+    // changed at once when the row asks
+    property bool regroups: false
+    readonly property bool ungrouped: regroups && bar !== null && bar.ungrouped
+    onUngroupedChanged: {
+        const all = []
+        for (let i = 0; i < tasks.count; ++i) {
+            const t = Object.assign({}, tasks.get(i))
+            const before = all.find(other => other.AppId === t.AppId)
+            if (!ungrouped && before)
+                before.ChildCount = Math.max(1, before.ChildCount) + 1
+            else if (ungrouped && t.ChildCount > 1)
+                for (let c = 0; c < t.ChildCount; ++c)
+                    all.push(Object.assign({}, t, { ChildCount: 0 }))
+            else
+                all.push(t)
+        }
+        tasks.clear()
+        controller.revision++
+        for (const t of all) {
+            tasks.append(t)
+            controller.revision++
+        }
+    }
     function setOption(key, value) {
         settings[key] = value
     }

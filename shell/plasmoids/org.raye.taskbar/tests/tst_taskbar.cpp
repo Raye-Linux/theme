@@ -973,6 +973,30 @@ private Q_SLOTS:
         QVERIFY(button(v.get(), 0)->property("labelShown").toBool());
     }
 
+    // The labels ask the model to regroup, and the layout is made from its
+    // counts: asked in the middle of that, the row kept the old way until the
+    // shell was started again.
+    void combineFollowsAtOnce()
+    {
+        auto v = view({{u"combine"_s, u"always"_s}}, {app(u"Files"_s, u"org.kde.dolphin"_s),
+                                                      app(u"Kate"_s, u"org.kde.kate"_s, {{u"ChildCount"_s, 3}})});
+        QVERIFY(v);
+        v->fixture->setProperty("regroups", true);
+        const auto choose = [&](const QString &combine) {
+            QMetaObject::invokeMethod(v->fixture.get(), "setOption", Q_ARG(QVariant, u"combine"_s), Q_ARG(QVariant, combine));
+        };
+        for (int i = 0; i < 5; ++i) {
+            for (const QString &apart : {u"never"_s, u"full"_s}) {
+                choose(apart);
+                QTRY_COMPARE(v->bar->property("buttonCount").toInt(), 4);
+                QVERIFY(v->bar->property("labels").toBool());
+                choose(u"always"_s);
+                QTRY_COMPARE(v->bar->property("buttonCount").toInt(), 2);
+                QVERIFY(!v->bar->property("labels").toBool());
+            }
+        }
+    }
+
     void overflow()
     {
         QVariantList many;

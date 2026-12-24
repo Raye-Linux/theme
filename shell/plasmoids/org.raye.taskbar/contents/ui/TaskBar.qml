@@ -39,6 +39,14 @@ FocusScope {
                                             counts.grouped, counts.ungrouped, alongLength, windows10,
                                             windows7 && !vertical)
     readonly property bool labels: layout.labels
+    // What the model is asked: a button for each window. A moment after the
+    // labels: the model regroups at once, which changes the counts the layout
+    // is made from, and may be in the middle of telling of a new window.
+    property bool ungrouped: false
+    onLabelsChanged: Qt.callLater(regroup)
+    function regroup() {
+        ungrouped = labels
+    }
     readonly property bool small: layout.small
     readonly property bool overflowing: layout.overflow
     // square buttons as tall as the taskbar, side by side

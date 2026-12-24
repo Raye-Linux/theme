@@ -100,7 +100,7 @@ PlasmoidItem {
         separateLaunchers: false
         hideActivatedLaunchers: true
         sortMode: TaskManager.TasksModel.SortManual
-        groupMode: root.fullRepresentationItem && root.fullRepresentationItem.labels
+        groupMode: root.fullRepresentationItem && root.fullRepresentationItem.ungrouped
                    ? TaskManager.TasksModel.GroupDisabled : TaskManager.TasksModel.GroupApplications
         groupInline: false
 
