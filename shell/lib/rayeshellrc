@@ -47,6 +47,9 @@ AllDisplays=false
 MultiDisplayApps=all
 ShareWindow=false
 ShowDesktopCorner=true
+# auto (follow the look: true, or false in windows7 and retro), true, false:
+# the notification bell. Win+N and the clock open the list without it.
+Bell=auto
 # auto (follow the look: always, or never in retro), always, full, never
 Combine=auto
 # never, always, full
@@ -97,6 +100,9 @@ Use24h=auto
 DateFormat=short
 # two, one: the time over the date, or both on one line
 Lines=two
+# auto (follow the look: true, or false in windows7 and retro), true, false:
+# the focus timer under the calendar
+FocusTimer=auto
 
 [Focus]
 # end of a focus session (ISO date and time), empty when off

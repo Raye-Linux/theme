@@ -224,6 +224,13 @@ function focusFraction(remainingSeconds, totalMinutes) {
     return Math.min(1, remainingSeconds / (totalMinutes * 60))
 }
 
+// Whether the list of notifications stands over the calendar: always when
+// it was asked for (Win+N) or has its bell on the taskbar. Without the bell
+// the clock shows it as soon as there is something in it.
+function listShown(asked, bell, count) {
+    return asked === true || bell || count > 0
+}
+
 // "25:00" or "1:05:00" for the time left.
 function focusText(remainingSeconds) {
     var s = Math.max(0, Math.floor(remainingSeconds))

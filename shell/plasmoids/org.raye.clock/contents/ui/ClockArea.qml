@@ -27,6 +27,9 @@ Item {
     property bool last: true
     // the clock tells its flyout where the taskbar starts
     readonly property alias button: clockButton
+    // off in the 7 and retro looks, unless the person wants it
+    property bool bellWanted: ShellSettings.bell
+    readonly property bool bellButton: bellApart && bellWanted
 
     signal clockClicked()
     signal bellClicked()
@@ -46,7 +49,7 @@ Item {
         showDate: ShellSettings.clockShowDate
         dateStyle: ShellSettings.clockDateFormat
         oneLine: ShellSettings.clockLines === "one"
-        bellShown: !area.bellApart
+        bellShown: area.bellWanted && !area.bellApart
         // the flyout has the notifications on it, unless the bell is apart
         unreadCount: area.centreOpen && !area.bellApart ? 0 : area.unreadCount
         doNotDisturb: area.doNotDisturb
@@ -58,7 +61,7 @@ Item {
         reachTop: area.vertical ? 0 : ShellTokens.taskbarHeight
         reachBottom: area.vertical ? (corner.visible || !area.last ? 0 : ShellTokens.taskbarHeight) : ShellTokens.taskbarHeight
         reachLeft: area.vertical ? ShellTokens.taskbarHeight : 0
-        reachRight: area.vertical || (area.last && !corner.visible && !area.bellApart) ? ShellTokens.taskbarHeight : 0
+        reachRight: area.vertical || (area.last && !corner.visible && !area.bellButton) ? ShellTokens.taskbarHeight : 0
         onClicked: area.clockClicked()
 
         MouseArea {
@@ -73,7 +76,7 @@ Item {
 
     Loader {
         id: bellLoader
-        active: area.bellApart
+        active: area.bellButton
         x: clockButton.width
         width: active ? 48 : 0
         height: parent.height

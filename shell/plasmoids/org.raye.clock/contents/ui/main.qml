@@ -206,7 +206,11 @@ PlasmoidItem {
     // made the first time it opens: most sessions never open it
     readonly property Item centre: centreLoader.item
 
-    function openCentre() {
+    // the list stands over the calendar; decided as the centre opens
+    property bool listShown: true
+
+    function openCentre(listAsked) {
+        listShown = Logic.listShown(listAsked, ShellSettings.bell, notifications.count)
         centreLoader.active = true
         // back on today, and what may have changed in the calendar since
         centre.calendarCard.selected = new Date()
@@ -219,7 +223,7 @@ PlasmoidItem {
         centreWindow.visible = true
         centre.animated = true
         centreWindow.requestActivate()
-        // the calendar alone (the Windows 10 look) shows no notification
+        // the calendar alone shows no notification
         if (!centre.calendarOnly)
             markRead()
         updateToasts()
@@ -261,16 +265,24 @@ PlasmoidItem {
         if (centreWindow.visible && centre)
             centre.shown = false
     }
-    function toggleCentre() {
+    function toggleCentre(listAsked) {
         if (centreWindow.visible)
             closeCentre()
         else
-            openCentre()
+            openCentre(listAsked)
+    }
+    // one that comes in while the calendar is open alone is not missed
+    Connections {
+        target: notifications
+        function onCountChanged() {
+            if (centreWindow.visible && notifications.count > 0)
+                root.listShown = true
+        }
     }
 
     Connections {
         target: Plasmoid
-        function onActivated() { root.toggleCentre() }
+        function onActivated() { root.toggleCentre(true) }
     }
     // the Windows 10 look has its notifications in the quick settings panel
     readonly property string screenId: ShellState.screenId(screenRect)
@@ -280,7 +292,7 @@ PlasmoidItem {
         name: Plasmoid.ownsToasts ? "raye-notifications" : ""
         text: i18nd("raye_shell_clock", "Notifications")
         sequence: "Meta+N"
-        onActivated: root.hasActionCenter ? ShellState.actionCenterRequested(root.screenId) : root.toggleCentre()
+        onActivated: root.hasActionCenter ? ShellState.actionCenterRequested(root.screenId) : root.toggleCentre(true)
     }
 
     PlasmaCore.Dialog {
@@ -311,7 +323,7 @@ PlasmoidItem {
                 focus: true
                 active: false
                 sourceComponent: Centre {
-                    calendarOnly: root.hasActionCenter
+                    calendarOnly: root.hasActionCenter || !root.listShown
                     model: notifications
                     edge: root.edge
                     controller: centreController
@@ -390,7 +402,7 @@ PlasmoidItem {
         actionCenterOpen: root.hasActionCenter && ShellState.actionCenterScreen === root.screenId
         menuOpen: clockMenuLoader.item !== null && clockMenuLoader.item.opened
         longDate: root.longDate
-        onClockClicked: root.toggleCentre()
+        onClockClicked: root.toggleCentre(false)
         onBellClicked: ShellState.actionCenterRequested(root.screenId)
         onMenuRequested: button => {
             clockMenuLoader.active = true

@@ -24,7 +24,8 @@ T.AbstractButton {
     property bool doNotDisturb: false
     // 0 to 1 while a Focus session runs, -1 otherwise
     property real focusFraction: -1
-    // off when the bell has a button of its own (the Windows 10 look)
+    // off when the bell has a button of its own (the Windows 10 look) or
+    // is not on the taskbar at all: the tooltip then says what is new
     property bool bellShown: true
     property bool selected: false
     property string longDate: ""
@@ -150,6 +151,7 @@ T.AbstractButton {
 
     RayeTooltip {
         visible: clock.hovered && !clock.down && !clock.selected && clock.longDate !== ""
-        text: clock.longDate
+        text: clock.bellShown || clock.unreadCount === 0 ? clock.longDate
+            : clock.longDate + "\n" + i18ndp("raye_shell_clock", "%1 new notification", "%1 new notifications", clock.unreadCount)
     }
 }

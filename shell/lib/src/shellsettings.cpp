@@ -54,6 +54,7 @@ constexpr Key Table[] = {
     {"Taskbar", "MultiDisplayApps", Kind::Choice, "all", "all,main-and-open,open|mainandopen=main-and-open"},
     {"Taskbar", "ShareWindow", Kind::Bool, "false"},
     {"Taskbar", "ShowDesktopCorner", Kind::Bool, "true"},
+    {"Taskbar", "Bell", Kind::Bool, "true"},
     {"Taskbar", "Combine", Kind::Choice, "always", "always,full,never|whenfull=full"},
     {"Taskbar", "SmallButtons", Kind::Choice, "never", "never,always,full|whenfull=full"},
     {"Taskbar", "RecentSearches", Kind::Bool, "true"},
@@ -89,6 +90,7 @@ constexpr Key Table[] = {
     {"Clock", "Use24h", Kind::Choice, "auto", "auto,true,false"},
     {"Clock", "DateFormat", Kind::Choice, "short", "short,weekday,medium,long,iso"},
     {"Clock", "Lines", Kind::Choice, "two", "two,one"},
+    {"Clock", "FocusTimer", Kind::Bool, "true"},
     {"Focus", "Until", Kind::Time, ""},
     {"QuickSettings", "Tiles", Kind::Tokens, "wifi,bluetooth,airplane,energysaver,nightlight,accessibility"},
     {"Notifications", "ToastSeconds", Kind::Int, "5", "1,300"},
@@ -467,13 +469,13 @@ int ShellSettings::iconSize() const
     return value(u"Taskbar"_s, u"IconSize"_s).toInt();
 }
 
-// The Windows 7 and retro looks have their search box in Start and no Task
-// view button; someone who chose one of them keeps it.
-bool ShellSettings::offInClassic(const QString &key) const
+// The Windows 7 and retro looks have their search box in Start, no Task view
+// button, no bell and no focus timer; someone who chose one of them keeps it.
+bool ShellSettings::offInClassic(const QString &key, const QString &group) const
 {
     if (!classic())
         return false;
-    const QString own = m_config->group(u"Taskbar"_s).readEntry(key, QString()).trimmed();
+    const QString own = m_config->group(group).readEntry(key, QString()).trimmed();
     return own.isEmpty() || own == u"auto"_s;
 }
 
@@ -485,6 +487,16 @@ QString ShellSettings::searchMode() const
 bool ShellSettings::taskView() const
 {
     return !offInClassic(u"TaskView"_s) && value(u"Taskbar"_s, u"TaskView"_s).toBool();
+}
+
+bool ShellSettings::bell() const
+{
+    return !offInClassic(u"Bell"_s) && value(u"Taskbar"_s, u"Bell"_s).toBool();
+}
+
+bool ShellSettings::focusTimer() const
+{
+    return !offInClassic(u"FocusTimer"_s, u"Clock"_s) && value(u"Clock"_s, u"FocusTimer"_s).toBool();
 }
 
 // The retro look names the open windows; someone who chose keeps the choice.

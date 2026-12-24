@@ -152,6 +152,20 @@ private Q_SLOTS:
         ShellSettings autoEleven(config("[Taskbar]\nSearch=auto\nTaskView=auto\n"));
         QCOMPARE(autoEleven.searchMode(), u"box"_s);
         QVERIFY(autoEleven.taskView());
+        // no bell and no focus timer, unless someone asked for them
+        for (const char *look : {"windows7", "retro"}) {
+            const QByteArray head = QByteArray("[Appearance]\nLook=") + look + "\n";
+            ShellSettings plain(config(head + "[Taskbar]\nBell=auto\n"));
+            QVERIFY(!plain.bell());
+            QVERIFY(!plain.focusTimer());
+            ShellSettings own(config(head + "[Taskbar]\nBell=true\n[Clock]\nFocusTimer=true\n"));
+            QVERIFY(own.bell());
+            QVERIFY(own.focusTimer());
+        }
+        QVERIFY(eleven.bell() && eleven.focusTimer());
+        QVERIFY(shortName.bell() && shortName.focusTimer());
+        ShellSettings noBell(config("[Taskbar]\nBell=false\n[Clock]\nFocusTimer=false\n"));
+        QVERIFY(!noBell.bell() && !noBell.focusTimer());
         ShellSettings shortSeven(config("[Appearance]\nLook=Win7\n"));
         QVERIFY(shortSeven.windows7());
         QVERIFY(!eleven.windows7());

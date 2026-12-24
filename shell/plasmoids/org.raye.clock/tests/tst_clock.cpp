@@ -530,6 +530,28 @@ private Q_SLOTS:
 
     // --- Centre.qml -------------------------------------------------------
 
+    // no bell on the taskbar: the clock says what is new, and its flyout has
+    // the list as soon as something is in it
+    void withoutTheBell()
+    {
+        auto v = view(u"area"_s);
+        QVERIFY(v);
+        v->item->setProperty("bellApart", false);
+        v->item->setProperty("bellWanted", true);
+        QTRY_VERIFY(child(v->item, u"bell"_s)->isVisible() || child(v->item, u"count"_s)->isVisible());
+        const qreal with = v->item->implicitWidth();
+        v->item->setProperty("bellWanted", false);
+        QTRY_VERIFY(!child(v->item, u"bell"_s)->isVisible() && !child(v->item, u"count"_s)->isVisible());
+        QVERIFY(v->item->implicitWidth() < with);
+        v->item->setProperty("bellApart", true);
+        QVERIFY(!child(v->item, u"notificationsButton"_s));
+
+        QVERIFY(!call("listShown", {false, false, 0}).toBool());
+        QVERIFY(call("listShown", {false, false, 1}).toBool());
+        QVERIFY(call("listShown", {true, false, 0}).toBool());
+        QVERIFY(call("listShown", {false, true, 0}).toBool());
+    }
+
     void centreEmpty()
     {
         auto v = view(u"centreEmpty"_s);
@@ -594,6 +616,17 @@ private Q_SLOTS:
         QCOMPARE(alarms->property("toolTipText").toString(), u"Alarms & clock"_s);
         click(v.get(), alarms);
         QCOMPARE(calls(v.get()).last(), u"openClock"_s);
+
+        // the older looks have no timer, but a session can be ended there
+        auto *calendar = v->item->property("calendarCard").value<QQuickItem *>();
+        QVERIFY(calendar);
+        v->item->setProperty("focusRemaining", 0);
+        const int tall = calendar->property("targetHeight").toInt();
+        calendar->setProperty("focusTimer", false);
+        QVERIFY(!child(v->item, u"focusStrip"_s)->isVisible());
+        QCOMPARE(calendar->property("targetHeight").toInt(), tall - 56);
+        v->item->setProperty("focusRemaining", 600);
+        QVERIFY(child(v->item, u"focusStrip"_s)->isVisible());
 
         // the months move; the title follows
         const QString title = child(v->item, u"monthTitle"_s)->property("text").toString();

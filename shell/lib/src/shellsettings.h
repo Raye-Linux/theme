@@ -43,6 +43,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(QString taskbarLogo READ taskbarLogo NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
+    Q_PROPERTY(bool bell READ bell NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY taskbarChanged)
     Q_PROPERTY(bool badges READ badges NOTIFY taskbarChanged)
@@ -88,6 +89,7 @@ class ShellSettings : public QObject
     // [Focus]
     Q_PROPERTY(QString clockDateFormat READ clockDateFormat NOTIFY clockChanged)
     Q_PROPERTY(QString clockLines READ clockLines NOTIFY clockChanged)
+    Q_PROPERTY(bool focusTimer READ focusTimer NOTIFY clockChanged)
     Q_PROPERTY(QDateTime focusUntil READ focusUntil WRITE setFocusUntil NOTIFY focusChanged)
     // [QuickSettings]
     Q_PROPERTY(QStringList quickSettingsTiles READ quickSettingsTiles WRITE setQuickSettingsTiles NOTIFY quickSettingsChanged)
@@ -124,6 +126,7 @@ public:
     QString taskbarLogo() const;
     QString searchMode() const;
     bool taskView() const;
+    bool bell() const;
     bool widgets() const;
     bool autoHide() const;
     bool onScreenKeyboard() const;
@@ -174,6 +177,7 @@ public:
     QString clockUse24h() const;
     QString clockDateFormat() const;
     QString clockLines() const;
+    bool focusTimer() const;
 
     QDateTime focusUntil() const;
     void setFocusUntil(const QDateTime &until);
@@ -234,7 +238,7 @@ Q_SIGNALS:
 private:
     void watch();
     void notifyGroup(const QString &group);
-    bool offInClassic(const QString &key) const;
+    bool offInClassic(const QString &key, const QString &group = QStringLiteral("Taskbar")) const;
     void write(const QString &group, const QString &key, const QVariant &value);
 
     KSharedConfig::Ptr m_config;
