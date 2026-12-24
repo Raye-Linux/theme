@@ -55,7 +55,8 @@ On Hyprland, `AutoHide` slides the bar away (the surface shrinks to a
 2 px strip that still takes the pointer).
 The window decoration of the style reads the same key.
 
-Keys added for other parts: `[Start] Tiles` and `[Start] TileColumns` (the
+Keys added for other parts: `[Taskbar] AppsOrder` (the pinned and open apps in
+the order of the bars, written when a button is dropped), `[Start] Tiles` and `[Start] TileColumns` (the
 tiles of the Windows 10 Start, written by it), `[Start] PinnedFolders` (folders of pins,
 written by the Start menu), `[Start] RestartNeeded` (a reason id; a dot
 on the power button while it is set), `[Notifications] LockBadges`.

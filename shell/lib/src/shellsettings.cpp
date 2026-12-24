@@ -60,6 +60,7 @@ constexpr Key Table[] = {
     {"Taskbar", "EndTask", Kind::Bool, "false"},
     {"Taskbar", "Pinned", Kind::DesktopIds,
      "org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop,raye-community.desktop"},
+    {"Taskbar", "AppsOrder", Kind::Strings, ""},
     {"Tray", "HiddenMenu", Kind::Bool, "true"},
     {"Tray", "Shown", Kind::Strings, ""},
     {"Tray", "Hidden", Kind::Strings, ""},
@@ -378,6 +379,7 @@ RAYE_STRING(smallButtons, "Taskbar", "SmallButtons")
 RAYE_BOOL(recentSearches, "Taskbar", "RecentSearches")
 RAYE_BOOL(endTask, "Taskbar", "EndTask")
 RAYE_LIST(taskbarPinned, "Taskbar", "Pinned")
+RAYE_LIST(taskbarAppsOrder, "Taskbar", "AppsOrder")
 RAYE_BOOL(trayHiddenMenu, "Tray", "HiddenMenu")
 RAYE_LIST(trayShown, "Tray", "Shown")
 RAYE_LIST(trayHidden, "Tray", "Hidden")
@@ -510,6 +512,12 @@ void ShellSettings::setTaskbarPinned(const QStringList &ids)
 {
     const Key *k = find(u"Taskbar"_s, u"Pinned"_s);
     write(u"Taskbar"_s, u"Pinned"_s, check(*k, {}, ids));
+}
+
+void ShellSettings::setTaskbarAppsOrder(const QStringList &keys)
+{
+    const Key *k = find(u"Taskbar"_s, u"AppsOrder"_s);
+    write(u"Taskbar"_s, u"AppsOrder"_s, check(*k, {}, keys));
 }
 
 void ShellSettings::setStartPinned(const QStringList &ids)

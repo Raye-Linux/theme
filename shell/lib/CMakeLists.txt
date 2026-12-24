@@ -15,6 +15,8 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS JobWidgets)
 # without loading a plugin.
 set(_raye_shell_lib_sources
     src/shellsettings.cpp
+    src/taskbarorder.cpp
+    src/taskbarmodel.cpp
     src/updatestate.cpp
     src/recentlyadded.cpp
     src/launcher.cpp
