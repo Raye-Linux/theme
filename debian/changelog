@@ -1,3 +1,24 @@
+raye-theme (1.1.0~dev11) resolute; urgency=medium
+
+  * App icons can be drawn in one color, with lines in your accent color
+    (Settings > Personalization > Icons, off by default).
+  * Alt+Space opens the window menu. Search keeps Alt+F2.
+  * The preview over the first taskbar button is no longer cut off at the
+    screen edge.
+  * A key pressed right after locking no longer leaves the clock page half
+    over the password.
+  * Tiles, Glass and Retro show no snap bar while a window is dragged.
+    Dragging to an edge and Win+arrows still work, and Settings turns the bar
+    on.
+  * Glass and Retro have no bell on the taskbar and no focus timer under the
+    calendar, unless you turn them on. The clock shows missed notifications.
+  * The lock screen of Glass and Retro takes the password at once, and their
+    Ctrl+Alt+Del screen is blue.
+  * A taskbar button that you drop is saved once, and nothing is saved when
+    nothing changed.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 24 Dec 2026 13:49:18 +0000
+
 raye-theme (1.1.0~dev10) resolute; urgency=medium
 
   * A new look, Retro: Start with two columns, a blue taskbar with labels, its
