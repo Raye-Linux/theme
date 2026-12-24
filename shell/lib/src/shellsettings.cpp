@@ -532,10 +532,25 @@ void ShellSettings::setTaskbarPinned(const QStringList &ids)
     write(u"Taskbar"_s, u"Pinned"_s, check(*k, {}, ids));
 }
 
-void ShellSettings::setTaskbarAppsOrder(const QStringList &keys)
+void ShellSettings::setTaskbarApps(const QStringList &pinned, const QStringList &order)
 {
-    const Key *k = find(u"Taskbar"_s, u"AppsOrder"_s);
-    write(u"Taskbar"_s, u"AppsOrder"_s, check(*k, {}, keys));
+    const QStringList pins = check(*find(u"Taskbar"_s, u"Pinned"_s), {}, pinned).toStringList();
+    const QStringList apps = check(*find(u"Taskbar"_s, u"AppsOrder"_s), {}, order).toStringList();
+    QStringList written;
+    KConfigGroup g = m_config->group(u"Taskbar"_s);
+    if (pins != taskbarPinned()) {
+        g.writeEntry("Pinned", pins, KConfig::Notify);
+        written << u"Pinned"_s;
+    }
+    if (apps != taskbarAppsOrder()) {
+        g.writeEntry("AppsOrder", apps, KConfig::Notify);
+        written << u"AppsOrder"_s;
+    }
+    if (written.isEmpty())
+        return;
+    m_config->sync();
+    notifyGroup(u"Taskbar"_s);
+    Q_EMIT changed(u"Taskbar"_s, written);
 }
 
 void ShellSettings::setStartPinned(const QStringList &ids)

@@ -188,10 +188,7 @@ void TaskbarOrder::save(const QStringList &pinned)
     m_order = kept;
     m_pins = keysOf(pinned);
     m_saving = true;
-    if (pinned != m_settings->taskbarPinned())
-        m_settings->setTaskbarPinned(pinned);
-    if (kept != m_settings->taskbarAppsOrder())
-        m_settings->setTaskbarAppsOrder(kept);
+    m_settings->setTaskbarApps(pinned, kept);
     m_saving = false;
     m_saved = m_settings->taskbarAppsOrder();
 }

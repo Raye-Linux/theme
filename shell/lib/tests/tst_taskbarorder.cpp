@@ -151,6 +151,41 @@ private Q_SLOTS:
         }
     }
 
+    // every write wakes all that follow rayeshellrc: one for a drop, none
+    // for a sign-in, apps that open and close, or a file read again
+    void writesOnlyWhatChanged()
+    {
+        const auto settings = session();
+        QSignalSpy writes(settings.get(), &ShellSettings::changed);
+        const QStringList apps{u"a"_s, u"b"_s, u"c"_s, u"x"_s, u"y"_s};
+        Bar one(settings.get(), {});
+        Bar two(settings.get(), {});
+        for (const QString &app : apps) {
+            one.tasks.open(app);
+            two.tasks.open(app, {}, 0);
+        }
+        settings->reload();
+        one.tasks.close(u"x"_s);
+        one.tasks.open(u"x"_s);
+        QCOMPARE(writes.count(), 0);
+        QCOMPARE(two.shown(), one.shown());
+
+        one.model.move(2, 0);
+        QCOMPARE(writes.count(), 1);
+        two.model.move(4, 1);
+        QCOMPARE(writes.count(), 2);
+        settings->reload();
+        one.model.move(1, 1);
+        QCOMPARE(writes.count(), 2);
+        // the next sign-in, with the order he made
+        const auto next = session();
+        QSignalSpy later(next.get(), &ShellSettings::changed);
+        Bar again(next.get(), apps);
+        next->reload();
+        QCOMPARE(later.count(), 0);
+        QCOMPARE(again.shown(), one.shown());
+    }
+
     // the rows slide: they are moved, not taken out and put back
     void aDragOnlyMovesOneRow()
     {

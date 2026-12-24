@@ -141,7 +141,8 @@ public:
     QStringList taskbarPinned() const;
     void setTaskbarPinned(const QStringList &ids);
     QStringList taskbarAppsOrder() const;
-    void setTaskbarAppsOrder(const QStringList &keys);
+    // both in one write: a dropped button changes the two
+    void setTaskbarApps(const QStringList &pinned, const QStringList &order);
 
     bool trayHiddenMenu() const;
     QStringList trayShown() const;
