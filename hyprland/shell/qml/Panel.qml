@@ -23,6 +23,7 @@ Window {
     // pointer, and grows back when it comes (or a flyout opens)
     property bool pointerOn: false
     readonly property bool popupOpen: !!shell && (shell.startOpen || shell.quickOpen || shell.centreOpen)
+                                      || !!taskBar.item && taskBar.item.menuOpen
     readonly property bool hidden: Logic.barHidden(ShellSettings.autoHide, pointerOn, popupOpen)
     // read as panel.<name> by the bar's rows: they belong to the window, not
     // to the inner bar item
@@ -49,8 +50,9 @@ Window {
     // layer-shell-qt places the surface on the screen under the window's
     // position: `screen` alone (and LayerShell.Window.screen, which takes a
     // QScreen, not QML's screen info) left every taskbar on the first screen
-    x: screen ? screen.virtualX : 0
-    y: screen ? screen.virtualY : 0
+    // and the menus of the bar are placed from where its buttons are
+    x: (screen ? screen.virtualX : 0) + (screen && edge === "right" ? screen.width - width : 0)
+    y: (screen ? screen.virtualY : 0) + (screen && edge === "bottom" ? screen.height - height : 0)
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.anchors: edge === "top" ? (LayerShell.Window.AnchorTop | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight)
                              : edge === "left" ? (LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom)

@@ -708,9 +708,30 @@ def test_layer_surfaces_follow_their_own_screen():
     qml = pathlib.Path(__file__).resolve().parent.parent / "shell" / "qml"
     for name in ("Panel.qml", "Wallpaper.qml"):
         text = qml.joinpath(name).read_text()
-        assert "x: screen ? screen.virtualX : 0" in text, name
-        assert "y: screen ? screen.virtualY : 0" in text, name
+        assert "screen ? screen.virtualX : 0" in text, name
+        assert "screen ? screen.virtualY : 0" in text, name
         assert "LayerShell.Window.screen:" not in text, name
+
+
+def test_windows_say_where_they_are():
+    # Qt pins every Wayland window to the corner of its screen unless told not
+    # to: the menu of the taskbar then opened at the top. Set before Qt
+    # starts, taken away before an app is started from the shell.
+    import pathlib
+    main = (pathlib.Path(__file__).resolve().parent.parent / "shell/src/main.cpp").read_text()
+    assert "QT_WAYLAND_DISABLE_FIXED_POSITIONS" in main
+    assert main.index("qputenv(freePositions") < main.index("QGuiApplication app(") < main.index("qunsetenv(freePositions")
+
+
+def test_menus_of_the_bar_have_their_layer_rules():
+    # the name popuplayer.h gives the surfaces: blurred like the bar, no slide
+    import pathlib
+    import re
+    top = pathlib.Path(__file__).resolve().parent.parent
+    scope = re.search(r'Scope = "([a-z-]+)"', (top / "shell/src/popuplayer.h").read_text()).group(1)
+    rules = re.findall(r"layerrule \{(.*?)\n\}", (top / "config/hyprland.conf").read_text(), re.S)
+    mine = [r for r in rules if re.search(re.search(r"match:namespace = (\S+)", r).group(1), scope)]
+    assert any("blur = on" in r for r in mine) and any("no_anim = on" in r for r in mine), mine
 
 
 # --- the switch from Settings (V1, measured in VM 130 on 2026-11-25) -------

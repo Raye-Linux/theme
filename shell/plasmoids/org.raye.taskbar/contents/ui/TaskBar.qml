@@ -393,6 +393,7 @@ FocusScope {
 
     OverflowFlyout {
         id: overflow
+        objectName: "overflowFlyout"
         bar: taskBar
         anchorItem: overflowButton
     }

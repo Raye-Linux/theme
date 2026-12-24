@@ -31,8 +31,13 @@ T.Popup {
     y: !anchorItem ? 0 : edge === "top" ? anchorItem.height + offBar
                        : edge === "bottom" || edge === "" ? -height - offBar
                        : Math.round((anchorItem.height - height) / 2)
-    implicitWidth: grid.implicitWidth + leftPadding + rightPadding
-    implicitHeight: grid.implicitHeight + topPadding + bottomPadding
+    // counted, not read off the grid, which is still empty when Wayland places
+    // the window: the flyout then opened over the taskbar
+    implicitWidth: span(grid.columns) + leftPadding + rightPadding
+    implicitHeight: span(Math.ceil(hidden / grid.columns)) + topPadding + bottomPadding
+    function span(buttons) {
+        return Math.max(0, buttons * (ShellTokens.buttonSize + grid.spacing) - grid.spacing)
+    }
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
     focus: true
     onHiddenChanged: if (hidden <= 0) close()

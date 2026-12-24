@@ -6,6 +6,7 @@
 import QtQuick
 import QtQuick.Window
 import org.kde.layershell as LayerShell
+import org.raye.shell
 
 Window {
     id: flyout
@@ -17,6 +18,10 @@ Window {
 
     width: screen ? screen.width : 1280
     height: screen ? screen.height : 800
+    // where it is, off a bar at the top or on the left: its menus open from
+    // there and stay on this screen
+    x: (screen ? screen.virtualX : 0) + (ShellTokens.barEdge === "left" ? ShellTokens.taskbarHeight : 0)
+    y: (screen ? screen.virtualY : 0) + (ShellTokens.barEdge === "top" ? ShellTokens.taskbarHeight : 0)
     color: "transparent"
     flags: Qt.FramelessWindowHint
     visible: false

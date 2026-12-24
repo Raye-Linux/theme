@@ -1094,6 +1094,16 @@ private Q_SLOTS:
         QQuickItem *more = v->bar->findChild<QQuickItem *>(u"overflowButton"_s);
         QVERIFY(more && more->isVisible());
         QCOMPARE(more->property("hiddenCount").toInt(), 12);
+        // its size is known before it opens: Wayland places it only once
+        QObject *flyout = v->bar->findChild<QObject *>(u"overflowFlyout"_s);
+        QVERIFY(flyout);
+        const auto size = [flyout] { return QSizeF(flyout->property("implicitWidth").toReal(), flyout->property("implicitHeight").toReal()); };
+        QCOMPARE(size(), QSizeF(5 * 44 - 4 + 16, 3 * 44 - 4 + 16));
+        // and it is the size of what is in it
+        QVERIFY(QMetaObject::invokeMethod(v->bar, "openOverflow"));
+        const auto *content = flyout->property("contentItem").value<QQuickItem *>();
+        QVERIFY(content);
+        QTRY_COMPARE(QSizeF(content->implicitWidth() + 16, content->implicitHeight() + 16), size());
     }
 
     void smallButtons()
