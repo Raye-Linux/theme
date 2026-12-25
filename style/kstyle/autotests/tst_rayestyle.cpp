@@ -17,6 +17,7 @@
 #include <QAbstractItemView>
 #include <QListWidget>
 #include <QMainWindow>
+#include <QButtonGroup>
 #include <QMenu>
 #include <QPainter>
 #include <QProgressBar>
@@ -28,7 +29,9 @@
 #include <QStyleFactory>
 #include <QStyleOptionMenuItem>
 #include <QTest>
+#include <QTabBar>
 #include <QToolBar>
+#include <QToolButton>
 
 namespace
 {
@@ -175,6 +178,26 @@ private Q_SLOTS:
                 widget->render(&painter, widget->pos());
             }
             menu.render(&painter, QPoint(10, 10));
+            QTabBar tabs(&window);
+            for (const char *title : {"~ : bash", "Planting list.txt", "Notes"}) {
+                tabs.addTab(QString::fromLatin1(title));
+            }
+            tabs.setPalette(palette);
+            tabs.setCurrentIndex(1);
+            tabs.resize(tabs.sizeHint());
+            tabs.render(&painter, QPoint(10, 205));
+            QButtonGroup group;
+            for (int i = 0; i < 4; ++i) {
+                auto tool = new QToolButton(&window);
+                tool->setPalette(palette);
+                tool->setIcon(QIcon::fromTheme(QStringLiteral("draw-line")));
+                tool->setAutoRaise(true);
+                tool->setCheckable(true);
+                group.addButton(tool);
+                tool->setChecked(i == 2);
+                tool->resize(34, 34);
+                tool->render(&painter, QPoint(330 + 38 * i, 145));
+            }
             painter.end();
             image.save(dir + u'/' + look + (night ? QStringLiteral("-night.png") : QStringLiteral("-day.png")));
         }
@@ -257,6 +280,22 @@ private Q_SLOTS:
             const QColor corner(button.grab().toImage().pixelColor(0, 0));
             return corner.blue() - nightPalette().color(QPalette::Window).blue();
         };
+        // a pixel of a tab, near its left edge; the second tab is the chosen one
+        const auto tabRow = [](int index, int y) {
+            QTabBar tabs;
+            tabs.setPalette(nightPalette());
+            tabs.addTab(QStringLiteral("one"));
+            tabs.addTab(QStringLiteral("two"));
+            tabs.setCurrentIndex(1);
+            tabs.resize(tabs.sizeHint());
+            QImage image(tabs.size(), QImage::Format_ARGB32);
+            image.fill(nightPalette().color(QPalette::Window));
+            tabs.render(&image, QPoint(), QRegion(), QWidget::DrawChildren);
+            return image.pixelColor(tabs.tabRect(index).left() + 6, y);
+        };
+        const QColor flatTab = tabRow(0, 1);
+        QCOMPARE(tabRow(0, 15), flatTab);
+        pictures(QStringLiteral("windows11"));
         QCOMPARE(rowHeight(), 32);
         const int rounded = cornerFilled();
         choose("windows10");
@@ -264,6 +303,10 @@ private Q_SLOTS:
         QVERIFY2(cornerFilled() > rounded + 30, qPrintable(QString::number(cornerFilled()) + u' ' + QString::number(rounded)));
         QMenu menu;
         QCOMPARE(menu.style()->pixelMetric(QStyle::PM_MenuHMargin, nullptr, &menu), 2);
+        // the chosen tab has the accent along its top, the other one is flat
+        QCOMPARE(tabRow(1, 0).rgb(), nightPalette().color(QPalette::Highlight).rgb());
+        QCOMPARE(tabRow(0, 15), tabRow(0, 1));
+        pictures(QStringLiteral("windows10"));
         choose("windows7");
         QCOMPARE(rowHeight(), 24);
         QCOMPARE(menu.style()->pixelMetric(QStyle::PM_MenuHMargin, nullptr, &menu), 3);
@@ -293,13 +336,38 @@ private Q_SLOTS:
             QVERIFY(row(Qt::TopToolBarArea) > 10);
             QCOMPARE(row(Qt::BottomToolBarArea), 0);
         }
+        // how much lighter the upper half of a tool at rest is than the lower
+        const auto toolShine = [](bool group, bool inBar) {
+            QToolBar bar;
+            QWidget plain;
+            QButtonGroup tools;
+            QToolButton button(inBar ? static_cast<QWidget *>(&bar) : &plain);
+            button.setPalette(nightPalette());
+            button.setAutoRaise(true);
+            button.setCheckable(true);
+            if (group) {
+                tools.addButton(&button);
+            }
+            button.resize(34, 34);
+            QImage image(button.size(), QImage::Format_ARGB32);
+            image.fill(nightPalette().color(QPalette::Window));
+            button.render(&image, QPoint(), QRegion(), QWidget::DrawChildren);
+            return image.pixelColor(8, 15).lightness() - image.pixelColor(8, 19).lightness();
+        };
+        QVERIFY(toolShine(true, false) > 10);
+        QCOMPARE(toolShine(false, false), 0);
+        QCOMPARE(toolShine(true, true), 0);
+        QVERIFY(tabRow(0, 15).lightness() > tabRow(0, 19).lightness() + 10);
         pictures(QStringLiteral("windows7"));
         choose("retro");
         QCOMPARE(rowHeight(), 24);
         pictures(QStringLiteral("retro"));
+        choose("blocks");
+        pictures(QStringLiteral("blocks"));
         choose("windows11");
         QCOMPARE(rowHeight(), 32);
         QCOMPARE(cornerFilled(), rounded);
+        QCOMPARE(tabRow(0, 1), flatTab);
     }
 
     void listRowsAre32()

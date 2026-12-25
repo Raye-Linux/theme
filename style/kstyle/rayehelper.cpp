@@ -851,9 +851,11 @@ void Helper::renderButtonFrame(QPainter *painter,
     const bool defaultButton = stateProperties.value("defaultButton");
     const bool hasNeutralHighlight = stateProperties.value("hasNeutralHighlight");
     const bool roundButton = stateProperties.value("roundButton");
+    // a flat button the look draws as a key all the time
+    const bool standing = stateProperties.value("standing");
 
     // flat buttons draw nothing at rest
-    if (flat && !(hovered || down || checked || visualFocus) && bgAnimation == AnimationData::OpacityInvalid) {
+    if (flat && !standing && !(hovered || down || checked || visualFocus) && bgAnimation == AnimationData::OpacityInvalid) {
         return;
     }
 
@@ -866,7 +868,7 @@ void Helper::renderButtonFrame(QPainter *painter,
     painter->setRenderHint(QPainter::Antialiasing, true);
 
     // a look with glossy keys; a tool button is one only while it is used
-    if (!roundButton && (!flat || (enabled && (hovered || down || checked)))) {
+    if (!roundButton && (!flat || standing || (enabled && (hovered || down || checked)))) {
         const Look::Face face = Look::face(!enabled ? "faceDisabled" : down || checked ? "facePressed" : hovered ? "faceHover" : defaultButton ? "faceDefault" : "faceRest", palette);
         if (face.isValid()) {
             Look::paintFace(painter, rect, face, radius);
@@ -1574,6 +1576,11 @@ void Helper::renderTabBarTab(QPainter *painter,
     const bool isQtQuickControl = stateProperties.value("isQtQuickControl");
     const bool hasAlteredBackground = stateProperties.value("hasAlteredBackground");
 
+    if (Look::active()) {
+        renderLookTab(painter, rect, palette, stateProperties, corners);
+        return;
+    }
+
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
     QRectF frameRect = rect;
@@ -1613,6 +1620,67 @@ void Helper::renderTabBarTab(QPainter *painter,
             painter->setPen(Qt::NoPen);
             painter->drawRoundedRect(tintRect, Tokens::ControlRadius, Tokens::ControlRadius);
         }
+    }
+    painter->restore();
+}
+
+//______________________________________________________________________________
+void Helper::renderLookTab(QPainter *painter,
+                           const QRectF &rect,
+                           const QPalette &palette,
+                           const QHash<QByteArray, bool> &stateProperties,
+                           Corners corners) const
+{
+    // the tabs of a look: glossy ones that stand a little lower than the
+    // chosen sheet, or flat ones with the accent along the chosen one, the
+    // same two as TabStrip.qml of org.raye.ui
+    constexpr qreal lowered = 2;
+    constexpr qreal accentLine = 2;
+
+    const bool enabled = stateProperties.value("enabled", true);
+    const bool hovered = stateProperties.value("hovered");
+    const bool selected = stateProperties.value("selected");
+    const bool south = stateProperties.value("south");
+    const bool west = stateProperties.value("west");
+    const bool east = stateProperties.value("east");
+    const bool north = !south && !west && !east;
+    const bool onBase = stateProperties.value("isQtQuickControl") || stateProperties.value("hasAlteredBackground");
+    const Look::Face face = Look::face(!enabled ? "faceDisabled" : hovered ? "faceHover" : "faceRest", palette);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+
+    // the page side of a tab is open: the shape reaches over it and is cut
+    const qreal join = selected ? PenWidth::Frame + 1 : 0;
+    QRectF shape(rect.adjusted(east ? -join : 0, south ? -join : 0, west ? join : 0, north ? join : 0));
+    if (!selected && face.isValid()) {
+        shape.adjust(west ? lowered : 0, north ? lowered : 0, east ? -lowered : 0, south ? -lowered : 0);
+        corners = north ? CornersTop : south ? CornersBottom : west ? CornersLeft : CornersRight;
+    }
+    painter->setClipRect(shape.adjusted(east ? 1 : 0, south ? 1 : 0, west ? -1 : 0, north ? -1 : 0), Qt::IntersectClip);
+    const QPainterPath path(roundedPath(strokedRect(shape), corners, qMax(Metrics::Menu_Radius - 0.5, 0.0)));
+
+    if (selected) {
+        painter->setBrush(palette.color(onBase ? QPalette::Base : QPalette::Window));
+        painter->setPen(QPen(Tokens::strokeControl(palette), PenWidth::Frame));
+        painter->drawPath(path);
+        if (!face.isValid()) {
+            QRectF line(rect);
+            if (north || south) {
+                line.setHeight(accentLine);
+                line.moveTop(north ? rect.top() : rect.bottom() - accentLine);
+            } else {
+                line.setWidth(accentLine);
+                line.moveLeft(west ? rect.left() : rect.right() - accentLine);
+            }
+            painter->fillRect(line, Tokens::accent(palette, enabled ? QPalette::Active : QPalette::Disabled));
+        }
+    } else if (face.isValid()) {
+        painter->setBrush(Look::gradient(shape, face));
+        painter->setPen(QPen(Tokens::strokeControl(palette), PenWidth::Frame));
+        painter->drawPath(path);
+    } else if (enabled && hovered) {
+        painter->fillRect(shape, Tokens::subtleHover(palette));
     }
     painter->restore();
 }

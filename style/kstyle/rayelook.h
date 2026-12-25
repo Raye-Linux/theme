@@ -10,6 +10,7 @@
 // answers the fallback and nothing is read.
 
 #include <QColor>
+#include <QLinearGradient>
 #include <QPainter>
 #include <QPalette>
 #include <QString>
@@ -62,6 +63,9 @@ Shapes checked(Shapes shapes);
 int rounded(int standard, qreal look);
 //* the height to use: the person's density, else the look's
 int sized(qreal look, int compact, int roomy);
+
+//* the four shades of a face, from the top of rect to its bottom
+QLinearGradient gradient(const QRectF &rect, const Face &face);
 
 void paintFace(QPainter *painter, const QRectF &rect, const Face &face, qreal radius);
 

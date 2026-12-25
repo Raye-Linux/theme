@@ -27,6 +27,7 @@
 #include <kguiaddons_version.h>
 
 #include <QApplication>
+#include <QButtonGroup>
 #include <QBitmap>
 #include <QCheckBox>
 #include <QComboBox>
@@ -4659,6 +4660,7 @@ bool Style::drawPanelButtonCommandPrimitive(const QStyleOption *option, QPainter
     stateProperties["down"] = down;
     stateProperties["checked"] = checked;
     stateProperties["flat"] = flat;
+    stateProperties["standing"] = flat && standsAsKey(option, widget);
     stateProperties["hasMenu"] = hasMenu;
     stateProperties["defaultButton"] = defaultButton;
     stateProperties["hasNeutralHighlight"] = hasNeutralHighlight;
@@ -4671,6 +4673,23 @@ bool Style::drawPanelButtonCommandPrimitive(const QStyleOption *option, QPainter
 }
 
 //______________________________________________________________
+bool Style::standsAsKey(const QStyleOption *option, const QWidget *widget) const
+{
+    // marks inside a field or a row are smaller than this and stay flat
+    constexpr int smallest = 26;
+    if (!Look::active() || option->rect.height() < smallest || !Look::face("faceRest", option->palette).isValid()) {
+        return false;
+    }
+    if (isQtQuickControl(option, widget)) {
+        return true;
+    }
+    // tools of which one is chosen, like the drawing tools of Paint; a row of
+    // buttons at the top of a window has the bar of the look instead
+    const auto button = qobject_cast<const QToolButton *>(widget);
+    return button && button->group() && button->group()->exclusive() && !qobject_cast<const QToolBar *>(button->parentWidget());
+}
+
+//___________________________________________________________________________________
 bool Style::drawPanelButtonToolPrimitive(const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
     // button state
@@ -4708,6 +4727,7 @@ bool Style::drawPanelButtonToolPrimitive(const QStyleOption *option, QPainter *p
     stateProperties["down"] = down;
     stateProperties["checked"] = checked;
     stateProperties["flat"] = flat;
+    stateProperties["standing"] = flat && standsAsKey(option, widget);
     stateProperties["hasNeutralHighlight"] = hasNeutralHighlight;
     stateProperties["isActiveWindow"] = widget ? widget->isActiveWindow() : true;
 

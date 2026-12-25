@@ -397,6 +397,9 @@ private:
     //* return true if option corresponds to QtQuick control
     bool isQtQuickControl(const QStyleOption *, const QWidget *) const;
 
+    //* true for a flat button that a look with glossy keys draws as one all the time
+    bool standsAsKey(const QStyleOption *option, const QWidget *widget) const;
+
     //@}
 
     //* adjust rect based on provided margins

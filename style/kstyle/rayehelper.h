@@ -344,6 +344,8 @@ public:
     //* tabbar tab
     void renderTabBarTab(QPainter *, const QRectF &, const QPalette &palette, const QHash<QByteArray, bool> &stateProperties, Corners corners, qreal animation)
         const;
+    //* the same for a look that is not the default one
+    void renderLookTab(QPainter *, const QRectF &, const QPalette &palette, const QHash<QByteArray, bool> &stateProperties, Corners corners) const;
     void renderStaticTabBarTab(QPainter *,
                                const QRectF &,
                                const QPalette &palette,
