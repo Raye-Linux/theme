@@ -4091,21 +4091,28 @@ HAT_FROM = 2 * FPS;
 HAT_FALL = FPS / 2;
 HAT_ABOVE = 170;
 
+# The picture is only in the start file: it is kept, a new screen size later
+# on lays the hat out again.
+fun hat_load() {
+    global.greeting_text = T_CHRISTMAS;
+    global.hat_picture = Image("hat-christmas.png");
+    if (!global.hat_picture) {
+        global.greeting_text = T_HOLIDAYS;
+        global.hat_picture = Image("hat-holidays.png");
+    }
+    if (!global.hat_picture) {
+        global.greeting_text = T_NEW_YEAR;
+        global.hat_picture = Image("hat-new-year.png");
+    }
+}
+
 fun hat_build(u) {
     global.hat = 0;
+    global.hat_sprite = NULL;
     global.greeting = NULL;
-    global.greeting_text = T_CHRISTMAS;
-    picture = Image("hat-christmas.png");
-    if (!picture) {
-        global.greeting_text = T_HOLIDAYS;
-        picture = Image("hat-holidays.png");
-    }
-    if (!picture) {
-        global.greeting_text = T_NEW_YEAR;
-        picture = Image("hat-new-year.png");
-    }
-    if (!picture) return;
-    global.hat_sprite = Sprite(picture.Scale(img_size(HAT_W * u), img_size(HAT_H * u)));
+    if (!global.hat_picture) hat_load();
+    if (!global.hat_picture) return;
+    global.hat_sprite = Sprite(global.hat_picture.Scale(img_size(HAT_W * u), img_size(HAT_H * u)));
     global.hat_sprite.SetOpacity(0);
     global.hat = 1;
 }
