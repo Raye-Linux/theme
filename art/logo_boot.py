@@ -8,9 +8,10 @@ Reads art/logo/raye-logo-source.png (the logo) and art/logo/curves-raw.json
 
   logo-p<0-3>.png   the four pieces of the triangle, cut from the clean logo
   logo-pw<0-3>.png  the same shapes in white (the sheen)
-  logo-l<0-8>.png   the letters of "Raye Linux", cut from the video
+  logo-l<0-8>.png   the letters of "Raye Linux", cut from the video, off-white
   logo-lw<0-8>.png  the same letters in white
-  glow.png          the soft violet halo behind the logo
+  glow.png, glow-tight.png   the light behind the logo: empty since 4.0,
+                    kept because the script places them
   animation.inc     the curves, as plymouth script, pasted into
                     raye.script.in and raye.script between the
                     "# BEGIN ANIMATION" and "# END ANIMATION" lines
@@ -36,6 +37,7 @@ OUT = os.path.join(THEME, "plymouth", "raye")
 X0, Y0 = 120, 420                       # crop origin the analysis used
 STEP = 2                                # curve samples every 2 frames
 INK = 85
+NAME = (241, 240, 244)                  # the name under the logo, #f1f0f4
 
 
 def smooth(a, sigma):
@@ -48,11 +50,16 @@ def frame0(video):
     return np.frombuffer(raw, np.uint8).reshape(1920, 1080, 3)
 
 
-def white_of(rgba):
-    out = np.zeros_like(rgba)
-    out[..., :3] = 255
+def plain(rgba, colour):
+    """The same shape in one colour."""
+    out = np.zeros(rgba.shape, np.uint8)
+    out[..., :3] = colour
     out[..., 3] = rgba[..., 3]
     return out
+
+
+def white_of(rgba):
+    return plain(rgba, (255, 255, 255))
 
 
 def save(arr, name):
@@ -104,23 +111,13 @@ def main(video):
         mx = crop.max(2)
         alpha = np.clip((mx - 38) / 70.0, 0, 1)
         alpha = alpha * alpha * (3 - 2 * alpha)
-        rgb = np.clip(crop / np.maximum(alpha[..., None], 0.2), 0, 255)
-        arr = np.dstack([rgb, alpha * 255]).astype(np.uint8)
+        arr = plain(np.dstack([crop, alpha * 255]), NAME)
         save(arr, f"logo-l{j}.png")
         save(white_of(arr), f"logo-lw{j}.png")
         letters.append([x0, y0, x1 - x0, y1 - y0])
     geo["letters"] = letters
-    # halo: its colour is what the video shows around the logo
-    ring = f0[300:1500, 100:980].astype(np.float32)
-    # radial violet gaussian, soft, 1400 video px across
-    N = 512
-    yy, xx = np.mgrid[0:N, 0:N]
-    r = np.hypot(xx - N / 2 + 0.5, yy - N / 2 + 0.5) / (N / 2)
-    alpha = np.exp(-(r / 0.5) ** 2) * np.clip(1.2 - r, 0, 1)
-    col = np.array([92, 58, 255], np.float32)
-    halo = np.dstack([np.full((N, N), col[0]), np.full((N, N), col[1]), np.full((N, N), col[2]), alpha * 255])
-    save(halo, "glow.png")
-    # the tight glow that hugs the triangle: its silhouette, blurred
+    save(np.zeros((512, 512, 4)), "glow.png")
+    # the room of the light that hugged the triangle, the script needs its place
     sil = np.zeros((1200 + 2 * 120, 900 + 2 * 120), np.float32)     # video px, own origin
     ox, oy = 120, 120
     x0t = min(g[0] for g in geo["pieces"])
@@ -134,10 +131,7 @@ def main(video):
     tight = np.clip(ndi.gaussian_filter(sil, 16) * 1.1 + ndi.gaussian_filter(sil, 48) * 0.5, 0, 1)
     ys_, xs_ = np.where(tight > 0.004)
     tx0, ty0, tx1, ty1 = xs_.min(), ys_.min(), xs_.max() + 1, ys_.max() + 1
-    tight = tight[ty0:ty1, tx0:tx1]
-    col = np.array([97, 60, 255], np.float32)
-    save(np.dstack([np.full(tight.shape, col[0]), np.full(tight.shape, col[1]), np.full(tight.shape, col[2]), tight * 255]),
-         "glow-tight.png")
+    save(np.zeros((ty1 - ty0, tx1 - tx0, 4)), "glow-tight.png")
     geo["tight"] = [float(x0t + tx0 - ox), float(y0t + ty0 - oy), int(tx1 - tx0), int(ty1 - ty0)]
     # curves
     pieces = np.array(cur["pieces"], np.float32)               # frames x 4 x (dx, dy)
