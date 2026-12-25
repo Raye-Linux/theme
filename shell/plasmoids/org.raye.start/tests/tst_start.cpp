@@ -1864,8 +1864,8 @@ private Q_SLOTS:
         QCOMPARE(words(u"2026, 11, 26, 23, 59"_s), u"christmas"_s);
         QCOMPARE(words(u"2026, 11, 27"_s), u"holidays"_s);
         QCOMPARE(words(u"2026, 11, 31"_s), u"newYear"_s);
-        QCOMPARE(words(u"2027, 0, 6, 23, 59"_s), u"newYear"_s);
-        QCOMPARE(words(u"2027, 0, 7"_s), QString());
+        QCOMPARE(words(u"2027, 0, 1, 23, 59"_s), u"newYear"_s);
+        QCOMPARE(words(u"2027, 0, 2"_s), QString());
         QCOMPARE(words(u"1970, 0, 1"_s), QString());
         QCOMPARE(words(u"2027, 11, 25"_s), QString());
     }
@@ -1902,7 +1902,7 @@ private Q_SLOTS:
         QVERIFY2(QRectF(0, 0, button->width(), button->height()).contains(at), qPrintable(QDebug::toString(at)));
         click(v.get(), button);
         QCOMPARE(calls(v.get()), QStringList({u"start"_s}));
-        setDay(v.get(), QDate(2027, 1, 7));
+        setDay(v.get(), QDate(2027, 1, 2));
         QTRY_VERIFY(!child(v->item, u"christmasHat"_s));
     }
 
@@ -1926,7 +1926,7 @@ private Q_SLOTS:
             for (QQuickItem *p : std::as_const(places))
                 for (QQuickItem *o : std::as_const(others))
                     QVERIFY2(!scene(p).intersects(scene(o)), qPrintable(p->objectName() + u" over "_s + o->objectName()));
-            setDay(v.get(), QDate(2027, 1, 7));
+            setDay(v.get(), QDate(2027, 1, 2));
             QTRY_COMPARE(visibleNamed(v->item, u"christmasWords"_s).size(), 0);
         }
     }

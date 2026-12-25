@@ -6,7 +6,7 @@
 // same file (initramfs/scripts/init-top/raye-christmas): keep "const",
 // name, "=" and number apart with one space, and nothing after the number.
 const first = 20261224
-const last = 20270106
+const last = 20270101
 const holidays = 20261227
 const newYear = 20261231
 

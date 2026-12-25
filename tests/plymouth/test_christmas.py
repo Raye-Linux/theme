@@ -44,8 +44,8 @@ def choose(d: Path, day: str, tmp_path: Path, rtc: str | None = None) -> list[st
 @pytest.mark.parametrize("day,picture", [
     ("20261223", None), ("20261224", "christmas"), ("20261226", "christmas"),
     ("20261227", "holidays"), ("20261230", "holidays"),
-    ("20261231", "new-year"), ("20270101", "new-year"), ("20270106", "new-year"),
-    ("20270107", None),
+    ("20261231", "new-year"), ("20270101", "new-year"),
+    ("20270102", None),
     # a PC clock that is wrong, and the next Christmas without an update
     ("19700101", None), ("20000101", None), ("20991225", None), ("20271225", None),
 ])
@@ -55,7 +55,7 @@ def test_the_days_of_the_hat(tmp_path, day, picture):
 
 def test_the_hardware_clock_when_there_is_no_date_program(tmp_path):
     d = theme_dir(tmp_path)
-    assert choose(d, "", tmp_path, rtc="2027-01-07") == []
+    assert choose(d, "", tmp_path, rtc="2027-01-02") == []
     assert choose(d, "", tmp_path, rtc="") == []
     assert choose(d, "", tmp_path, rtc="2026-12-28") == ["hat-holidays.png"]
 
