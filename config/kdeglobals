@@ -93,17 +93,13 @@ Places Icons Auto-resize=false
 Places Icons Static Size=16
 Speedbar Width=200
 
-# Stock applications keep their own name, icon and licence, but lose the
-# menu entries that send people to KDE's website: about KDE, report a
-# bug, donate, the online handbook, "What's this?", the language switch
-# and "Get new..." downloads. Raye's own apps have an About page instead.
+# Stock applications keep their own name, icon and licence, but lose
+# "Donate", the language switch and the "Get new..." downloads. The rest
+# of the Help menu stays: Kdenlive, Kexi, Amarok, a KMail tool and others use
+# those entries without looking whether they are there, and crash.
+# Files hides its own in dolphinrc.
 [KDE Action Restrictions]
-action/help_about_app=false
-action/help_about_kde=false
-action/help_report_bug=false
 action/help_donate=false
-action/help_contents=false
-action/help_whats_this=false
 action/switch_application_language=false
 ghns=false
 
