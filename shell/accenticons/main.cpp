@@ -4,7 +4,7 @@
  */
 
 // raye-icons update            Raye's icons in the accent colour of the account,
-//                              the apps' in one colour when that is on
+//                              in the style chosen for them when there is one
 // raye-icons folder '#2672d9'  a folder icon in one colour; prints its name
 //
 // 0: done, or nothing to do. 1: a file could not be written. 2: wrong use.
@@ -83,6 +83,24 @@ bool chosen(const char *key, bool otherwise)
     return globals->group(QStringLiteral("Raye")).readEntry(key, otherwise);
 }
 
+//* the choices of Personalization > Icons; a word that is not known is none
+Raye::Icons::Style styleOfAccount()
+{
+    using Raye::Icons::Style;
+    const KSharedConfig::Ptr globals = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    globals->reparseConfiguration();
+    const KConfigGroup raye = globals->group(QStringLiteral("Raye"));
+    const QString outline = raye.readEntry("IconOutline", QString()), line = raye.readEntry("IconOutlineColor", QString());
+    Style style;
+    style.colors = raye.readEntry("OneColorIcons", false) ? Style::Colors::One : raye.readEntry("DarkIcons", false) ? Style::Colors::Dark : Style::Colors::Normal;
+    style.outline = outline == QLatin1String("thin") ? Style::Outline::Thin : outline == QLatin1String("thick") ? Style::Outline::Thick : Style::Outline::Off;
+    style.line = line == QLatin1String("accent") ? Style::Line::Accent
+        : line == QLatin1String("white")         ? Style::Line::White
+        : line == QLatin1String("black")         ? Style::Line::Black
+                                                 : Style::Line::Automatic;
+    return style;
+}
+
 QList<Raye::Icons::AppPicture> appsOfAccount()
 {
     QStringList data = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
@@ -101,11 +119,12 @@ Overlay::Result updateOnce(Overlay &overlay)
 {
     const QColor accent = accentOfAccount();
     const QColor followed = chosen("IconsFollowAccent", true) ? accent : QColor();
-    if (!chosen("OneColorIcons", false)) {
+    const Raye::Icons::Style style = styleOfAccount();
+    if (!style.any()) {
         return overlay.update(followed);
     }
     const QList<Raye::Icons::AppPicture> apps = appsOfAccount();
-    return overlay.update(followed, &apps, accent.isValid() ? accent : Raye::Icons::shippedAccent);
+    return overlay.update(followed, &apps, accent.isValid() ? accent : Raye::Icons::shippedAccent, style);
 }
 
 void tellPrograms()
@@ -133,9 +152,9 @@ int usage()
 int main(int argc, char **argv)
 {
     // an app's icon can hold letters, and those need a screen or this. Only
-    // the drawing in one colour reads such icons.
+    // a style of the icons reads such ones.
     std::unique_ptr<QCoreApplication> app;
-    if (chosen("OneColorIcons", false)) {
+    if (styleOfAccount().any()) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
         app = std::make_unique<QGuiApplication>(argc, argv);
     } else {

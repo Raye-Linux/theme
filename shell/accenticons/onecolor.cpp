@@ -5,6 +5,8 @@
 
 #include "onecolor.h"
 
+#include "distance.h"
+
 #include <QBuffer>
 #include <QDir>
 #include <QDirIterator>
@@ -18,7 +20,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <limits>
 
 namespace Raye::Icons
 {
@@ -36,55 +37,6 @@ float smooth(float x, float a, float b)
 {
     const float t = std::clamp((x - a) / std::max(b - a, 1e-6F), 0.0F, 1.0F);
     return t * t * (3 - 2 * t);
-}
-
-//* the distance of each pixel to the nearest one that is set (Felzenszwalb's way)
-std::vector<float> distanceTo(const std::vector<char> &set, int w, int h)
-{
-    constexpr float far = 1e9F;
-    std::vector<float> grid(set.size());
-    for (size_t i = 0; i < set.size(); ++i)
-        grid[i] = set[i] ? 0 : far;
-    std::vector<int> v(size_t(std::max(w, h)));
-    std::vector<float> z(v.size() + 1), out(v.size());
-    const auto pass = [&v, &z, &out](std::vector<float> &f) {
-        const int n = int(f.size());
-        int k = 0;
-        z[0] = -std::numeric_limits<float>::infinity();
-        z[1] = std::numeric_limits<float>::infinity();
-        for (int q = 1; q < n; ++q) {
-            const auto meet = [&](int p) { return ((f[q] + float(q) * q) - (f[p] + float(p) * p)) / (2.0F * (q - p)); };
-            float s = meet(v[k]);
-            while (s <= z[k])
-                s = meet(v[--k]);
-            v[++k] = q;
-            z[k] = s;
-            z[k + 1] = std::numeric_limits<float>::infinity();
-        }
-        for (int q = 0, i = 0; q < n; ++q) {
-            while (z[i + 1] < q)
-                ++i;
-            out[q] = float(q - v[i]) * (q - v[i]) + f[v[i]];
-        }
-        std::copy_n(out.begin(), n, f.begin());
-    };
-    std::vector<float> line(h);
-    for (int x = 0; x < w; ++x) {
-        for (int y = 0; y < h; ++y)
-            line[y] = grid[size_t(y) * w + x];
-        pass(line);
-        for (int y = 0; y < h; ++y)
-            grid[size_t(y) * w + x] = line[y];
-    }
-    line.resize(w);
-    for (int y = 0; y < h; ++y) {
-        std::copy_n(grid.begin() + qsizetype(y) * w, w, line.begin());
-        pass(line);
-        std::copy_n(line.begin(), w, grid.begin() + qsizetype(y) * w);
-    }
-    for (float &d : grid)
-        d = std::sqrt(d);
-    return grid;
 }
 
 //* how much of its convex hull a shape fills: a tile or a disc fills it all
@@ -322,11 +274,12 @@ OneColor::OneColor(const QImage &source)
     m_usable = true;
 }
 
-QList<QImage> OneColor::draw(int size, const QList<Paint> &paints) const
+QList<QImage> OneColor::draw(int size, const QList<Paint> &paints, bool thick) const
 {
     if (!m_usable)
         return {};
-    const float line = size <= 16 ? 1.25F : size <= 24 ? 1.5F : size <= 32 ? 1.75F : 0.047F * float(size);
+    constexpr float Thicker = 1.6F;
+    const float line = (size <= 16 ? 1.25F : size <= 24 ? 1.5F : size <= 32 ? 1.75F : 0.047F * float(size)) * (thick ? Thicker : 1);
     const float margin = size <= 24 ? 1 : size <= 32 ? 1.5F : float(size) / 24;
     // pixels of the finished icon to steps of the grid
     const float room = float(size) - 2 * margin - (m_tile ? 0 : 2 * line);
@@ -522,6 +475,19 @@ QImage readPicture(const QString &file)
         return {};
     if (reader.format().startsWith("svg"))
         reader.setScaledSize(size.scaled(Grid, Grid, Qt::KeepAspectRatio));
+    return reader.read();
+}
+
+QImage readSvg(const QByteArray &svg, int size)
+{
+    QBuffer buffer;
+    buffer.setData(svg);
+    buffer.open(QIODevice::ReadOnly);
+    QImageReader reader(&buffer, "svg");
+    const QSize own = reader.size();
+    if (own.isEmpty())
+        return {};
+    reader.setScaledSize(own.scaled(size, size, Qt::KeepAspectRatio));
     return reader.read();
 }
 

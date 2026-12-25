@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "iconstyle.h"
 #include "onecolor.h"
 
 #include <QColor>
@@ -27,9 +28,10 @@ public:
     //* An invalid accent, or the shipped one, takes the icons away again.
     //* Nothing is read beyond a small note when nothing changed since the last time.
     //* Changed: the icons are there to be shown, settle() is still to be called.
-    //* `oneColor`: the apps to draw in one colour, with `stroke` as the
-    //* accent; null: every app shows its own icon.
-    Result update(const QColor &accent, const QList<AppPicture> *oneColor = nullptr, const QColor &stroke = QColor());
+    //* `apps`: the apps to draw in the style of the person, with `stroke` as
+    //* the accent; null: every icon is shown as it comes.
+    Result update(const QColor &accent, const QList<AppPicture> *apps = nullptr, const QColor &stroke = QColor(),
+                  const Style &style = Style{Style::Colors::One});
 
     //* Notes that the update is done, once the icons are safe on the disk. A PC
     //* switched off before that does the update again.
@@ -39,9 +41,25 @@ public:
     QString folder(const QColor &color);
 
 private:
-    QString stamp(const QColor &accent, const QList<AppPicture> *oneColor, const QColor &stroke) const;
+    //* the pictures made, by the file they stand for, and the names that show each
+    struct Drawings {
+        QHash<QString, QByteArray> pictures;
+        QHash<QString, QString> targets;
+        QStringList names;
+
+        void add(const QString &name, const QString &target)
+        {
+            names << name;
+            targets.insert(name, target);
+        }
+    };
+
+    QString root() const;
+    QString stamp(const QColor &accent, const QList<AppPicture> *apps, const QColor &stroke, const Style &style) const;
     QStringList written() const;
-    QStringList drawApps(const QList<AppPicture> &apps, const QColor &stroke, QHash<QString, QByteArray> &drawings, QHash<QString, QString> &targets) const;
+    void drawInOneColor(const QList<AppPicture> &apps, const QColor &stroke, const Style &style, Drawings &out) const;
+    void drawApps(const QList<AppPicture> &apps, const QColor &accent, const QColor &stroke, const Style &style, Drawings &out) const;
+    void drawPlaces(const QColor &accent, const QColor &stroke, const Style &style, Drawings &out) const;
 
     QString m_system;
     QString m_user;

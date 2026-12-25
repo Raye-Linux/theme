@@ -366,6 +366,206 @@ private Q_SLOTS:
         QCOMPARE(get(user + QStringLiteral("/Raye/apps/24/own.svg")), picture);
     }
 
+    // --- dark icons and the outline ---
+
+    void darkColours()
+    {
+        QImage four(4, 1, QImage::Format_ARGB32);
+        four.setPixelColor(0, 0, Qt::white);
+        four.setPixelColor(1, 0, QColor(0x7B, 0x3C, 0xFF));
+        four.setPixelColor(2, 0, QColor(0xFF, 0xD0, 0x30));
+        four.setPixelColor(3, 0, Qt::transparent);
+        const QImage dark = darkened(four);
+        // the sign stays light, a colour gets deeper and keeps its hue
+        QVERIFY(dark.pixelColor(0, 0).lightnessF() > 0.85);
+        QVERIFY(luminance(dark.pixelColor(1, 0)) < 0.5 * luminance(four.pixelColor(1, 0)));
+        QVERIFY(std::abs(dark.pixelColor(1, 0).hslHue() - four.pixelColor(1, 0).hslHue()) < 6);
+        // yellow turns to orange, not to olive
+        QVERIFY(dark.pixelColor(2, 0).hslHue() < four.pixelColor(2, 0).hslHue());
+        QCOMPARE(dark.pixelColor(3, 0).alpha(), 0);
+    }
+
+    void outlineRunsRoundTheIcon_data()
+    {
+        QTest::addColumn<int>("size");
+        QTest::addColumn<bool>("thick");
+        for (int size : {16, 22, 24, 32, 48, 128}) {
+            QTest::addRow("%d thin", size) << size << false;
+            QTest::addRow("%d thick", size) << size << true;
+        }
+    }
+    void outlineRunsRoundTheIcon()
+    {
+        QFETCH(int, size);
+        QFETCH(bool, thick);
+        // a ring that fills its picture: a hole, and no room for a line
+        QImage ring(256, 256, QImage::Format_ARGB32_Premultiplied);
+        ring.fill(Qt::transparent);
+        QPainter painter(&ring);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(Qt::blue);
+        painter.drawEllipse(0, 0, 256, 256);
+        painter.setCompositionMode(QPainter::CompositionMode_Clear);
+        painter.drawEllipse(80, 80, 96, 96);
+        painter.end();
+        const QImage out = outlined(ring, size, thick, Qt::red);
+        QCOMPARE(out.size(), QSize(2 * size, 2 * size));
+        // from the left edge to the middle: red, then blue, then the empty hole
+        int red = 0, blue = 0, redAfterBlue = 0;
+        for (int x = 0; x < size; ++x) {
+            const QColor c = out.pixelColor(x, size);
+            if (c.alpha() < 128)
+                continue;
+            if (c.red() > c.blue()) {
+                ++red;
+                redAfterBlue += blue > 0;
+            } else {
+                ++blue;
+            }
+        }
+        const double wanted = 2 * std::max(1.0, size / 32.0) * (thick ? 2 : 1);
+        QVERIFY2(std::abs(red - wanted) <= 1.0, qPrintable(QString::number(red)));
+        QVERIFY(blue > 0);
+        QCOMPARE(redAfterBlue, 0);
+        QCOMPARE(out.pixelColor(size, size).alpha(), 0);
+        // nothing is cut off at the edge
+        for (int i = 0; i < 2 * size; ++i) {
+            for (const QPoint p : {QPoint(i, 0), QPoint(0, i), QPoint(i, 2 * size - 1), QPoint(2 * size - 1, i)})
+                QVERIFY(out.pixelColor(p).alpha() < 200);
+        }
+    }
+
+    void shadowIsNotOutlined()
+    {
+        QImage icon(256, 256, QImage::Format_ARGB32_Premultiplied);
+        icon.fill(Qt::transparent);
+        QPainter painter(&icon);
+        painter.fillRect(60, 60, 136, 176, QColor(0, 0, 0, 80));
+        painter.fillRect(60, 60, 136, 136, Qt::blue);
+        painter.end();
+        const QImage out = outlined(icon, 48, false, Qt::red);
+        int rows = 0;
+        for (int y = 0; y < out.height(); ++y)
+            rows += out.pixelColor(48, y).alpha() > 40;
+        QVERIFY2(std::abs(rows - (136 * 96 / 256 + 6)) <= 2, qPrintable(QString::number(rows)));
+        QVERIFY(outlined(QImage(256, 256, QImage::Format_Invalid), 48, false, Qt::red).isNull());
+    }
+
+    void automaticLine()
+    {
+        const QColor accent(0x26, 0x72, 0xD9);
+        QCOMPARE(lineColor(Style::Line::Automatic, accent, true), QColor(Qt::white));
+        QVERIFY(luminance(lineColor(Style::Line::Automatic, accent, false)) < 0.02);
+        QCOMPARE(lineColor(Style::Line::Accent, accent, true), paintFor(accent, true).line);
+        QCOMPARE(lineColor(Style::Line::White, accent, false), QColor(Qt::white));
+        QVERIFY(luminance(lineColor(Style::Line::Black, accent, true)) < 0.02);
+    }
+
+    void stylesReachEveryIcon()
+    {
+        QTemporaryDir dir;
+        const QString sys = dir.filePath(QStringLiteral("icons")), user = dir.filePath(QStringLiteral("user"));
+        const QByteArray sign("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect x=\"4\" y=\"4\" width=\"40\" height=\"40\" fill=\"#7b3cff\"/></svg>");
+        const QByteArray other("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><circle cx=\"24\" cy=\"24\" r=\"20\" fill=\"#e07020\"/></svg>");
+        const QByteArray lines("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><style id=\"current-color-scheme\"/><path d=\"M2 2h9\"/></svg>");
+        for (const char *theme : {"/Raye", "/Raye-Dark"}) {
+            const QString t = sys + QLatin1String(theme);
+            put(t + QStringLiteral("/apps/scalable/files.svg"), sign);
+            put(t + QStringLiteral("/apps/24/files.svg"), sign);
+            put(t + QStringLiteral("/places/48/folder.svg"), sign);
+            put(t + QStringLiteral("/places/16/folder.svg"), lines);
+            QVERIFY(QFile::link(QStringLiteral("folder.svg"), t + QStringLiteral("/places/48/inode-directory.svg")));
+        }
+        put(sys + QStringLiteral("/hicolor/scalable/apps/game.svg"), other);
+        const QList<AppPicture> apps{{QStringLiteral("files"), QFileInfo(sys + QStringLiteral("/Raye/apps/scalable/files.svg")).canonicalFilePath()},
+                                     {QStringLiteral("game"), QFileInfo(sys + QStringLiteral("/hicolor/scalable/apps/game.svg")).canonicalFilePath()}};
+        const auto file = [&user](const char *name) -> QString { return user + QLatin1Char('/') + QLatin1String(name); };
+        Overlay o(sys, user, dir.filePath(QStringLiteral("state")));
+        const auto use = [&](Style style, const QColor &accent = QColor()) {
+            const auto result = o.update(accent, &apps, accent.isValid() ? accent : shippedAccent, style);
+            return result == Overlay::Result::Changed && o.settle();
+        };
+
+        // dark without a line: the same for night and day
+        QVERIFY(use({Style::Colors::Dark}));
+        for (const char *name : {"Raye/apps/24/files.svg", "Raye/apps/scalable/game.svg", "Raye/places/48/folder.svg", "Raye/places/48/inode-directory.svg"}) {
+            const QByteArray day = get(file(name));
+            QVERIFY2(day.startsWith("<svg") && day.contains("data:image/png"), name);
+            QCOMPARE(day, get(file(name).replace(QStringLiteral("/Raye/"), QStringLiteral("/Raye-Dark/"))));
+        }
+        // drawn when it is shown: it stays as it is
+        QVERIFY(!QFileInfo::exists(file("Raye/places/16/folder.svg")));
+        const QByteArray dark = get(file("Raye/apps/24/files.svg"));
+
+        // the automatic line is another one at night
+        const Style line{Style::Colors::Dark, Style::Outline::Thin};
+        QVERIFY(use(line));
+        QCOMPARE(o.update(QColor(), &apps, shippedAccent, line), Overlay::Result::Unchanged);
+        const QByteArray lined = get(file("Raye/apps/24/files.svg"));
+        QVERIFY(lined != dark && lined != get(file("Raye-Dark/apps/24/files.svg")));
+        QVERIFY(get(file("Raye/places/48/folder.svg")) != get(file("Raye-Dark/places/48/folder.svg")));
+
+        // each choice draws again, and the accent of the person is in the icon
+        QVERIFY(use({Style::Colors::Normal, Style::Outline::Thick, Style::Line::White}));
+        const QByteArray violet = get(file("Raye/apps/24/files.svg"));
+        QVERIFY(use({Style::Colors::Normal, Style::Outline::Thick, Style::Line::White}, QColor(0x1A, 0x9C, 0x4B)));
+        QVERIFY(get(file("Raye/apps/24/files.svg")) != violet);
+        // folders are not drawn in one colour: theirs go
+        o.update(QColor(), &apps, shippedAccent, {Style::Colors::One});
+        QVERIFY(o.settle());
+        QVERIFY(!QFileInfo::exists(file("Raye/places/48/folder.svg")));
+        QVERIFY(use(line));
+
+        // back to normal: nothing of ours is left
+        QCOMPARE(o.update(QColor()), Overlay::Result::Changed);
+        QVERIFY(o.settle());
+        QVERIFY(!QFileInfo::exists(file("Raye")) && !QFileInfo::exists(file("Raye-Dark")));
+    }
+
+    void outlineOfOneColour()
+    {
+        QImage tile(256, 256, QImage::Format_ARGB32);
+        tile.fill(QColor(0x20, 0x60, 0xC0));
+        QPainter(&tile).fillRect(80, 80, 96, 96, Qt::white);
+        const OneColor drawing(tile);
+        QVERIFY(drawing.tile());
+        const QList<Paint> paint{{Qt::red, Qt::white}};
+        const auto red = [](const QImage &image) {
+            int n = 0;
+            for (int x = 0; x < image.width() / 2; ++x)
+                n += image.pixelColor(x, image.height() / 2).alpha() > 128 && image.pixelColor(x, image.height() / 2).green() < 128;
+            return n;
+        };
+        QVERIFY(red(drawing.draw(48, paint, true).first()) > red(drawing.draw(48, paint).first()));
+    }
+
+    // the icons Raye ships, in a style: how long, how large
+    void shippedIconsInAStyle()
+    {
+        QTemporaryDir dir;
+        const QString user = dir.filePath(QStringLiteral("user")), icons = QStringLiteral(RAYE_ICONS_DIR);
+        QList<AppPicture> apps;
+        const QFileInfoList files = QDir(icons + QStringLiteral("/Raye/apps/scalable")).entryInfoList({QStringLiteral("*.svg")}, QDir::Files);
+        for (const QFileInfo &f : files)
+            apps << AppPicture{f.completeBaseName(), f.canonicalFilePath()};
+        Overlay o(icons, user, dir.filePath(QStringLiteral("state")));
+        QElapsedTimer timer;
+        timer.start();
+        QCOMPARE(o.update(QColor(), &apps, shippedAccent, {Style::Colors::Dark, Style::Outline::Thin}), Overlay::Result::Changed);
+        const qint64 took = timer.elapsed();
+        qint64 bytes = 0;
+        int count = 0;
+        for (QDirIterator it(user, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories); it.hasNext();) {
+            it.next();
+            bytes += it.fileInfo().size();
+            ++count;
+        }
+        qInfo("dark with a line: %lld app names, %d pictures, %lld KiB, %lld ms", qlonglong(apps.size()), count, bytes / 1024, took);
+        QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/places/48/user-trash-full.svg")));
+        QVERIFY(count > 0 && bytes / count < 64 * 1024);
+    }
+
     // the icons Raye ships: how many change and how long one accent takes
     void shippedIcons()
     {

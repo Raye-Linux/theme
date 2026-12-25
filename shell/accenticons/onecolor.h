@@ -38,7 +38,7 @@ public:
     bool tile() const { return m_tile; }
     //* One picture for each paint, twice `size` in pixels for sharp screens;
     //* none when the icon is not usable.
-    QList<QImage> draw(int size, const QList<Paint> &paints) const;
+    QList<QImage> draw(int size, const QList<Paint> &paints, bool thick = false) const;
 
 private:
     bool m_usable = false;
@@ -63,6 +63,8 @@ QList<AppPicture> appPictures(const QString &home, const QStringList &system);
 
 //* the picture for a line of AppPicture, at least as large as it is read; null when it is none
 QImage readPicture(const QString &file);
+//* an .svg already read, `size` pixels wide and high; null when it is none
+QImage readSvg(const QByteArray &svg, int size);
 //* an .svg around a drawing: Raye's themes hold no other kind
 QByteArray svgAround(const QImage &image, int size);
 }

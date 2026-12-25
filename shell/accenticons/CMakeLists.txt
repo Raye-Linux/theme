@@ -2,7 +2,7 @@
 # again in the account's accent, once, when the accent or an icon package
 # changes; the path unit starts it. Nothing runs when a program opens.
 
-add_library(rayeaccenticons STATIC recolour.cpp overlay.cpp lookaccent.cpp onecolor.cpp)
+add_library(rayeaccenticons STATIC recolour.cpp overlay.cpp lookaccent.cpp onecolor.cpp iconstyle.cpp distance.cpp)
 target_include_directories(rayeaccenticons PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(rayeaccenticons PUBLIC Qt6::Gui)
 
