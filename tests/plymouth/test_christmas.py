@@ -165,3 +165,46 @@ def test_no_room_above_the_logo_no_hat(tmp_path):
     p.frames(240)
     p.call(p.globals["hat_draw"], [240.0, 900.0, 5.0])
     assert hat(p) == 0
+
+
+# ---- a new screen size after the start file is gone ----
+
+NEW_SIZES = [[(800, 600)], [(1024, 768)], [(1366, 768)], [(1920, 1080)], [(2560, 1440)], [(3840, 2160)],
+             [(1366, 768), (1920, 1080)], [(3840, 2160), (1280, 800)]]
+
+
+def hats_seen(p: Plymouth) -> list:
+    """What shows above the logo's own pictures (they end at 3)."""
+    return [s for s in p.live_sprites() if s.z == 4 and s.img is not None and s.opacity > 0]
+
+
+def change_screens(p: Plymouth, tmp_path: Path, sizes) -> None:
+    """The real system has no hat-christmas.png: only the start file does."""
+    (tmp_path / "raye" / "hat-christmas.png").unlink()
+    p.set_screens(sizes)
+    p.frames(90)
+
+
+@pytest.mark.parametrize("state", ["start", "password", "updates"])
+@pytest.mark.parametrize("sizes", NEW_SIZES, ids=lambda s: "+".join(f"{w}x{h}" for w, h in s))
+def test_the_hat_stays_on_the_logo_when_the_screen_changes_size(tmp_path, sizes, state):
+    p = screen(tmp_path, "christmas", (1280, 800))
+    p.frames(240)
+    if state == "password":
+        p.callback("DisplayPassword", "Please unlock disk", 3.0)
+    elif state == "updates":
+        p.message("raye:mode:updates")
+        p.callback("SystemUpdate", 96.0)
+    change_screens(p, tmp_path, sizes)
+    (seen,) = hats_seen(p)
+    top, u = p.globals["piece_sprite"][0], p.globals["u"]
+    assert abs(seen.x - (top.x + (164 - 90) * u)) <= 2 and abs(seen.y - (top.y - 64 * u)) <= 2
+    assert abs(seen.img.pil.width - 196 * u) <= 1
+
+
+def test_no_hat_after_a_new_size_when_there_was_none(tmp_path):
+    p = screen(tmp_path, None, (1280, 800))
+    p.frames(240)
+    p.set_screens([(1920, 1080)])
+    p.frames(90)
+    assert hats_seen(p) == []
