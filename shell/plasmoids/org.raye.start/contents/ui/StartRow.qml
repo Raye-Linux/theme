@@ -130,9 +130,9 @@ Item {
                 }
             }
 
-            // at Christmas; a very low bar has no room for it
+            // at Christmas, when the bar has the 8 pixels it takes above the eye
             Loader {
-                active: christmas.on && row.height >= 40
+                active: christmas.on && buttons.y + startButton.y + eye.y >= 8
                 sourceComponent: ChristmasHat {
                     objectName: "christmasHat"
                     tip: Qt.point(eye.x + eye.width * 0.49, eye.y + eye.height * 0.06)

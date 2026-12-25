@@ -1902,8 +1902,14 @@ private Q_SLOTS:
         QVERIFY(hat);
         QCOMPARE(hat->property("status").toInt(), 1); // Image.Ready
         QQuickItem *button = child(v->item, u"startButton"_s);
-        const QRectF at = hat->mapRectToItem(button, QRectF(0, 0, hat->width(), hat->height()));
-        QVERIFY2(QRectF(0, 0, button->width(), button->height()).contains(at), qPrintable(QDebug::toString(at)));
+        // whole on the taskbar, and no hat where its top would be cut
+        const QRectF at = hat->mapRectToItem(v->item, QRectF(0, 0, hat->width(), hat->height()));
+        QVERIFY2(QRectF(0, 0, v->item->width(), v->item->height()).contains(at), qPrintable(QDebug::toString(at)));
+        const qreal height = v->item->height();
+        v->item->setProperty("height", 40);
+        QTRY_VERIFY(!child(v->item, u"christmasHat"_s));
+        v->item->setProperty("height", height);
+        QTRY_VERIFY(child(v->item, u"christmasHat"_s));
         click(v.get(), button);
         QCOMPARE(calls(v.get()), QStringList({u"start"_s}));
         setDay(v.get(), QDate(2027, 1, 2));
