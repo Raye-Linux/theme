@@ -3,6 +3,8 @@
     "sounds": "raye-10",
     "wallpaper": "Raye-Folds",
     "values": {
+        "tabsOnTop": true,
+        "listRowHeight": 24,
         "radiusCard": 0,
         "menuRadius": 0,
         "menuItemRadius": 0,

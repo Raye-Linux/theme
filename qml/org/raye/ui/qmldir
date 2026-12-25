@@ -3,10 +3,14 @@ singleton Tokens 1.0 Tokens.qml
 Acrylic 1.0 Acrylic.qml
 AccentButton 1.0 AccentButton.qml
 Card 1.0 Card.qml
+ColumnFace 1.0 ColumnFace.qml
 FocusRing 1.0 FocusRing.qml
 GlossFace 1.0 GlossFace.qml
 InfoBar 1.0 InfoBar.qml
 MicaWindow 1.0 MicaWindow.qml
 Pill 1.0 Pill.qml
+RowFace 1.0 RowFace.qml
 SettingsCard 1.0 SettingsCard.qml
+StatusLine 1.0 StatusLine.qml
 Switch 1.0 Switch.qml
+TabStrip 1.0 TabStrip.qml
