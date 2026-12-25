@@ -42,11 +42,7 @@ WALLPAPER = os.path.join(ROOT, "wallpaper", "Raye", "contents", "images",
 
 # the sign-in palette (lock-login spec, section 3.0)
 NIGHT = (0x10, 0x0f, 0x13)
-DEEP = (0x2b, 0x25, 0x3a)
 VIOLET = (0x7b, 0x3c, 0xff)
-GLOW = (0x7b, 0x3c, 0xff)
-TEXT = (0xf1, 0xf0, 0xf4)
-TEXT2 = (0xb5, 0xb3, 0xbc)
 ERROR = "#ff7a9a"
 ICON = "#f1f0f4"
 
@@ -54,6 +50,8 @@ SIGNIN_TINT = 0.62          # tint over the picture on the sign-in view
 BLUR_SIGMA_1080 = 32        # Gaussian sigma at 1080 px of height
 BLUR_SIZES = (1920, 3840)
 FACE_SIZES = (256, 512)
+FACE_BACK = (0x4a, 0x49, 0x51)
+FACE_PERSON = (0xc4, 0xc3, 0xca)
 BATTERY_LEVELS = tuple(range(0, 101, 10))
 WIFI_LEVELS = (0, 1, 2, 3, 4)
 JPEG_QUALITY = 90
@@ -103,54 +101,18 @@ def blurred_wallpaper(source, width):
     return ImageChops.add(img, dither(img.size), 1.0, -2)
 
 
-def radial(size, centre, radius, inner, outer):
-    """Colour going from inner at centre to outer at radius and beyond."""
-    ramp = Image.radial_gradient("L")      # 256 x 256, 0 in the middle
-    side = round(radius * 2 * 256 / 255)
-    ramp = ramp.resize((side, side), Image.BICUBIC)
-    mask = Image.new("L", size, 255)
-    mask.paste(ramp, (round(centre[0] - side / 2), round(centre[1] - side / 2)))
-    return Image.composite(Image.new("RGB", size, outer),
-                           Image.new("RGB", size, inner), mask)
-
-
 def face(size):
-    """Default account picture: silhouette, glow, night gradient."""
+    """Default account picture: a plain person on plain grey."""
     k = 4                               # draw big, scale down
     n = size * k
-    img = radial((n, n), (n * 0.5, n * 0.42), n * 0.78, DEEP, NIGHT)
-
-    # the eye's glow behind the head and shoulders
-    glow = Image.new("RGB", (n, n), (0, 0, 0))
-    d = ImageDraw.Draw(glow)
-    d.ellipse((n * 0.12, n * 0.18, n * 0.88, n * 1.05), fill=(60, 26, 128))
-    d.ellipse((n * 0.30, n * 0.12, n * 0.70, n * 0.56), fill=(88, 30, 120))
-    glow = glow.filter(ImageFilter.GaussianBlur(n * 0.11))
-    img = ImageChops.add(img, glow)
-
-    # head and shoulders, apart, the way account pictures are drawn
-    shape = Image.new("L", (n, n), 0)
-    d = ImageDraw.Draw(shape)
+    img = Image.new("RGB", (n, n), FACE_BACK)
+    d = ImageDraw.Draw(img)
     head_r = n * 0.15
     head = (n * 0.5, n * 0.38)
     d.ellipse((head[0] - head_r, head[1] - head_r,
-               head[0] + head_r, head[1] + head_r), fill=255)
-    gap = n * 0.035
-    top = head[1] + head_r + gap
-    d.ellipse((n * 0.13, top, n * 0.87, top + n * 0.95), fill=255)
-    shape = shape.filter(ImageFilter.GaussianBlur(k * 0.4))
-
-    # light from above: lilac white at the top, the secondary text colour
-    # lower down, a rim of glow colour where it meets the background
-    body = Image.new("RGB", (n, n))
-    d = ImageDraw.Draw(body)
-    for y in range(n):
-        t = min(1.0, max(0.0, (y / n - 0.25) / 0.7))
-        d.line([(0, y), (n, y)],
-               fill=tuple(round(a + (b - a) * t) for a, b in zip(TEXT, TEXT2)))
-    rim = ImageChops.subtract(shape, shape.filter(ImageFilter.MinFilter(k * 2 + 1)))
-    lit = Image.composite(Image.new("RGB", (n, n), GLOW), body, rim.point(lambda v: v // 3))
-    img = Image.composite(lit, img, shape.point(lambda v: round(v * 0.88)))
+               head[0] + head_r, head[1] + head_r), fill=FACE_PERSON)
+    top = head[1] + head_r + n * 0.035
+    d.ellipse((n * 0.13, top, n * 0.87, top + n * 0.95), fill=FACE_PERSON)
     return img.resize((size, size), Image.LANCZOS)
 
 

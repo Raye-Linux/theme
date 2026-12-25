@@ -88,14 +88,14 @@ def test_empty_battery_has_no_fill_and_full_one_does():
     assert signin.icon_battery(100).count("<path") == 3
 
 
-def test_face_is_square_and_dark_in_the_corners():
+def test_face_is_a_plain_person_on_plain_grey():
     img = signin.face(64)
     assert img.size == (64, 64) and img.mode == "RGB"
-    r, g, b = img.getpixel((0, 0))
-    assert max(r, g, b) < 60
-    # the silhouette is the lightest thing in the picture
-    r, g, b = img.getpixel((32, 25))
-    assert min(r, g, b) > 180
+    # the same grey in every corner and beside the head: no light behind it
+    back = {img.getpixel(p) for p in ((0, 0), (63, 0), (32, 2), (12, 24))}
+    assert back == {signin.FACE_BACK}
+    assert max(signin.FACE_BACK) - min(signin.FACE_BACK) <= 10
+    assert img.getpixel((32, 25)) == img.getpixel((32, 55)) == signin.FACE_PERSON
 
 
 def test_check_finds_missing_and_extra_files(tmp_path):
