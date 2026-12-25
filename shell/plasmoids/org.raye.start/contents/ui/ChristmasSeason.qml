@@ -1,5 +1,5 @@
 // Whether the Christmas hat and the flakes show now. The date is read
-// again every hour until the last day, then never: nothing stays running.
+// again at midnight and every hour until the last day, then never: nothing stays running.
 // Not shown to someone who asked for more contrast.
 import QtQuick
 
@@ -28,7 +28,9 @@ QtObject {
     }
 
     readonly property Timer hourly: Timer {
-        interval: 3600000
+        // at midnight, and each hour for a clock that is set or a PC that slept
+        interval: Math.max(1000, Math.min(3600000, new Date(season.now.getFullYear(), season.now.getMonth(),
+                                                            season.now.getDate() + 1, 0, 0, 1) - season.now))
         repeat: true
         running: Dates.dayOf(season.now) <= Dates.last
         onTriggered: season.now = new Date()
