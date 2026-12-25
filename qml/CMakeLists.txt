@@ -97,6 +97,18 @@ if(BUILD_TESTING)
         COMMAND ${QMLTESTRUNNER} -input "${_raye_ui_tests}" -import "${CMAKE_CURRENT_SOURCE_DIR}")
     set_tests_properties(raye-ui-source PROPERTIES ENVIRONMENT "${_raye_ui_test_env}")
 
+    # looks whose picture is there, is a PNG only, or is not installed
+    foreach(_case "jpg;Test-Jpg" "png;Test-Png" "gone;Test-Gone")
+        list(GET _case 0 _id)
+        list(GET _case 1 _picture)
+        file(WRITE "${CMAKE_BINARY_DIR}/share/raye/looks/test-${_id}/look.json"
+            "{\"like\": \"windows10\", \"wallpaper\": \"${_picture}\"}")
+    endforeach()
+    foreach(_size 1920x1080 3840x2160)
+        file(WRITE "${CMAKE_BINARY_DIR}/share/wallpapers/Test-Jpg/contents/images_dark/${_size}.jpg" "")
+        file(WRITE "${CMAKE_BINARY_DIR}/share/wallpapers/Test-Png/contents/images_dark/${_size}.png" "")
+    endforeach()
+
     # the look follows rayeshellrc [Appearance] Look through the plugin
     set(_raye_ui_look_env ${_raye_ui_test_env})
     list(FILTER _raye_ui_look_env EXCLUDE REGEX "^XDG_CONFIG_HOME=")

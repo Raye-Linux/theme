@@ -70,8 +70,7 @@ QtObject {
     // version of its picture (the text over it is light)
     readonly property bool filed: base !== look
     readonly property var _own: filed ? _lookReader.values(look, true) : ({})
-    readonly property string ownPicture: filed && _lookReader.wallpaper(look) !== ""
-                                         ? "file:///usr/share/wallpapers/" + _lookReader.wallpaper(look) + "/contents/images_dark/" : ""
+    readonly property string ownPicture: filed ? _lookReader.darkPicture(look) : ""
     readonly property color ownAccent: _own.accent ?? "#7b3cff"
     readonly property bool square: filed && base === "windows10"
     // the looks in Raye's blue, on a picture of their own

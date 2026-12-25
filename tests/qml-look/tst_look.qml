@@ -3,6 +3,7 @@
 import QtQuick
 import QtTest
 import org.raye.ui
+import org.raye.ui.effects as Effects
 
 TestCase {
     name: "RayeUiLook"
@@ -26,6 +27,14 @@ TestCase {
         compare(Tokens.menuGutter, 34)
         verify(!Tokens.glossy)
         verify(Tokens.menuFill.a > 0)
+    }
+
+    // the sign-in keeps its own picture and its blur when a look has none
+    Effects.LookReader { id: reader }
+    function test_the_dark_picture_of_a_look_only_when_it_is_there() {
+        verify(/^file:.*\/wallpapers\/Test-Jpg\/contents\/images_dark\/$/.test(reader.darkPicture("test-jpg")))
+        for (const id of ["test-png", "test-gone", "windows11", "no-such-look"])
+            compare(reader.darkPicture(id), "", id)
     }
 
     function test_the_default_look_reads_nothing() {

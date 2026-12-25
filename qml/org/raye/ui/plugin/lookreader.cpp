@@ -5,6 +5,8 @@
 
 #include <KConfigGroup>
 
+#include <QUrl>
+
 namespace {
 const QString appearanceGroup = QStringLiteral("Appearance");
 const QString shapesGroup = QStringLiteral("Shapes");
@@ -41,6 +43,18 @@ QString LookReader::wallpaper(const QString &look) const
 {
     const QString name = RayeLook::read(normalize(look)).value(QLatin1String("wallpaper")).toString();
     return name.contains(QLatin1Char('/')) ? QString() : name;
+}
+
+QString LookReader::darkPicture(const QString &look) const
+{
+    const QString name = wallpaper(look);
+    if (name.isEmpty())
+        return {};
+    const QString folder = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                  QStringLiteral("wallpapers/%1/contents/images_dark").arg(name), QStandardPaths::LocateDirectory);
+    if (folder.isEmpty() || !QFile::exists(folder + QLatin1String("/1920x1080.jpg")) || !QFile::exists(folder + QLatin1String("/3840x2160.jpg")))
+        return {};
+    return QUrl::fromLocalFile(folder + QLatin1Char('/')).toString();
 }
 
 QVariantMap LookReader::values(const QString &look, bool night)

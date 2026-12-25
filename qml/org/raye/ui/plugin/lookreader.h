@@ -38,6 +38,9 @@ public:
     Q_INVOKABLE QString base(const QString &look) const;
     // the folder of the wallpaper a look brings, or ""
     Q_INVOKABLE QString wallpaper(const QString &look) const;
+    // the address of the folder with the dark version of that wallpaper, in
+    // the two sizes of the sign-in; "" when they are not there
+    Q_INVOKABLE QString darkPicture(const QString &look) const;
     // what the look's own file (raye/looks/<look>/look.json) changes, by
     // day or by night: Tokens' names and values. Empty for the default
     // look, whose file does not exist and is never looked for. Read once.
