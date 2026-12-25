@@ -6,6 +6,8 @@ T.Button {
     id: button
 
     property bool accent: false
+    // the glossy key of a look that has one, or null
+    readonly property var face: Tokens.glossy ? Tokens.face(accent, enabled, hovered, down) : null
 
     implicitWidth: Math.max(96, contentItem.implicitWidth + 2 * Tokens.s5)
     implicitHeight: Tokens.sizeControlHeight
@@ -15,7 +17,8 @@ T.Button {
     contentItem: Text {
         text: button.text
         font: Tokens.body
-        color: !button.enabled ? Tokens.textDisabled
+        color: button.face ? button.face.text
+             : !button.enabled ? Tokens.textDisabled
              : button.accent ? Tokens.textOnAccent : Tokens.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -30,6 +33,12 @@ T.Button {
         border.width: button.accent ? 0 : 1
         border.color: Tokens.strokeControl
         Behavior on color { ColorAnimation { duration: Tokens.durationFaster } }
+
+        Loader {
+            active: Tokens.glossy
+            anchors.fill: parent
+            sourceComponent: GlossKey { face: button.face }
+        }
 
         // keyboard focus ring: 2 px outer, 1 px inner, outside the button
         Rectangle {

@@ -17,6 +17,7 @@ target_link_libraries(raye-run PRIVATE
 # Every file sits at the root of the module, so they see each other.
 set_source_files_properties(qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(qml/RunButton.qml PROPERTIES QT_RESOURCE_ALIAS RunButton.qml)
+set_source_files_properties(qml/GlossKey.qml PROPERTIES QT_RESOURCE_ALIAS GlossKey.qml)
 # The theme's design tokens, compiled in until org.raye.ui is installed.
 set_source_files_properties(${RAYE_THEME_QML_DIR}/org/raye/ui/Tokens.qml PROPERTIES
     QT_RESOURCE_ALIAS Tokens.qml
@@ -28,6 +29,7 @@ qt_add_qml_module(raye-run
     QML_FILES
         qml/Main.qml
         qml/RunButton.qml
+        qml/GlossKey.qml
         ${RAYE_THEME_QML_DIR}/org/raye/ui/Tokens.qml)
 
 install(TARGETS raye-run ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

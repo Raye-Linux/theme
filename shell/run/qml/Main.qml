@@ -270,10 +270,10 @@ Window {
                         onOpened: list.currentIndex = Math.max(0, root.runBox.history.indexOf(field.text))
 
                         background: Rectangle {
-                            radius: Tokens.radiusOverlay
-                            color: Tokens.bgTertiary
+                            radius: Tokens.menuRadius
+                            color: Tokens.menuFill.a > 0 ? Tokens.menuFill : Tokens.bgTertiary
                             border.width: 1
-                            border.color: Tokens.strokeSurface
+                            border.color: Tokens.menuBorder
                         }
 
                         contentItem: ListView {
@@ -305,16 +305,23 @@ Window {
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: modelData
 
+                                readonly property bool marked: ListView.isCurrentItem || containsMouse
+
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: Tokens.radiusControl
-                                    color: row.ListView.isCurrentItem || row.containsMouse ? Tokens.fillSubtleHover : "transparent"
+                                    radius: Tokens.menuItemRadius
+                                    color: row.marked && !Tokens.menuFace ? Tokens.fillSubtleHover : "transparent"
+                                }
+                                Loader {
+                                    active: row.marked && Tokens.menuFace !== null
+                                    anchors.fill: parent
+                                    sourceComponent: GlossKey { face: Tokens.menuFace; radius: Tokens.menuItemRadius }
                                 }
                                 Text {
                                     anchors { fill: parent; leftMargin: Tokens.s4; rightMargin: Tokens.s4 }
                                     text: row.modelData
                                     font: Tokens.body
-                                    color: Tokens.textPrimary
+                                    color: row.marked && Tokens.menuFace ? Tokens.menuFace.text : Tokens.textPrimary
                                     verticalAlignment: Text.AlignVCenter
                                     elide: Text.ElideMiddle
                                 }
