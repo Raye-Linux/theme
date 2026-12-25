@@ -1,3 +1,14 @@
+raye-theme (1.1.0~dev14) resolute; urgency=medium
+
+  * Run, Task Manager, Registry Editor, Control Panel, Clock, Calendar and the
+    Store can follow the look you chose: lists, headings, tabs, buttons and
+    window frames.
+  * The start, shutdown and update screens are plainer: no glow, and the name
+    in white.
+  * The default account picture is a plain person on grey.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 25 Dec 2026 12:38:32 +0000
+
 raye-theme (1.1.0~dev13) resolute; urgency=medium
 
   * Your icons can be normal, dark or in one color, with a thin or thick
