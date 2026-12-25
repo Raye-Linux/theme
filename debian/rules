@@ -112,7 +112,9 @@ ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	sh session/tests/test-first-login.sh
 	sh wallpaper-animated/tests/run-tests.sh
 	sh debian/check-stock-names
+	# the tests see the org.raye.ui this build made, never only an installed one
 	set -e; for t in $(TREES); do \
+		QML_IMPORT_PATH="$(CURDIR)/debian/build/qml/qml$${QML_IMPORT_PATH:+:$$QML_IMPORT_PATH}" \
 		dh_auto_test --buildsystem=cmake+ninja --sourcedirectory=$$t \
 			--builddirectory=debian/build/$$(echo $$t | tr / -); \
 	done
