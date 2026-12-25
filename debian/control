@@ -255,6 +255,12 @@ Depends: fonts-inter,
          plymouth,
          plymouth-label,
          ${misc:Depends}
+# without the check of the start file a full /boot cuts it (tests/plymouth/test_start_file_guard.py)
+Breaks: raye-system (<< 1.0.48.1.1),
+        raye-system (= 1.0.48.2),
+        raye-system (= 1.0.52),
+        raye-system (= 1.0.53),
+        raye-system (= 1.0.53.1)
 Description: Raye Linux boot screen
  The Raye eye on the night background while the computer starts, with a
  password prompt for encrypted disks.
