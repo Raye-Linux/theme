@@ -34,6 +34,9 @@ Item {
     property bool windows7: false
     // a blue key for each open window
     property bool retro: false
+    // a bar painted in the accent (Blocks), and its colour
+    property bool accentBar: Tokens.barTint > 0
+    readonly property color barColor: ShellTokens.taskbarSolid
     readonly property real plateRadius: windows10 ? 0 : ShellTokens.radiusButton
     property bool labelShown: false
     property int count: 0                 // the badge, 0 for none
@@ -191,16 +194,19 @@ Item {
         scale: button.pressed ? ShellTokens.pressScale : 1
         Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint } }
 
-        // only made in the retro look, under an icon its blue would swallow
+        // only made on the blue bar of the retro look and on a bar in the
+        // accent, under an icon that colour would swallow
         Loader {
             id: lightPlate
             objectName: "lightPlate"
-            active: button.retro && IconContrast.revision >= 0 && IconContrast.lost(button.iconSource, ShellTokens.retroBar[1], ShellTokens.retroBar[2])
+            active: (button.retro || button.accentBar) && IconContrast.revision >= 0
+                    && IconContrast.lost(button.iconSource, button.retro ? ShellTokens.retroBar[1] : button.barColor,
+                                         button.retro ? ShellTokens.retroBar[2] : button.barColor)
             anchors.centerIn: icon
             width: button.iconSize + 2
             height: width
             sourceComponent: Rectangle {
-                radius: 5
+                radius: button.retro ? 5 : button.plateRadius
                 color: Tokens.night ? "#dfe6f6" : "#f6f8fd"
             }
         }

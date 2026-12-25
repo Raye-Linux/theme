@@ -769,6 +769,34 @@ private Q_SLOTS:
         }
     }
 
+    // the same plate on a bar painted in the accent (Blocks), square there
+    void accentBarLightPlate()
+    {
+        for (const bool accentBar : {true, false}) {
+            auto v = view({{u"windows10"_s, true}, {u"alignment"_s, u"left"_s}},
+                          {app(u"Files"_s, u"org.kde.dolphin"_s, {{u"IsLauncher"_s, true}, {u"IsWindow"_s, false}}),
+                           app(u"Firefox"_s, u"firefox"_s)},
+                          1000, u"bottom"_s, 40);
+            QVERIFY(v);
+            const auto plate = [this, &v](int i) { return button(v.get(), i)->findChild<QQuickItem *>(u"lightPlate"_s); };
+            for (int i : {0, 1})
+                QVERIFY(button(v.get(), i)->setProperty("accentBar", accentBar));
+            const QColor bar = button(v.get(), 0)->property("barColor").value<QColor>();
+            QVERIFY(bar.isValid());
+            const auto give = [this, &v](int i, const QColor &color) {
+                QPixmap map(32, 32);
+                map.fill(color);
+                button(v.get(), i)->setProperty("iconSource", QVariant::fromValue(QIcon(map)));
+            };
+            give(0, bar);
+            give(1, bar.lightnessF() < 0.5 ? QColor(Qt::white) : QColor(Qt::black));
+            QCOMPARE(plate(0)->property("active").toBool(), accentBar);
+            QVERIFY(!plate(1)->property("active").toBool());
+            if (accentBar)
+                QCOMPARE(plate(0)->property("item").value<QQuickItem *>()->property("radius").toReal(), 0.0);
+        }
+    }
+
     // glass plates in the Windows 7 look: none under a pinned app, brighter
     // for the window in use, the edges of the others behind a group
     void windows7Buttons()
