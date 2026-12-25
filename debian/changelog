@@ -1,3 +1,11 @@
+raye-theme (1.0.37) resolute; urgency=medium
+
+  * From 24 December to 1 January, a Christmas hat and a short greeting on the
+    start screen, a hat on the Raye button and on Raye's own icons, and a few
+    snowflakes in Start.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 25 Dec 2026 02:21:19 +0000
+
 raye-theme (1.0.36) resolute; urgency=medium
 
   * An app that you move on one taskbar moves on the taskbars of your other
