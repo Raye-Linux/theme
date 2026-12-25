@@ -114,7 +114,9 @@ Item {
                 // a 24 px square glyph
                 width: 32
                 height: 32
-                source: "raye-eye"
+                // the icon of the theme has its own hat on these days
+                source: christmas.days ? "/usr/share/icons/hicolor/128x128/apps/raye-eye.png" : "raye-eye"
+                fallback: "raye-eye"
                 transform: Scale {
                     origin.x: eye.width / 2
                     origin.y: eye.height / 2

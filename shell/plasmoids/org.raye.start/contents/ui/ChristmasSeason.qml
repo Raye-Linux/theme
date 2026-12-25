@@ -14,7 +14,8 @@ QtObject {
         const a = Application.styleHints.accessibility
         return a !== undefined && a.contrastPreference === Qt.HighContrast
     }
-    readonly property bool on: Dates.isOn(now) && !moreContrast
+    readonly property bool days: Dates.isOn(now)
+    readonly property bool on: days && !moreContrast
 
     // a short greeting for where there is room
     readonly property string words: {

@@ -1,0 +1,10 @@
+[Unit]
+Description=Raye: look at the date for the hat on the Raye icons
+
+[Timer]
+# the days themselves are in christmasdates.js only
+OnCalendar=*-12,01-* 00:00:01
+AccuracySec=1s
+# a clock that was wrong and is set right, a trip to another time zone
+OnClockChange=yes
+OnTimezoneChange=yes

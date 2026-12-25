@@ -37,6 +37,9 @@ usr/lib/*/qt6/plugins/kwin/effects/plugins/raye_launchfeedback.so
 ? usr/libexec/raye-app-icons
 ? usr/lib/systemd/user/raye-app-icons.service
 ? usr/lib/systemd/user/raye-app-icons.path
+? usr/libexec/raye-holiday-icons
+? usr/lib/systemd/system/raye-holiday-icons.*
+? usr/lib/systemd/user/raye-holiday-icons-refresh.*
 ? usr/share/raye/shell/osd/*
 ? usr/share/locale/*/LC_MESSAGES/raye_shell_*.mo
 LIST
