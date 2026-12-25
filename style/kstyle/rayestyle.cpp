@@ -222,6 +222,15 @@ private:
 };
 
 //_______________________________________________________________
+//* the palette for text and icons on a face with a text color of its own
+QPalette inked(QPalette palette, const QColor &ink)
+{
+    for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) {
+        palette.setColor(role, ink);
+    }
+    return palette;
+}
+
 bool isProgressBarHorizontal(const QStyleOptionProgressBar *option)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
@@ -6007,8 +6016,9 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
     painter->save();
     painter->setRenderHints(QPainter::Antialiasing);
 
+    Look::Face face;
     if (ownMenus && (selected || sunken)) {
-        const Look::Face face = Look::face("menuFace", palette);
+        face = Look::face("menuFace", palette);
         if (face.isValid()) {
             Look::paintFace(painter, rect, face, Metrics::MenuItem_Radius);
         } else {
@@ -6085,7 +6095,7 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
 
         // render text
         const QPalette::ColorRole role = (useStrongFocus && (sunken || selected)) ? QPalette::HighlightedText : QPalette::WindowText;
-        drawItemText(painter, textRect, textFlags, palette, enabled, menuItemOption->text, role);
+        drawItemText(painter, textRect, textFlags, face.isValid() ? RayePrivate::inked(palette, face.text) : palette, enabled, menuItemOption->text, role);
 
         // render outline
         if (!useStrongFocus && !ownMenus && (selected || sunken)) {
@@ -6172,6 +6182,7 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
     // hover and press: a 4 px rounded tint inside the 4 px menu padding
     const auto comboBox(qobject_cast<const QComboBox *>(widget));
     const bool comboCurrent(comboBox && menuItemOption->checked);
+    Look::Face face;
     if (selected || sunken || comboCurrent) {
         QColor color;
         if (sunken) {
@@ -6183,7 +6194,9 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
             // the current item of a combo box list keeps a tint and the pill
             color = selected ? Tokens::withAlpha(Tokens::ink(palette), Tokens::subtleHover(palette).alphaF() * 1.6) : Tokens::subtleHover(palette);
         }
-        const Look::Face face = selected || sunken ? Look::face("menuFace", palette) : Look::Face();
+        if (selected || sunken) {
+            face = Look::face("menuFace", palette);
+        }
         if (face.isValid()) {
             Look::paintFace(painter, rect, face, Metrics::MenuItem_Radius);
         } else {
@@ -6202,7 +6215,10 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
 
     // contents start 12 px from the menu edge (4 px padding + 8 px here)
     auto contentsRect(rect.adjusted(Metrics::MenuItem_ContentMargin, 0, -Metrics::MenuItem_ContentMargin, 0));
-    const QColor textColor(enabled ? palette.color(QPalette::WindowText) : Tokens::textDisabled(palette));
+    // the marked row of a look has a text color of its own
+    const bool ownInk = enabled && face.isValid();
+    const QColor textColor(ownInk ? face.text : enabled ? palette.color(QPalette::WindowText) : Tokens::textDisabled(palette));
+    constexpr qreal quiet = 0.75; // the arrow and the shortcut on such a row
 
     // a look with an icon column: the check mark or the icon stands in it
     const bool gutter = Metrics::MenuItem_Gutter > 0 && !comboBox;
@@ -6247,7 +6263,7 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
         const QIcon::Mode mode(enabled ? QIcon::Normal : QIcon::Disabled);
         const QIcon::State iconState(sunken ? QIcon::On : QIcon::Off);
         const qreal dpr = painter->device() ? painter->device()->devicePixelRatioF() : qApp->devicePixelRatio();
-        const QPixmap pixmap = _helper->coloredIcon(menuItemOption->icon, menuItemOption->palette, iconRect.size(), dpr, mode, iconState);
+        const QPixmap pixmap = _helper->coloredIcon(menuItemOption->icon, ownInk ? RayePrivate::inked(menuItemOption->palette, face.text) : menuItemOption->palette, iconRect.size(), dpr, mode, iconState);
         drawItemPixmap(painter, iconRect, Qt::AlignCenter, pixmap);
     }
 
@@ -6261,7 +6277,7 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
     if (menuItemOption->menuItemType == QStyleOptionMenuItem::SubMenu) {
         arrowRect = visualRect(option, arrowRect);
         const ArrowOrientation orientation(reverseLayout ? ArrowLeft : ArrowRight);
-        _helper->renderArrow(painter, arrowRect, enabled ? Tokens::textSecondary(palette) : Tokens::textDisabled(palette), orientation);
+        _helper->renderArrow(painter, arrowRect, ownInk ? Tokens::withAlpha(face.text, quiet) : enabled ? Tokens::textSecondary(palette) : Tokens::textDisabled(palette), orientation);
     }
 
     // text, with the shortcut right-aligned in the tertiary text colour
@@ -6279,7 +6295,7 @@ bool Style::drawMenuItemControl(const QStyleOption *option, QPainter *painter, c
             const QString accelerator(text.mid(tabPosition + 1));
             text = text.left(tabPosition);
             painter->save();
-            painter->setPen(enabled ? Tokens::textTertiary(palette) : Tokens::textDisabled(palette));
+            painter->setPen(ownInk ? Tokens::withAlpha(face.text, quiet) : enabled ? Tokens::textTertiary(palette) : Tokens::textDisabled(palette));
             painter->drawText(textRect, textFlags, accelerator);
             painter->restore();
         }

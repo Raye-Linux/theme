@@ -360,6 +360,21 @@ private Q_SLOTS:
         QVERIFY(tabRow(0, 15).lightness() > tabRow(0, 19).lightness() + 10);
         pictures(QStringLiteral("windows7"));
         choose("retro");
+        {
+            // the marked row by day: the look's white text on its blue
+            QMenu menu;
+            menu.setPalette(dayPalette());
+            menu.setActiveAction(menu.addAction(QStringLiteral("MMMM")));
+            menu.resize(menu.sizeHint());
+            const QImage row(menu.grab().toImage());
+            int white = 0;
+            for (int x = 40; x < row.width() - 4; ++x) {
+                for (int y = 6; y < row.height() - 6; ++y) {
+                    white += row.pixelColor(x, y).lightness() > 180;
+                }
+            }
+            QVERIFY2(white > 10, qPrintable(QString::number(white)));
+        }
         QCOMPARE(rowHeight(), 24);
         pictures(QStringLiteral("retro"));
         choose("blocks");
