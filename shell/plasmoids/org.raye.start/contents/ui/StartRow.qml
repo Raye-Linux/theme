@@ -114,9 +114,9 @@ Item {
                 // a 24 px square glyph
                 width: 32
                 height: 32
-                // the icon of the theme has its own hat on these days
-                source: christmas.days ? "/usr/share/icons/hicolor/128x128/apps/raye-eye.png" : "raye-eye"
-                fallback: "raye-eye"
+                // the icon of the theme has its own hat on these days, and KDE looks
+                // a picture up again by its name: this copy has a name of its own
+                source: christmas.days ? Qt.resolvedUrl("christmaslogo.png") : "raye-eye"
                 transform: Scale {
                     origin.x: eye.width / 2
                     origin.y: eye.height / 2

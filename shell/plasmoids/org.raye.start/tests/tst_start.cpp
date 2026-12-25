@@ -1897,7 +1897,7 @@ private Q_SLOTS:
         QCOMPARE(child(v->item, u"eye"_s)->property("source").toString(), u"raye-eye"_s);
         setDay(v.get(), QDate(2026, 12, 25));
         // one hat: not the icon of the theme, which has its own these days
-        QVERIFY(child(v->item, u"eye"_s)->property("source").toString().endsWith(u"/raye-eye.png"_s));
+        QVERIFY(child(v->item, u"eye"_s)->property("source").toString().endsWith(u"/christmaslogo.png"_s));
         QQuickItem *hat = child(v->item, u"christmasHat"_s);
         QVERIFY(hat);
         QCOMPARE(hat->property("status").toInt(), 1); // Image.Ready
