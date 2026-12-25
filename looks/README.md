@@ -24,6 +24,24 @@ Lists, headings and pages of a program, each one as in Raye when it is missing:
 - `graphFace`: `{ "fill", "grid", "line", "border" }`, the graphs of Task Manager
 - `tabsOnTop`: the pages of a program are tabs along the top
 
+How the parts of a window are drawn. A program that does not know a key, or a
+look that does not name it, stays as Raye is:
+
+| Key | Values (Raye's own first) |
+|---|---|
+| `headingSize`, `headingWeight`, `headingColor` | title of a page: points, font weight, colour |
+| `sectionSize`, `sectionWeight`, `sectionColor` | name over a group of rows |
+| `rowStyle` | `card`, `flat` (nothing at rest), `line` (one list, thin lines) |
+| `navStyle` | `pill`, `bar` (full height), `plain` (filled like a chosen menu row) |
+| `switchStyle` | `pill`, `outline`, `check` |
+| `sliderStyle` | `round`, `bar`, `key` (glossy) |
+| `progressStyle`, `progressHeight` | `line`, `block`; pixels |
+| `radioStyle` | `filled`, `ring` |
+| `fieldFrame`, `buttonFrame` | width of the line around a field, and around a plain button under the pointer |
+| `fillControl`, `fillControlHover`, `fillControlPressed` | fill of plain buttons and fields |
+| `scrollStyle` | `line` (hides), `bar` (stays) |
+| `tilesRise` | `true`, `false`: tiles rise under the pointer |
+
 What a person chose for the shapes (rayeshellrc `[Shapes]`: `Corners` 0 to
 200 %, `Opacity` 30 to 100 %, `Density` `compact` or `roomy`) goes over the
 look. A missing key is the look's value.
