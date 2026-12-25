@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Window
 
+import org.raye.ui
 import "../qml"
 
 Window {
@@ -12,6 +13,10 @@ Window {
     property alias sound: fakeSound
     property Item panel: item
     property list<string> calls
+    // the look is one for the whole program: back to the default at the end
+    property string look: ""
+    onLookChanged: Tokens.forceLook = look
+    Component.onDestruction: Tokens.forceLook = ""
     function call(what) { calls = Array.from(calls).concat([what]) }
 
     width: item.width

@@ -109,6 +109,12 @@ QtObject {
     readonly property color textSecondary: Tokens.textSecondary
     readonly property color accent: Tokens.accent
     readonly property color textOnAccent: Tokens.textOnAccent
+    // the light over the accent in a look with glossy keys (GlossFace):
+    // brighter above the middle, a dark edge
+    readonly property var accentGloss: ({
+        stops: ["#59ffffff", "#1affffff", "#00ffffff", "#1fffffff"],
+        border: "#66000000", light: "#59ffffff"
+    })
     readonly property color taskbar: Tokens.barTint > 0 ? Tokens.seeThrough(taskbarSolid) : Tokens.acrylicTaskbar
     readonly property color taskbarSolid: Tokens.barTint > 0 ? Tokens.mix(Tokens.acrylicTaskbarSolid, accent, Tokens.barTint) : Tokens.acrylicTaskbarSolid
     // Start of a look where it covers the screen

@@ -135,6 +135,18 @@ private Q_SLOTS:
         QVERIFY(item(u"volume"_s)->isVisible());
     }
 
+    // flat in Raye, glossy keys where the look has them
+    void theButtonsFollowTheLook()
+    {
+        m_fixture->setProperty("look", u"windows11"_s);
+        QVERIFY(!item(u"barKey"_s, item(u"screenshot"_s)));
+        m_fixture->setProperty("look", u"windows7"_s);
+        QTRY_VERIFY(item(u"barKey"_s, item(u"screenshot"_s)));
+        QVERIFY(item(u"barKey"_s, item(u"record"_s)));
+        m_fixture->setProperty("look", u"windows10"_s);
+        QTRY_VERIFY(!item(u"barKey"_s, item(u"screenshot"_s)));
+    }
+
     void escAndWinGClose()
     {
         QTest::keyClick(m_window, Qt::Key_Escape);

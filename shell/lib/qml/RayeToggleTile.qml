@@ -53,11 +53,6 @@ FocusScope {
     readonly property var keyFace: !Tokens.glossy ? null
         : Tokens.face(false, true, !checked && (mainArea.containsMouse || arrowArea.containsMouse),
                       !checked && (mainArea.pressed || arrowArea.pressed))
-    // the light over the accent: brighter above the middle, a dark edge
-    readonly property var accentGloss: ({
-        stops: ["#59ffffff", "#1affffff", "#00ffffff", "#1fffffff"],
-        border: "#66000000", light: "#59ffffff"
-    })
     property color ink: checked ? ShellTokens.textOnAccent : ShellTokens.text
     Behavior on ink { ColorAnimation { duration: ShellTokens.durationFast } }
 
@@ -113,7 +108,7 @@ FocusScope {
                     anchors.fill: parent
                     sourceComponent: GlossFace {
                         objectName: "tileGloss"
-                        face: tile.accentGloss
+                        face: ShellTokens.accentGloss
                         radius: ShellTokens.radiusButton
                     }
                 }
