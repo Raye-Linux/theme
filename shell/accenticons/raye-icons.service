@@ -8,4 +8,6 @@ StartLimitIntervalSec=0
 [Service]
 Type=oneshot
 Nice=10
+# the colour scheme first: the icons take their accent from it
+ExecStartPre=-/usr/libexec/raye-accent look
 ExecStart=/usr/libexec/raye-icons update

@@ -284,3 +284,97 @@ def test_new_greys_reach_accounts_that_already_ran_the_repair():
     with open(upd, encoding="utf-8") as f:
         ids = [line.split("=", 1)[1].strip() for line in f if line.startswith("Id=")]
     assert ids and ids[-1] != "raye-accent-repair-1"
+
+
+# --- the accent a look brings ----------------------------------------
+
+LOOKS = os.path.join(g.ROOT, "looks")
+GLASS = "#2A78C8"
+KDEGLOBALS = "[General]\nColorScheme=%s\n"
+
+
+def account(tmp_path, look, chosen=False, globals_text=KDEGLOBALS % "RayeNight"):
+    (tmp_path / "config").mkdir(exist_ok=True)
+    data = tmp_path / "data" / "raye"
+    if not data.exists():
+        data.mkdir(parents=True)
+        os.symlink(LOOKS, data / "looks")
+    shell = "[Appearance]\nLook=%s\n%s" % (look, "AccentChosen=true\n" if chosen else "")
+    (tmp_path / "config" / "rayeshellrc").write_text(shell)
+    if globals_text is not None:
+        path = tmp_path / "config" / "kdeglobals"
+        path.write_text(globals_text)
+        os.utime(path, (1, 1))
+
+
+def follow(tmp_path):
+    result = run(tmp_path, "look")
+    assert result.returncode == 0, result.stderr
+    return ini((tmp_path / "config" / "kdeglobals").read_text())
+
+
+@pytest.mark.parametrize("look, accent", [
+    ("windows7", "42,120,200"), ("7", "42,120,200"), ("blocks", "15,118,129")])
+def test_the_accent_of_the_look_reaches_the_colour_scheme(tmp_path, look, accent):
+    account(tmp_path, look)
+    got = follow(tmp_path)
+    assert got["[General]"]["ColorScheme"] == "RayeNightAccent"
+    assert got["[Colors:Selection]"]["BackgroundNormal"] == accent
+
+
+@pytest.mark.parametrize("look", ["windows11", "windows10", "", "nothing-like-it", "../../etc"])
+def test_a_look_without_an_accent_changes_nothing(tmp_path, look):
+    account(tmp_path, look)
+    follow(tmp_path)
+    assert (tmp_path / "config" / "kdeglobals").read_text() == KDEGLOBALS % "RayeNight"
+
+
+def test_the_default_look_gets_the_violet_back(tmp_path):
+    account(tmp_path, "windows7", globals_text=KDEGLOBALS % "RayeDay")
+    follow(tmp_path)
+    account(tmp_path, "windows11", globals_text=None)
+    got = follow(tmp_path)
+    assert got["[General]"]["ColorScheme"] == "RayeDay"
+    assert got["[Colors:Selection]"] == ini(shipped("day"))["[Colors:Selection]"]
+    assert not (tmp_path / "data" / "color-schemes" / "RayeDayAccent.colors").exists()
+
+
+def test_from_one_look_to_another(tmp_path):
+    account(tmp_path, "windows7")
+    follow(tmp_path)
+    account(tmp_path, "blocks", globals_text=None)
+    assert follow(tmp_path)["[Colors:Selection]"]["BackgroundNormal"] == "15,118,129"
+
+
+@pytest.mark.parametrize("chosen, picked", [(True, "#7b3cff"), (True, "#3f8f3a"), (False, "#3f8f3a")])
+def test_an_accent_the_person_picked_stays(tmp_path, chosen, picked):
+    account(tmp_path, "windows7", chosen)
+    assert run(tmp_path, "apply", picked).returncode == 0
+    before = (tmp_path / "config" / "kdeglobals").read_text()
+    follow(tmp_path)
+    assert (tmp_path / "config" / "kdeglobals").read_text() == before
+
+
+def test_an_accent_from_the_wallpaper_stays(tmp_path):
+    text = KDEGLOBALS % "RayeNight" + "accentColorFromWallpaper=true\n"
+    account(tmp_path, "windows7", globals_text=text)
+    follow(tmp_path)
+    assert (tmp_path / "config" / "kdeglobals").read_text() == text
+
+
+def test_the_second_time_writes_nothing(tmp_path):
+    # the watcher starts it again after every write
+    account(tmp_path, "windows7")
+    follow(tmp_path)
+    path = tmp_path / "config" / "kdeglobals"
+    os.utime(path, (1, 1))
+    follow(tmp_path)
+    assert path.stat().st_mtime == 1
+
+
+def test_a_saved_look_that_wrote_the_accent_itself_is_still_the_looks(tmp_path):
+    account(tmp_path, "windows7")
+    assert run(tmp_path, "apply", GLASS).returncode == 0
+    follow(tmp_path)
+    account(tmp_path, "windows11", globals_text=None)
+    assert follow(tmp_path)["[General]"]["ColorScheme"] == "RayeNight"

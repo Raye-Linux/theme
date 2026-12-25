@@ -866,8 +866,8 @@ def test_looks_name_the_three_layouts_and_square_the_windows10_corners():
 def test_qml_tokens_follow_the_look():
     qml = g.tokens_qml(TOKENS)
     assert 'property string forceLook: ""' in qml
-    assert 'readonly property bool windows7: look === "windows7"' in qml
-    assert "readonly property bool windows10: look === \"windows10\"" in qml
+    assert 'readonly property bool windows7: lookBase === "windows7"' in qml
+    assert 'readonly property bool windows10: lookBase === "windows10"' in qml
     # the reader is optional: the module also loads without its plugin
     assert "org.raye.ui.effects" in qml and "catch" in qml
     w10 = TOKENS["looks"]["windows10"]["radius"]

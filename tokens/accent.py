@@ -13,6 +13,9 @@
 #                                 the AccentColor an older Raye left and
 #                                 write the scheme it stood for, or write
 #                                 a picked accent again with today's greys
+#   raye-accent look              the accent the look brings (looks/README.md),
+#                                 until the person picks one; raye-icons.service
+#                                 asks after every change of the look or colours
 #
 # The default accent gives back RayeNight or RayeDay, byte for byte the
 # shipped scheme. Another accent gives RayeNightAccent or RayeDayAccent,
@@ -20,15 +23,25 @@
 # (ColorSchemeHash) finds the file and keeps it.
 
 import hashlib
+import json
 import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import generate as g  # noqa: E402
 
 CUSTOM_SUFFIX = "Accent"
+
+# [Raye] of kdeglobals: the accent "look" wrote, so that it is never taken
+# for one the person picked
+LOOK_KEY = "AccentOfLook"
+
+# a theme being applied writes kdeglobals several times: its last word first
+QUIET_SECONDS = 0.4
+QUIET_LIMIT = 10
 
 
 # --- the scheme -------------------------------------------------------
@@ -219,6 +232,58 @@ def repair_accent(globals_text, tokens, mode):
     return None
 
 
+# --- the look ---------------------------------------------------------
+
+LOOK_ALIASES = {"10": "windows10", "win10": "windows10", "7": "windows7", "win7": "windows7"}
+
+
+def look_data(look):
+    """The file of a look, {} for the default look and for no look."""
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,31}", look):
+        return {}
+    for folder in data_dirs():
+        text = read(os.path.join(folder, "raye", "looks", look, "look.json"))
+        if text:
+            try:
+                data = json.loads(text)
+            except ValueError as error:
+                print("%s is not a look: %s" % (look, error), file=sys.stderr)
+                return {}
+            return data if isinstance(data, dict) else {}
+    return {}
+
+
+def look_accent(look, tokens):
+    """The accent of a look or of the look it is like, else Raye's own."""
+    look = look.strip().lower()
+    data = look_data(LOOK_ALIASES.get(look, look))
+    for source in (data, look_data(str(data.get("like", "")))):
+        accent = normalise(str(source.get("values", {}).get("accent", "")))
+        if accent:
+            return accent
+    return tokens["accent_rule"]["default"].upper()
+
+
+def accent_for_look(globals_text, appearance, tokens, mode):
+    """The accent to write for the look in use, None when the one in use is
+    right already or is the person's."""
+    general = entries(parse(globals_text), "[General]")
+    if (mode is None or "AccentColor" in general
+            or general.get("accentColorFromWallpaper", "").strip().lower() == "true"
+            or appearance.get("AccentChosen", "").strip().lower() == "true"):
+        return None
+    default = tokens["accent_rule"]["default"].upper()
+    now = default
+    if current_scheme(globals_text) == tokens["modes"][mode]["scheme"] + CUSTOM_SUFFIX:
+        now = normalise(entries(parse(globals_text), "[Colors:Selection]").get("BackgroundNormal", ""))
+    ours = normalise(entries(parse(globals_text), "[Raye]").get(LOOK_KEY, ""))
+    want = look_accent(appearance.get("Look", ""), tokens)
+    if now not in (default, ours, want):
+        return None
+    # the same colour still has to be known as the look's
+    return want if now != want or (want != default and ours != want) else None
+
+
 # --- files and the session --------------------------------------------
 
 def config_home():
@@ -227,6 +292,10 @@ def config_home():
 
 def data_home():
     return os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+
+
+def data_dirs():
+    return [data_home()] + (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
 
 
 def config_dirs():
@@ -260,6 +329,27 @@ def current_scheme(user_text):
     return ""
 
 
+def appearance_of_account():
+    """[Appearance] of rayeshellrc, the user's file over the system ones."""
+    out = {}
+    for folder in list(reversed(config_dirs())) + [config_home()]:
+        out.update(entries(parse(read(os.path.join(folder, "rayeshellrc"))), "[Appearance]"))
+    return out
+
+
+def wait_until_quiet(path):
+    """Until nobody wrote the file for a moment."""
+    end = time.monotonic() + QUIET_LIMIT
+    while time.monotonic() < end:
+        try:
+            age = time.time() - os.stat(path).st_mtime
+        except FileNotFoundError:
+            return
+        if not 0 <= age < QUIET_SECONDS:
+            return
+        time.sleep(QUIET_SECONDS - age)
+
+
 def notify(groups):
     """Tell running programs, as Plasma does after applying a scheme:
     KConfigWatcher users (GTK settings, the shell) and the palette."""
@@ -278,7 +368,7 @@ def notify(groups):
             return
 
 
-def write_accent(tokens, accent, mode):
+def write_accent(tokens, accent, mode, of_look=False):
     path = os.path.join(config_home(), "kdeglobals")
     name, text = scheme(tokens, accent, mode)
     own = os.path.join(data_home(), "color-schemes",
@@ -288,7 +378,10 @@ def write_accent(tokens, accent, mode):
             os.remove(own)
     else:
         write(own, text)
-    write(path, apply(read(path), name, text))
+    changed_text = apply(read(path), name, text)
+    if of_look:
+        changed_text = unparse(set_entries(parse(changed_text), "[Raye]", {LOOK_KEY: accent}))
+    write(path, changed_text)
     changed = {"General": ["ColorScheme", "AccentColor"]}
     for header, _ in parse(text):
         if header and COPIED_GROUPS.match(header):
@@ -320,7 +413,20 @@ def main(argv):
         if accent:
             write_accent(tokens, accent, mode)
         return 0
-    print("usage: raye-accent apply COLOUR | repair", file=sys.stderr)
+    if argv == ["look"]:
+        path = os.path.join(config_home(), "kdeglobals")
+
+        def wanted():
+            user = read(path)
+            mode = mode_of(current_scheme(user), tokens)
+            return accent_for_look(user, appearance_of_account(), tokens, mode), mode
+        if wanted()[0]:
+            wait_until_quiet(path)
+            accent, mode = wanted()
+            if accent:
+                write_accent(tokens, accent, mode, of_look=True)
+        return 0
+    print("usage: raye-accent apply COLOUR | repair | look", file=sys.stderr)
     return 2
 
 
