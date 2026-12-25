@@ -257,6 +257,8 @@ Depends: fonts-inter,
          plymouth,
          plymouth-label,
          ${misc:Depends}
+# an older one lets a full /boot cut the start file, which this package has written again
+Breaks: raye-system (<< 1.1.0~dev13)
 Description: Raye Linux boot screen
  The Raye eye on the night background while the computer starts, with a
  password prompt for encrypted disks.

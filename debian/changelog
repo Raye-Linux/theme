@@ -5,8 +5,21 @@ raye-theme (1.1.0~dev13) resolute; urgency=medium
   * Programs that Start does not show get their one color icon too.
   * In the Retro look, a dark icon on the taskbar stands on a light plate,
     also right after the icons change.
+  * The Christmas hat shows on the Start button of the Tiles and Retro looks
+    too.
+  * Kdenlive, Kexi, Amarok and some other KDE programs crashed when they
+    opened, because we hid entries of their Help menu. Those entries are back
+    in the Help menu of KDE programs.
 
- -- techoraye <techoraye@users.noreply.github.com>  Fri, 25 Dec 2026 05:31:34 +0000
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 25 Dec 2026 08:23:16 +0000
+
+raye-theme (1.1.0~dev12.1) resolute; urgency=medium
+
+  * From 24 December to 1 January, a Christmas hat and a short greeting on the
+    start screen, a hat on the Start button and on Raye's own icons, and a few
+    snowflakes in Start.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 25 Dec 2026 06:45:08 +0000
 
 raye-theme (1.1.0~dev12) resolute; urgency=medium
 
