@@ -11,5 +11,7 @@ Nice=10
 # the colour scheme first: the icons take their accent from it
 ExecStartPre=-/usr/libexec/raye-accent look
 ExecStart=/usr/libexec/raye-icons update
-# a change that comes while this runs does not start it again
+# a change that comes while this runs does not start it again: once more,
+# which takes some 20 ms when nothing changed
 ExecStartPost=-/usr/libexec/raye-accent look
+ExecStartPost=-/usr/libexec/raye-icons update

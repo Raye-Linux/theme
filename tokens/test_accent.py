@@ -329,6 +329,13 @@ def test_a_look_without_an_accent_changes_nothing(tmp_path, look):
     assert (tmp_path / "config" / "kdeglobals").read_text() == KDEGLOBALS % "RayeNight"
 
 
+def test_the_icons_are_drawn_again_after_the_last_accent():
+    # the path unit does not start the service for a change during its run
+    unit = open(os.path.join(g.ROOT, "shell", "accenticons", "raye-icons.service")).read()
+    steps = [line.split("=", 1)[1].lstrip("-") for line in unit.splitlines() if line.startswith("Exec")]
+    assert steps == ["/usr/libexec/raye-accent look", "/usr/libexec/raye-icons update"] * 2
+
+
 def test_the_default_look_gets_the_violet_back(tmp_path):
     account(tmp_path, "windows7", globals_text=KDEGLOBALS % "RayeDay")
     follow(tmp_path)
