@@ -1,3 +1,13 @@
+raye-theme (1.1.0~dev13) resolute; urgency=medium
+
+  * Your icons can be normal, dark or in one color, with a thin or thick
+    outline. Settings turns it on and back off; it is off by default.
+  * Programs that Start does not show get their one color icon too.
+  * In the Retro look, a dark icon on the taskbar stands on a light plate,
+    also right after the icons change.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 25 Dec 2026 05:31:34 +0000
+
 raye-theme (1.1.0~dev12) resolute; urgency=medium
 
   [ techoraye ]
