@@ -90,13 +90,11 @@ def test_fonts_are_the_type_ramp(group, key, family, pt, weight):
     assert int(m["weight"]) == weight
 
 
-def test_kdeglobals_hides_the_kde_menus_of_stock_apps():
-    want = {"action/help_about_app", "action/help_about_kde", "action/help_report_bug",
-            "action/help_donate", "action/help_contents", "action/help_whats_this",
-            "action/switch_application_language", "ghns"}
-    restrictions = KDEGLOBALS["[KDE Action Restrictions]"]
-    assert set(restrictions) == want
-    assert set(restrictions.values()) == {"false"}
+def test_kdeglobals_hides_only_entries_no_program_needs():
+    # Kdenlive, Kexi, Amarok and others crash without the other Help entries
+    assert KDEGLOBALS["[KDE Action Restrictions]"] == {
+        "action/help_donate": "false", "action/switch_application_language": "false",
+        "ghns": "false"}
 
 
 def test_kdeglobals_turns_transparency_on():
