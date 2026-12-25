@@ -51,6 +51,8 @@ void TestRayeFlat::initTestCase()
     write(QStringLiteral("plain"), R"({"like":"windows10","wallpaper":"X","values":{"a":1,"accent":"#102030","frame":{"width":5}},"day":{"menuFill":"#111111"}})");
     write(QStringLiteral("odd"), R"({"like":"blocks"})");
     write(QStringLiteral("huge"), R"({"values":{"frame":{"width":900,"titleHeight":2}}})");
+    write(QStringLiteral("likeglass"), R"({"like":"windows7","values":{"frame":{"width":5}}})");
+    write(QStringLiteral("likeretro"), R"({"like":"retro","values":{"frame":{"width":5}}})");
 }
 
 void TestRayeFlat::names()
@@ -87,6 +89,10 @@ void TestRayeFlat::inherits()
 void TestRayeFlat::frames()
 {
     for (const char *id : {"windows11", "windows10", "windows7", "retro"}) {
+        QVERIFY2(!Flat::read(QLatin1String(id), false).isValid(), id);
+    }
+    // Glass and Retro have a frame of their own: never two at once
+    for (const char *id : {"likeglass", "likeretro"}) {
         QVERIFY2(!Flat::read(QLatin1String(id), false).isValid(), id);
     }
     const Flat::Frame frame = Flat::read(QStringLiteral("plain"), false);

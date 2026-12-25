@@ -34,6 +34,11 @@ QColor named(const QJsonObject &data, const char *key)
 
 Frame read(const QString &look, bool accentChosen)
 {
+    // Glass and Retro draw a frame of their own
+    const QString base = RayeLook::base(look);
+    if (base == QLatin1String("windows7") || base == QLatin1String("retro")) {
+        return {};
+    }
     const QJsonObject values = RayeLook::read(look).value(QLatin1String("values")).toObject();
     const QJsonObject data = values.value(QLatin1String("frame")).toObject();
     Frame frame;

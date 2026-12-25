@@ -56,6 +56,7 @@ The window, the taskbar and Start of a look with large plain colours:
 - `frame`: a flat window frame, `{ "width", "titleHeight", "centered",
   "closeFilled", "restDay", "restNight" }`: the accent around the window in use,
   the `rest` colour around the others. Without it: no frame, or the look's own
+  (a look like `windows7` or `retro` always keeps the frame of that one)
 - `barTint`, `startTint`: how much of the accent the taskbar and Start take, 0 to 1
 - `startFull`: Start covers the screen; `tileFaces`: the colours its tiles take
   in turn, dark enough for white text
