@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "iconcontrast.h"
 
+#include <QDBusConnection>
 #include <QImage>
 #include <QPixmap>
 
@@ -17,6 +18,7 @@ constexpr double enoughPixels = 0.04;
 // an icon that covers less than this is a drawing in lines, not a tile: dark
 // lines on the colour of the bar are hard to see long before they are lost
 constexpr double fullPicture = 0.55;
+constexpr int settleTime = 400; // ms
 
 double linear(double value)
 {
@@ -38,6 +40,20 @@ double contrast(double a, double b)
 IconContrast::IconContrast(QObject *parent)
     : QObject(parent)
 {
+    // it is told once for each kind of icon, and Qt has to forget the old ones
+    m_settled.setSingleShot(true);
+    m_settled.setInterval(settleTime);
+    connect(&m_settled, &QTimer::timeout, this, [this] {
+        ++m_revision;
+        Q_EMIT revisionChanged();
+    });
+    QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/KIconLoader"), QStringLiteral("org.kde.KIconLoader"), QStringLiteral("iconChanged"), this,
+                                          SLOT(iconsChanged()));
+}
+
+void IconContrast::iconsChanged()
+{
+    m_settled.start();
 }
 
 bool IconContrast::lost(const QVariant &icon, const QColor &from, const QColor &to)

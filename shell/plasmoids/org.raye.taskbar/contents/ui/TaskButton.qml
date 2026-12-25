@@ -195,7 +195,7 @@ Item {
         Loader {
             id: lightPlate
             objectName: "lightPlate"
-            active: button.retro && IconContrast.lost(button.iconSource, ShellTokens.retroBar[1], ShellTokens.retroBar[2])
+            active: button.retro && IconContrast.revision >= 0 && IconContrast.lost(button.iconSource, ShellTokens.retroBar[1], ShellTokens.retroBar[2])
             anchors.centerIn: icon
             width: button.iconSize + 2
             height: width

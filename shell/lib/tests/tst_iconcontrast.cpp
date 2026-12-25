@@ -2,6 +2,7 @@
 #include "iconcontrast.h"
 
 #include <QPainter>
+#include <QSignalSpy>
 #include <QTest>
 
 class IconContrastTest : public QObject
@@ -44,6 +45,19 @@ private Q_SLOTS:
         QFETCH(bool, night);
         QCOMPARE(IconContrast::lost(source, QColor("#3a78e6"), QColor("#1f57cc")), day);
         QCOMPARE(IconContrast::lost(source, QColor("#2a56a4"), QColor("#1b3c7c")), night);
+    }
+
+    void looksAgainWhenTheIconsChange()
+    {
+        IconContrast contrast;
+        QSignalSpy told(&contrast, &IconContrast::revisionChanged);
+        // told once for each kind of icon: one look is enough
+        for (int kind = 0; kind < 6; ++kind)
+            QVERIFY(QMetaObject::invokeMethod(&contrast, "iconsChanged"));
+        QVERIFY(told.wait());
+        QVERIFY(!told.wait(600));
+        QCOMPARE(told.count(), 1);
+        QCOMPARE(contrast.revision(), 1);
     }
 };
 
