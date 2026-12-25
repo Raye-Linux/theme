@@ -485,6 +485,9 @@ def blocks(w, h, dark=False, grain=0):
             colour = strong[int(rng.choice(len(strong), p=(0.34, 0.26, 0.12, 0.10, 0.10, 0.08)))]
         else:
             colour = (ground, *calm)[int(rng.integers(0, 4))]
+        # the sign-in screen shows the dark one: calm behind the name and the password
+        if dark and x < 21 and x + cols > 11 and y < 15 and y + rows > 4 and colour in strong:
+            colour = calm[(x + y) % 3]
         d.rectangle((round(x * unit), round(y * unit), round((x + cols) * unit) - 1, round((y + rows) * unit) - 1), fill=rgb(colour))
 
     cut(0, 0, 32, 18)
