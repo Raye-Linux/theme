@@ -29,6 +29,7 @@ private Q_SLOTS:
     void colors();
     void paints();
     void blocks();
+    void halfWritten();
 
 private:
     void write(const QString &id, const QByteArray &text);
@@ -143,6 +144,16 @@ void TestRayeFlat::blocks()
     for (const QJsonValue &face : faces) {
         QCOMPARE(Flat::ink(QColor(face.toString())), QColor(Qt::white));
     }
+}
+
+// read while it is being written: the next reading gets it right
+void TestRayeFlat::halfWritten()
+{
+    const QString id = QStringLiteral("late");
+    write(id, R"({"like":"wind)");
+    QCOMPARE(RayeLook::base(id), QStringLiteral("windows11"));
+    write(id, R"({"like":"windows10"})");
+    QCOMPARE(RayeLook::base(id), QStringLiteral("windows10"));
 }
 
 QTEST_GUILESS_MAIN(TestRayeFlat)

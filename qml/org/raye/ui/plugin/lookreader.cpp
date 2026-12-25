@@ -70,7 +70,8 @@ QVariantMap LookReader::values(const QString &look, bool night)
     const QJsonObject data = RayeLook::read(id);
     QVariantMap found = data.value(QLatin1String("values")).toObject().toVariantMap();
     found.insert(data.value(night ? QLatin1String("night") : QLatin1String("day")).toObject().toVariantMap());
-    m_values.insert(key, found);
+    if (!data.isEmpty()) // else the file could not be read, or not yet
+        m_values.insert(key, found);
     return found;
 }
 
