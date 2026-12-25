@@ -148,6 +148,81 @@ private Q_SLOTS:
         QCOMPARE(o.update(QColor()), Overlay::Result::Unchanged);
     }
 
+    // the icons with a hat take the accent, and never hide a picture of the person
+    void hats()
+    {
+        QTemporaryDir dir;
+        const QString sys = dir.filePath(QStringLiteral("usr/share/icons")), user = dir.filePath(QStringLiteral("home/icons"));
+        const QString icons = QStringLiteral(RAYE_ICONS_DIR), link = dir.filePath(QStringLiteral("run/raye-holiday-icons/icons"));
+        const QByteArray violet("<svg><path fill=\"#7b3cff\"/></svg>");
+        for (const QString &theme : {QStringLiteral("/Raye"), QStringLiteral("/Raye-Dark")}) {
+            put(sys + theme + QStringLiteral("/index.theme"), get(icons + theme + QStringLiteral("/index.theme")));
+            put(sys + theme + QStringLiteral("/apps/48/org.raye.files.svg"), violet);
+            put(sys + theme + QStringLiteral("/apps/48/org.raye.store.svg"), violet);
+        }
+        QVERIFY(QDir().mkpath(QFileInfo(link).path()));
+        const QString index = user + QStringLiteral("/Raye/index.theme"), files = user + QStringLiteral("/Raye/holiday/48/org.raye.files.svg");
+        const QString eye = user + QStringLiteral("/Raye/holiday/48/raye-eye.svg"), store = user + QStringLiteral("/Raye/holiday/48/org.raye.store.svg");
+        const QByteArray hat = get(icons + QStringLiteral("/holiday/48/org.raye.files.svg"));
+        const QColor blue(0x26, 0x72, 0xD9);
+        Overlay o(sys, user, dir.filePath(QStringLiteral("state")));
+        const auto run = [&o](const QColor &accent, const QList<AppPicture> *apps = nullptr) {
+            const Overlay::Result r = o.update(accent, apps, accent);
+            return o.settle() ? r : Overlay::Result::Failed;
+        };
+
+        QCOMPARE(run(blue), Overlay::Result::Changed);
+        QVERIFY(!QFileInfo::exists(index));
+        // the first day
+        QVERIFY(QFile::link(icons + QStringLiteral("/holiday"), link));
+        QCOMPARE(run(blue), Overlay::Result::Changed);
+        QCOMPARE(run(blue), Overlay::Result::Unchanged);
+        for (const QString &theme : {QStringLiteral("/Raye"), QStringLiteral("/Raye-Dark")}) {
+            const QByteArray list = get(user + theme + QStringLiteral("/index.theme"));
+            QVERIFY(list.contains("\nDirectories=../Raye/holiday/16,") && list.contains("\n[../Raye/holiday/scalable]\n"));
+            QVERIFY(!list.contains("raye-holiday-icons"));
+        }
+        QCOMPARE(get(files), Recolour(blue).svg(hat));
+        QVERIFY(get(files) != hat);
+        // the picture inside the logo too; the hat itself keeps its red
+        QVERIFY(get(eye) != get(icons + QStringLiteral("/holiday/48/raye-eye.svg")));
+        const QImage logo = readPicture(eye), before = readPicture(icons + QStringLiteral("/holiday/48/raye-eye.svg"));
+        QVERIFY(!logo.isNull() && logo.size() == before.size());
+        int red = 0;
+        for (int y = 0; y < logo.height(); ++y) {
+            for (int x = 0; x < logo.width(); ++x) {
+                const QColor now = logo.pixelColor(x, y), then = before.pixelColor(x, y);
+                QVERIFY(now.alpha() < 200 || now.hslSaturation() < 90 || now.hslHue() < 262 || now.hslHue() > 330);
+                if (then.alpha() == 255 && then.hslSaturation() > 150 && (then.hslHue() < 12 || then.hslHue() > 345)) {
+                    ++red;
+                    QCOMPARE(now, then);
+                }
+            }
+        }
+        QVERIFY(red > 50);
+
+        // one colour: lines, without a hat
+        const QList<AppPicture> none;
+        QCOMPARE(run(blue, &none), Overlay::Result::Changed);
+        QVERIFY(QFileInfo::exists(index) && !QFileInfo::exists(files));
+
+        // the usual colours need nothing of ours
+        QCOMPARE(run(QColor()), Overlay::Result::Changed);
+        QVERIFY(!QFileInfo::exists(user + QStringLiteral("/Raye")));
+        // until the person picks a picture: that one shows, the others keep their hat
+        const QByteArray picture("<!-- raye-app-icon --><svg/>");
+        put(user + QStringLiteral("/Raye/apps/48/org.raye.files.svg"), picture);
+        QCOMPARE(run(QColor()), Overlay::Result::Changed);
+        QVERIFY(QFileInfo::exists(index) && !QFileInfo::exists(files));
+        QCOMPARE(get(store), get(icons + QStringLiteral("/holiday/48/org.raye.store.svg")));
+
+        // the days are over: nothing of it stays
+        QVERIFY(QFile::remove(link));
+        QCOMPARE(run(QColor()), Overlay::Result::Changed);
+        QVERIFY(!QFileInfo::exists(index) && !QFileInfo::exists(store));
+        QCOMPARE(get(user + QStringLiteral("/Raye/apps/48/org.raye.files.svg")), picture);
+    }
+
     // each look is complete: its own accent, until the person chooses one
     void accentOfTheLook()
     {

@@ -1,0 +1,8 @@
+[Unit]
+Description=Raye: open programs read their icons again
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+# what KDE sends when another icon theme is chosen, one for each kind of icon
+ExecStart=/bin/sh -c 'for kind in 0 1 2 3 4 5; do busctl --user emit /KIconLoader org.kde.KIconLoader iconChanged i $kind; done'

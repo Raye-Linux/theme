@@ -1,0 +1,6 @@
+[Unit]
+Description=Raye: the holiday icons come or go
+ConditionUser=!@system
+
+[Path]
+PathChanged=/run/raye-holiday-icons

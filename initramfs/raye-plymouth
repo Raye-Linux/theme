@@ -95,7 +95,7 @@ dest="${DESTDIR}${theme}"
 # this package under /usr/share/initramfs-tools/scripts, because
 # mkinitramfs orders a boot script by reading that copy and silently leaves
 # out one a hook only wrote into the initramfs.
-boot_scripts="init-premount/raye-plymouth-tpm init-bottom/raye-plymouth"
+boot_scripts="init-top/raye-christmas init-premount/raye-plymouth-tpm init-bottom/raye-plymouth"
 if ! [ -r "$dest/raye.plymouth" ] || ! [ -r "$src/raye.script.in" ]; then
     for s in $boot_scripts; do rm -f "${DESTDIR}/scripts/$s"; done
     exit 0
@@ -229,4 +229,10 @@ sed "s|$theme|/run/plymouth/themes/raye|g" "$dest/raye.plymouth" > "$dest/run.pl
     echo 'Theme=raye'
 } > "$dest/run.defaults"
 
+# the time zone as a rule (EST5EDT,M3.2.0,M11.1.0): the date for the
+# Christmas hat is then the PC's own, not the one of its UTC clock
+tail -n 1 "$root/etc/localtime" 2>/dev/null | LC_ALL=C grep -E '^[A-Za-z0-9<>+:,./-]+$' > "$dest/time-zone" || rm -f "$dest/time-zone"
+if grep -qx LOCAL "$root/etc/adjtime" 2>/dev/null; then rm -f "$dest/time-zone"; fi
+
+boot_script init-top/raye-christmas
 boot_script init-bottom/raye-plymouth

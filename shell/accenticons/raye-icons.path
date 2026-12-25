@@ -9,6 +9,8 @@ PathChanged=/usr/share/icons/hicolor/icon-theme.cache
 PathChanged=/usr/share/applications/mimeinfo.cache
 PathChanged=/var/lib/flatpak/exports/share/applications/mimeinfo.cache
 PathChanged=%h/.local/share/applications
+PathChanged=%h/.local/share/raye/app-icons
+PathChanged=/run/raye-holiday-icons
 
 [Install]
 WantedBy=default.target

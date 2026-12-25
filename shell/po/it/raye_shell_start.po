@@ -317,3 +317,12 @@ msgstr "Indietro"
 
 msgid "Search programs and files"
 msgstr "Cerca programmi e file"
+
+msgid "Merry Christmas"
+msgstr "Buon Natale"
+
+msgid "Happy holidays"
+msgstr "Buone feste"
+
+msgid "Happy New Year"
+msgstr "Buon anno"

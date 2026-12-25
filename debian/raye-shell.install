@@ -45,6 +45,9 @@ usr/lib/systemd/user/graphical-session.target.wants/raye-whatsnew.timer
 ? usr/lib/systemd/user/raye-icons.service
 ? usr/lib/systemd/user/raye-icons.path
 ? usr/lib/systemd/user/raye-icons.timer
+? usr/libexec/raye-holiday-icons
+? usr/lib/systemd/system/raye-holiday-icons.*
+? usr/lib/systemd/user/raye-holiday-icons-refresh.*
 ? usr/share/raye/shell/osd/*
 usr/share/raye/shell/desktop-api
 ? usr/share/locale/*/LC_MESSAGES/raye_shell_*.mo

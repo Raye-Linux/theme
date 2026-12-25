@@ -4,4 +4,5 @@
 exec debian/install-built <<'LIST'
 ? icons/Raye usr/share/icons
 ? icons/Raye-Dark usr/share/icons
+? icons/holiday usr/share/raye
 LIST

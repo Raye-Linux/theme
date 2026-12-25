@@ -13,7 +13,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 THEME = REPO / "plymouth" / "raye"
 HOOK = REPO / "initramfs" / "raye-plymouth"
-BOOT_SCRIPTS = ["init-premount/raye-plymouth-tpm", "init-bottom/raye-plymouth"]
+BOOT_SCRIPTS = ["init-top/raye-christmas", "init-premount/raye-plymouth-tpm", "init-bottom/raye-plymouth"]
 THEME_PATH = "usr/share/plymouth/themes/raye"
 
 
@@ -368,9 +368,24 @@ def test_run_copy_is_prepared(system, fakebin, tmp_path):
     assert r.stdout.strip() == ""
 
 
+def test_time_zone_of_the_pc_goes_into_the_image(system, fakebin, tmp_path):
+    dest = initramfs(tmp_path)
+    zone = dest / THEME_PATH / "time-zone"
+    assert run_hook(system, dest, fakebin).returncode == 0
+    assert not zone.exists()
+    (system / "etc/localtime").write_bytes(b"TZif2\0\nEST5EDT,M3.2.0,M11.1.0\n")
+    assert run_hook(system, dest, fakebin).returncode == 0
+    assert zone.read_text() == "EST5EDT,M3.2.0,M11.1.0\n"
+    # the hardware clock already says the local time
+    (system / "etc/adjtime").write_text("0.0 0 0.0\n0\nLOCAL\n")
+    assert run_hook(system, dest, fakebin).returncode == 0
+    assert not zone.exists()
+
+
 def test_boot_script_copies_the_theme_to_run(system, fakebin, tmp_path):
     dest = initramfs(tmp_path)
     assert run_hook(system, dest, fakebin).returncode == 0
+    (dest / THEME_PATH / "hat-christmas.png").write_bytes(b"")
     fake_run = tmp_path / "run"
     (fake_run / "plymouth").mkdir(parents=True)
     body = (dest / "scripts/init-bottom/raye-plymouth").read_text()
@@ -381,6 +396,8 @@ def test_boot_script_copies_the_theme_to_run(system, fakebin, tmp_path):
     copy = fake_run / "plymouth/themes/raye"
     assert "ScriptFile=/run/plymouth/themes/raye/raye.script" in (copy / "raye.plymouth").read_text()
     assert (copy / "raye.script").exists() and (copy / "eye.png").exists()
+    # no hat when the PC shuts down
+    assert not (copy / "hat-christmas.png").exists()
     assert not (copy / "run.defaults").exists() and not (copy / "run.plymouth").exists()
     assert "Theme=raye" in (fake_run / "plymouth/plymouthd.defaults").read_text()
 
@@ -524,7 +541,7 @@ def test_pictures():
     assert not (THEME / "dot.png").exists()
     w, h = size("eye.png")
     assert w == h >= 512
-    for name in ("glow.png", "bullet.png", "background.png", "tpm-marker.png"):
+    for name in ("glow.png", "bullet.png", "background.png", "tpm-marker.png", "hat.png"):
         size(name)
     # words are drawn with Inter now, never pictures
     assert not list(THEME.glob("prompt-*.png"))

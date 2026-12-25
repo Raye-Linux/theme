@@ -19,6 +19,6 @@ theme=/usr/share/plymouth/themes/raye
 mkdir -p /run/plymouth/themes/raye
 cp "$theme"/* /run/plymouth/themes/raye/ 2>/dev/null
 mv /run/plymouth/themes/raye/run.plymouth /run/plymouth/themes/raye/raye.plymouth
-rm -f /run/plymouth/themes/raye/run.defaults /run/plymouth/themes/raye/tpm.png
+rm -f /run/plymouth/themes/raye/run.defaults /run/plymouth/themes/raye/tpm.png /run/plymouth/themes/raye/hat-*.png
 cp "$theme/run.defaults" /run/plymouth/plymouthd.defaults
 exit 0

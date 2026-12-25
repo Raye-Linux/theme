@@ -41,3 +41,6 @@ kernel_restart=Az azonnali újraindításhoz nyomjon le egy billentyűt.
 kernel_wait=Billentyű nélkül a Raye {minutes} perc múlva folytatja, és a következő indításkor újra megkérdezi.
 kernel_installed=Raye Linux: átváltás a Raye kernelre.
 kernel_restarting=Újraindítás...
+christmas=Boldog karácsonyt
+holidays=Kellemes ünnepeket
+new_year=Boldog új évet

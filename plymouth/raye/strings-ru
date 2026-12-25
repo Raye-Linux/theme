@@ -41,3 +41,6 @@ kernel_restart=Нажмите любую клавишу, чтобы переза
 kernel_wait=Без нажатия Raye продолжит через {minutes} мин. и спросит снова при следующем запуске.
 kernel_installed=Raye Linux: переход на ядро Raye.
 kernel_restarting=Перезагрузка...
+christmas=С праздниками
+holidays=С праздниками
+new_year=С Новым годом

@@ -154,7 +154,9 @@ Item {
                 width: row.windows7 ? 24 : row.retro ? 28 : 32
                 height: width
                 visible: row.logo === "eye"
-                source: "raye-eye"
+                // the icon of the theme has its own hat on these days, raye-logo
+                // never (KDE would take raye-eye for a name that starts so)
+                source: christmas.days ? "raye-logo" : "raye-eye"
                 isMask: row.windows7 || row.retro
                 color: "white"
                 transform: Scale {
@@ -185,6 +187,16 @@ Item {
                     Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster } }
                 }
             }
+            // at Christmas, when the bar has the pixels it takes above the eye
+            Loader {
+                active: christmas.on && row.logo === "eye" && buttons.y + startButton.y + eye.y >= eye.width / 4
+                sourceComponent: ChristmasHat {
+                    objectName: "christmasHat"
+                    width: eye.width * 9 / 16
+                    tip: Qt.point(eye.x + eye.width * 0.49, eye.y + eye.height * 0.06)
+                }
+            }
+            ChristmasSeason { id: christmas }
 
             TapHandler {
                 acceptedButtons: Qt.RightButton

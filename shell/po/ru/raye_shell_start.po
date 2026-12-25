@@ -316,3 +316,12 @@ msgstr "Назад"
 
 msgid "Search programs and files"
 msgstr "Поиск программ и файлов"
+
+msgid "Merry Christmas"
+msgstr "С праздниками"
+
+msgid "Happy holidays"
+msgstr "С праздниками"
+
+msgid "Happy New Year"
+msgstr "С Новым годом"

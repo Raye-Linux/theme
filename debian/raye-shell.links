@@ -1,3 +1,6 @@
 usr/lib/systemd/user/raye-app-icons.path usr/lib/systemd/user/default.target.wants/raye-app-icons.path
 usr/lib/systemd/user/raye-icons.path usr/lib/systemd/user/default.target.wants/raye-icons.path
 usr/lib/systemd/user/raye-icons.timer usr/lib/systemd/user/default.target.wants/raye-icons.timer
+usr/lib/systemd/system/raye-holiday-icons.service usr/lib/systemd/system/graphical.target.wants/raye-holiday-icons.service
+usr/lib/systemd/system/raye-holiday-icons.timer usr/lib/systemd/system/timers.target.wants/raye-holiday-icons.timer
+usr/lib/systemd/user/raye-holiday-icons-refresh.path usr/lib/systemd/user/default.target.wants/raye-holiday-icons-refresh.path

@@ -152,6 +152,7 @@ override_dh_auto_install:
 	set -e; for n in 16 22 24 32 48 64 96 128 256 512; do \
 		install -Dm644 assets/icons/raye-eye-$$n.png \
 			debian/raye-theme/usr/share/icons/hicolor/$${n}x$${n}/apps/raye-eye.png; \
+		ln -s raye-eye.png debian/raye-theme/usr/share/icons/hicolor/$${n}x$${n}/apps/raye-logo.png; \
 	done
 
 # A tree that was built must give its package its main file: an empty
