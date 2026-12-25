@@ -38,7 +38,7 @@ look that does not name it, stays as Raye is:
 | `progressStyle`, `progressHeight` | `line`, `block`; pixels |
 | `radioStyle` | `filled`, `ring` |
 | `fieldFrame`, `buttonFrame` | width of the line around a field, and around a plain button under the pointer |
-| `fillControl`, `fillControlHover`, `fillControlPressed` | fill of plain buttons and fields |
+| `fillButton`, `fillButtonHover`, `fillButtonPressed` | fill of plain buttons, where it is not the one of the fields |
 | `scrollStyle` | `line` (hides), `bar` (stays) |
 | `tilesRise` | `true`, `false`: tiles rise under the pointer |
 

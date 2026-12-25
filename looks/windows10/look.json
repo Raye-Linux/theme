@@ -32,18 +32,18 @@
         "menuFace": { "stops": ["#ffffff", "#ffffff", "#ffffff", "#ffffff"], "border": "#ffffff", "light": "#00000000", "text": "#17151c" },
         "menuFill": "#f0f0f1",
         "menuBorder": "#a6a6aa",
-        "fillControl": "#cdccd1",
-        "fillControlHover": "#cdccd1",
-        "fillControlPressed": "#a9a8ae",
+        "fillButton": "#cdccd1",
+        "fillButtonHover": "#cdccd1",
+        "fillButtonPressed": "#a9a8ae",
         "strokeControl": "#8a8a90"
     },
     "night": {
         "menuFace": { "stops": ["#434347", "#434347", "#434347", "#434347"], "border": "#434347", "light": "#00000000", "text": "#f1f0f4" },
         "menuFill": "#2a2a2d",
         "menuBorder": "#8a8a90",
-        "fillControl": "#33ffffff",
-        "fillControlHover": "#33ffffff",
-        "fillControlPressed": "#59ffffff",
+        "fillButton": "#33ffffff",
+        "fillButtonHover": "#33ffffff",
+        "fillButtonPressed": "#59ffffff",
         "strokeControl": "#8f8f96"
     }
 }
