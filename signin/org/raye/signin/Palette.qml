@@ -36,6 +36,8 @@ QtObject {
 
     // The default Raye picture for a screen <pixelHeight> device pixels high.
     function defaultPicture(pixelHeight) {
+        if (ownPicture !== "")
+            return ownPicture + (pixelHeight > 1080 ? "3840x2160.jpg" : "1920x1080.jpg")
         if (blue)
             return (retro ? bayDir : auroraDir).toString() + (pixelHeight > 1080 ? "3840x2160.jpg" : "1920x1080.jpg")
         return wallpaperDir.toString() + (pixelHeight > 1080 ? "3840x2160.png" : "1920x1080.png")
@@ -61,13 +63,22 @@ QtObject {
     readonly property QtObject _lookReader: makeLookReader()
     readonly property string look: knownLook(forceLook !== "" ? forceLook
                                              : _lookReader ? _lookReader.look : "windows11")
-    readonly property bool windows7: look === "windows7"
-    readonly property bool retro: look === "retro"
+    readonly property string base: ["windows11", "windows10", "windows7", "retro"].indexOf(look) >= 0 ? look : _lookReader.base(look)
+    readonly property bool windows7: base === "windows7"
+    readonly property bool retro: base === "retro"
+    // a look that is only a file: its accent, its corners, and the dark
+    // version of its picture (the text over it is light)
+    readonly property bool filed: base !== look
+    readonly property var _own: filed ? _lookReader.values(look, true) : ({})
+    readonly property string ownPicture: filed && _lookReader.wallpaper(look) !== ""
+                                         ? "file:///usr/share/wallpapers/" + _lookReader.wallpaper(look) + "/contents/images_dark/" : ""
+    readonly property color ownAccent: _own.accent ?? "#7b3cff"
+    readonly property bool square: filed && base === "windows10"
     // the looks in Raye's blue, on a picture of their own
     readonly property bool blue: windows7 || retro
 
     function knownLook(value) {
-        return ["windows11", "windows10", "windows7", "retro"].indexOf(value) >= 0 ? value : "windows11"
+        return ["windows11", "windows10", "windows7", "retro"].indexOf(value) >= 0 || (_lookReader && value === _lookReader.look) ? value : "windows11"
     }
 
     function makeLookReader() {
@@ -89,13 +100,13 @@ QtObject {
 
     readonly property color text: highContrast ? "#ffffff" : "#f1f0f4"
     readonly property color textSecondary: highContrast ? "#ffffff" : "#b5b3bc"
-    readonly property color accent: highContrast ? "#ffd400" : blue ? "#2f6fcf" : "#7b3cff"
-    readonly property color accentHover: highContrast ? "#ffe24d" : blue ? "#4a86e0" : "#8950ff"
-    readonly property color accentPressed: highContrast ? "#e6bf00" : blue ? "#255bb0" : "#6a2fe6"
+    readonly property color accent: highContrast ? "#ffd400" : blue ? "#2f6fcf" : ownAccent
+    readonly property color accentHover: highContrast ? "#ffe24d" : blue ? "#4a86e0" : filed ? Qt.lighter(ownAccent, 1.15) : "#8950ff"
+    readonly property color accentPressed: highContrast ? "#e6bf00" : blue ? "#255bb0" : filed ? Qt.darker(ownAccent, 1.15) : "#6a2fe6"
     readonly property color textOnAccent: highContrast ? "#000000" : "#ffffff"
-    readonly property color glow: blue ? "#2f6fcf" : "#7b3cff"
+    readonly property color glow: blue ? "#2f6fcf" : ownAccent
     // the inner, lighter part of the glow behind the big account picture
-    readonly property color glowCore: blue ? "#6fb4ff" : "#c040ff"
+    readonly property color glowCore: blue ? "#6fb4ff" : filed ? Qt.lighter(ownAccent, 1.4) : "#c040ff"
     readonly property color error: "#ff7a9a"
     readonly property color warning: "#ffb84d"
     readonly property color warningBand: highContrast ? "#000000" : "#2effb84d"
@@ -134,9 +145,9 @@ QtObject {
     readonly property string family: "Inter"
 
     // --- shapes ------------------------------------------------------
-    readonly property int controlRadius: blue ? 3 : 4
-    readonly property int fieldRadius: blue ? 3 : 6
-    readonly property int flyoutRadius: retro ? 4 : windows7 ? 6 : 8
+    readonly property int controlRadius: blue ? 3 : square ? 0 : 4
+    readonly property int fieldRadius: blue ? 3 : square ? 0 : 6
+    readonly property int flyoutRadius: retro ? 4 : windows7 ? 6 : square ? 0 : 8
     // distance of the corner bar and the user list from the screen edges
     readonly property int edge: 24
     readonly property int listEdge: 48

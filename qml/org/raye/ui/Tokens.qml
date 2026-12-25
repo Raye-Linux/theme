@@ -132,7 +132,8 @@ QtObject {
     readonly property color brandViolet: "#7b3cff"
 
     // --- the look: rayeshellrc [Appearance] Look ----------------------
-    // "windows11" (the default), "windows10", "windows7" or "retro", the one switch
+    // "windows11" (the default), "windows10", "windows7", "retro" or a look
+    // that only has a file (its layout is lookBase), the one switch
     // every Raye app follows. The plugin's LookReader follows the file live; without
     // the plugin (the source tree, a login screen) the look is the
     // default. forceLook pins it, like forceMode.
@@ -141,9 +142,10 @@ QtObject {
     readonly property bool lookFollowsShell: _lookReader !== null
     readonly property string look: knownLook(forceLook !== "" ? forceLook
                                              : _lookReader ? _lookReader.look : "windows11")
-    readonly property bool windows10: look === "windows10"
-    readonly property bool windows7: look === "windows7"
-    readonly property bool retro: look === "retro"
+    readonly property string lookBase: ["windows11", "windows10", "windows7", "retro"].indexOf(look) >= 0 ? look : _lookReader.base(look)
+    readonly property bool windows10: lookBase === "windows10"
+    readonly property bool windows7: lookBase === "windows7"
+    readonly property bool retro: lookBase === "retro"
     // what the look's own file changes (looks/README.md); nothing for the
     // default look, which reads no file
     readonly property var _over: _lookReader && look !== "windows11" ? _lookReader.values(look, night) : ({})
@@ -187,8 +189,15 @@ QtObject {
     // the mark of the selected row in a list: "pill" or "bar"
     readonly property string navIndicator: windows10 ? "bar" : "pill"
 
+    // how much of the accent the taskbar takes (0: none), and Start: 1 is all of it
+    readonly property real barTint: _over.barTint ?? 0
+    readonly property real startTint: _over.startTint ?? 0
+    // Start covers the screen; the colours its tiles take in turn, with light text
+    readonly property bool startFull: _over.startFull ?? false
+    readonly property var tileFaces: _over.tileFaces ?? []
+
     function knownLook(value) {
-        return ["windows11", "windows10", "windows7", "retro"].indexOf(value) >= 0 ? value : "windows11"
+        return ["windows11", "windows10", "windows7", "retro"].indexOf(value) >= 0 || (_lookReader && value === _lookReader.look) ? value : "windows11"
     }
 
     function makeLookReader() {

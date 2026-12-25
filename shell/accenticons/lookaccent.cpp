@@ -22,7 +22,7 @@ QColor accentOfLook(const QByteArray &data)
 QString lookFile(const QString &look)
 {
     const bool plain = !look.isEmpty() && std::all_of(look.cbegin(), look.cend(), [](QChar c) {
-        return (c >= u'a' && c <= u'z') || (c >= u'0' && c <= u'9');
+        return (c >= u'a' && c <= u'z') || (c >= u'0' && c <= u'9') || c == u'-';
     });
     return plain ? QStringLiteral("raye/looks/%1/look.json").arg(look) : QString();
 }

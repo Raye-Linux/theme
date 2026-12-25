@@ -45,11 +45,14 @@ FocusScope {
     property bool startWanted: false
 
     // which Start: the look's, or the one picked in Settings
+    // over the whole screen but the taskbar, in the looks that ask for it
+    readonly property bool full: withTiles && Tokens.startFull
     readonly property bool withTiles: ShellSettings.startStyle === "tiles"
     readonly property int tileColumns: Tiles.columnsFor(ShellSettings.startTileColumns, screenWidth)
     readonly property bool twoColumns: ShellSettings.startStyle === "columns"
     readonly property string sizeName: ShellSettings.startSize
-    readonly property var size: withTiles ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns, sizeName)
+    readonly property var size: full ? { width: screenWidth, height: screenHeight - panelHeight }
+                                : withTiles ? Logic.popupSize10(screenWidth, screenHeight, panelHeight, tileColumns, sizeName)
                                 : twoColumns ? Logic.popupSize7(screenWidth, screenHeight, panelHeight, sizeName)
                                              : Logic.popupSize(screenWidth, screenHeight, panelHeight, sizeName, Menu.columnsFor(sizeName))
     // Search has its own view; the Windows 7 look's Start finds things itself
@@ -237,7 +240,7 @@ FocusScope {
 
         // the panel itself: its shadow and acrylic go with what is on them
         Repeater {
-            model: 4
+            model: frame.full ? 0 : 4
             Rectangle {
                 required property int index
                 anchors.fill: parent
@@ -247,10 +250,17 @@ FocusScope {
                 color: Qt.rgba(0, 0, 0, Tokens.night ? 0.07 : 0.03)
             }
         }
+        Rectangle {
+            objectName: "startSheet"
+            anchors.fill: parent
+            visible: frame.full
+            color: ShellTokens.startFill
+        }
         AcrylicSurface {
             id: surface
             objectName: "startSurface"
             anchors.fill: parent
+            visible: !frame.full
             focused: frame.activeFocus
             // no frost behind the nearly clear first paint
             blur: !frame.presenting && content.opacity > 0
@@ -262,7 +272,7 @@ FocusScope {
             anchors.fill: parent
             active: frame.startWanted
             asynchronous: frame.preparing
-            source: frame.withTiles ? "start10/StartView10.qml" : frame.twoColumns ? "start7/StartView7.qml" : "start/StartView.qml"
+            source: frame.full ? "startfull/StartViewFull.qml" : frame.withTiles ? "start10/StartView10.qml" : frame.twoColumns ? "start7/StartView7.qml" : "start/StartView.qml"
             onLoaded: {
                 item.backend = Qt.binding(() => frame.backend)
                 if (item.tileColumns !== undefined)

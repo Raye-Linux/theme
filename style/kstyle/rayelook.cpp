@@ -7,12 +7,10 @@
 
 #include "rayetokens.h"
 
-#include <QDebug>
-#include <QFile>
+#include "../../looks/lookfile.h"
+
 #include <QJsonArray>
-#include <QJsonDocument>
 #include <QJsonObject>
-#include <QStandardPaths>
 
 namespace Raye
 {
@@ -39,17 +37,12 @@ QJsonValue value(const char *name, const QPalette &palette)
 
 QString normalize(const QString &value)
 {
-    const QString v = value.trimmed().toLower();
-    if (v == QLatin1String("windows10") || v == QLatin1String("10") || v == QLatin1String("win10")) {
-        return QStringLiteral("windows10");
-    }
-    if (v == QLatin1String("windows7") || v == QLatin1String("7") || v == QLatin1String("win7")) {
-        return QStringLiteral("windows7");
-    }
-    if (v == QLatin1String("retro")) {
-        return v;
-    }
-    return QStringLiteral("windows11");
+    return RayeLook::normalize(value);
+}
+
+QString base(const QString &look)
+{
+    return RayeLook::base(look);
 }
 
 void choose(const QString &look, bool accentChosen)
@@ -59,14 +52,8 @@ void choose(const QString &look, bool accentChosen)
     if (id == QLatin1String("windows11")) {
         return;
     }
-    QFile file(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("raye/looks/%1/look.json").arg(id)));
-    if (!file.open(QIODevice::ReadOnly)) {
-        return;
-    }
-    QJsonParseError error;
-    const QJsonObject data = QJsonDocument::fromJson(file.readAll(), &error).object();
-    if (error.error != QJsonParseError::NoError) {
-        qWarning() << file.fileName() << "is not a look:" << error.errorString();
+    const QJsonObject data = RayeLook::read(id);
+    if (data.isEmpty()) {
         return;
     }
     QJsonObject values = data.value(QLatin1String("values")).toObject();

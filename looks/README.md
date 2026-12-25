@@ -4,6 +4,12 @@ A look is one folder of plain data: `looks/<id>/look.json`, installed as
 `/usr/share/raye/looks/<id>/look.json`. It names only what differs from the
 default look (`windows11`), which has no file and costs nothing to read.
 
+- `name`: what Settings calls it, the same in every language. Settings lists
+  every look with a `name`
+- `like`: for a look that is not one of the first four, the one whose layout
+  it takes (`windows10`: square, the taskbar at the left, Start with tiles).
+  Every value of that look holds until the file says another. Its id is a word
+  of `a-z`, `0-9` and `-`, and nothing else has to know it
 - `sounds`: the sound theme of the look (a folder of `sounds/`); the default
   look's is `raye`
 - `wallpaper`: the folder of `wallpaper/` the look brings; a picture the person
@@ -41,6 +47,15 @@ look that does not name it, stays as Raye is:
 | `fillButton`, `fillButtonHover`, `fillButtonPressed` | fill of plain buttons, where it is not the one of the fields |
 | `scrollStyle` | `line` (hides), `bar` (stays) |
 | `tilesRise` | `true`, `false`: tiles rise under the pointer |
+
+The window, the taskbar and Start of a look with large plain colours:
+
+- `frame`: a flat window frame, `{ "width", "titleHeight", "centered",
+  "closeFilled", "restDay", "restNight" }`: the accent around the window in use,
+  the `rest` colour around the others. Without it: no frame, or the look's own
+- `barTint`, `startTint`: how much of the accent the taskbar and Start take, 0 to 1
+- `startFull`: Start covers the screen; `tileFaces`: the colours its tiles take
+  in turn, dark enough for white text
 
 What a person chose for the shapes (rayeshellrc `[Shapes]`: `Corners` 0 to
 200 %, `Opacity` 30 to 100 %, `Density` `compact` or `roomy`) goes over the

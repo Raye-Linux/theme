@@ -287,7 +287,7 @@ Item {
             width: button.vertical ? pillThickness : pillLength
             height: button.vertical ? pillLength : pillThickness
             radius: button.windows10 ? 0 : pillThickness / 2
-            color: button.indicator === "focused" || button.windows10 ? ShellTokens.accent : ShellTokens.pillRunningOnTaskbar
+            color: button.indicator === "focused" || button.windows10 ? ShellTokens.taskbarAccent : ShellTokens.pillRunningOnTaskbar
             opacity: button.indicator === "none" || button.windows7 || button.retro ? 0 : 1
 
             // loading: the short pill breathes until the window shows (runs

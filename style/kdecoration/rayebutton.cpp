@@ -428,7 +428,8 @@ QColor Button::foregroundColor() const
     }
     // white on the red close button; otherwise the title colour, which is
     // text.primary on the active window and text.tertiary on the others
-    if (type() == DecorationButtonType::Close && (isHovered() || isPressed())) {
+    const bool onRed(d->flatLook() && SettingsProvider::self()->flat().closeFilled && d->window()->isActive());
+    if (type() == DecorationButtonType::Close && (isHovered() || isPressed() || onRed)) {
         return DecorationMetrics::closeGlyph(d->closeColor());
     }
     if (!isEnabled()) {
@@ -457,6 +458,19 @@ QColor Button::backgroundColor() const
     }
     if (loose(d)) {
         return DecorationMetrics::roundButtonBackground(close, isHovered() || checkedToggle, isPressed(), d->titleBarColor(), d->isDark(), d->closeColor());
+    }
+
+    if (d->flatLook()) {
+        // the colour of the frame may be light or dark whatever the mode
+        const bool filled(close && SettingsProvider::self()->flat().closeFilled && d->window()->isActive());
+        if (filled && !isHovered() && !isPressed()) {
+            return DecorationMetrics::buttonBackground(true, true, true, QColor(), true, d->closeColor());
+        }
+        if (!close && (isHovered() || isPressed() || checkedToggle)) {
+            QColor light(d->fontColor());
+            light.setAlphaF(isPressed() ? 0.28 : 0.18);
+            return light;
+        }
     }
 
     QColor color(DecorationMetrics::buttonBackground(close, isHovered() || animating || checkedToggle, isPressed(), d->titleBarColor(), d->isDark(), d->closeColor()));

@@ -23,7 +23,7 @@ Item {
     readonly property real pixelHeight: height * Screen.devicePixelRatio
     property url source: RayePalette.defaultPicture(pixelHeight)
     // the own picture of a blue look
-    readonly property bool art: RayePalette.blue && RayePalette.isDefaultPicture(source)
+    readonly property bool art: (RayePalette.blue || RayePalette.ownPicture !== "") && RayePalette.isDefaultPicture(source)
     property url blurredSource: RayePalette.isDefaultPicture(source) && !art
                                 ? RayePalette.defaultBlurred(pixelHeight) : ""
     property bool blurred: false

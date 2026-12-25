@@ -132,7 +132,7 @@ Item {
     property QtObject looks: null
 
     // the look the user chose in Settings; empty without Raye's module
-    readonly property string look: looks ? looks.look : ""
+    readonly property string look: looks ? looks.base(looks.look) : ""
 
     function make(source) {
         try {

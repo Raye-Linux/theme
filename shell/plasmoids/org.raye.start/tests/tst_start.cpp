@@ -1428,6 +1428,40 @@ private Q_SLOTS:
         QVERIFY(!child(v->item, u"updateDot"_s)->isVisible());
     }
 
+    // a look with startFull in its file: Start over the screen, coloured
+    // tiles, and every app one press away
+    void fullStart()
+    {
+        StartConfig config(u"[Appearance]\nLook=blocks\n"_s);
+        auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+        QVERIFY(v);
+        if (!v->item->property("full").toBool())
+            QSKIP("org.raye.ui.effects is not here: no look has its file");
+        QCOMPARE(v->item->width(), v->item->property("screenWidth").toReal());
+        QTRY_COMPARE(visibleNamed(v->item, u"tile"_s).size(), 3);
+        const auto tiles = visibleNamed(v->item, u"tile"_s);
+        QCOMPARE(tiles.at(0)->property("ink").value<QColor>(), QColor(Qt::white));
+        QVERIFY(tiles.at(0)->property("faceColor").value<QColor>() != tiles.at(1)->property("faceColor").value<QColor>());
+        QTest::keyClick(v->window, Qt::Key_Right);
+        QTest::keyClick(v->window, Qt::Key_Return);
+        QTRY_VERIFY(backendCalls(v.get()).contains(u"trigger 1"_s));
+
+        // Tab to the button, then the apps by the keyboard, and Escape back
+        QTest::keyClick(v->window, Qt::Key_Tab);
+        QTest::keyClick(v->window, Qt::Key_Space);
+        QQuickItem *apps = child(v->item, u"fullApps"_s);
+        QTRY_VERIFY(apps->isVisible());
+        QTRY_COMPARE(apps->property("count").toInt(), 8);
+        QTRY_VERIFY(apps->hasActiveFocus());
+        QTest::keyClick(v->window, Qt::Key_Down);
+        QTest::keyClick(v->window, Qt::Key_Return);
+        QTRY_VERIFY(!backendCalls(v.get()).filter(u"app "_s).isEmpty());
+        QTest::keyClick(v->window, Qt::Key_Escape);
+        QTRY_VERIFY(!apps->isVisible());
+        QVERIFY(child(v->item, u"accountButton"_s)->isVisible());
+        QVERIFY(child(v->item, u"powerButton"_s)->isVisible());
+    }
+
     // Start in the Windows 7 look: programs on the left with the search box
     // at the bottom, the person, folders and Shut down on the right
     void windows7Start()

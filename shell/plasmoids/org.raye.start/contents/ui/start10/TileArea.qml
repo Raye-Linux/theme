@@ -24,7 +24,11 @@ FocusScope {
     signal launch(string id)
     signal menuRequested(string id, string size, point at)
 
-    readonly property int pitch: Tiles.cell + Tiles.gap
+    // a small tile, and the colours the tiles take in turn (none: all alike)
+    property int cell: Tiles.cell
+    property var faces: []
+    readonly property int groupWidth: Tiles.groupCells * pitch - Tiles.gap
+    readonly property int pitch: cell + Tiles.gap
     readonly property int headerHeight: 40
     readonly property int groupSpace: 24
     readonly property var packed: groups.map(g => Tiles.pack(g.tiles))
@@ -36,7 +40,7 @@ FocusScope {
             fill.push(0)
         const out = []
         for (let i = 0; i < groups.length; ++i) {
-            out.push({ x: col[i] * (Tiles.groupWidth + Tiles.groupGap), y: fill[col[i]] })
+            out.push({ x: col[i] * (area.groupWidth + Tiles.groupGap), y: fill[col[i]] })
             fill[col[i]] += heights[i]
         }
         return out
@@ -74,7 +78,7 @@ FocusScope {
         for (let i = 0; i < groups.length; ++i) {
             const g = places[i]
             const h = heights[i] - groupSpace
-            if (p.x < g.x || p.x >= g.x + Tiles.groupWidth || p.y < g.y || p.y >= g.y + h)
+            if (p.x < g.x || p.x >= g.x + area.groupWidth || p.y < g.y || p.y >= g.y + h)
                 continue
             const cx = Math.floor((p.x - g.x) / pitch)
             const cy = Math.floor((p.y - g.y - headerHeight) / pitch)
@@ -171,7 +175,7 @@ FocusScope {
                     objectName: "tileGroup"
                     x: area.places[index] ? area.places[index].x : 0
                     y: area.places[index] ? area.places[index].y : 0
-                    width: Tiles.groupWidth
+                    width: area.groupWidth
                     height: (area.heights[index] || 0) - area.groupSpace
 
                     // the group the dragged tile is over
@@ -258,6 +262,8 @@ FocusScope {
                             visible: app !== null
                             favoriteId: modelData.id
                             size: modelData.size
+                            grow: area.cell / Tiles.cell
+                            faceColor: area.faces.length > 0 ? area.faces[Math.max(0, area.order.indexOf(modelData.id)) % area.faces.length] : "transparent"
                             name: app ? app.name : ""
                             iconSource: app ? app.icon : ""
                             keyboardCurrent: area.activeFocus && area.keysUsed && area.order[area.currentIndex] === modelData.id
@@ -278,7 +284,7 @@ FocusScope {
                 objectName: "newGroupZone"
                 visible: area.draggedId !== ""
                 y: area.groupsBottom
-                width: Tiles.groupWidth
+                width: area.groupWidth
                 height: 48
                 color: area.dropTarget && area.dropTarget.group === area.groups.length ? Qt.alpha(ShellTokens.accent, 0.3)
                                                                                          : ShellTokens.hoverFill
@@ -293,7 +299,7 @@ FocusScope {
             Text {
                 objectName: "tilesEmpty"
                 visible: area.groups.length === 0
-                width: Tiles.groupWidth
+                width: area.groupWidth
                 y: 12
                 text: i18nd("raye_shell_start", "Pin apps here: right-click an app in All apps and choose Pin to Start.")
                 wrapMode: Text.Wrap

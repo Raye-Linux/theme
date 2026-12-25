@@ -1,5 +1,7 @@
 #include "placement.h"
 
+#include "../../../looks/lookfile.h"
+
 #include <QStringList>
 
 #include <algorithm>
@@ -32,8 +34,7 @@ int barThickness(const QString &height, const QString &look)
     const int pixels = height.trimmed().toInt(&chosen);
     if (chosen)
         return std::clamp(pixels, 40, 72);
-    const QString v = look.trimmed().toLower();
-    return v == QLatin1String("windows10") || v == QLatin1String("win10") || v == QLatin1String("10") ? 40 : 48;
+    return RayeLook::base(RayeLook::normalize(look)) == QLatin1String("windows10") ? 40 : 48;
 }
 
 QRect freeArea(const QRect &screen, const QString &edge, int thickness)

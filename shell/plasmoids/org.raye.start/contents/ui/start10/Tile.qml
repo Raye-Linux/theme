@@ -16,6 +16,12 @@ Item {
     property var iconSource: ""
     property string size: "medium"
     property bool keyboardCurrent: false
+    // a colour of its own, with light text on it
+    property color faceColor: "transparent"
+    readonly property bool colored: faceColor.a > 0
+    readonly property color ink: colored ? "white" : ShellTokens.text
+    // cells of another size than the usual one
+    property real grow: 1
     // while dragged: how far from its place
     property point dragOffset: Qt.point(0, 0)
     readonly property bool dragging: mouse.dragging
@@ -33,7 +39,7 @@ Item {
     Accessible.onPressAction: tile.launch()
     z: dragging ? 10 : 0
 
-    readonly property int iconSize: size === "small" ? 32 : size === "large" ? 88 : 48
+    readonly property int iconSize: Math.round((size === "small" ? 32 : size === "large" ? 88 : 48) * grow)
 
     Item {
         id: face
@@ -48,14 +54,14 @@ Item {
         Rectangle {
             objectName: "tileFace"
             anchors.fill: parent
-            color: ShellTokens.tileFill
+            color: tile.colored ? tile.faceColor : ShellTokens.tileFill
         }
         // the light frame of a tile under the pointer
         Rectangle {
             anchors.fill: parent
             color: "transparent"
             border.width: 2
-            border.color: Qt.alpha(ShellTokens.text, tile.hovered ? 0.45 : 0)
+            border.color: Qt.alpha(tile.ink, tile.hovered ? 0.45 : 0)
             Behavior on border.color { ColorAnimation { duration: ShellTokens.durationFaster } }
         }
         FocusRing {
@@ -79,7 +85,7 @@ Item {
                       leftMargin: 8; rightMargin: 8; bottomMargin: 6 }
             text: tile.name
             elide: Text.ElideRight
-            color: ShellTokens.text
+            color: tile.ink
             font: Tokens.caption
             textFormat: Text.PlainText
         }

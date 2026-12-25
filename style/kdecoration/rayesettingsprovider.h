@@ -9,6 +9,7 @@
 #include "raye.h"
 #include "rayedecoration.h"
 #include "rayedecorationmetrics.h"
+#include "rayeflat.h"
 #include "rayesettings.h"
 
 #include <KConfigWatcher>
@@ -43,6 +44,11 @@ public:
     bool windows10() const;
     bool windows7() const;
     bool retro() const;
+    //* the flat frame of the look, if it has one
+    const Flat::Frame &flat() const
+    {
+        return m_flat;
+    }
 
     //* kdeglobals [Raye] TransparencyEffects (Settings > Personalization > Colors), true when not set
     bool transparencyEffects() const;
@@ -75,7 +81,9 @@ private:
     DecorationMetrics::Look m_look = DecorationMetrics::Look::Windows11;
     //* [Shapes] Corners in %, the person's own; -1: the look's
     int m_corners = -1;
-    void readLook();
+    Flat::Frame m_flat;
+    //* true when something changed
+    bool readLook();
 
     //* kdeglobals, for the transparency effects
     KSharedConfigPtr m_globalConfig;

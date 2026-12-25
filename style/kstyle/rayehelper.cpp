@@ -108,7 +108,7 @@ bool Helper::loadLook()
     _look = look;
     _accentChosen = accentChosen;
     Look::choose(look, accentChosen);
-    Metrics::setLook(look == QLatin1String("windows10"));
+    Metrics::setLook(Look::base(look) == QLatin1String("windows10"));
     return true;
 }
 

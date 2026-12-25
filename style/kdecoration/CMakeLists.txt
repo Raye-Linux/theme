@@ -14,6 +14,7 @@ set(rayedecoration_SRCS
     rayedecorationmetrics.cpp
     rayeglass.cpp
     rayeretro.cpp
+    rayeflat.cpp
 )
 
 ### build library

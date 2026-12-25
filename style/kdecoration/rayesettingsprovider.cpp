@@ -9,6 +9,8 @@
 #include "rayedecorationmetrics.h"
 #include "rayeexceptionlist.h"
 
+#include "../../looks/lookfile.h"
+
 #include <QRegularExpression>
 #include <QTextStream>
 
@@ -54,10 +56,7 @@ SettingsProvider::SettingsProvider()
         if (group.name() != QLatin1String("Appearance") && group.name() != QLatin1String("Shapes")) {
             return;
         }
-        const DecorationMetrics::Look was = m_look;
-        const int wasCorners = m_corners;
-        readLook();
-        if (was != m_look || wasCorners != m_corners) {
+        if (readLook()) {
             Q_EMIT lookChanged();
         }
     });
@@ -65,11 +64,18 @@ SettingsProvider::SettingsProvider()
 }
 
 //__________________________________________________________________
-void SettingsProvider::readLook()
+bool SettingsProvider::readLook()
 {
-    m_look = DecorationMetrics::lookFor(m_shellConfig->group(QStringLiteral("Appearance")).readEntry("Look", QString()));
+    const DecorationMetrics::Look was = m_look;
+    const int wasCorners = m_corners;
+    const Flat::Frame wasFlat = m_flat;
+    const KConfigGroup appearance = m_shellConfig->group(QStringLiteral("Appearance"));
+    const QString id = RayeLook::normalize(appearance.readEntry("Look", QString()));
+    m_look = DecorationMetrics::lookFor(RayeLook::base(id));
+    m_flat = RayeLook::builtIn(id) ? Flat::Frame() : Flat::read(id, appearance.readEntry("AccentChosen", false));
     const int corners = m_shellConfig->group(QStringLiteral("Shapes")).readEntry("Corners", -1);
     m_corners = corners > 200 ? -1 : qMax(corners, -1);
+    return was != m_look || wasCorners != m_corners || !(wasFlat == m_flat);
 }
 
 //__________________________________________________________________
@@ -136,15 +142,13 @@ void SettingsProvider::reconfigure()
 
     m_defaultSettings->load();
 
-    const DecorationMetrics::Look was = m_look;
-    const int wasCorners = m_corners;
     const bool wasTransparent = m_transparencyEffects;
     m_shellConfig->reparseConfiguration();
-    readLook();
+    const bool otherLook = readLook();
     m_globalConfig->reparseConfiguration();
     m_kwinConfig->reparseConfiguration();
     readTransparencyEffects();
-    if (was != m_look || wasCorners != m_corners || wasTransparent != m_transparencyEffects) {
+    if (otherLook || wasTransparent != m_transparencyEffects) {
         Q_EMIT lookChanged();
     }
 

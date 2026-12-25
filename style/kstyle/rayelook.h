@@ -33,6 +33,9 @@ struct Face {
 //* the word a value of [Appearance] Look stands for
 QString normalize(const QString &value);
 
+//* the one of Raye's first four looks whose layout a look has
+QString base(const QString &look);
+
 //* reads the file of the look; an accent the user chose keeps the look's own away
 void choose(const QString &look, bool accentChosen);
 

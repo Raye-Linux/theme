@@ -455,6 +455,42 @@ def folds(w, h, dark=False, grain=1.3):
     return finish(img.resize((w, h), Image.LANCZOS), grain, seed=103)
 
 
+def blocks(w, h, dark=False, grain=0):
+    """For the look with large tiles: plain rectangles cut out of one
+    another, calm at the left and in more colours towards the lower right."""
+    ground = "#123A40" if dark else "#CFE3E5"
+    calm = ("#14404A", "#154650", "#11363C") if dark else ("#C6DEE1", "#D7E8EA", "#BFD9DC")
+    strong = ("#0F7681", "#1C8E99", "#8A3A78", "#B0432D", "#2A63A8", "#C98A1B") if not dark else (
+        "#0F7681", "#0C5C65", "#6A2C5C", "#8A3423", "#214E85", "#8F5B00")
+    unit = w / 32
+    img = Image.new("RGB", (w, h), rgb(ground))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(58)
+
+    def cut(x, y, cols, rows):
+        # near the corner the pieces are smaller and more often coloured
+        near = max(0.0, 1 - math.hypot((32 - x - cols / 2) / 21, (18 - y - rows / 2) / 17))
+        largest = 2 if near > 0.55 else 4 if near > 0.15 else 8
+        if cols > largest or rows > largest or (min(cols, rows) > 1 and rng.uniform() < 0.25 + 0.5 * near and cols * rows > 2):
+            if cols >= rows:
+                a = max(1, cols // 2 if cols % 2 == 0 else (cols + (1 if rng.uniform() < 0.5 else -1)) // 2)
+                cut(x, y, a, rows)
+                cut(x + a, y, cols - a, rows)
+            else:
+                a = max(1, rows // 2)
+                cut(x, y, cols, a)
+                cut(x, y + a, cols, rows - a)
+            return
+        if rng.uniform() < 1.7 * near - 0.12:
+            colour = strong[int(rng.choice(len(strong), p=(0.34, 0.26, 0.12, 0.10, 0.10, 0.08)))]
+        else:
+            colour = (ground, *calm)[int(rng.integers(0, 4))]
+        d.rectangle((round(x * unit), round(y * unit), round((x + cols) * unit) - 1, round((y + rows) * unit) - 1), fill=rgb(colour))
+
+    cut(0, 0, 32, 18)
+    return finish(img, grain, seed=107) if grain else img
+
+
 # --- the packages ------------------------------------------------------
 
 # folder: (Name, Name[fr], draw)
@@ -468,9 +504,11 @@ WALLPAPERS = {
     "Raye-Aurora": ("Aurora", "Aurore", aurora),
     "Raye-Bay": ("Bay", "Baie", bay),
     "Raye-Folds": ("Folds", "Plis", folds),
+    "Raye-Blocks": ("Blocks", "Blocs", blocks),
 }
 # the ones with a second picture for the dark appearance
-DARK = {"Raye-Bay": lambda w, h: bay(w, h, dark=True), "Raye-Folds": lambda w, h: folds(w, h, dark=True)}
+DARK = {"Raye-Bay": lambda w, h: bay(w, h, dark=True), "Raye-Folds": lambda w, h: folds(w, h, dark=True),
+        "Raye-Blocks": lambda w, h: blocks(w, h, dark=True)}
 # Machine translation (2026-12), please review.
 # the names in the other languages
 MORE_NAMES = {
@@ -501,6 +539,9 @@ MORE_NAMES = {
     "Folds": {
         "de": "Falten", "es": "Pliegues", "hu": "Hajtások", "it": "Pieghe",
         "pt_BR": "Dobras", "ru": "Складки", "uk": "Складки"},
+    "Blocks": {
+        "de": "Blöcke", "es": "Bloques", "hu": "Tömbök", "it": "Blocchi",
+        "pt_BR": "Blocos", "ru": "Блоки", "uk": "Блоки"},
 }
 SIZES = ((3840, 2160), (1920, 1080))
 

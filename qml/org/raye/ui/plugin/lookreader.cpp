@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "lookreader.h"
 
-#include <KConfigGroup>
+#include "../../../../../looks/lookfile.h"
 
-#include <QDebug>
-#include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QStandardPaths>
+#include <KConfigGroup>
 
 namespace {
 const QString appearanceGroup = QStringLiteral("Appearance");
@@ -33,14 +29,18 @@ LookReader::LookReader(QObject *parent)
 
 QString LookReader::normalize(const QString &value)
 {
-    const QString v = value.trimmed().toLower();
-    if (v == QLatin1String("windows10") || v == QLatin1String("10") || v == QLatin1String("win10"))
-        return QStringLiteral("windows10");
-    if (v == QLatin1String("windows7") || v == QLatin1String("7") || v == QLatin1String("win7"))
-        return QStringLiteral("windows7");
-    if (v == QLatin1String("retro"))
-        return v;
-    return QStringLiteral("windows11");
+    return RayeLook::normalize(value);
+}
+
+QString LookReader::base(const QString &look) const
+{
+    return RayeLook::base(normalize(look));
+}
+
+QString LookReader::wallpaper(const QString &look) const
+{
+    const QString name = RayeLook::read(normalize(look)).value(QLatin1String("wallpaper")).toString();
+    return name.contains(QLatin1Char('/')) ? QString() : name;
 }
 
 QVariantMap LookReader::values(const QString &look, bool night)
@@ -53,16 +53,9 @@ QVariantMap LookReader::values(const QString &look, bool night)
     if (known != m_values.constEnd())
         return *known;
 
-    QVariantMap found;
-    QFile file(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("raye/looks/%1/look.json").arg(id)));
-    if (file.open(QIODevice::ReadOnly)) {
-        QJsonParseError error;
-        const QJsonObject data = QJsonDocument::fromJson(file.readAll(), &error).object();
-        if (error.error != QJsonParseError::NoError)
-            qWarning() << file.fileName() << "is not a look:" << error.errorString();
-        found = data.value(QLatin1String("values")).toObject().toVariantMap();
-        found.insert(data.value(night ? QLatin1String("night") : QLatin1String("day")).toObject().toVariantMap());
-    }
+    const QJsonObject data = RayeLook::read(id);
+    QVariantMap found = data.value(QLatin1String("values")).toObject().toVariantMap();
+    found.insert(data.value(night ? QLatin1String("night") : QLatin1String("day")).toObject().toVariantMap());
     m_values.insert(key, found);
     return found;
 }

@@ -1,0 +1,36 @@
+{
+    "format": 1,
+    "name": "Blocks",
+    "like": "windows10",
+    "sounds": "raye-10",
+    "wallpaper": "Raye-Blocks",
+    "values": {
+        "accent": "#0f7681",
+        "listRowHeight": 28,
+        "sizeMenuPadding": 0,
+        "sizeMenuItem": 30,
+        "menuGutter": 0,
+        "menuItemPadding": 14,
+        "frame": { "width": 7, "titleHeight": 32, "centered": true, "closeFilled": true, "restDay": "#d3d8da", "restNight": "#3b4144" },
+        "barTint": 0.9,
+        "startFull": true,
+        "startTint": 0.22,
+        "tileFaces": ["#0f7681", "#8a3a78", "#b0432d", "#2a63a8", "#55701a", "#8f5b00", "#4a4f9c"]
+    },
+    "day": {
+        "menuFace": { "stops": ["#0f7681", "#0f7681", "#0f7681", "#0f7681"], "border": "#0f7681", "light": "#00000000", "text": "#ffffff" },
+        "bgBase": "#ffffff",
+        "bgSecondary": "#f0f3f4",
+        "menuFill": "#ffffff",
+        "menuBorder": "#0f7681",
+        "strokeControl": "#7c8a8d"
+    },
+    "night": {
+        "menuFace": { "stops": ["#0f7681", "#0f7681", "#0f7681", "#0f7681"], "border": "#0f7681", "light": "#00000000", "text": "#ffffff" },
+        "bgBase": "#1b1f20",
+        "bgSecondary": "#232829",
+        "menuFill": "#262b2d",
+        "menuBorder": "#0f7681",
+        "strokeControl": "#84979a"
+    }
+}

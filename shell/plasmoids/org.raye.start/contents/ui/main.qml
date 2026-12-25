@@ -105,6 +105,9 @@ PlasmoidItem {
     // the Windows 10 and Windows 7 Start sits on the taskbar against the left edge: room
     // for the shadow above and on the right only
     readonly property int marginLeft: ShellTokens.startGap
+    // none over a Start that fills the screen
+    readonly property int marginTop: frame.full ? 0 : popupMargin
+    readonly property int marginRight: frame.full ? 0 : popupMargin
     readonly property int marginBottom: ShellTokens.startGap
 
     function openPopup(mode, text) {
@@ -131,13 +134,13 @@ PlasmoidItem {
                                     frame.width, frame.height, centred ? "centre" : "anchorStart", button,
                                     ShellTokens.startGap)
             popup.x = p.x - root.marginLeft
-            popup.y = p.y - popupMargin
+            popup.y = p.y - marginTop
         } else if (ShellTokens.startGap === 0) {
             const button = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
             const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height,
                                             ShellSettings.alignment === "left" ? screenRect.x + Logic.barInset(row) : button)
             popup.x = p.x
-            popup.y = p.y - popupMargin
+            popup.y = p.y - marginTop
         } else {
             const pos = Logic.popupPosition(ShellSettings.alignment, screenRect, panelTop, frame.width, frame.height)
             const startX = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
@@ -372,8 +375,8 @@ PlasmoidItem {
         }
 
         mainItem: FocusScope {
-            width: frame.width + root.marginLeft + root.popupMargin
-            height: frame.height + root.popupMargin + root.marginBottom
+            width: frame.width + root.marginLeft + root.marginRight
+            height: frame.height + root.marginTop + root.marginBottom
             focus: true
 
             // a click in the room around the panel closes Start
@@ -387,7 +390,7 @@ PlasmoidItem {
             StartFrame {
                 id: frame
                 x: root.marginLeft
-                y: root.popupMargin
+                y: root.marginTop
                 focus: true
                 backend: backendLoader.item
                 onRequestClose: root.closePopup()

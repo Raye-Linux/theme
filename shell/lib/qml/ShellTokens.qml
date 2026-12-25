@@ -94,7 +94,7 @@ QtObject {
     readonly property color glassSolid: Tokens.night ? "#22324B" : "#A9C4E6"
     // this look, or an opacity the person chose, paints the taskbar itself
     // (BarBackground) instead of the desktop theme's picture
-    readonly property bool barPainted: classic || Tokens.ownOpacity
+    readonly property bool barPainted: classic || Tokens.ownOpacity || Tokens.barTint > 0
     readonly property real glassBarAlpha: Tokens.seeThrough(Qt.rgba(0, 0, 0, Tokens.night ? 0.62 : 0.50)).a
     readonly property color glassEdge: Tokens.night ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.60)
     readonly property color glassRim: Tokens.night ? Qt.rgba(0, 0, 0, 0.60) : Qt.rgba(0.10, 0.17, 0.30, 0.55)
@@ -109,15 +109,19 @@ QtObject {
     readonly property color textSecondary: Tokens.textSecondary
     readonly property color accent: Tokens.accent
     readonly property color textOnAccent: Tokens.textOnAccent
-    readonly property color taskbar: Tokens.acrylicTaskbar
-    readonly property color taskbarSolid: Tokens.acrylicTaskbarSolid
+    readonly property color taskbar: Tokens.barTint > 0 ? Tokens.seeThrough(taskbarSolid) : Tokens.acrylicTaskbar
+    readonly property color taskbarSolid: Tokens.barTint > 0 ? Tokens.mix(Tokens.acrylicTaskbarSolid, accent, Tokens.barTint) : Tokens.acrylicTaskbarSolid
+    // Start of a look where it covers the screen
+    readonly property color startFill: Tokens.mix(Tokens.acrylicTintSolid, accent, Tokens.startTint)
     // the taskbar keeps its own shade in either mode: what sits on it
     // takes its colours from these, not from the page colours
     readonly property bool taskbarDark: retro || Tokens.luminance(taskbarSolid) < 0.5
     readonly property color taskbarText: taskbarDark ? "#f1f0f4" : "#17151c"
-    readonly property color taskbarHoverFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.090, 0.082, 0.110, 0.05)
+    readonly property color taskbarHoverFill: taskbarDark ? Qt.rgba(1, 1, 1, Tokens.barTint > 0.4 ? 0.14 : 0.06) : Qt.rgba(0.090, 0.082, 0.110, 0.05)
     readonly property color taskbarPressFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0.090, 0.082, 0.110, 0.03)
-    readonly property color taskbarSelectedFill: taskbarDark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0.090, 0.082, 0.110, 0.07)
+    readonly property color taskbarSelectedFill: taskbarDark ? Qt.rgba(1, 1, 1, Tokens.barTint > 0.4 ? 0.22 : 0.09) : Qt.rgba(0.090, 0.082, 0.110, 0.07)
+    // the accent on the bar; on a bar that has the accent itself, the text's colour
+    readonly property color taskbarAccent: Tokens.barTint > 0.4 ? taskbarText : accent
     readonly property color pillRunningOnTaskbar: Qt.alpha(taskbarText, 0.55)
     // the sheets of the Windows 11 look stand out from the windows and the
     // taskbar under them: a step lighter at night (by day they are white)

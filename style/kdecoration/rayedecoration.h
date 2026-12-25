@@ -78,6 +78,10 @@ public:
     //* the frame and the buttons of the retro look
     bool retroLook() const;
     bool retroButtons() const;
+    //* the flat frame of a look that has one
+    bool flatLook() const;
+    //* one of these frames: the window has sides, and no line of its own
+    bool framed() const;
     //* its plain version: transparency effects off, or no alpha channel
     bool glassPlain() const;
     //* the caption buttons of the glass look, unless the person chose another style

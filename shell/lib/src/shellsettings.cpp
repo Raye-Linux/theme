@@ -4,6 +4,8 @@
 
 #include "looksound.h"
 
+#include "../../../looks/lookfile.h"
+
 #include <KConfigGroup>
 
 #include <QRegularExpression>
@@ -155,6 +157,9 @@ QVariant check(const Key &k, const QString &raw, const QStringList &rawList)
                     return pair[1];
             }
         }
+        // a look that is only a file (looks/README.md)
+        if (QLatin1String(k.key) == "Look"_L1)
+            return RayeLook::normalize(v);
         return QString::fromLatin1(k.fallback);
     }
     case Kind::Bool: {
@@ -414,17 +419,17 @@ RAYE_BOOL(volumeChime, "Sound", "VolumeChime")
 
 bool ShellSettings::windows10() const
 {
-    return look() == u"windows10"_s;
+    return RayeLook::base(look()) == u"windows10"_s;
 }
 
 bool ShellSettings::windows7() const
 {
-    return look() == u"windows7"_s;
+    return RayeLook::base(look()) == u"windows7"_s;
 }
 
 bool ShellSettings::retro() const
 {
-    return look() == u"retro"_s;
+    return RayeLook::base(look()) == u"retro"_s;
 }
 
 bool ShellSettings::classic() const

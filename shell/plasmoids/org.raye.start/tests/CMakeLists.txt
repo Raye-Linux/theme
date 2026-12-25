@@ -12,9 +12,11 @@ target_compile_definitions(tst_start PRIVATE
     RAYE_SHELL_QML_DIR="${CMAKE_BINARY_DIR}/qml"
     RAYE_THEME_QML_DIR="${RAYE_THEME_QML_DIR}")
 add_dependencies(tst_start rayeshellplugin)
+# the looks, as they are installed
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/../../../../looks DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/share/raye)
 add_test(NAME start-applet COMMAND tst_start)
 set_tests_properties(start-applet PROPERTIES TIMEOUT 120 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;XDG_CACHE_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.cache")
+    "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;XDG_CACHE_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.cache;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/share")
 
 add_executable(start_harness harness.cpp)
 target_link_libraries(start_harness PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick KF6::I18n KF6::I18nQml)

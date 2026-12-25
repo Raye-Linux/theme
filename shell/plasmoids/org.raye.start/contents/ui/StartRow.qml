@@ -160,8 +160,8 @@ Item {
                 // the icon of the theme has its own hat on these days, raye-logo
                 // never (KDE would take raye-eye for a name that starts so)
                 source: christmas.days ? "raye-logo" : "raye-eye"
-                isMask: row.windows7 || row.retro
-                color: "white"
+                isMask: row.windows7 || row.retro || Tokens.barTint > 0.4
+                color: row.windows7 || row.retro ? "white" : ShellTokens.taskbarText
                 transform: Scale {
                     origin.x: eye.width / 2
                     origin.y: eye.height / 2
@@ -185,7 +185,7 @@ Item {
                     kind: row.logo
                     width: row.windows7 || row.retro ? 18 : 22
                     height: width
-                    color: row.windows7 || row.retro ? "white" : ShellTokens.accent
+                    color: row.windows7 || row.retro ? "white" : ShellTokens.taskbarAccent
                     scale: startButton.down ? ShellTokens.pressScale : 1
                     Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster } }
                 }
@@ -233,7 +233,7 @@ Item {
                      : ShellTokens.taskbarDark ? Qt.rgba(1, 1, 1, searchBox.down ? 0.04 : searchBox.hovered ? 0.08 : 0.05)
                                                : Qt.rgba(1, 1, 1, searchBox.hovered ? 0.7 : 0.55)
                 border.width: 1
-                border.color: row.expanded && row.mode === "search" ? Qt.alpha(ShellTokens.accent, 0.8)
+                border.color: row.expanded && row.mode === "search" ? Qt.alpha(ShellTokens.taskbarAccent, 0.8)
                                                                      : ShellTokens.taskbarDark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.08)
                 Behavior on color { ColorAnimation { duration: ShellTokens.durationFaster } }
                 FocusRing { radius: row.windows10 ? 0 : height / 2; target: searchBox }

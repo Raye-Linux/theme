@@ -105,6 +105,9 @@ void Decoration::setOpacity(qreal value)
 //________________________________________________________________
 QColor Decoration::titleBarColor() const
 {
+    if (flatLook()) {
+        return Flat::color(SettingsProvider::self()->flat(), isDark(), window()->isActive(), window()->palette().color(QPalette::Active, QPalette::Highlight));
+    }
     if (hideTitleBar()) {
         return window()->color(ColorGroup::Inactive, ColorRole::TitleBar);
     } else if (m_animation->state() == QAbstractAnimation::Running) {
@@ -126,6 +129,18 @@ bool Decoration::glassLook() const
 bool Decoration::retroLook() const
 {
     return SettingsProvider::self()->retro();
+}
+
+//________________________________________________________________
+bool Decoration::flatLook() const
+{
+    return SettingsProvider::self()->flat().isValid();
+}
+
+//________________________________________________________________
+bool Decoration::framed() const
+{
+    return glassLook() || retroLook() || flatLook();
 }
 
 //________________________________________________________________
@@ -174,6 +189,9 @@ void Decoration::updateOpaque()
 //________________________________________________________________
 QColor Decoration::fontColor() const
 {
+    if (flatLook()) {
+        return Flat::ink(titleBarColor());
+    }
     if (m_animation->state() == QAbstractAnimation::Running) {
         return KColorUtils::mix(window()->color(ColorGroup::Inactive, ColorRole::Foreground),
                                 window()->color(ColorGroup::Active, ColorRole::Foreground),
@@ -337,7 +355,7 @@ void Decoration::init()
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateTitleBar);
     connect(window(), &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateOpaque);
     connect(window(), &KDecoration3::DecoratedWindow::activeChanged, this, [this]() {
-        if (glassLook() || retroLook()) {
+        if (framed()) {
             update();
         }
     });
@@ -477,11 +495,12 @@ QMarginsF Decoration::bordersFor(qreal scale) const
         return QMarginsF(isLeftEdge() ? 0 : frame, top, isRightEdge() ? 0 : frame, (window()->isShaded() || isBottomEdge()) ? 0 : frame);
     }
 
-    if (retroLook()) {
-        const qreal frame = KDecoration3::snapToPixelGrid(Retro::FrameWidth * unit(), scale);
+    if (retroLook() || flatLook()) {
+        const Flat::Frame &flat = SettingsProvider::self()->flat();
+        const qreal frame = KDecoration3::snapToPixelGrid((flat.isValid() ? flat.width : Retro::FrameWidth) * unit(), scale);
         qreal top = isTopEdge() ? 0 : frame;
         if (!hideTitleBar()) {
-            const qreal height = titleBarHeight(Retro::TitleBarHeight);
+            const qreal height = titleBarHeight(flat.isValid() ? flat.titleHeight : Retro::TitleBarHeight);
             top = KDecoration3::snapToPixelGrid(m_tabletMode ? height * 1.5 : height, scale);
         }
         return QMarginsF(isLeftEdge() ? 0 : frame, top, isRightEdge() ? 0 : frame, (window()->isShaded() || isBottomEdge()) ? 0 : frame);
@@ -516,7 +535,7 @@ void Decoration::recalculateBorders()
         if (hideTitleBar() && !isTopEdge()) {
             extTop = extSize;
         }
-    } else if (retroLook()) {
+    } else if (retroLook() || flatLook()) {
         // the thin frame and a band of the same width outside it
         const qreal band = KDecoration3::snapToPixelGrid(Retro::FrameWidth * unit(), window()->nextScale());
         extSides = isMaximizedHorizontally() ? 0 : band;
@@ -543,8 +562,8 @@ void Decoration::recalculateBorders()
     // bar), the client surface extends to the top edge, so KWin must round the
     // top corners too or the square client covers the rounded outline arc.
     const auto c(corners());
-    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook() && !retroLook());
-    const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners() && !glassLook() && !retroLook());
+    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners() && !framed());
+    const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners() && !framed());
     setBorderRadius(KDecoration3::BorderRadius(roundTop ? c.topLeft : 0,
                                                roundTop ? c.topRight : 0,
                                                roundBottom ? c.bottomRight : 0,
@@ -552,7 +571,7 @@ void Decoration::recalculateBorders()
 
     const QColor chosen(DecorationMetrics::chosenColor(m_internalSettings->outlineColor()));
     const int outlineWidth(m_internalSettings->outlineWidth());
-    if (isMaximized() || !outlinesEnabled() || outlineWidth == 0 || ((glassLook() || retroLook()) && !chosen.isValid() && outlineWidth == 1)) {
+    if (isMaximized() || !outlinesEnabled() || outlineWidth == 0 || (framed() && !chosen.isValid() && outlineWidth == 1)) {
         // these frames draw their own edges, until another line is chosen
         setBorderOutline(KDecoration3::BorderOutline());
     } else {
@@ -676,6 +695,15 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
         }
         return;
     }
+    if (flatLook()) {
+        const QRectF frame(QPointF(0, 0), size());
+        const QRectF client = window()->isShaded() ? QRectF() : frame.adjusted(borderLeft(), borderTop(), -borderRight(), -borderBottom());
+        Flat::paint(painter, frame, client, titleBarColor());
+        if (!hideTitleBar()) {
+            paintTitleBar(painter, repaintRegion);
+        }
+        return;
+    }
     // a window with borders (window rule) gets them filled with the title bar colour
     if (!window()->isShaded() && hasBorders()) {
         painter->save();
@@ -715,7 +743,7 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     }
 
     // the title bar continues the window: same colour active or not (Mica)
-    if (!glassLook() && !retroLook()) {
+    if (!framed()) {
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(Qt::NoPen);
@@ -896,6 +924,14 @@ QPair<QRectF, Qt::Alignment> Decoration::captionRect() const
     leftOffset = KDecoration3::snapToPixelGrid(leftOffset, window()->scale());
 
     const QRectF maxRect(leftOffset, 0, std::max<qreal>(0, size().width() - leftOffset - rightOffset), captionHeight());
+
+    if (flatLook() && SettingsProvider::self()->flat().centered) {
+        // in the middle of the window, or of what is left when it does not fit there
+        const qreal side(std::max(leftOffset, rightOffset));
+        const QRectF middle(side, 0, std::max<qreal>(0, size().width() - 2 * side), captionHeight());
+        const bool fits(QFontMetricsF(settings()->font()).horizontalAdvance(window()->caption()) <= middle.width());
+        return qMakePair(fits ? middle : maxRect, Qt::AlignCenter);
+    }
 
     switch (m_internalSettings->titleAlignment()) {
     case InternalSettings::AlignRight:
