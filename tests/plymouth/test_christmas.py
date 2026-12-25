@@ -129,6 +129,20 @@ def test_a_short_start_has_the_hat_at_once_and_no_words(tmp_path):
     assert hat(p) == 1 and greeting(p) == 0
 
 
+def dots(p: Plymouth) -> int:
+    return sum(1 for b in p.globals["bullet"].values() if b)
+
+
+@pytest.mark.parametrize("picture", [None, "christmas"])
+def test_the_password_field_shows_a_dot_for_each_character(tmp_path, picture):
+    p = screen(tmp_path, picture)
+    p.frames(400)
+    for count in (0, 1, 5, 11, 0):
+        p.callback("DisplayPassword", "Please unlock disk", float(count))
+        p.frames(5)
+        assert dots(p) == count
+
+
 def test_the_disk_password_hides_the_words(tmp_path):
     p = screen(tmp_path, "christmas")
     p.frames(240)

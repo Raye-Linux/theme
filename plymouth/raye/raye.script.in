@@ -4178,9 +4178,9 @@ fun greeting_draw(t) {
     free = global.status_line == "" && global.status_note == "" && !global.asking && !global.kernel.count;
     global.greeting.sprite.SetPosition(Math.Int(cx - global.greeting.image.GetWidth() / 2),
         Math.Int(global.block_top + 2 * global.eye_half + global.gap_ring * 0.7), 5);
-    shown = Math.Min(1, (t - global.greeting.from) / MOVE);
-    if (global.handoff) shown = 1;
-    global.greeting.sprite.SetOpacity(free * shown);
+    fade = Math.Min(1, (t - global.greeting.from) / MOVE);
+    if (global.handoff) fade = 1;
+    global.greeting.sprite.SetOpacity(free * fade);
 }
 
 # ---- the progress ring ----
