@@ -865,8 +865,8 @@ void Helper::renderButtonFrame(QPainter *painter,
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
 
-    // a look with glossy keys
-    if (!flat && !roundButton) {
+    // a look with glossy keys; a tool button is one only while it is used
+    if (!roundButton && (!flat || (enabled && (hovered || down || checked)))) {
         const Look::Face face = Look::face(!enabled ? "faceDisabled" : down || checked ? "facePressed" : hovered ? "faceHover" : defaultButton ? "faceDefault" : "faceRest", palette);
         if (face.isValid()) {
             Look::paintFace(painter, rect, face, radius);

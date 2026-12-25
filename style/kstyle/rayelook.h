@@ -64,5 +64,8 @@ int rounded(int standard, qreal look);
 int sized(qreal look, int compact, int roomy);
 
 void paintFace(QPainter *painter, const QRectF &rect, const Face &face, qreal radius);
+
+//* a row of buttons: a light line above, a dark one below
+void paintBar(QPainter *painter, const QRectF &rect, const Face &face);
 }
 }

@@ -134,16 +134,28 @@ int sized(qreal look, int compact, int roomy)
     return density.isEmpty() ? qRound(look) : density == QLatin1String("compact") ? qMin(qRound(look), compact) : qMax(qRound(look), roomy);
 }
 
-void paintFace(QPainter *painter, const QRectF &rect, const Face &face, qreal radius)
+static QLinearGradient gradientOf(const QRectF &rect, const Face &face)
 {
-    painter->save();
-    painter->setRenderHint(QPainter::Antialiasing, true);
     QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
     gradient.setColorAt(0, face.stops[0]);
     gradient.setColorAt(0.49, face.stops[1]);
     gradient.setColorAt(0.5, face.stops[2]);
     gradient.setColorAt(1, face.stops[3]);
-    painter->setBrush(gradient);
+    return gradient;
+}
+
+void paintBar(QPainter *painter, const QRectF &rect, const Face &face)
+{
+    painter->fillRect(rect, gradientOf(rect, face));
+    painter->fillRect(QRectF(rect.left(), rect.top(), rect.width(), 1), face.light);
+    painter->fillRect(QRectF(rect.left(), rect.bottom() - 1, rect.width(), 1), face.border);
+}
+
+void paintFace(QPainter *painter, const QRectF &rect, const Face &face, qreal radius)
+{
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setBrush(gradientOf(rect, face));
     painter->setPen(face.border);
     painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
     painter->setBrush(Qt::NoBrush);

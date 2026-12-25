@@ -27,6 +27,9 @@ Lists, headings and pages of a program, each one as in Raye when it is missing:
   pointer; `listRowHeight`: the height of a row
 - `columnFace`, `columnHoverFace`, `columnLine`: column headings
 - `statusHeight`, `statusFill`, `statusLine`: the line at the bottom of a window
+- `barFace`: the row of buttons at the top of a window. `border` is the line
+  below it and `light` the one above; in such a row the buttons under the
+  pointer are `faceHover` and `facePressed`
 - `graphFace`: `{ "fill", "grid", "line", "border" }`, the graphs of Task Manager
 - `tabsOnTop`: the pages of a program are tabs along the top
 

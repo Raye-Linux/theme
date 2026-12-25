@@ -16,6 +16,7 @@
 #include <QLineEdit>
 #include <QAbstractItemView>
 #include <QListWidget>
+#include <QMainWindow>
 #include <QMenu>
 #include <QPainter>
 #include <QProgressBar>
@@ -27,6 +28,7 @@
 #include <QStyleFactory>
 #include <QStyleOptionMenuItem>
 #include <QTest>
+#include <QToolBar>
 
 namespace
 {
@@ -272,6 +274,24 @@ private Q_SLOTS:
             button.resize(80, 32);
             const QImage key(button.grab().toImage());
             QVERIFY(key.pixelColor(20, 14).lightness() > key.pixelColor(20, 18).lightness() + 10);
+        }
+        {
+            // the row of buttons at the top of a window, and not one at its side
+            QMainWindow window;
+            window.setPalette(nightPalette());
+            const auto row = [&window](Qt::ToolBarArea area) {
+                QToolBar *bar = window.addToolBar(QStringLiteral("Main"));
+                window.addToolBar(area, bar);
+                bar->addAction(QStringLiteral("Open"));
+                window.resize(400, 200);
+                window.show();
+                bar->resize(400, 40);
+                const QImage image(bar->grab().toImage());
+                delete bar;
+                return qAbs(image.pixelColor(image.width() - 3, image.height() / 4).blue() - image.pixelColor(image.width() - 3, image.height() - 1).blue());
+            };
+            QVERIFY(row(Qt::TopToolBarArea) > 10);
+            QCOMPARE(row(Qt::BottomToolBarArea), 0);
         }
         pictures(QStringLiteral("windows7"));
         choose("retro");

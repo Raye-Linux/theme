@@ -303,6 +303,7 @@ private:
 
     bool drawPushButtonLabelControl(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawIconButtonControl(const QStyleOption *, QPainter *, const QWidget *) const;
+    bool drawToolBarControl(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawToolButtonLabelControl(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawCheckBoxLabelControl(const QStyleOption *, QPainter *, const QWidget *) const;
     bool drawComboBoxLabelControl(const QStyleOption *, QPainter *, const QWidget *) const;

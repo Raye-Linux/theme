@@ -1556,7 +1556,7 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
             fcn = &Style::drawMenuItemControl;
             break;
         case CE_ToolBar:
-            fcn = &Style::emptyControl;
+            fcn = &Style::drawToolBarControl;
             break;
         case CE_ProgressBar:
             fcn = &Style::drawProgressBarControl;
@@ -5624,6 +5624,20 @@ bool Style::drawIconButtonControl(const QStyleOption *option, QPainter *painter,
 
     drawPushButtonLabelControl(&overlayOption, painter, widget);
 
+    return true;
+}
+
+//___________________________________________________________________________________
+bool Style::drawToolBarControl(const QStyleOption *option, QPainter *painter, const QWidget *widget) const
+{
+    const auto toolBar = qobject_cast<const QToolBar *>(widget);
+    const auto window = toolBar ? qobject_cast<const QMainWindow *>(toolBar->parentWidget()) : nullptr;
+    if (!window || toolBar->isFloating() || window->toolBarArea(toolBar) != Qt::TopToolBarArea) {
+        return true;
+    }
+    if (const Look::Face face = Look::face("barFace", option->palette); face.isValid()) {
+        Look::paintBar(painter, option->rect, face);
+    }
     return true;
 }
 
