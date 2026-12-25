@@ -3,6 +3,10 @@
     "sounds": "raye-7",
     "wallpaper": "Raye-Aurora",
     "values": {
+        "tabsOnTop": true,
+        "graphFace": { "fill": "#0b1512", "grid": "#1c5a40", "line": "#4fe39a", "border": "#6f7886" },
+        "listRowHeight": 22,
+        "statusHeight": 24,
         "radiusControl": 3,
         "radiusOverlay": 6,
         "radiusTooltip": 3,
@@ -17,6 +21,13 @@
         "accent": "#2a78c8"
     },
     "day": {
+        "listFace": { "stops": ["#e6f1fb", "#dbeafa", "#cfe3f8", "#c1dcf7"], "border": "#84acdd", "light": "#99ffffff", "text": "#17151c" },
+        "listHoverFace": { "stops": ["#fafcff", "#f5f9fe", "#eff6fd", "#ebf4fd"], "border": "#b8d6f3", "light": "#99ffffff", "text": "#17151c" },
+        "columnFace": { "stops": ["#ffffff", "#ffffff", "#f7f8fa", "#f1f2f4"], "border": "#00ffffff", "light": "#00ffffff", "text": "#4c607a" },
+        "columnHoverFace": { "stops": ["#f3fafe", "#e6f5fd", "#c9eafb", "#bce4f9"], "border": "#9bcbe6", "light": "#80ffffff", "text": "#1f3c5c" },
+        "columnLine": "#d5dae2",
+        "statusFill": "#f0f3f8",
+        "statusLine": "#c9d1dc",
         "bgBase": "#eef2f8",
         "bgSecondary": "#e3eaf4",
         "bgLayer": "#d9ffffff",
@@ -39,6 +50,13 @@
         "menuFace": { "stops": ["#eff6fd", "#e4eefa", "#dbe8f8", "#d2e2f6"], "border": "#a5c3e4", "light": "#99ffffff", "text": "#17151c" }
     },
     "night": {
+        "listFace": { "stops": ["#3f5b7c", "#365170", "#2c4562", "#31506f"], "border": "#6e9cc8", "light": "#33ffffff", "text": "#ffffff" },
+        "listHoverFace": { "stops": ["#2f3d51", "#2b394c", "#273446", "#2a384b"], "border": "#4d6a8a", "light": "#1affffff", "text": "#f1f0f4" },
+        "columnFace": { "stops": ["#303b4d", "#2c3647", "#263040", "#232c3a"], "border": "#00ffffff", "light": "#00ffffff", "text": "#c3cfdf" },
+        "columnHoverFace": { "stops": ["#45627f", "#3b5774", "#2f4b68", "#36587a"], "border": "#5f8cb8", "light": "#33ffffff", "text": "#ffffff" },
+        "columnLine": "#3d495c",
+        "statusFill": "#1f2734",
+        "statusLine": "#354154",
         "bgBase": "#1c2330",
         "bgSecondary": "#171d28",
         "bgLayerSolid": "#212936",

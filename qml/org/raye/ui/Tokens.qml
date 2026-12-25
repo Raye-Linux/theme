@@ -167,6 +167,23 @@ QtObject {
     readonly property int menuGutter: _over.menuGutter ?? 0
     readonly property color menuGutterLine: _over.menuGutterLine ?? "transparent"
     readonly property var menuFace: _over.menuFace ?? null
+    // lists of programs: the face of the selected row and of the one under
+    // the pointer, null for the flat ones; the height of a row
+    readonly property var listFace: _over.listFace ?? null
+    readonly property var listHoverFace: _over.listHoverFace ?? null
+    readonly property int listRowHeight: sized(_over.listRowHeight ?? 32, 26, 38)
+    // column headings: a face, or null for flat ones, and the line between two
+    readonly property var columnFace: _over.columnFace ?? null
+    readonly property var columnHoverFace: _over.columnHoverFace ?? columnFace
+    readonly property color columnLine: _over.columnLine ?? strokeDivider
+    // the line at the bottom of a window: 0 for none
+    readonly property int statusHeight: _over.statusHeight ?? 0
+    readonly property color statusFill: _over.statusFill ?? bgSecondary
+    readonly property color statusLine: _over.statusLine ?? strokeDivider
+    // the graphs of a look that has its own: { fill, grid, line, border }, or null
+    readonly property var graphFace: _over.graphFace ?? null
+    // the pages of a program: tabs along the top instead of a pane at the side
+    readonly property bool tabsOnTop: _over.tabsOnTop ?? windows10
     // the mark of the selected row in a list: "pill" or "bar"
     readonly property string navIndicator: windows10 ? "bar" : "pill"
 
