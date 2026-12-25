@@ -11,7 +11,7 @@ add_executable(raye-run src/main.cpp src/runapp.cpp src/runbox.cpp)
 target_link_libraries(raye-run PRIVATE
     raye-run-core
     Qt6::Widgets Qt6::Quick Qt6::DBus
-    KF6::I18n KF6::I18nQml KF6::KIOGui KF6::KIOWidgets
+    KF6::I18n KF6::I18nQml KF6::KIOGui KF6::KIOWidgets KF6::WindowSystem
     LayerShellQt::Interface)
 
 # Every file sits at the root of the module, so they see each other.
@@ -30,7 +30,14 @@ qt_add_qml_module(raye-run
         qml/Main.qml
         qml/RunButton.qml
         qml/GlossKey.qml
-        ${RAYE_THEME_QML_DIR}/org/raye/ui/Tokens.qml)
+        ${RAYE_THEME_QML_DIR}/org/raye/ui/Tokens.qml
+    SOURCES
+        src/runframe.cpp src/runframe.h)
+
+# Glass and Retro: the frame of every other window, painted by the same code.
+set(RAYE_DECORATION_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../style/kdecoration)
+target_sources(raye-run PRIVATE ${RAYE_DECORATION_DIR}/rayeglass.cpp ${RAYE_DECORATION_DIR}/rayeretro.cpp)
+target_include_directories(raye-run PRIVATE src ${RAYE_DECORATION_DIR})
 
 install(TARGETS raye-run ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 configure_file(org.raye.run.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/org.raye.run.desktop @ONLY)

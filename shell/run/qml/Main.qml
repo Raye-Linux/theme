@@ -1,4 +1,5 @@
-// The Run box: 420 x 212, bottom left above the taskbar.
+// The Run box: 420 x 212, bottom left above the taskbar. In a look whose
+// windows have a frame it wears that frame.
 import QtCore
 import QtQuick
 import QtQuick.Controls.Basic as Basic
@@ -17,8 +18,8 @@ Window {
     // see-through).
     required property int shadowMargin
 
-    width: 420 + 2 * shadowMargin
-    height: 212 + 2 * shadowMargin
+    width: 420 + 2 * (shadowMargin + frame.side)
+    height: 212 + 2 * shadowMargin + (frame.framed ? frame.bar + frame.side - Tokens.sizeTitlebar : 0)
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
     title: i18nd("raye_shell_run", "Run")
@@ -62,7 +63,7 @@ Window {
 
     RectangularShadow {
         anchors.fill: card
-        visible: root.shadowMargin > 0
+        visible: root.shadowMargin > 0 && !frame.framed
         radius: card.radius
         blur: (Tokens.elevationDialog?.blur ?? 0) / 2
         offset.y: (Tokens.elevationDialog?.y ?? 0) / 3
@@ -70,13 +71,42 @@ Window {
         color: Qt.alpha(Tokens.shadow, Tokens.elevationDialog?.opacity ?? 0)
     }
 
+    RunFrame {
+        id: frame
+        anchors.fill: parent
+        visible: framed
+        look: Tokens.look
+        night: Tokens.night
+        active: root.active
+        title: root.title
+        font: Tokens.windowTitle
+        radius: Tokens.radiusWindow
+        shadowMargin: root.shadowMargin
+        closeHovered: frameClose.containsMouse
+        closePressed: frameClose.pressed
+
+        MouseArea {
+            id: frameClose
+            x: frame.closeRect.x
+            y: frame.closeRect.y
+            width: frame.closeRect.width
+            height: frame.closeRect.height
+            hoverEnabled: true
+            onClicked: root.runBox.cancel()
+            Accessible.role: Accessible.Button
+            Accessible.name: i18nd("raye_shell_run", "Close")
+        }
+    }
+
     Rectangle {
         id: card
+        readonly property real corners: frame.framed ? 0 : Tokens.radiusWindow
         anchors.fill: parent
-        anchors.margins: root.shadowMargin
-        radius: Tokens.radiusWindow
+        anchors.margins: root.shadowMargin + frame.side
+        anchors.topMargin: root.shadowMargin + frame.bar
+        radius: corners
         color: Tokens.bgBase
-        border.width: 1
+        border.width: frame.framed ? 0 : 1
         border.color: Tokens.strokeSurface
         clip: true
 
@@ -84,7 +114,8 @@ Window {
         Item {
             id: titleBar
             anchors { left: parent.left; right: parent.right; top: parent.top }
-            height: Tokens.sizeTitlebar
+            visible: !frame.framed
+            height: visible ? Tokens.sizeTitlebar : 0
 
             Kirigami.Icon {
                 id: titleIcon
@@ -337,8 +368,8 @@ Window {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: Tokens.sizeControlHeight + 2 * Tokens.s5
             color: Tokens.bgSecondary
-            bottomLeftRadius: Tokens.radiusWindow
-            bottomRightRadius: Tokens.radiusWindow
+            bottomLeftRadius: card.corners
+            bottomRightRadius: card.corners
 
             Rectangle {
                 anchors { left: parent.left; right: parent.right; top: parent.top }

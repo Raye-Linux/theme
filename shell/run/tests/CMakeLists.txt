@@ -21,3 +21,11 @@ target_include_directories(tst_runapp PRIVATE ../src)
 target_link_libraries(tst_runapp Qt6::Widgets)
 add_test(NAME run-runapp COMMAND tst_runapp)
 set_tests_properties(run-runapp PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# the window frame of Glass and Retro around the box
+add_executable(tst_runframe tst_runframe.cpp ../src/runframe.cpp ../src/runframe.h
+    ${RAYE_DECORATION_DIR}/rayeglass.cpp ${RAYE_DECORATION_DIR}/rayeretro.cpp)
+target_include_directories(tst_runframe PRIVATE ../src ${RAYE_DECORATION_DIR})
+target_link_libraries(tst_runframe Qt6::Quick Qt6::Test KF6::ConfigCore KF6::WindowSystem)
+add_test(NAME run-frame COMMAND tst_runframe)
+set_tests_properties(run-frame PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
