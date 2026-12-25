@@ -1,6 +1,7 @@
 // The slider of quick settings (volume, brightness): a 4 px track, the
 // accent up to the value, a 20 px thumb with an accent dot that grows on
-// hover and shrinks while dragged.
+// hover and shrinks while dragged. A look with glossy keys gives it a key
+// across the track instead.
 //
 //   RayeSlider { from: 0; to: 100; value: volume; onMoved: setVolume(value) }
 import QtQuick
@@ -43,11 +44,23 @@ T.Slider {
         width: Tokens.sizeSliderThumb
         height: Tokens.sizeSliderThumb
         radius: width / 2
-        color: Tokens.night ? "#454545" : "#ffffff"
-        border.width: 1
+        color: Tokens.glossy ? "transparent" : Tokens.night ? "#454545" : "#ffffff"
+        border.width: Tokens.glossy ? 0 : 1
         border.color: Tokens.strokeControl
 
+        Loader {
+            active: Tokens.glossy
+            anchors.centerIn: parent
+            sourceComponent: GlossFace {
+                objectName: "sliderKey"
+                width: 11
+                height: 20
+                radius: 2
+                face: Tokens.face(false, control.enabled, control.hovered, control.pressed)
+            }
+        }
         Rectangle {
+            visible: !Tokens.glossy
             anchors.centerIn: parent
             readonly property int size: control.pressed ? Tokens.sizeSliderThumbInnerPressed
                                       : control.hovered ? Tokens.sizeSliderThumbInnerHover
@@ -61,7 +74,7 @@ T.Slider {
         }
 
         FocusRing {
-            radius: width / 2
+            radius: Tokens.glossy ? Tokens.radiusControl : width / 2
             target: control
         }
     }

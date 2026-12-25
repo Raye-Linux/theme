@@ -5,6 +5,8 @@
 // from where it was clicked; a right-click asks for its menu.
 // `square` is the tile of the Windows 10 look: the glyph at the top left,
 // the name inside at the bottom, the "›" in the top right corner.
+// In a look with glossy keys (Tokens.glossy) the tile is such a key, and the
+// accent of a tile that is on gets the same light on its upper half.
 //
 //   RayeToggleTile { text: i18nd(...,"Bluetooth"); iconName: "network-bluetooth"
 //                    checked: bt.on; split: true; onToggled: ...; onExpandRequested: ... }
@@ -47,6 +49,15 @@ FocusScope {
     Keys.onRightPressed: if (tile.split) tile.expandRequested()
     Keys.onMenuPressed: tile.menuRequested(width / 2, tile.plateHeight / 2)
 
+    // the glossy key of the look, or null
+    readonly property var keyFace: !Tokens.glossy ? null
+        : Tokens.face(false, true, !checked && (mainArea.containsMouse || arrowArea.containsMouse),
+                      !checked && (mainArea.pressed || arrowArea.pressed))
+    // the light over the accent: brighter above the middle, a dark edge
+    readonly property var accentGloss: ({
+        stops: ["#59ffffff", "#1affffff", "#00ffffff", "#1fffffff"],
+        border: "#66000000", light: "#59ffffff"
+    })
     property color ink: checked ? ShellTokens.textOnAccent : ShellTokens.text
     Behavior on ink { ColorAnimation { duration: ShellTokens.durationFast } }
 
@@ -69,10 +80,19 @@ FocusScope {
             id: plate
             anchors.fill: parent
             radius: ShellTokens.radiusButton
-            color: Tokens.fillControl
-            border.width: 1
+            color: tile.keyFace ? "transparent" : Tokens.fillControl
+            border.width: tile.keyFace ? 0 : 1
             border.color: Tokens.strokeControl
 
+            Loader {
+                active: tile.keyFace !== null
+                anchors.fill: parent
+                sourceComponent: GlossFace {
+                    objectName: "tileKey"
+                    face: tile.keyFace
+                    radius: ShellTokens.radiusButton
+                }
+            }
             Rectangle {
                 id: wash
                 objectName: "fill"
@@ -87,6 +107,15 @@ FocusScope {
                     origin.y: tile.fillOrigin.y
                     xScale: tile.fillLevel
                     yScale: tile.fillLevel
+                }
+                Loader {
+                    active: tile.keyFace !== null
+                    anchors.fill: parent
+                    sourceComponent: GlossFace {
+                        objectName: "tileGloss"
+                        face: tile.accentGloss
+                        radius: ShellTokens.radiusButton
+                    }
                 }
             }
 

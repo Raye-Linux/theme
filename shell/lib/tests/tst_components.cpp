@@ -651,6 +651,48 @@ private Q_SLOTS:
         QVERIFY(edge->isVisible());
     }
 
+    // the tiles and sliders of quick settings: glossy keys in the Windows 7
+    // look, flat as ever without a look that has them
+    void keysOfTheLook_data()
+    {
+        QTest::addColumn<QByteArray>("look");
+        QTest::addColumn<bool>("glossy");
+        QTest::newRow("windows7") << QByteArray("windows7") << true;
+        QTest::newRow("windows10") << QByteArray("windows10") << false;
+        QTest::newRow("windows11") << QByteArray("windows11") << false;
+    }
+    void keysOfTheLook()
+    {
+        QFETCH(QByteArray, look);
+        QFETCH(bool, glossy);
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        const QString looks = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/raye/looks/windows7"_s;
+        QVERIFY(QDir().mkpath(dir) && QDir().mkpath(looks));
+        QFile f(dir + u"/rayeshellrc"_s);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("[Appearance]\nLook=" + look + "\n");
+        f.close();
+        const QString own = looks + u"/look.json"_s;
+        QFile::remove(own);
+        QVERIFY(QFile::copy(QStringLiteral(RAYE_THEME_QML_DIR "/../looks/windows7/look.json"), own));
+        auto removeFiles = qScopeGuard([&] { QFile::remove(f.fileName()); QFile::remove(own); });
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport org.raye.shell\nItem { width: 300; height: 200;"
+                              " RayeToggleTile { objectName: 'on'; text: 'Wi-Fi'; checked: true }"
+                              " RayeToggleTile { objectName: 'off'; text: 'Night light' }"
+                              " RayeSlider { from: 0; to: 100; value: 40 } }");
+        QVERIFY(o);
+        for (const auto &name : {u"on"_s, u"off"_s}) {
+            auto *tile = o->findChild<QQuickItem *>(name);
+            QVERIFY(tile);
+            auto *key = tile->findChild<QQuickItem *>(u"tileKey"_s);
+            QCOMPARE(key != nullptr, glossy);
+            QVERIFY(!key || key->isVisible());
+        }
+        QCOMPARE(o->findChild<QQuickItem *>(u"sliderKey"_s) != nullptr, glossy);
+    }
+
     void textContrast_data()
     {
         QTest::addColumn<QString>("mode");
