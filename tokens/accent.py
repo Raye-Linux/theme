@@ -337,14 +337,12 @@ def appearance_of_account():
     return out
 
 
-def wait_until_quiet(path):
-    """Until nobody wrote the file for a moment."""
+def wait_until_quiet(paths):
+    """Until nobody wrote the files for a moment."""
     end = time.monotonic() + QUIET_LIMIT
     while time.monotonic() < end:
-        try:
-            age = time.time() - os.stat(path).st_mtime
-        except FileNotFoundError:
-            return
+        times = [os.stat(p).st_mtime for p in paths if os.path.exists(p)]
+        age = time.time() - max(times, default=0)
         if not 0 <= age < QUIET_SECONDS:
             return
         time.sleep(QUIET_SECONDS - age)
@@ -415,16 +413,12 @@ def main(argv):
         return 0
     if argv == ["look"]:
         path = os.path.join(config_home(), "kdeglobals")
-
-        def wanted():
-            user = read(path)
-            mode = mode_of(current_scheme(user), tokens)
-            return accent_for_look(user, appearance_of_account(), tokens, mode), mode
-        if wanted()[0]:
-            wait_until_quiet(path)
-            accent, mode = wanted()
-            if accent:
-                write_accent(tokens, accent, mode, of_look=True)
+        wait_until_quiet([path, os.path.join(config_home(), "rayeshellrc")])
+        user = read(path)
+        mode = mode_of(current_scheme(user), tokens)
+        accent = accent_for_look(user, appearance_of_account(), tokens, mode)
+        if accent:
+            write_accent(tokens, accent, mode, of_look=True)
         return 0
     print("usage: raye-accent apply COLOUR | repair | look", file=sys.stderr)
     return 2
