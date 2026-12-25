@@ -149,9 +149,12 @@ Item {
                 property real lid: 1
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: row.retro ? 23 - parent.width / 2 : 0
+                // a low taskbar has no room above the eye for the hat
+                readonly property bool lowered: christmas.on && !row.windows7 && !row.vertical && row.height < 48
+                anchors.verticalCenterOffset: lowered ? 3 : 0
                 // the eye is wide and flat: 32 wide gives it the weight of
                 // a 24 px square glyph
-                width: row.windows7 ? 24 : row.retro ? 28 : 32
+                width: row.windows7 ? 24 : row.retro || lowered ? 28 : 32
                 height: width
                 visible: row.logo === "eye"
                 // the icon of the theme has its own hat on these days, raye-logo

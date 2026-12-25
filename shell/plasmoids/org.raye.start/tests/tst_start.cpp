@@ -2278,11 +2278,20 @@ private Q_SLOTS:
         QVERIFY(hat);
         QCOMPARE(hat->property("status").toInt(), 1); // Image.Ready
         QQuickItem *button = child(v->item, u"startButton"_s);
-        // whole on the taskbar, and no hat where its top would be cut
-        const QRectF at = hat->mapRectToItem(v->item, QRectF(0, 0, hat->width(), hat->height()));
-        QVERIFY2(QRectF(0, 0, v->item->width(), v->item->height()).contains(at), qPrintable(QDebug::toString(at)));
+        // whole on the taskbar, the logo too: 40 is the bar of Tiles, Glass and
+        // Retro; and no hat where its top would be cut
         const qreal height = v->item->height();
-        v->item->setProperty("height", 40);
+        const auto whole = [&v](const QString &name) {
+            const QQuickItem *i = child(v->item, name);
+            return i && i->width() > 0 && QRectF(0, 0, v->item->width(), v->item->height()).contains(i->mapRectToItem(v->item, QRectF(0, 0, i->width(), i->height())));
+        };
+        for (const qreal bar : {height, 40.0}) {
+            v->item->setProperty("height", bar);
+            // the row takes its new places a moment later
+            QTest::qWait(50);
+            QTRY_VERIFY2(whole(u"christmasHat"_s) && whole(u"eye"_s), qPrintable(QString::number(bar)));
+        }
+        v->item->setProperty("height", 30);
         QTRY_VERIFY(!child(v->item, u"christmasHat"_s));
         v->item->setProperty("height", height);
         QTRY_VERIFY(child(v->item, u"christmasHat"_s));
