@@ -1498,8 +1498,8 @@ private Q_SLOTS:
         QVERIFY(top && bottom && panel);
         QTRY_COMPARE(visibleNamed(v->item, u"start7Pinned"_s).size(), 3);
         const auto topOf = [](QQuickItem *item) { return item->mapToScene(QPointF(0, 0)).y(); };
-        QVERIFY(topOf(panel) >= topOf(top) + top->height());
-        QVERIFY(topOf(panel) + panel->height() <= topOf(bottom));
+        QTRY_VERIFY(topOf(panel) >= topOf(top) + top->height());
+        QTRY_VERIFY(topOf(panel) + panel->height() <= topOf(bottom));
         // nothing of the right column under the bands
         const auto links = visibleNamed(v->item, u"start7Link"_s);
         QVERIFY(links.size() >= 8);
