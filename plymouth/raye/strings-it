@@ -40,3 +40,6 @@ kernel_restart=Premi un tasto qualsiasi per riavviare ora.
 kernel_wait=Senza tasto, Raye prosegue tra {minutes} minuti e lo chiede di nuovo al prossimo avvio.
 kernel_installed=Raye Linux: passaggio al kernel di Raye.
 kernel_restarting=Riavvio in corso...
+christmas=Buon Natale
+holidays=Buone feste
+new_year=Buon anno

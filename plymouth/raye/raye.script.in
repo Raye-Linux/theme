@@ -59,6 +59,9 @@ T_KERNEL_WAIT_A = "@kernel_wait_a@";
 T_KERNEL_WAIT_B = "@kernel_wait_b@";
 T_KERNEL_INSTALLED = "@kernel_installed@";
 T_KERNEL_RESTARTING = "@kernel_restarting@";
+T_CHRISTMAS = "@christmas@";
+T_HOLIDAYS = "@holidays@";
+T_NEW_YEAR = "@new_year@";
 
 # ---- look (theme tokens) ----
 FONT_TITLE = "Inter Semi-Bold 20px";
@@ -4068,6 +4071,55 @@ fun anim_build(u) {
         global.letter_white[j] = Sprite(Image("logo-lw" + j + ".png").Scale(w, h));
         global.letter_white[j].SetOpacity(0);
     }
+    hat_build(u);
+}
+
+# ---- the Christmas hat ----
+# On some days (raye-christmas in the initramfs knows them) the picture
+# hat-christmas.png, hat-holidays.png or hat-new-year.png is there: when
+# the logo has closed again, a hat comes down on its tip, stays on it, and
+# a short greeting shows under the name. A start that ends sooner has the
+# hat on at once and no greeting: no start waits for them. Without the
+# picture there is only the logo.
+HAT_W = 196;
+HAT_H = 157;
+# the tip of the logo in the top piece, and the point of the hat on it
+HAT_TIP = 164;
+HAT_X = 90;
+HAT_Y = 64;
+HAT_FROM = 2 * FPS;
+HAT_FALL = FPS / 2;
+HAT_ABOVE = 170;
+
+fun hat_build(u) {
+    global.hat = 0;
+    global.greeting = NULL;
+    global.greeting_text = T_CHRISTMAS;
+    picture = Image("hat-christmas.png");
+    if (!picture) {
+        global.greeting_text = T_HOLIDAYS;
+        picture = Image("hat-holidays.png");
+    }
+    if (!picture) {
+        global.greeting_text = T_NEW_YEAR;
+        picture = Image("hat-new-year.png");
+    }
+    if (!picture) return;
+    global.hat_sprite = Sprite(picture.Scale(img_size(HAT_W * u), img_size(HAT_H * u)));
+    global.hat_sprite.SetOpacity(0);
+    global.hat = 1;
+}
+
+# the top piece is at (px, py)
+fun hat_draw(t, px, py) {
+    if (!global.hat) return;
+    p = Math.Clamp((t - HAT_FROM) / HAT_FALL, 0, 1);
+    if (global.handoff) p = 1;
+    # no room above the logo
+    if (py < HAT_Y * global.u) p = 0;
+    global.hat_sprite.SetPosition(Math.Int(px + (HAT_TIP - HAT_X) * global.u),
+                                  Math.Int(py - (HAT_Y + HAT_ABOVE * (1 - p * p)) * global.u), 4);
+    global.hat_sprite.SetOpacity(Math.Min(1, p * 3));
 }
 
 # one number of the curves at position f (0..1) between samples i0 and i1
@@ -4103,6 +4155,7 @@ fun anim_draw(t) {
         global.piece_white[i].SetPosition(x, y, 3);
         global.piece_white[i].SetOpacity(SHEEN * curve(i0, i1, f, 10 + i));
     }
+    hat_draw(t, ox + (P_X[0] + curve(i0, i1, f, 0)) * u, oy + (P_Y[0] + curve(i0, i1, f, 1)) * u);
     for (j = 0; j < 9; j++) {
         x = Math.Int(ox + L_X[j] * u);
         y = Math.Int(oy + (L_Y[j] + curve(i0, i1, f, 23 + j)) * u);
@@ -4110,6 +4163,24 @@ fun anim_draw(t) {
         global.letter_white[j].SetPosition(x, y, 3);
         global.letter_white[j].SetOpacity(SHEEN * curve(i0, i1, f, 14 + j));
     }
+}
+
+# the greeting, under the name: only while the screen has nothing to say
+fun greeting_draw(t) {
+    if (!global.hat || t < HAT_FROM + HAT_FALL) return;
+    if (!global.greeting.sprite) {
+        # written now, with the start under way; never at its very end
+        if (global.handoff) return;
+        global.greeting.image = text(global.greeting_text, "Inter Semi-Bold " + Math.Int(global.short * 0.026) + "px", "text");
+        global.greeting.sprite = Sprite(global.greeting.image);
+        global.greeting.from = t;
+    }
+    free = global.status_line == "" && global.status_note == "" && !global.asking && !global.kernel.count;
+    global.greeting.sprite.SetPosition(Math.Int(cx - global.greeting.image.GetWidth() / 2),
+        Math.Int(global.block_top + 2 * global.eye_half + global.gap_ring * 0.7), 5);
+    shown = Math.Min(1, (t - global.greeting.from) / MOVE);
+    if (global.handoff) shown = 1;
+    global.greeting.sprite.SetOpacity(free * shown);
 }
 
 # ---- the progress ring ----
@@ -4131,6 +4202,7 @@ RING_ON = 0;
 global.t = 0;
 global.ring_size = 0;
 global.u = 0;
+global.hat = 0;
 global.ring_on = RING_ON;
 # set when the screen is handed over to the sign-in screen: plymouthd
 # leaves its last picture up, and a ring stopped mid-turn looks frozen
@@ -4530,6 +4602,7 @@ fun quiet(str) {
 fun hand_off() {
     global.handoff = 1;
     anim_draw(global.t);
+    greeting_draw(global.t);
     draw_ring(global.t);
     # without the ring the eye alone is the block
     move_block();
@@ -4898,6 +4971,7 @@ fun refresh() {
         place_block();
     }
     anim_draw(t);
+    greeting_draw(t);
     draw_ring(t);
 
     if (global.asking) {

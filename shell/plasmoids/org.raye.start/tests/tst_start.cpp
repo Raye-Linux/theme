@@ -9,6 +9,7 @@
 
 #include <cstdio>
 
+#include <QDateTime>
 #include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
@@ -1844,6 +1845,90 @@ private Q_SLOTS:
         QVERIFY(v);
         QCOMPARE(v->item->width(), 680.0);
         QCOMPARE(v->item->height(), 728.0);
+    }
+
+    // the days of the Christmas hat, by the PC's own clock; a clock that is
+    // wrong and the next year show nothing
+    void christmasDays()
+    {
+        QJSEngine js;
+        QFile f(QStringLiteral(RAYE_START_DIR "/contents/ui/christmasdates.js"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QJSValue r = js.evaluate(QString::fromUtf8(f.readAll()).remove(u".pragma library"_s));
+        QVERIFY2(!r.isError(), qPrintable(r.toString()));
+        const auto words = [&js](const QString &when) {
+            return js.evaluate(u"wordsOf(new Date("_s + when + u"))"_s).toString();
+        };
+        QCOMPARE(words(u"2026, 11, 23, 23, 59"_s), QString());
+        QCOMPARE(words(u"2026, 11, 24, 0, 0"_s), u"christmas"_s);
+        QCOMPARE(words(u"2026, 11, 26, 23, 59"_s), u"christmas"_s);
+        QCOMPARE(words(u"2026, 11, 27"_s), u"holidays"_s);
+        QCOMPARE(words(u"2026, 11, 31"_s), u"newYear"_s);
+        QCOMPARE(words(u"2027, 0, 6, 23, 59"_s), u"newYear"_s);
+        QCOMPARE(words(u"2027, 0, 7"_s), QString());
+        QCOMPARE(words(u"1970, 0, 1"_s), QString());
+        QCOMPARE(words(u"2027, 11, 25"_s), QString());
+    }
+
+    void setDay(View *v, const QDate &day)
+    {
+        const auto seasons = v->item->findChildren<QObject *>(u"christmasSeason"_s);
+        QVERIFY(!seasons.isEmpty());
+        for (QObject *s : seasons)
+            s->setProperty("now", QDateTime(day, QTime(12, 0)));
+    }
+
+    // the hat inside the Start button of both looks, on its days only, and
+    // the button still opens Start
+    void christmasHat_data()
+    {
+        QTest::addColumn<bool>("windows10");
+        QTest::newRow("raye") << false;
+        QTest::newRow("windows10") << true;
+    }
+    void christmasHat()
+    {
+        QFETCH(bool, windows10);
+        auto v = view(u"row"_s, {{u"windows10"_s, windows10}});
+        QVERIFY(v);
+        setDay(v.get(), QDate(2026, 12, 23));
+        QVERIFY(!child(v->item, u"christmasHat"_s));
+        setDay(v.get(), QDate(2026, 12, 25));
+        QQuickItem *hat = child(v->item, u"christmasHat"_s);
+        QVERIFY(hat);
+        QCOMPARE(hat->property("status").toInt(), 1); // Image.Ready
+        QQuickItem *button = child(v->item, u"startButton"_s);
+        const QRectF at = hat->mapRectToItem(button, QRectF(0, 0, hat->width(), hat->height()));
+        QVERIFY2(QRectF(0, 0, button->width(), button->height()).contains(at), qPrintable(QDebug::toString(at)));
+        click(v.get(), button);
+        QCOMPARE(calls(v.get()), QStringList({u"start"_s}));
+        setDay(v.get(), QDate(2027, 1, 7));
+        QTRY_VERIFY(!child(v->item, u"christmasHat"_s));
+    }
+
+    // the flakes and the words of both Starts sit where nothing else is
+    void christmasFlakes()
+    {
+        for (const bool windows10 : {false, true}) {
+            StartConfig config(windows10 ? u"[Appearance]\nLook=windows10\n"_s : QString());
+            auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+            QVERIFY(v);
+            QTRY_VERIFY(child(v->item, u"accountButton"_s));
+            setDay(v.get(), QDate(2026, 12, 25));
+            QTRY_COMPARE(visibleNamed(v->item, u"christmasWords"_s).size(), 1);
+            QCOMPARE(visibleNamed(v->item, u"christmasWords"_s).first()->property("text").toString(), u"Merry Christmas"_s);
+            QList<QQuickItem *> places = visibleNamed(v->item, u"christmasFlakes"_s) + visibleNamed(v->item, u"christmasWords10"_s);
+            QCOMPARE(places.size(), windows10 ? 2 : 1);
+            QList<QQuickItem *> others = visibleNamed(v->item, u"accountButton"_s) + visibleNamed(v->item, u"powerButton"_s)
+                + visibleNamed(v->item, u"tile"_s) + visibleNamed(v->item, u"allAppsRow"_s);
+            QVERIFY(others.size() >= 2);
+            const auto scene = [](QQuickItem *i) { return i->mapRectToScene(QRectF(0, 0, i->width(), i->height())); };
+            for (QQuickItem *p : std::as_const(places))
+                for (QQuickItem *o : std::as_const(others))
+                    QVERIFY2(!scene(p).intersects(scene(o)), qPrintable(p->objectName() + u" over "_s + o->objectName()));
+            setDay(v.get(), QDate(2027, 1, 7));
+            QTRY_COMPARE(visibleNamed(v->item, u"christmasWords"_s).size(), 0);
+        }
     }
 
     void french()

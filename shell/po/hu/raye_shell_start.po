@@ -636,3 +636,12 @@ msgstr "Nagy"
 #, kde-format
 msgid "Add to desktop"
 msgstr "Hozzáadás az asztalhoz"
+
+msgid "Merry Christmas"
+msgstr "Boldog karácsonyt"
+
+msgid "Happy holidays"
+msgstr "Kellemes ünnepeket"
+
+msgid "Happy New Year"
+msgstr "Boldog új évet"

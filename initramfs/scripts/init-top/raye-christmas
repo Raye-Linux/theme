@@ -1,0 +1,40 @@
+#!/bin/sh
+# The Christmas hat of the boot screen. The screen cannot read a date, only
+# see whether a picture is there: on the days of christmasdates.js, put the
+# hat's picture in place before the screen starts. Any doubt changes
+# nothing, and the screen is the usual one.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+prereqs) prereqs; exit 0 ;;
+esac
+theme=${RAYE_THEME_DIR:-/usr/share/plymouth/themes/raye}
+[ -r "$theme/hat.png" ] && [ -r "$theme/christmasdates.js" ] || exit 0
+first= last= holidays= newyear=
+while read -r const name _ value; do
+    case "$const $name" in
+    "const first") first=$value ;;
+    "const last") last=$value ;;
+    "const holidays") holidays=$value ;;
+    "const newYear") newyear=$value ;;
+    esac
+done < "$theme/christmasdates.js"
+zone=
+[ ! -r "$theme/time-zone" ] || read -r zone < "$theme/time-zone"
+today=$(TZ="${zone:-UTC0}" date +%Y%m%d 2>/dev/null)
+if [ -z "$today" ]; then
+    # no date program here: the hardware clock says "2026-12-24"
+    IFS=- read -r y m d 2>/dev/null < "${RAYE_RTC:-/sys/class/rtc/rtc0/date}" && today=$y$m$d
+fi
+for number in "$first" "$last" "$holidays" "$newyear" "$today"; do
+    case "$number" in
+    [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
+    *) exit 0 ;;
+    esac
+done
+[ "$today" -ge "$first" ] && [ "$today" -le "$last" ] || exit 0
+words=christmas
+[ "$today" -lt "$holidays" ] || words=holidays
+[ "$today" -lt "$newyear" ] || words=new-year
+ln -sf hat.png "$theme/hat-$words.png"
+exit 0

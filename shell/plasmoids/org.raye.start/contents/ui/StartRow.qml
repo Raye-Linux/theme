@@ -128,6 +128,16 @@ Item {
                 }
             }
 
+            // at Christmas; a very low bar has no room for it
+            Loader {
+                active: christmas.on && row.height >= 40
+                sourceComponent: ChristmasHat {
+                    objectName: "christmasHat"
+                    tip: Qt.point(eye.x + eye.width * 0.49, eye.y + eye.height * 0.06)
+                }
+            }
+            ChristmasSeason { id: christmas }
+
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 onTapped: row.quickLinksRequested()

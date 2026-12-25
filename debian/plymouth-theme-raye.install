@@ -1,4 +1,6 @@
 plymouth/raye usr/share/plymouth/themes
+shell/plasmoids/org.raye.start/contents/ui/christmasdates.js usr/share/plymouth/themes/raye
+initramfs/scripts/init-top/raye-christmas usr/share/initramfs-tools/scripts/init-top
 initramfs/raye-plymouth usr/share/initramfs-tools/hooks
 plymouth/systemd/plymouth-quit.service.d usr/lib/systemd/system
 initramfs/scripts/init-premount/raye-plymouth-tpm usr/share/initramfs-tools/scripts/init-premount

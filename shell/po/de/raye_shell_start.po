@@ -306,3 +306,12 @@ msgstr "Breit"
 msgctxt "tile size"
 msgid "Large"
 msgstr "Groß"
+
+msgid "Merry Christmas"
+msgstr "Frohe Weihnachten"
+
+msgid "Happy holidays"
+msgstr "Schöne Feiertage"
+
+msgid "Happy New Year"
+msgstr "Frohes neues Jahr"
