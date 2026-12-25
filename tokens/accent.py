@@ -242,13 +242,13 @@ def look_data(look):
     if not re.fullmatch(r"[a-z][a-z0-9-]{1,31}", look):
         return {}
     for folder in data_dirs():
-        text = read(os.path.join(folder, "raye", "looks", look, "look.json"))
+        try:
+            text = read(os.path.join(folder, "raye", "looks", look, "look.json"))
+            data = json.loads(text) if text else None
+        except ValueError as error:
+            print("%s is not a look: %s" % (look, error), file=sys.stderr)
+            return {}
         if text:
-            try:
-                data = json.loads(text)
-            except ValueError as error:
-                print("%s is not a look: %s" % (look, error), file=sys.stderr)
-                return {}
             return data if isinstance(data, dict) else {}
     return {}
 
@@ -258,7 +258,8 @@ def look_accent(look, tokens):
     look = look.strip().lower()
     data = look_data(LOOK_ALIASES.get(look, look))
     for source in (data, look_data(str(data.get("like", "")))):
-        accent = normalise(str(source.get("values", {}).get("accent", "")))
+        values = source.get("values")
+        accent = normalise(str(values.get("accent", ""))) if isinstance(values, dict) else None
         if accent:
             return accent
     return tokens["accent_rule"]["default"].upper()

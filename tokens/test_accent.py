@@ -329,6 +329,19 @@ def test_a_look_without_an_accent_changes_nothing(tmp_path, look):
     assert (tmp_path / "config" / "kdeglobals").read_text() == KDEGLOBALS % "RayeNight"
 
 
+@pytest.mark.parametrize("data", [
+    b'{"values": null}', b'{"values": []}', b'{"values": {"accent": null}}', b'[]', b'{"values"', b'{"name": "Caf\xe9"}'])
+def test_a_broken_look_gives_the_accent_of_raye(tmp_path, data):
+    account(tmp_path, "windows7")
+    follow(tmp_path)
+    looks = tmp_path / "data" / "raye" / "looks"
+    looks.unlink()
+    (looks / "broken").mkdir(parents=True)
+    (looks / "broken" / "look.json").write_bytes(data)
+    account(tmp_path, "broken", globals_text=None)
+    assert follow(tmp_path)["[General]"]["ColorScheme"] == "RayeNight"
+
+
 def test_the_icons_are_drawn_again_after_the_last_accent():
     # the path unit does not start the service for a change during its run
     unit = open(os.path.join(g.ROOT, "shell", "accenticons", "raye-icons.service")).read()
