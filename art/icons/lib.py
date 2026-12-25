@@ -466,8 +466,17 @@ def px_of(size_dir: str) -> int:
     return SCALABLE if size_dir == "scalable" else int(size_dir)
 
 
+# The holiday icons (holiday.py), in front of the normal ones. From
+# /usr/share/icons/<theme> this is /run/raye-holiday-icons/icons, a link that
+# is there only on the holidays (shell/holidayicons). A path and no link in
+# the theme: gtk-update-icon-cache would follow a link and keep the hats.
+HOLIDAY = "../../../../run/raye-holiday-icons/icons"
+HOLIDAY_SIZES = ("16", "22", "24", "32", "48", "scalable")
+
+
 def index_theme(theme: str, dirs: list[str]) -> str:
     t = THEMES[theme]
+    dirs = [f"{HOLIDAY}/{size}" for size in HOLIDAY_SIZES] + dirs
     out = ["[Icon Theme]", f"Name={t['name']}", f"Name[fr]={t['name_fr']}",
            f"Comment={t['comment']}", f"Comment[fr]={t['comment_fr']}",
            "# Machine translation (2026-12), please review.",
@@ -476,7 +485,8 @@ def index_theme(theme: str, dirs: list[str]) -> str:
            f"Inherits={t['inherits']}", "Example=folder", "FollowsColorScheme=true",
            "DesktopDefault=48", "KDE-Extensions=.svg", f"Directories={','.join(dirs)}", ""]
     for d in dirs:
-        ctx, size = d.split("/")
+        ctx, size = d.rsplit("/", 1)
+        ctx = "apps" if ctx == HOLIDAY else ctx
         out.append(f"[{d}]")
         if size == "scalable":
             out += [f"Size={SCALABLE}", f"Context={CONTEXTS[ctx]}", "Type=Scalable",

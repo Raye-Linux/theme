@@ -649,3 +649,12 @@ msgstr "Vissza"
 # Machine translation (2026-12), please review.
 msgid "Search programs and files"
 msgstr "Programok és fájlok keresése"
+
+msgid "Merry Christmas"
+msgstr "Boldog karácsonyt"
+
+msgid "Happy holidays"
+msgstr "Kellemes ünnepeket"
+
+msgid "Happy New Year"
+msgstr "Boldog új évet"

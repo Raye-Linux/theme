@@ -40,3 +40,6 @@ kernel_restart=Appuyez sur une touche pour redémarrer maintenant.
 kernel_wait=Sans touche, Raye continue dans {minutes} minutes et vous le redemandera au prochain démarrage.
 kernel_installed=Raye Linux : passage au noyau Raye.
 kernel_restarting=Redémarrage...
+christmas=Joyeux Noël
+holidays=Joyeuses fêtes
+new_year=Bonne année

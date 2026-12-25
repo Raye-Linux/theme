@@ -80,6 +80,11 @@ def test_index_theme(theme):
     assert head["Inherits"] == lib.THEMES[theme]["inherits"]
     assert head["Inherits"].split(",")[-1] == "hicolor"
     dirs = head["Directories"].split(",")
+    # the holiday folders come first: the first icon found wins
+    holiday = [d for d in dirs if d.startswith(lib.HOLIDAY)]
+    assert dirs[:len(holiday)] == holiday == [f"{lib.HOLIDAY}/{s}" for s in lib.HOLIDAY_SIZES]
+    assert os.path.normpath(f"/usr/share/icons/{theme}/{lib.HOLIDAY}") == "/run/raye-holiday-icons/icons"
+    dirs = dirs[len(holiday):]
     assert dirs == sorted(set(dirs))
     for d in dirs:
         assert os.path.isdir(os.path.join(theme_dir(theme), d)), d

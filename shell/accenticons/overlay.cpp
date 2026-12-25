@@ -122,6 +122,34 @@ bool isLines(const QByteArray &svg)
     return svg.contains("current-color-scheme");
 }
 
+//* On the holidays the icons with a hat come first in both themes (HOLIDAY in
+//* art/icons/lib.py), in front of the person's own icons too. An index of ours
+//* in the person's folder, which is read first, puts the person's in front.
+const QString seasonFolder = QStringLiteral("../../../../run/raye-holiday-icons/icons");
+const QString ownHats = QStringLiteral("../Raye/holiday");
+
+QByteArray pngOf(const QImage &image)
+{
+    QByteArray data;
+    QBuffer buffer(&data);
+    buffer.open(QIODevice::WriteOnly);
+    image.save(&buffer, "PNG");
+    return data;
+}
+
+//* the logo with a hat is a picture inside of a drawing
+QByteArray withPicture(const Recolour &recolour, QByteArray svg)
+{
+    constexpr QByteArrayView start("data:image/png;base64,");
+    const qsizetype at = svg.indexOf(start);
+    const qsizetype from = at + start.size(), to = at < 0 ? -1 : svg.indexOf('"', from);
+    if (to < 0) {
+        return svg;
+    }
+    const QImage image = recolour.image(QImage::fromData(QByteArray::fromBase64(svg.mid(from, to - from)), "PNG"));
+    return image.isNull() ? svg : svg.replace(from, to - from, pngOf(image).toBase64());
+}
+
 QByteArray recoloured(const Recolour &recolour, const QString &path)
 {
     if (!path.endsWith(QLatin1String(".png"))) {
@@ -136,13 +164,7 @@ QByteArray recoloured(const Recolour &recolour, const QString &path)
         return recolour.svg(source);
     }
     const QImage image = recolour.image(QImage(path));
-    QByteArray data;
-    if (!image.isNull()) {
-        QBuffer buffer(&data);
-        buffer.open(QIODevice::WriteOnly);
-        image.save(&buffer, "PNG");
-    }
-    return data;
+    return image.isNull() ? QByteArray() : pngOf(image);
 }
 }
 
@@ -158,7 +180,7 @@ QString Overlay::root() const
     return QFileInfo(m_system).canonicalFilePath() + QLatin1Char('/');
 }
 
-QString Overlay::stamp(const QColor &accent, const QList<AppPicture> *apps, const QColor &stroke, const Style &style) const
+QString Overlay::stamp(const QColor &accent, const QList<AppPicture> *apps, const QColor &stroke, const Style &style, const QStringList *own) const
 {
     QString out = QStringLiteral("%1 %2").arg(Version).arg(accent.isValid() ? accent.name() : QStringLiteral("shipped"));
     for (const QString &theme : themes) {
@@ -174,7 +196,56 @@ QString Overlay::stamp(const QColor &accent, const QList<AppPicture> *apps, cons
         }
         out += QStringLiteral(" style %1 %2 %3").arg(style.name(), stroke.name(), QString::fromLatin1(all.result().toHex()));
     }
+    if (own) {
+        out += QStringLiteral(" hats ") + own->join(QLatin1Char('/'));
+    }
     return out + QLatin1Char('\n');
+}
+
+QString Overlay::hats() const
+{
+    return QFileInfo(m_system + QLatin1Char('/') + lightTheme + QLatin1Char('/') + seasonFolder).canonicalFilePath();
+}
+
+QStringList Overlay::ownPictures(const QString &hats, const QSet<QString> &ours) const
+{
+    QStringList names = QDir(hats + QStringLiteral("/48")).entryList({QStringLiteral("*.svg")}, QDir::Files);
+    names.removeIf([&](const QString &file) {
+        const QString name = lightTheme + QStringLiteral("/apps/48/") + file;
+        const QString path = m_user + QLatin1Char('/') + name;
+        return !QFileInfo::exists(path) || (ours.contains(name) && !isPersons(path));
+    });
+    return names;
+}
+
+void Overlay::drawHats(const QString &hats, const QColor &accent, const QStringList *leaveOut, Drawings &out) const
+{
+    const QString root = this->root();
+    const auto add = [&](const QString &name, const QByteArray &data) {
+        out.pictures.insert(root + name, data);
+        out.add(name, root + name);
+    };
+    for (const QString &theme : appThemes) {
+        const QString name = theme + QStringLiteral("/index.theme");
+        QByteArray index = readAll(root + name);
+        if (index.contains(seasonFolder.toUtf8())) {
+            add(name, index.replace(seasonFolder.toUtf8(), ownHats.toUtf8()));
+        }
+    }
+    if (!leaveOut) {
+        return;
+    }
+    const Recolour recolour(accent.isValid() ? accent : shippedAccent);
+    for (QDirIterator it(hats, {QStringLiteral("*.svg")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
+        const QString path = it.next();
+        if (leaveOut->contains(it.fileName())) {
+            continue;
+        }
+        const QByteArray source = readAll(path);
+        const QByteArray shades = accent.isValid() ? recolour.svg(source) : QByteArray();
+        const QByteArray drawing = shades.isEmpty() ? source : shades;
+        add(lightTheme + QStringLiteral("/holiday") + path.mid(hats.size()), accent.isValid() ? withPicture(recolour, drawing) : drawing);
+    }
 }
 
 void Overlay::drawInOneColor(const QList<AppPicture> &apps, const QColor &stroke, const Style &style, Drawings &out) const
@@ -372,28 +443,34 @@ Overlay::Result Overlay::update(const QColor &wanted, const QList<AppPicture> *a
     const QColor accent = wanted.isValid() && wanted.rgb() != shippedAccent.rgb() ? wanted : QColor();
     const QString note = m_state + QStringLiteral("/stamp");
     const QStringList before = written();
-    if (!accent.isValid() && before.isEmpty() && !apps) {
+    const QSet<QString> ours(before.cbegin(), before.cend());
+    const QString hats = this->hats();
+    const QStringList picked = hats.isEmpty() ? QStringList() : ownPictures(hats, ours);
+    if (!accent.isValid() && before.isEmpty() && !apps && picked.isEmpty()) {
         return Result::Unchanged;
     }
-    const QString now = stamp(accent, apps, stroke, style);
+    const QString now = stamp(accent, apps, stroke, style, hats.isEmpty() ? nullptr : &picked);
     if (QString::fromUtf8(readAll(note)) == now) {
         return Result::Unchanged;
     }
 
-    const QSet<QString> ours(before.cbegin(), before.cend());
     const QDir user(m_user);
     QStringList after;
     // the list first: what is written below can always be taken away again
     const auto remember = [this](const QStringList &files) {
         return writeAll(m_state + QStringLiteral("/files"), files.join(QLatin1Char('\n')).toUtf8() + '\n');
     };
-    if (accent.isValid() || apps) {
+    if (accent.isValid() || apps || !picked.isEmpty()) {
         Drawings own;
         if (apps && style.colors == Style::Colors::One) {
             drawInOneColor(*apps, stroke, style, own);
         } else if (apps) {
             drawApps(*apps, accent, stroke, style, own);
             drawPlaces(accent, stroke, style, own);
+        }
+        if (!hats.isEmpty()) {
+            // the hat is not drawn for a style the person chose
+            drawHats(hats, accent, apps ? nullptr : &picked, own);
         }
         const QHash<QString, QString> &drawn = own.targets;
         const Recolour recolour(accent.isValid() ? accent : shippedAccent);

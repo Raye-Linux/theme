@@ -9,6 +9,7 @@
 #include "onecolor.h"
 
 #include <QColor>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -55,11 +56,18 @@ private:
     };
 
     QString root() const;
-    QString stamp(const QColor &accent, const QList<AppPicture> *apps, const QColor &stroke, const Style &style) const;
+    QString stamp(const QColor &accent, const QList<AppPicture> *apps, const QColor &stroke, const Style &style, const QStringList *own) const;
     QStringList written() const;
     void drawInOneColor(const QList<AppPicture> &apps, const QColor &stroke, const Style &style, Drawings &out) const;
     void drawApps(const QList<AppPicture> &apps, const QColor &accent, const QColor &stroke, const Style &style, Drawings &out) const;
     void drawPlaces(const QColor &accent, const QColor &stroke, const Style &style, Drawings &out) const;
+
+    //* the folder of the icons with a hat; empty on any other day than the holidays
+    QString hats() const;
+    //* the icons of that folder the person has a picture of their own for
+    QStringList ownPictures(const QString &hats, const QSet<QString> &ours) const;
+    //* the hats in the accent, all but `leaveOut`; null: none at all
+    void drawHats(const QString &hats, const QColor &accent, const QStringList *leaveOut, Drawings &out) const;
 
     QString m_system;
     QString m_user;

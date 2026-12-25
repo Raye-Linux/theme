@@ -1,0 +1,32 @@
+[Unit]
+Description=Raye: the hat on the Raye icons, on the holidays
+# never in the way of the start
+After=display-manager.service graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/raye-holiday-icons /usr/share/plasma/plasmoids/org.raye.start/contents/ui/christmasdates.js /usr/share/raye/holiday /run/raye-holiday-icons/icons
+RuntimeDirectory=raye-holiday-icons
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=10
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=none
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

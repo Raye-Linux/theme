@@ -106,7 +106,18 @@ Item {
             }
         }
     }
+    // at Christmas, between the menu button and the account; not under the
+    // names when the rail is open
+    ChristmasSeason { id: christmas }
+    Loader {
+        objectName: "christmasFlakes"
+        anchors { top: menuButton.bottom; topMargin: 16; bottom: lowButtons.top; bottomMargin: 16 }
+        width: rail.railWidth
+        active: christmas.on && !rail.expanded
+        sourceComponent: ChristmasFlakes {}
+    }
     Column {
+        id: lowButtons
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 4
         width: rail.width

@@ -40,3 +40,6 @@ kernel_restart=Drücken Sie eine beliebige Taste, um jetzt neu zu starten.
 kernel_wait=Ohne Taste fährt Raye in {minutes} Minuten fort und fragt beim nächsten Start erneut.
 kernel_installed=Raye Linux: Wechsel zum Raye-Kernel.
 kernel_restarting=Neustart...
+christmas=Frohe Weihnachten
+holidays=Schöne Feiertage
+new_year=Frohes neues Jahr

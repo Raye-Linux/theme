@@ -9,6 +9,7 @@ import org.kde.kirigami as Kirigami
 import org.raye.ui
 import org.raye.shell
 
+import ".."
 import "../menulogic.js" as Menu
 
 Item {
@@ -36,6 +37,15 @@ Item {
         width: parent.width
         height: 1
         color: Tokens.strokeDivider
+    }
+
+    // at Christmas, in the empty middle of the bar
+    ChristmasSeason { id: christmas }
+    Loader {
+        objectName: "christmasFlakes"
+        anchors { left: account.right; leftMargin: 24; right: folderRow.left; rightMargin: 24; top: parent.top; bottom: parent.bottom }
+        active: christmas.on
+        sourceComponent: ChristmasFlakes { words: christmas.words }
     }
 
     T.AbstractButton {

@@ -317,3 +317,12 @@ msgstr "Voltar"
 
 msgid "Search programs and files"
 msgstr "Pesquisar programas e arquivos"
+
+msgid "Merry Christmas"
+msgstr "Feliz Natal"
+
+msgid "Happy holidays"
+msgstr "Boas festas"
+
+msgid "Happy New Year"
+msgstr "Feliz Ano-Novo"

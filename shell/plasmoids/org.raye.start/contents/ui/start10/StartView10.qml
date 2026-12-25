@@ -233,6 +233,16 @@ FocusScope {
         }
     }
 
+    // at Christmas, under the tiles when they leave room
+    ChristmasSeason { id: christmas }
+    Loader {
+        objectName: "christmasWords10"
+        anchors { left: tiles.left; right: tiles.right; bottom: tiles.bottom; bottomMargin: 12 }
+        height: 56
+        active: christmas.on && tiles.height - tiles.groupsBottom >= 96
+        sourceComponent: ChristmasFlakes { words: christmas.words }
+    }
+
     // the right edge: drag it for more or fewer columns of tiles
     MouseArea {
         id: edge
