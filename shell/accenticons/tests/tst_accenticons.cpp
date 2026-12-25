@@ -473,9 +473,16 @@ private Q_SLOTS:
             const QString t = sys + QLatin1String(theme);
             put(t + QStringLiteral("/apps/scalable/files.svg"), sign);
             put(t + QStringLiteral("/apps/24/files.svg"), sign);
-            put(t + QStringLiteral("/places/48/folder.svg"), sign);
+            // as shipped: the one of the night is a link to the one of the day
+            QVERIFY(QDir().mkpath(t + QStringLiteral("/places/48")));
+            if (qstrcmp(theme, "/Raye") == 0)
+                put(t + QStringLiteral("/places/48/folder.svg"), sign);
+            else
+                QVERIFY(QFile::link(QStringLiteral("../../../Raye/places/48/folder.svg"), t + QStringLiteral("/places/48/folder.svg")));
             put(t + QStringLiteral("/places/16/folder.svg"), lines);
-            QVERIFY(QFile::link(QStringLiteral("folder.svg"), t + QStringLiteral("/places/48/inode-directory.svg")));
+            // the name a folder has in Files and on the desktop
+            QVERIFY(QDir().mkpath(t + QStringLiteral("/mimetypes/48")));
+            QVERIFY(QFile::link(QStringLiteral("../../places/48/folder.svg"), t + QStringLiteral("/mimetypes/48/inode-directory.svg")));
         }
         put(sys + QStringLiteral("/hicolor/scalable/apps/game.svg"), other);
         const QList<AppPicture> apps{{QStringLiteral("files"), QFileInfo(sys + QStringLiteral("/Raye/apps/scalable/files.svg")).canonicalFilePath()},
@@ -489,7 +496,7 @@ private Q_SLOTS:
 
         // dark without a line: the same for night and day
         QVERIFY(use({Style::Colors::Dark}));
-        for (const char *name : {"Raye/apps/24/files.svg", "Raye/apps/scalable/game.svg", "Raye/places/48/folder.svg", "Raye/places/48/inode-directory.svg"}) {
+        for (const char *name : {"Raye/apps/24/files.svg", "Raye/apps/scalable/game.svg", "Raye/places/48/folder.svg", "Raye/mimetypes/48/inode-directory.svg"}) {
             const QByteArray day = get(file(name));
             QVERIFY2(day.startsWith("<svg") && day.contains("data:image/png"), name);
             QCOMPARE(day, get(file(name).replace(QStringLiteral("/Raye/"), QStringLiteral("/Raye-Dark/"))));
@@ -505,6 +512,8 @@ private Q_SLOTS:
         const QByteArray lined = get(file("Raye/apps/24/files.svg"));
         QVERIFY(lined != dark && lined != get(file("Raye-Dark/apps/24/files.svg")));
         QVERIFY(get(file("Raye/places/48/folder.svg")) != get(file("Raye-Dark/places/48/folder.svg")));
+        QCOMPARE(get(file("Raye/mimetypes/48/inode-directory.svg")), get(file("Raye/places/48/folder.svg")));
+        QCOMPARE(get(file("Raye-Dark/mimetypes/48/inode-directory.svg")), get(file("Raye-Dark/places/48/folder.svg")));
 
         // each choice draws again, and the accent of the person is in the icon
         QVERIFY(use({Style::Colors::Normal, Style::Outline::Thick, Style::Line::White}));
@@ -562,7 +571,8 @@ private Q_SLOTS:
             ++count;
         }
         qInfo("dark with a line: %lld app names, %d pictures, %lld KiB, %lld ms", qlonglong(apps.size()), count, bytes / 1024, took);
-        QVERIFY(QFileInfo::exists(user + QStringLiteral("/Raye/places/48/user-trash-full.svg")));
+        for (const char *name : {"places/48/user-trash-full.svg", "places/scalable/folder.svg", "mimetypes/scalable/inode-directory.svg"})
+            QVERIFY2(QFileInfo::exists(user + QStringLiteral("/Raye/") + QLatin1String(name)), name);
         QVERIFY(count > 0 && bytes / count < 64 * 1024);
     }
 

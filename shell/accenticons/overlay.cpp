@@ -347,6 +347,19 @@ void Overlay::drawPlaces(const QColor &accent, const QColor &stroke, const Style
             }
         }
     }
+    // other names that lead to them, as the one for the file type "folder"
+    for (const QString &theme : appThemes) {
+        QDirIterator all(root + theme, {QStringLiteral("*.svg")}, QDir::Files, QDirIterator::Subdirectories);
+        while (all.hasNext()) {
+            const QFileInfo file(all.next());
+            const QString name = file.filePath().mid(root.size());
+            // one step: the place at the end may be the one of the other theme
+            const QString next = file.isSymLink() ? QDir::cleanPath(file.symLinkTarget()).mid(root.size()) : QString();
+            if (next.startsWith(theme + QStringLiteral("/places/")) && !out.targets.contains(name) && out.targets.contains(next)) {
+                out.add(name, out.targets.value(next));
+            }
+        }
+    }
 }
 
 QStringList Overlay::written() const
