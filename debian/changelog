@@ -1,3 +1,12 @@
+raye-theme (1.1.0~dev18) resolute; urgency=medium
+
+  * Glass and Retro: the tabs of every program, the drawing tools of Paint and
+    the buttons of the recorder, the emoji window, Music and the game bar are
+    glossy. Tiles and Blocks have flat tabs with a line in the accent color.
+  * Retro and Blocks: the marked row of a menu can be read by day.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 26 Dec 2026 02:46:26 +0000
+
 raye-theme (1.1.0~dev17) resolute; urgency=medium
 
   * New look "Blocks": flat windows with a colored frame, a Start over the
