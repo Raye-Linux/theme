@@ -4,10 +4,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <KLocalizedQmlContext>
 
+#include <QDir>
+#include <QFile>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -16,6 +19,7 @@ class TestGameBarPanel : public QObject
 {
     Q_OBJECT
 
+    QTemporaryDir m_share;
     std::unique_ptr<QQmlEngine> m_engine;
     std::unique_ptr<QObject> m_fixture;
     QQuickWindow *m_window = nullptr;
@@ -41,6 +45,13 @@ class TestGameBarPanel : public QObject
     QStringList calls() const { return m_fixture->property("calls").toStringList(); }
 
 private Q_SLOTS:
+    // the looks of this source: none is installed where the package is built
+    void initTestCase()
+    {
+        QVERIFY(QDir(m_share.path()).mkpath(u"raye"_s));
+        QVERIFY(QFile::link(QStringLiteral(RAYE_LOOKS_DIR), m_share.filePath(u"raye/looks"_s)));
+        qputenv("XDG_DATA_DIRS", QByteArray(m_share.path().toUtf8() + ":/usr/local/share:/usr/share"));
+    }
     void init()
     {
         m_engine = std::make_unique<QQmlEngine>();

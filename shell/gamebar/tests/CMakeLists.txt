@@ -9,6 +9,7 @@ add_executable(tst_gamebarpanel tst_gamebarpanel.cpp)
 target_link_libraries(tst_gamebarpanel PRIVATE Qt6::Test Qt6::Qml Qt6::Quick KF6::I18n KF6::I18nQml)
 target_compile_definitions(tst_gamebarpanel PRIVATE
     RAYE_GAMEBAR_TESTS="${CMAKE_CURRENT_SOURCE_DIR}"
+    RAYE_LOOKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../../looks"
     RAYE_SHELL_QML_DIR="${CMAKE_BINARY_DIR}/qml"
     RAYE_THEME_QML_DIR="${RAYE_THEME_QML_DIR}")
 add_dependencies(tst_gamebarpanel rayeshellplugin)
