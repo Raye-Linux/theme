@@ -30,6 +30,10 @@ Lists, headings and pages of a program, each one as in Raye when it is missing:
 - `barFace`: the row of buttons at the top of a window. `border` is the line
   below it and `light` the one above; in such a row the buttons under the
   pointer are `faceHover` and `facePressed`
+- `faceRest`, `faceHover`, `facePressed`, `faceDisabled`: besides the buttons,
+  the tabs that are not chosen, tools of which one is chosen (Paint) and the
+  buttons at the top of Kirigami programs (Recorder, Emoji, Music). A look
+  without `faceRest` has flat ones, and the accent along the top of the chosen tab
 - `graphFace`: `{ "fill", "grid", "line", "border" }`, the graphs of Task Manager
 - `tabsOnTop`: the pages of a program are tabs along the top
 
