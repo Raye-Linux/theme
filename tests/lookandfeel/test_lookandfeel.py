@@ -202,13 +202,13 @@ def test_new_accounts_get_the_night_decoration_and_pointer():
     assert "config/kcminputrc etc/xdg" in install
 
 
-def test_the_touchpad_works_while_typing_in_both_sessions():
+def test_the_touchpad_pauses_while_typing_in_both_sessions():
     # KWin reads this group for every touchpad without a setting of its own.
     plasma = parse(os.path.join(ROOT, "config", "kcminputrc"))
-    assert plasma["[Libinput][Defaults][Touchpad]"] == {"DisableWhileTyping": "false"}
+    assert plasma["[Libinput][Defaults][Touchpad]"] == {"DisableWhileTyping": "true"}
     with open(os.path.join(ROOT, "hyprland", "config", "hyprland.conf"), encoding="utf-8") as f:
         lines = [line.strip() for line in f]
-    assert [x for x in lines if x.startswith("disable_while_typing")] == ["disable_while_typing = false"]
+    assert [x for x in lines if x.startswith("disable_while_typing")] == ["disable_while_typing = true"]
 
 
 @pytest.mark.parametrize("mode", PACKAGES)

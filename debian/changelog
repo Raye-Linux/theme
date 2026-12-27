@@ -1,3 +1,12 @@
+raye-theme (1.1.0) resolute; urgency=medium
+
+  * Raye 4.0. The same as 1.1.0~dev18, with one change: the touchpad pauses
+    while you type again, in Raye's session and in Hyprland, so a palm does
+    not move the pointer. To turn that off: Settings, Bluetooth & devices,
+    Touchpad. A choice you already made there stays.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sun, 27 Dec 2026 04:42:56 +0000
+
 raye-theme (1.1.0~dev18) resolute; urgency=medium
 
   * Glass and Retro: the tabs of every program, the drawing tools of Paint and
