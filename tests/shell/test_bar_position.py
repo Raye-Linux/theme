@@ -39,7 +39,7 @@ PLACED = {
     ("org.raye.clock", "Centre.qml"): "BarEdge.slide",
     ("org.raye.clock", "toasts/ToastStack.qml"): "BarEdge.free",
     ("org.raye.taskbar", "ThumbnailFlyout.qml"): "BarEdge.place",
-    ("org.raye.taskbar", "OverflowFlyout.qml"): 'edge === "left"',
+    ("org.raye.taskbar", "OverflowFlyout.qml"): "BarEdge.place",
 }
 
 
