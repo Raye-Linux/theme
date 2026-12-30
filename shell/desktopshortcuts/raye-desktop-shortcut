@@ -12,9 +12,14 @@ while Settings > Personalization > Start > "Add new apps to the desktop"
 (rayeshellrc, [Desktop] AddNewApps, default on) is on, and the shortcut of an
 app that went away is removed. A package that only came because another needs
 it gets none. The first run only notes what is installed.
+
+sync also gives the Recycle Bin that Raye put on the desktop of an older
+account the names it has in more languages now. One changed by the person is
+left as it is.
 """
 
 import configparser
+import hashlib
 import json
 import os
 import re
@@ -26,6 +31,9 @@ import time
 MARK = "X-Raye-Shortcut"
 AUTO_STATES = "/var/lib/apt/extended_states"
 OWNER_TRIES = 10  # two seconds apart
+# the Recycle Bin of a new account, and what it was before the languages came
+BIN = "/etc/skel/.local/share/raye/first-desktop/trash.desktop"
+OLD_BINS = {"3cf59f0fdd3c309fb7d4ee4739a6d7f1844130ad993e8c6a05390ef788af47a7"}
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
 
@@ -183,6 +191,28 @@ def remove(env, desktop_id):
         pass
 
 
+def refresh_bin(env, source=BIN):
+    target = os.path.join(env.desktop, "trash.desktop")
+    try:
+        if os.path.islink(target):
+            return
+        with open(target, "rb") as f:
+            old = f.read()
+        if hashlib.sha256(old).hexdigest() not in OLD_BINS:
+            return
+        with open(source, "rb") as f:
+            new = f.read()
+        # beside it, then in its place: never half a file. Hidden, so the
+        # desktop does not show it for a moment
+        part = os.path.join(env.desktop, ".trash.desktop.new")
+        with open(part, "wb") as f:
+            f.write(new)
+        os.chmod(part, os.stat(target).st_mode & 0o777)
+        os.replace(part, target)
+    except OSError as error:
+        sys.stderr.write("raye-desktop-shortcut: Recycle Bin: %s\n" % error)
+
+
 def installed(env):
     ids = set()
     for folder in env.apps_dirs:
@@ -223,6 +253,8 @@ def sync_once(env):
 def main(argv):
     env = default_env()
     if argv[:1] == ["sync"]:
+        if os.path.exists(os.path.join(env.desktop, "trash.desktop")):
+            refresh_bin(env)
         sync(env)
         return 0
     if len(argv) == 2 and argv[0] == "add":

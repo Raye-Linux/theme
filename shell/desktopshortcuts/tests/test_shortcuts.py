@@ -163,6 +163,58 @@ class Sync(Base):
         self.assertEqual(self.on_desktop(), ["Gimp.desktop"])
 
 
+OLD_BIN = """[Desktop Entry]
+Type=Link
+Name=Recycle Bin
+Name[fr]=Corbeille
+Comment=Deleted files, until you empty it
+Comment[fr]=Fichiers supprimés, jusqu'à ce que vous la vidiez
+Icon=user-trash-full
+EmptyIcon=user-trash
+URL=trash:/
+"""
+
+
+class RecycleBin(Base):
+    """An account made before the shortcut had more languages keeps its file."""
+
+    def setUp(self):
+        super().setUp()
+        self.new = os.path.join(self.tmp.name, "new.desktop")
+        with open(self.new, "w", encoding="utf-8") as f:
+            f.write(OLD_BIN.replace("Name[fr]", "Name[uk]=Кошик\nName[fr]"))
+        self.bin = os.path.join(self.desktop, "trash.desktop")
+
+    def put(self, text):
+        with open(self.bin, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def read(self):
+        with open(self.bin, encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_old_one_gets_the_new_names(self):
+        self.put(OLD_BIN)
+        shortcut.refresh_bin(self.env, self.new)
+        self.assertIn("Name[uk]=Кошик", self.read())
+        self.assertEqual(os.listdir(self.desktop), ["trash.desktop"])
+
+    def test_one_the_person_changed_stays(self):
+        self.put(OLD_BIN.replace("Recycle Bin", "Old stuff"))
+        before = self.read()
+        shortcut.refresh_bin(self.env, self.new)
+        self.assertEqual(self.read(), before)
+
+    def test_a_removed_one_does_not_come_back(self):
+        shortcut.refresh_bin(self.env, self.new)
+        self.assertEqual(self.on_desktop(), [])
+
+    def test_without_the_new_one_nothing_changes(self):
+        self.put(OLD_BIN)
+        shortcut.refresh_bin(self.env, self.new + ".none")
+        self.assertEqual(self.read(), OLD_BIN)
+
+
 class Setting(unittest.TestCase):
     def test_default_is_on_and_the_key_turns_it_off(self):
         with tempfile.TemporaryDirectory() as d:
