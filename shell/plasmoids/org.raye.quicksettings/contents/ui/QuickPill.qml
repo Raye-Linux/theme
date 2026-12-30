@@ -21,6 +21,11 @@ PanelButton {
 
     implicitWidth: vertical ? ShellTokens.buttonSize : glyphs.implicitWidth + 2 * 8
     implicitHeight: vertical ? glyphs.implicitHeight + 2 * 8 : ShellTokens.trayButtonSize
+    // across the whole bar, and the 4 px to the buttons on each side
+    reachLeft: vertical ? ShellTokens.taskbarHeight : 4
+    reachRight: reachLeft
+    reachTop: vertical ? 4 : ShellTokens.taskbarHeight
+    reachBottom: reachTop
     // no tooltip over the open panel
     toolTipText: backend && !selected ? Logic.joinLines([
         backend.networkText,

@@ -1213,6 +1213,44 @@ private Q_SLOTS:
         QTRY_VERIFY(!text->isVisible());
     }
 
+    // the button answers over the whole bar and up to its neighbours
+    void theButtonHasNoDeadStrip_data()
+    {
+        QTest::addColumn<bool>("vertical");
+        QTest::newRow("bottom") << false;
+        QTest::newRow("side") << true;
+    }
+
+    void theButtonHasNoDeadStrip()
+    {
+        QFETCH(bool, vertical);
+        auto v = view();
+        QVERIFY(v);
+        QQmlComponent c(v->engine.get(), QUrl::fromLocalFile(QStringLiteral(RAYE_QS_TESTS "/../contents/ui/QuickPill.qml")));
+        std::unique_ptr<QObject> o(c.createWithInitialProperties({{u"backend"_s, QVariant::fromValue(v->backend)}, {u"vertical"_s, vertical}}));
+        QVERIFY2(o, qPrintable(c.errorString()));
+        auto *pill = qobject_cast<QQuickItem *>(o.get());
+        pill->setParentItem(v->window->contentItem());
+        pill->setPosition({60, 60});
+        pill->setZ(100);
+        QTRY_VERIFY(pill->width() > 0 && pill->height() > 0);
+        QSignalSpy clicked(pill, SIGNAL(clicked()));
+        const auto click = [&](qreal x, qreal y) {
+            clicked.clear();
+            QTest::mouseClick(v->window, Qt::LeftButton, {}, pill->mapToScene(QPointF(x, y)).toPoint());
+            return clicked.count();
+        };
+        const qreal w = pill->width(), h = pill->height();
+        // along the bar: the gap, and not one pixel of the neighbour
+        for (const qreal at : {-4.0, (vertical ? h : w) + 3})
+            QCOMPARE(vertical ? click(w / 2, at) : click(at, h / 2), 1);
+        for (const qreal at : {-5.0, (vertical ? h : w) + 4})
+            QCOMPARE(vertical ? click(w / 2, at) : click(at, h / 2), 0);
+        // across it: both edges
+        for (const qreal at : {-8.0, (vertical ? w : h) + 7})
+            QCOMPARE(vertical ? click(at, h / 2) : click(w / 2, at), 1);
+    }
+
     void noScreenControlNoBrightnessSlider()
     {
         auto v = view();

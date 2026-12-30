@@ -207,6 +207,10 @@ PlasmoidItem {
 
             MouseArea {
                 anchors.fill: parent
+                anchors.leftMargin: -pill.reachLeft
+                anchors.rightMargin: -pill.reachRight
+                anchors.topMargin: -pill.reachTop
+                anchors.bottomMargin: -pill.reachBottom
                 acceptedButtons: Qt.RightButton
                 onClicked: {
                     pillMenuLoader.active = true
