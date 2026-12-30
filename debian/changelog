@@ -1,3 +1,12 @@
+raye-theme (1.1.1~dev2) resolute; urgency=medium
+
+  * The calendar never covers the top of the taskbar.
+  * Start keeps its size when it is dragged with the Windows key held down.
+  * The Recycle Bin on the desktop gets its name in the language of the PC
+    for accounts made with an older Raye too.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 30 Dec 2026 12:08:58 +0000
+
 raye-theme (1.1.1~dev1) resolute; urgency=medium
 
   * Notifications in the Action Center of the Tiles look can be closed one by
