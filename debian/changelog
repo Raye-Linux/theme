@@ -1,6 +1,8 @@
 raye-theme (1.1.1) resolute; urgency=medium
 
   * Raye 4.0. The same as 1.1.1~dev5, with its final number.
+  * Notifications can be closed, opened and answered in the Blocks look too, as
+    in Tiles.
 
  -- techoraye <techoraye@users.noreply.github.com>  Wed, 30 Dec 2026 21:24:41 +0000
 
