@@ -253,9 +253,9 @@ PlasmoidItem {
         id: windowCheck
         interval: 250
         onTriggered: {
-            if (centreWindow.visible && root.centre && centreWindow.height > 0
-                    && centreWindow.height + 1 < root.centre.height) {
-                root.centre.prepare(Math.max(300, centreWindow.height - 2 * root.centre.margin))
+            const room = centreWindow.visible && root.centre ? placement.roomInShorterWindow() : 0
+            if (room > 0) {
+                root.centre.prepare(room)
                 root.centre.animated = true
                 root.placeCentre()
             }

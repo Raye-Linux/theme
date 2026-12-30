@@ -18,6 +18,17 @@ QtObject {
     // the screen edge the taskbar is on, and how thick it is
     property string barEdge: "bottom"
     property int thickness: ShellTokens.taskbarHeight
+    // the height the window was last given
+    property int asked: 0
+
+    // The room for the cards in a window that got less height than it was
+    // given; 0 when it has it all. The window may be shorter than the centre
+    // on purpose: a margin that would lie on the taskbar is cut off.
+    function roomInShorterWindow() {
+        if (window.height <= 0 || window.height + 1 >= asked)
+            return 0
+        return Math.max(300, window.height + (Math.ceil(centre.height) - asked) - 2 * centre.margin)
+    }
 
     function open(screenRect, panelTop, area) {
         if (barEdge !== "bottom") {
@@ -43,6 +54,7 @@ QtObject {
             centre.y = -top
             holder.width = w - (barEdge === "top" ? 0 : cut)
             holder.height = h - top
+            asked = holder.height
             window.width = holder.width
             window.height = holder.height
             window.x = at.x - m + left
@@ -54,6 +66,7 @@ QtObject {
         const g = Logic.centreGeometry(screenRect, panelTop, centre.width, centre.height, centre.margin, edge)
         holder.width = g.width
         holder.height = g.height
+        asked = g.height
         window.width = g.width
         window.height = g.height
         window.x = g.x

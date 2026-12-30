@@ -181,6 +181,16 @@ private Q_SLOTS:
             QCOMPARE(qRound(cards.left()), onBar.right() + 1);
         else
             QCOMPARE(qRound(cards.right()), onBar.left());
+
+        // the window got the height it was given: the month is not folded away
+        QVariant room;
+        QVERIFY(QMetaObject::invokeMethod(placement, "roomInShorterWindow", Q_RETURN_ARG(QVariant, room)));
+        QCOMPARE(room.toInt(), 0);
+        // the screen gave it 100 px less: the cards have 100 px less room
+        const int whole = qRound(cards.height());
+        window->setHeight(window->height() - 100);
+        QVERIFY(QMetaObject::invokeMethod(placement, "roomInShorterWindow", Q_RETURN_ARG(QVariant, room)));
+        QCOMPARE(room.toInt(), qMax(300, whole - 100));
     }
 };
 
