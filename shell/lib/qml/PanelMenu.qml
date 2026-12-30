@@ -94,6 +94,9 @@ Item {
         screenRect = area.width > 0 ? Qt.rect(area.x, area.y, area.width, area.height)
                    : w && w.screen ? Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height)
                    : Qt.rect(0, 0, 0, 0)
+        // rows just made are only laid out before the next frame: until then
+        // the menu has no height, and Wayland ends the shell for a window of 0
+        column.forceLayout()
         // the window keeps the size of a longer menu shown before
         column.measure()
         // and a late resize may have left its size on the rows

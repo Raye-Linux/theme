@@ -213,6 +213,47 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(menu, "close");
     }
 
+    // The window has its rows' height when it is shown, not a moment later:
+    // in a look without menu padding (Blocks) it was shown 0 pixels high,
+    // which Wayland ends the whole shell for
+    void panelMenuHasItsHeightWhenShown()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\nimport org.raye.ui\n"
+                              "Window {\n"
+                              "  width: 400; height: 300; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  property real rowHeight: 0\n"
+                              "  Item { id: anchor; y: 250; width: 40; height: 40 }\n"
+                              "  PanelMenu { id: m }\n"
+                              "  Component { id: row; RayeMenuItem {} }\n"
+                              "  function show(n) {\n"
+                              "    m.clear()\n"
+                              "    for (let i = 0; i < n; ++i) {\n"
+                              "      const r = row.createObject(null, { text: 'Row ' + i })\n"
+                              "      rowHeight = r.implicitHeight\n"
+                              "      m.addItem(r)\n"
+                              "    }\n"
+                              "    m.open(anchor, 20)\n"
+                              "  }\n"
+                              "}");
+        QVERIFY(o);
+        auto *menu = o->property("menu").value<QObject *>();
+        QVERIFY(menu);
+        for (const int n : {3, 7, 2}) {
+            QMetaObject::invokeMethod(o.get(), "show", Q_ARG(QVariant, n));
+            // no event loop in between: this is what the window is shown with
+            const qreal row = o->property("rowHeight").toReal();
+            QVERIFY(row > 0);
+            const qreal shown = menu->property("contentHeight").toReal();
+            QVERIFY2(shown >= n * row, qPrintable(u"%1 rows of %2 in %3"_s.arg(n).arg(row).arg(shown)));
+            QTest::qWait(100);
+            QCOMPARE(menu->property("contentHeight").toReal(), shown);
+            QMetaObject::invokeMethod(menu, "close");
+        }
+    }
+
     // Down and Up go from row to row, past separators and disabled rows and
     // round the ends; Return does what the row says
     void panelMenuKeys()
