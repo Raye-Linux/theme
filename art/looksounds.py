@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 #
 # Composes the sound sets of the other desktop looks and writes them to
-# sounds/raye-10, sounds/raye-7 and sounds/raye-retro. The default look keeps
-# sounds/raye (art/sounds.py); a name these sets leave out is inherited
+# sounds-own/raye-10, sounds-own/raye-7 and sounds-own/raye-retro. The default look keeps
+# sounds-own/raye (art/sounds.py); a name these sets leave out is inherited
 # from it. A look names its set in looks/<look>/look.json ("sounds").
 #
 #   python3 art/looksounds.py [--wav DIR]
@@ -23,7 +23,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sounds as s  # noqa: E402
 
-SOUNDS_DIR = os.path.join(s.ROOT, "sounds")
+SOUNDS_DIR = os.path.join(s.ROOT, "sounds-own")
 
 
 def hz(midi: float) -> float:

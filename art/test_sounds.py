@@ -1,5 +1,5 @@
 # Tests of the Raye sound theme: the sounds art/sounds.py composes, and
-# the files committed in sounds/raye.
+# the files committed in sounds-own/raye.
 #
 #   python3 -m pytest art/test_sounds.py
 #

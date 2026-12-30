@@ -1,0 +1,17 @@
+[Sound Theme]
+Name=Raye Glass
+Comment=Warm sounds of glass
+Comment[fr]=Des sons de verre, chaleureux
+Comment[de]=Warme Glasklänge
+Comment[es]=Cálidos sonidos de cristal
+Comment[hu]=Meleg üveghangok
+Comment[it]=Caldi suoni di vetro
+Comment[pt_BR]=Sons de vidro aconchegantes
+Comment[ru]=Тёплые стеклянные звуки
+Comment[uk]=Теплі скляні звуки
+Inherits=raye
+Directories=stereo
+Example=theme-demo
+
+[stereo]
+OutputProfile=stereo

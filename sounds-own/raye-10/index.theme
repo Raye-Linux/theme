@@ -1,0 +1,17 @@
+[Sound Theme]
+Name=Raye Air
+Comment=Calm, airy sounds
+Comment[fr]=Des sons calmes et aérés
+Comment[de]=Ruhige, luftige Klänge
+Comment[es]=Sonidos tranquilos y ligeros
+Comment[hu]=Nyugodt, légies hangok
+Comment[it]=Suoni calmi e ariosi
+Comment[pt_BR]=Sons calmos e leves
+Comment[ru]=Спокойные, воздушные звуки
+Comment[uk]=Спокійні, повітряні звуки
+Inherits=raye
+Directories=stereo
+Example=theme-demo
+
+[stereo]
+OutputProfile=stereo

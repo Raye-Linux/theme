@@ -109,6 +109,72 @@ License: CC-BY-SA-4.0
  .
  The full text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
+Files: sounds/raye-10/stereo/audio-volume-change.oga
+       sounds/raye-10/stereo/battery-low.oga
+       sounds/raye-10/stereo/desktop-login.oga
+       sounds/raye-10/stereo/desktop-logout.oga
+       sounds/raye-10/stereo/device-added.oga
+       sounds/raye-10/stereo/device-removed.oga
+       sounds/raye-10/stereo/dialog-error.oga
+       sounds/raye-10/stereo/dialog-question.oga
+       sounds/raye-10/stereo/dialog-warning.oga
+       sounds/raye-10/stereo/message-new-instant.oga
+       sounds/raye-10/stereo/notification.oga
+       sounds/raye-10/stereo/trash-empty.oga
+       sounds/raye-7/stereo/audio-volume-change.oga
+       sounds/raye-7/stereo/battery-low.oga
+       sounds/raye-7/stereo/desktop-login.oga
+       sounds/raye-7/stereo/desktop-logout.oga
+       sounds/raye-7/stereo/device-added.oga
+       sounds/raye-7/stereo/device-removed.oga
+       sounds/raye-7/stereo/dialog-error.oga
+       sounds/raye-7/stereo/dialog-question.oga
+       sounds/raye-7/stereo/dialog-warning.oga
+       sounds/raye-7/stereo/message-new-instant.oga
+       sounds/raye-7/stereo/notification.oga
+       sounds/raye-7/stereo/trash-empty.oga
+       sounds/raye-retro/stereo/audio-volume-change.oga
+       sounds/raye-retro/stereo/battery-low.oga
+       sounds/raye-retro/stereo/desktop-login.oga
+       sounds/raye-retro/stereo/desktop-logout.oga
+       sounds/raye-retro/stereo/device-added.oga
+       sounds/raye-retro/stereo/device-removed.oga
+       sounds/raye-retro/stereo/dialog-error.oga
+       sounds/raye-retro/stereo/dialog-question.oga
+       sounds/raye-retro/stereo/dialog-warning.oga
+       sounds/raye-retro/stereo/message-new-instant.oga
+       sounds/raye-retro/stereo/notification.oga
+       sounds/raye-retro/stereo/trash-empty.oga
+       sounds/raye/stereo/alarm-clock-elapsed.oga
+       sounds/raye/stereo/audio-volume-change.oga
+       sounds/raye/stereo/battery-caution.oga
+       sounds/raye/stereo/battery-low.oga
+       sounds/raye/stereo/bell.oga
+       sounds/raye/stereo/complete.oga
+       sounds/raye/stereo/desktop-login.oga
+       sounds/raye/stereo/desktop-logout.oga
+       sounds/raye/stereo/desktop-screen-unlock.oga
+       sounds/raye/stereo/device-added.oga
+       sounds/raye/stereo/device-removed.oga
+       sounds/raye/stereo/dialog-error.oga
+       sounds/raye/stereo/dialog-information.oga
+       sounds/raye/stereo/dialog-warning.oga
+       sounds/raye/stereo/message-new-instant.oga
+       sounds/raye/stereo/outcome-failure.oga
+       sounds/raye/stereo/power-plug.oga
+       sounds/raye/stereo/power-unplug.oga
+       sounds/raye/stereo/trash-empty.oga
+Copyright: 2026 elivr6560
+License: CC-BY-SA-4.0
+Comment: Sounds by elivr6560 (team tasks 79 to 81), shortened and set to one
+ volume by the project. The author confirmed in writing to the project on
+ 30 December 2026 that they made all of them and that Raye Linux may share
+ them under CC BY-SA 4.0 with their name in the credits.
+
+Files: sounds-own/*
+Copyright: 2026 techoraye
+License: CC-BY-SA-4.0
+
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by

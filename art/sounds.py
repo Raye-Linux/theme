@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 #
-# Composes the Raye sound theme from code and writes it to sounds/raye:
+# Composes the Raye sound theme from code and writes it to sounds-own/raye:
 #
-#   sounds/raye/index.theme
-#   sounds/raye/stereo/<name>.oga      one file per sound
-#   sounds/raye/stereo/<alias>.oga     links to the file a name shares
+#   sounds-own/raye/index.theme
+#   sounds-own/raye/stereo/<name>.oga      one file per sound
+#   sounds-own/raye/stereo/<alias>.oga     links to the file a name shares
 #
 #   python3 art/sounds.py [--wav DIR]
 #
@@ -27,7 +27,7 @@ import wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "sounds", "raye")
+OUT = os.path.join(ROOT, "sounds-own", "raye")
 RATE = 48000
 
 # the loudest sample of any sound, in dBFS; the spec says -6, the half
