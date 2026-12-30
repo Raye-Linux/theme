@@ -14,7 +14,7 @@ QtObject {
     property Item holder
     property Item centre
     // from the screen's right edge and from the taskbar
-    readonly property int edge: ShellTokens.flyoutGap
+    property int edge: ShellTokens.flyoutGap
     // the screen edge the taskbar is on, and how thick it is
     property string barEdge: "bottom"
     property int thickness: ShellTokens.taskbarHeight
@@ -36,14 +36,21 @@ QtObject {
             const m = centre.margin
             const w = Math.ceil(centre.width), h = Math.ceil(centre.height)
             const at = BarEdge.place(barEdge, screenRect, thickness, edge, w - 2 * m, h - 2 * m, "end", null, edge)
-            holder.width = w
-            holder.height = h
-            window.width = w
-            window.height = h
-            window.x = at.x - m
-            window.y = at.y - m
+            // the part of the shadow's margin that would lie on the taskbar
+            const cut = Math.max(0, m - edge)
+            const left = barEdge === "left" ? cut : 0, top = barEdge === "top" ? cut : 0
+            centre.x = -left
+            centre.y = -top
+            holder.width = w - (barEdge === "top" ? 0 : cut)
+            holder.height = h - top
+            window.width = holder.width
+            window.height = holder.height
+            window.x = at.x - m + left
+            window.y = at.y - m + top
             return
         }
+        centre.x = 0
+        centre.y = 0
         const g = Logic.centreGeometry(screenRect, panelTop, centre.width, centre.height, centre.margin, edge)
         holder.width = g.width
         holder.height = g.height

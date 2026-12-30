@@ -118,6 +118,70 @@ private Q_SLOTS:
             window->hide();
         }
     }
+
+    // the Windows 10 look has no gap between the cards and the taskbar: the
+    // room for their shadow must not cover the bar and what stands on it
+    void neverLiesOnTheTaskbar_data()
+    {
+        QTest::addColumn<QString>("bar");
+        for (const char *bar : {"bottom", "top", "left", "right"})
+            QTest::newRow(bar) << QString::fromLatin1(bar);
+    }
+
+    void neverLiesOnTheTaskbar()
+    {
+        QFETCH(QString, bar);
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(RAYE_THEME_QML_DIR));
+        engine.addImportPath(QStringLiteral(RAYE_SHELL_QML_DIR));
+        KLocalization::setupLocalizedContext(&engine);
+        QQmlComponent c(&engine, QUrl::fromLocalFile(QStringLiteral(RAYE_CLOCK_TESTS "/popup.qml")));
+        QObject *o = c.beginCreate(engine.rootContext());
+        QVERIFY2(o, qPrintable(c.errorString()));
+        o->setProperty("uiDir", QUrl::fromLocalFile(QStringLiteral(RAYE_CLOCK_DIR "/contents/ui/")));
+        c.completeCreate();
+        std::unique_ptr<QObject> keep(o);
+        auto *window = qobject_cast<QQuickWindow *>(o);
+        QVERIFY(window);
+        QTRY_VERIFY(o->property("placement").value<QObject *>());
+        auto *placement = o->property("placement").value<QObject *>();
+        placement->setProperty("edge", 0);
+        placement->setProperty("barEdge", bar);
+        placement->setProperty("thickness", taskbar);
+
+        const QRect screen = QGuiApplication::screens().first()->geometry();
+        QRect free = screen;
+        if (bar == u"bottom")
+            free.adjust(0, 0, 0, -taskbar);
+        else if (bar == u"top")
+            free.adjust(0, taskbar, 0, 0);
+        else if (bar == u"left")
+            free.adjust(taskbar, 0, 0, 0);
+        else
+            free.adjust(0, 0, -taskbar, 0);
+        const QRect onBar = bar == u"bottom" ? QRect(screen.x(), free.bottom() + 1, screen.width(), taskbar)
+                          : bar == u"top"    ? QRect(screen.x(), screen.y(), screen.width(), taskbar)
+                          : bar == u"left"   ? QRect(screen.x(), screen.y(), taskbar, screen.height())
+                                             : QRect(free.right() + 1, screen.y(), taskbar, screen.height());
+        QMetaObject::invokeMethod(o, "open", Q_ARG(QVariant, QVariant(QRectF(screen))), Q_ARG(QVariant, screen.bottom() + 1 - taskbar),
+                                  Q_ARG(QVariant, QVariant(QRectF(free))));
+        QVERIFY2(!window->geometry().intersects(onBar),
+                 qPrintable(QStringLiteral("window %1,%2 %3x%4").arg(window->x()).arg(window->y()).arg(window->width()).arg(window->height())));
+        // the cards themselves touch the bar and are whole
+        auto *centre = o->property("centre").value<QQuickItem *>();
+        const int margin = centre->property("margin").toInt();
+        const QRectF cards = centre->mapRectToScene(QRectF(margin, margin, centre->width() - 2 * margin, centre->height() - 2 * margin))
+                                 .translated(window->position());
+        QVERIFY(cards.width() > 300);
+        if (bar == u"bottom")
+            QCOMPARE(qRound(cards.bottom()), onBar.top());
+        else if (bar == u"top")
+            QCOMPARE(qRound(cards.top()), onBar.bottom() + 1);
+        else if (bar == u"left")
+            QCOMPARE(qRound(cards.left()), onBar.right() + 1);
+        else
+            QCOMPARE(qRound(cards.right()), onBar.left());
+    }
 };
 
 QTEST_MAIN(TestCentreWindow)

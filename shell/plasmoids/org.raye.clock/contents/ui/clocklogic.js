@@ -339,7 +339,9 @@ var notificationsBeforeEvents = 300
 // cards and their shadow `margin` around them.
 function centreGeometry(screen, panelTop, width, height, margin, edge) {
     var w = Math.ceil(width)
-    var h = Math.ceil(height)
+    // a gap smaller than the shadow's margin: the margin under the cards
+    // ends at the taskbar, or the window would cover the top of the clock
+    var h = Math.ceil(height) - Math.max(0, margin - edge)
     return { x: Math.round(screen.x + screen.width - w + margin - edge),
-             y: Math.round(panelTop - edge - h + margin), width: w, height: h }
+             y: Math.round(panelTop - Math.max(0, edge - margin) - h), width: w, height: h }
 }
