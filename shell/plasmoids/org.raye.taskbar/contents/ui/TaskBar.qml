@@ -134,6 +134,7 @@ FocusScope {
         const b = buttonAt(index)
         if (!b)
             return
+        closeOverflow()
         trigger(index, Logic.clickAction({ isLauncher: b.isLauncher, isStartup: b.isStartup,
                                            isActive: b.isActive, isMinimized: b.isMinimized,
                                            childCount: b.childCount }, mouseButton, shift, ctrl))
@@ -146,9 +147,18 @@ FocusScope {
             click(i, "left", false, false)
     }
 
+    readonly property bool overflowOpened: overflowLoader.item ? overflowLoader.item.opened === true : false
     function openOverflow() {
-        if (overflowButton.visible)
-            overflow.open()
+        if (!overflowButton.visible)
+            return
+        thumbnails.hide()
+        overflowLoader.active = true
+        if (overflowLoader.item)
+            overflowLoader.item.open()
+    }
+    function closeOverflow() {
+        if (overflowLoader.item)
+            overflowLoader.item.close()
     }
 
     // Meta+T: the keyboard goes to the first button
@@ -161,6 +171,7 @@ FocusScope {
         const b = buttonAt(index)
         if (!b)
             return
+        closeOverflow()
         jumpListLoader.active = true
         const menu = jumpListLoader.item
         if (!menu)
@@ -170,7 +181,8 @@ FocusScope {
         menu.title = b.title
         menu.isLauncher = b.isLauncher
         menu.childCount = b.childCount
-        menu.visualParent = b
+        // an app of the "..." flyout has no place of its own on the taskbar
+        menu.visualParent = index < visibleCount ? b : overflowButton
         menu.open()
     }
 
@@ -376,9 +388,20 @@ FocusScope {
             reachRight: reachLeft
             reachTop: taskBar.vertical ? alongReach : ShellTokens.taskbarHeight
             reachBottom: reachTop
-            selected: overflow.opened
-            toolTipText: i18nd("raye_shell_taskbar", "Show more apps")
-            onClicked: overflow.opened ? overflow.close() : overflow.open()
+            selected: taskBar.overflowOpened
+            text: i18nd("raye_shell_taskbar", "Show more apps")
+            toolTipText: taskBar.overflowOpened ? "" : text
+            // asked at the press, which may close the flyout by itself: the
+            // same click must not open it again
+            property bool wasOpen: false
+            onPressed: wasOpen = taskBar.overflowOpened
+            onClicked: {
+                if (wasOpen || taskBar.overflowOpened)
+                    taskBar.closeOverflow()
+                else
+                    taskBar.openOverflow()
+                wasOpen = false
+            }
 
             Text {
                 anchors.centerIn: parent
@@ -391,11 +414,17 @@ FocusScope {
         }
     }
 
-    OverflowFlyout {
-        id: overflow
-        objectName: "overflowFlyout"
-        bar: taskBar
-        anchorItem: overflowButton
+    // the apps behind the "..." button
+    Loader {
+        id: overflowLoader
+        objectName: "overflowLoader"
+        // made at the first click
+        active: false
+        sourceComponent: OverflowFlyout {
+            objectName: "overflowFlyout"
+            bar: taskBar
+            anchorItem: overflowButton
+        }
     }
 
     // hover thumbnails (and the tooltip they replace)

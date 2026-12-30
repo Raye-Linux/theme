@@ -170,6 +170,14 @@ private:
         return nullptr;
     }
 
+    // the window of the "..." flyout, if it shows: the one with the button of
+    // the last of 20 apps. A preview or a tooltip can be open beside it.
+    static QQuickWindow *flyoutOf(View *v)
+    {
+        QQuickItem *last = popupItem(v, "title", u"App 19"_s);
+        return last ? last->window() : nullptr;
+    }
+
     static void closeApp(View *v, int index)
     {
         QMetaObject::invokeMethod(v->fixture.get(), "remove", Q_ARG(QVariant, index));
@@ -1122,16 +1130,77 @@ private Q_SLOTS:
         QQuickItem *more = v->bar->findChild<QQuickItem *>(u"overflowButton"_s);
         QVERIFY(more && more->isVisible());
         QCOMPARE(more->property("hiddenCount").toInt(), 12);
-        // its size is known before it opens: Wayland places it only once
-        QObject *flyout = v->bar->findChild<QObject *>(u"overflowFlyout"_s);
-        QVERIFY(flyout);
-        const auto size = [flyout] { return QSizeF(flyout->property("implicitWidth").toReal(), flyout->property("implicitHeight").toReal()); };
-        QCOMPARE(size(), QSizeF(5 * 44 - 4 + 16, 3 * 44 - 4 + 16));
-        // and it is the size of what is in it
+        // the flyout is the size of what is in it, and is placed at that size
         QVERIFY(QMetaObject::invokeMethod(v->bar, "openOverflow"));
-        const auto *content = flyout->property("contentItem").value<QQuickItem *>();
-        QVERIFY(content);
-        QTRY_COMPARE(QSizeF(content->implicitWidth() + 16, content->implicitHeight() + 16), size());
+        QQuickWindow *flyout = nullptr;
+        QTRY_VERIFY((flyout = flyoutOf(v.get())));
+        QCOMPARE(flyout->size(), QSize(5 * 44 - 4 + 16, 3 * 44 - 4 + 16));
+        QQuickItem *grid = popupItem(v.get(), "objectName", u"overflowGrid"_s);
+        QVERIFY(grid);
+        QTRY_COMPARE(QSizeF(grid->implicitWidth() + 16, grid->implicitHeight() + 16), QSizeF(flyout->size()));
+    }
+
+    void overflowAnswersEveryClick_data()
+    {
+        QTest::addColumn<QVariantMap>("settings");
+        QTest::addColumn<QString>("edge");
+        QTest::newRow("raye") << QVariantMap{} << u"bottom"_s;
+        QTest::newRow("tiles") << QVariantMap{{u"windows10"_s, true}} << u"bottom"_s;
+        QTest::newRow("glass") << QVariantMap{{u"windows7"_s, true}} << u"bottom"_s;
+        QTest::newRow("retro") << QVariantMap{{u"windows7"_s, true}, {u"retro"_s, true}} << u"bottom"_s;
+        QTest::newRow("window names") << QVariantMap{{u"combine"_s, u"never"_s}} << u"bottom"_s;
+        QTest::newRow("small icons") << QVariantMap{{u"smallButtons"_s, u"always"_s}} << u"bottom"_s;
+        QTest::newRow("top") << QVariantMap{} << u"top"_s;
+        QTest::newRow("left") << QVariantMap{} << u"left"_s;
+        QTest::newRow("right") << QVariantMap{} << u"right"_s;
+    }
+
+    // a real press and release on the "..." button: it opens the flyout, the
+    // next one closes it, however long the button is held
+    void overflowAnswersEveryClick()
+    {
+        QFETCH(QVariantMap, settings);
+        QFETCH(QString, edge);
+        const bool side = edge == u"left"_s || edge == u"right"_s;
+        QVariantList many;
+        for (int i = 0; i < 20; ++i)
+            many << app(u"App %1"_s.arg(i), u"app%1"_s.arg(i));
+        auto v = view(settings, many, side ? 48 : 400, edge, side ? 400 : 48);
+        QVERIFY(v);
+        QQuickItem *more = v->bar->findChild<QQuickItem *>(u"overflowButton"_s);
+        QVERIFY(more);
+        QTRY_VERIFY(more->isVisible());
+        QTest::qWait(300);
+        const auto press = [&] { return more->mapToScene(QPointF(more->width() / 2, more->height() / 2)).toPoint(); };
+        for (const int held : {10, 400, 120}) {
+            QVERIFY(!flyoutOf(v.get()));
+            QTest::mousePress(v->window, Qt::LeftButton, {}, press());
+            QTest::qWait(held);
+            QTest::mouseRelease(v->window, Qt::LeftButton, {}, press());
+            QTRY_VERIFY2(flyoutOf(v.get()), "the click did not open the flyout");
+            // it stays
+            QTest::qWait(400);
+            QVERIFY2(flyoutOf(v.get()), "the flyout closed by itself");
+            QTest::mousePress(v->window, Qt::LeftButton, {}, press());
+            QTest::qWait(held);
+            QTest::mouseRelease(v->window, Qt::LeftButton, {}, press());
+            QTest::qWait(400);
+            QVERIFY2(!flyoutOf(v.get()), "the second click did not close the flyout");
+        }
+        // a click on an app there does what it does on the taskbar, and closes
+        QTest::mouseClick(v->window, Qt::LeftButton, {}, press());
+        QTRY_VERIFY(flyoutOf(v.get()));
+        QTest::qWait(300);
+        QQuickItem *last = popupItem(v.get(), "title", u"App 19"_s);
+        QVERIFY(last && last->window() == flyoutOf(v.get()));
+        QTest::mouseClick(last->window(), Qt::LeftButton, {}, last->mapToScene(QPointF(20, 20)).toPoint());
+        QCOMPARE(calls(v.get()), QStringList{u"activate 19"_s});
+        QTRY_VERIFY(!flyoutOf(v.get()));
+        // Escape closes it too
+        QTest::mouseClick(v->window, Qt::LeftButton, {}, press());
+        QTRY_VERIFY(flyoutOf(v.get()));
+        QTest::keyClick(flyoutOf(v.get()), Qt::Key_Escape);
+        QTRY_VERIFY(!flyoutOf(v.get()));
     }
 
     void smallButtons()

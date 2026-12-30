@@ -2,13 +2,13 @@
 // taskbar, five to a row, on the Raye acrylic above the button. A click
 // does what it does on the taskbar, then the flyout closes.
 import QtQuick
-import QtQuick.Templates as T
+import org.kde.plasma.core as PlasmaCore
 import org.raye.ui
 import org.raye.shell
 
 import "taskbarlogic.js" as Logic
 
-T.Popup {
+Item {
     id: flyout
 
     property Item bar
@@ -16,89 +16,133 @@ T.Popup {
 
     readonly property int columns: 5
     readonly property int hidden: bar ? bar.buttonCount - bar.visibleCount : 0
+    readonly property bool opened: window.visible
+    readonly property string edge: bar && bar.edge ? bar.edge : ShellTokens.barEdge
 
-    popupType: T.Popup.Window
-    padding: 8
-    parent: anchorItem
+    onHiddenChanged: if (hidden <= 0) close()
+    Component.onDestruction: window.visible = false
+
+    function open() {
+        if (hidden <= 0 || !anchorItem)
+            return
+        place()
+        window.visible = true
+        window.requestActivate()
+        frame.forceActiveFocus()
+        entrance.restart()
+    }
+
+    function close() {
+        window.visible = false
+    }
+
     // centred on the button, the flyout gap off the taskbar, on the side
     // of the screen away from its edge
-    readonly property string edge: bar && bar.edge ? bar.edge : ShellTokens.barEdge
-    readonly property real offBar: anchorItem ? ShellTokens.flyoutGap + (ShellTokens.taskbarHeight
-                                       - (edge === "left" || edge === "right" ? anchorItem.width : anchorItem.height)) / 2 : 0
-    x: !anchorItem ? 0 : edge === "left" ? anchorItem.width + offBar
-                       : edge === "right" ? -width - offBar
-                       : Math.round((anchorItem.width - width) / 2)
-    y: !anchorItem ? 0 : edge === "top" ? anchorItem.height + offBar
-                       : edge === "bottom" || edge === "" ? -height - offBar
-                       : Math.round((anchorItem.height - height) / 2)
-    // counted, not read off the grid, which is still empty when Wayland places
-    // the window: the flyout then opened over the taskbar
-    implicitWidth: span(grid.columns) + leftPadding + rightPadding
-    implicitHeight: span(Math.ceil(hidden / grid.columns)) + topPadding + bottomPadding
-    function span(buttons) {
-        return Math.max(0, buttons * (ShellTokens.buttonSize + grid.spacing) - grid.spacing)
-    }
-    closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
-    focus: true
-    onHiddenChanged: if (hidden <= 0) close()
-
-    background: AcrylicSurface {
-        focused: flyout.activeFocus
+    function place() {
+        if (!anchorItem)
+            return
+        // asked of the button: the panel does not tell QML its screen
+        const screen = Qt.rect(anchorItem.Screen.virtualX, anchorItem.Screen.virtualY, anchorItem.Screen.width, anchorItem.Screen.height)
+        const p = anchorItem.mapToGlobal(0, 0)
+        const at = BarEdge.place(edge, screen, ShellTokens.taskbarHeight, ShellTokens.flyoutGap, frame.width, frame.height,
+                                 "anchor", { x: p.x, y: p.y, width: anchorItem.width, height: anchorItem.height }, ShellTokens.screenGap)
+        window.x = at.x
+        window.y = at.y
     }
 
-    contentItem: Grid {
-        id: grid
-        columns: Math.max(1, Math.min(flyout.columns, flyout.hidden))
-        spacing: 4
+    Connections {
+        target: flyout.opened ? flyout.anchorItem : null
+        function onXChanged() { flyout.place() }
+        function onYChanged() { flyout.place() }
+    }
 
-        Repeater {
-            model: flyout.bar ? flyout.bar.model : null
+    // a window of its own, as the taskbar's menus have: a popup of the
+    // panel took the press on the button for a click outside, and was
+    // closed again by the keyboard leaving the one before it
+    PlasmaCore.Dialog {
+        id: window
 
-            delegate: TaskButton {
-                required property int index
-                required property var model
+        location: PlasmaCore.Types.Floating
+        type: PlasmaCore.Dialog.AppletPopup
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        hideOnWindowDeactivate: true
+        visible: false
 
-                // only the buttons the taskbar has no room for
-                visible: flyout.bar && index >= flyout.bar.visibleCount
-                width: visible ? ShellTokens.buttonSize : 0
-                height: visible ? ShellTokens.buttonSize : 0
+        mainItem: FocusScope {
+            id: frame
+            objectName: "overflowFrame"
+            readonly property int padding: 8
+            // counted, not read off the grid, which is still empty when the
+            // window is placed
+            function span(buttons) {
+                return Math.max(0, buttons * (ShellTokens.buttonSize + grid.spacing) - grid.spacing)
+            }
+            width: span(grid.columns) + 2 * padding
+            height: span(Math.ceil(flyout.hidden / grid.columns)) + 2 * padding
+            onWidthChanged: if (window.visible) flyout.place()
+            onHeightChanged: if (window.visible) flyout.place()
 
-                title: model.display || model.AppName || ""
-                iconSource: model.decoration || ""
-                isLauncher: !!model.IsLauncher
-                isStartup: !!model.IsStartup
-                isActive: !!model.IsActive
-                isMinimized: !!model.IsMinimized
-                demandsAttention: !!model.IsDemandingAttention
-                childCount: model.ChildCount || 0
-                flashing: flyout.bar ? flyout.bar.settings.flashing : true
-                count: flyout.bar && flyout.bar.settings.badges
-                       ? (flyout.bar.badgeCounts[Logic.appKey(model.LauncherUrlWithoutIcon, model.AppId)] || 0) : 0
+            Keys.onEscapePressed: flyout.close()
 
-                onClicked: (mouseButton, shift, ctrl) => {
-                    flyout.bar.click(index, mouseButton, shift, ctrl)
-                    flyout.close()
-                }
-                onContextMenuRequested: {
-                    flyout.close()
-                    flyout.bar.openJumpList(index)
-                }
+            AcrylicSurface {
+                anchors.fill: parent
+                focused: frame.activeFocus
+            }
 
-                RayeTooltip {
-                    visible: parent.hovered && parent.title !== ""
-                    text: parent.title
+            ParallelAnimation {
+                id: entrance
+                NumberAnimation { target: frame; property: "opacity"; from: 0; to: 1; duration: ShellTokens.durationFast; easing: Motion.entrance }
+                NumberAnimation { target: grid; property: "y"; from: frame.padding + ShellTokens.menuSlide; to: frame.padding; duration: ShellTokens.durationFast; easing: Motion.entrance }
+            }
+
+            Grid {
+                id: grid
+                objectName: "overflowGrid"
+                x: frame.padding
+                y: frame.padding
+                columns: Math.max(1, Math.min(flyout.columns, flyout.hidden))
+                spacing: 4
+
+                Repeater {
+                    model: flyout.bar ? flyout.bar.model : null
+
+                    delegate: TaskButton {
+                        required property int index
+                        required property var model
+
+                        // only the buttons the taskbar has no room for
+                        visible: flyout.bar && index >= flyout.bar.visibleCount
+                        width: visible ? ShellTokens.buttonSize : 0
+                        height: visible ? ShellTokens.buttonSize : 0
+
+                        title: model.display || model.AppName || ""
+                        iconSource: model.decoration || ""
+                        isLauncher: !!model.IsLauncher
+                        isStartup: !!model.IsStartup
+                        isActive: !!model.IsActive
+                        isMinimized: !!model.IsMinimized
+                        demandsAttention: !!model.IsDemandingAttention
+                        childCount: model.ChildCount || 0
+                        flashing: flyout.bar ? flyout.bar.settings.flashing : true
+                        count: flyout.bar && flyout.bar.settings.badges
+                               ? (flyout.bar.badgeCounts[Logic.appKey(model.LauncherUrlWithoutIcon, model.AppId)] || 0) : 0
+
+                        onClicked: (mouseButton, shift, ctrl) => {
+                            flyout.bar.click(index, mouseButton, shift, ctrl)
+                            flyout.close()
+                        }
+                        onContextMenuRequested: {
+                            flyout.close()
+                            flyout.bar.openJumpList(index)
+                        }
+
+                        RayeTooltip {
+                            visible: parent.hovered && parent.title !== ""
+                            text: parent.title
+                        }
+                    }
                 }
             }
         }
-    }
-
-    enter: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ShellTokens.durationFast; easing: Motion.entrance }
-            NumberAnimation { target: grid; property: "y"; from: flyout.topPadding + ShellTokens.menuSlide; to: flyout.topPadding; duration: ShellTokens.durationFast; easing: Motion.entrance }
-        }
-    }
-    exit: Transition {
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ShellTokens.durationFaster }
     }
 }
