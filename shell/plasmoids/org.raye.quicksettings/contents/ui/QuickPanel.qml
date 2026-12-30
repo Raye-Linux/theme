@@ -348,6 +348,7 @@ FocusScope {
                 Connections {
                     target: notesLoader.item
                     function onOpenSettings(page) { panel.openSettings(page) }
+                    function onUsed() { panel.requestClose() }
                 }
             }
 

@@ -4,6 +4,7 @@
 // the list. Raye's own drawing.
 import QtQuick
 import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
 import org.raye.ui
 import org.raye.shell
@@ -15,6 +16,14 @@ Item {
     objectName: "actionCenterNotifications"
 
     signal openSettings(string page)
+    // an app answered a click: the panel is in its way
+    signal used()
+
+    // a list role: a string list from Plasma (a list model, as in the
+    // tests, can only keep it as lines of text)
+    function list(value) {
+        return typeof value === "string" ? value.split("\n").filter(t => t !== "") : Array.from(value || [])
+    }
 
     // the backend's list: one made here would miss what came before
     property var notes: null
@@ -46,18 +55,68 @@ Item {
     }
 
     ListView {
-        id: list
+        id: noteList
         anchors { left: parent.left; right: parent.right; top: manage.bottom; bottom: clearAll.top
                   topMargin: 12; bottomMargin: 8; leftMargin: 8; rightMargin: 8 }
         clip: true
         spacing: 4
         model: area.notes
         delegate: Rectangle {
+            id: note
+            objectName: "actionCenterNote"
+            required property int index
             required property var model
+            readonly property bool clickable: !!model.hasDefaultAction
+            readonly property var actionNames: area.list(model.actionNames)
+            readonly property var actionLabels: area.list(model.actionLabels)
+            readonly property int actionCount: Math.min(3, actionNames.length)
             width: ListView.view.width
             height: lines.implicitHeight + 16
             color: Tokens.fillSubtleHover
             radius: Tokens.radiusControl
+            Accessible.role: Accessible.ListItem
+            Accessible.name: [model.applicationName, model.summary].filter(t => !!t).join(", ")
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                visible: note.clickable && over.hovered
+                color: Tokens.fillSubtleHover
+            }
+            HoverHandler { id: over }
+            TapHandler {
+                enabled: note.clickable
+                onTapped: {
+                    area.notes.invokeDefaultAction(area.notes.index(note.index, 0), NotificationManager.Notifications.Close)
+                    area.used()
+                }
+            }
+            QQC2.AbstractButton {
+                id: closeNote
+                objectName: "closeNotification"
+                z: 1
+                anchors { right: parent.right; top: parent.top; margins: 4 }
+                width: 28
+                height: 28
+                hoverEnabled: true
+                Accessible.name: i18nd("raye_shell_clock", "Clear")
+                onClicked: area.notes.close(area.notes.index(note.index, 0))
+                background: Rectangle {
+                    radius: Tokens.radiusControl
+                    color: closeNote.hovered ? Tokens.fillControlHover : "transparent"
+                    FocusRing { target: closeNote }
+                }
+                contentItem: Item {
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        source: "window-close-symbolic"
+                        color: Tokens.textPrimary
+                        isMask: true
+                    }
+                }
+            }
             Column {
                 id: lines
                 x: 8
@@ -65,7 +124,7 @@ Item {
                 width: parent.width - 16
                 spacing: 2
                 Text {
-                    width: parent.width
+                    width: parent.width - closeNote.width
                     text: model.applicationName || ""
                     textFormat: Text.PlainText
                     font: Tokens.caption
@@ -73,7 +132,7 @@ Item {
                     elide: Text.ElideRight
                 }
                 Text {
-                    width: parent.width
+                    width: parent.width - closeNote.width
                     text: model.summary || ""
                     textFormat: Text.PlainText
                     font: Tokens.bodyStrong
@@ -91,13 +150,49 @@ Item {
                     maximumLineCount: 3
                     elide: Text.ElideRight
                 }
+                // the app's own buttons, side by side
+                Row {
+                    visible: note.actionCount > 0
+                    width: parent.width
+                    spacing: 4
+                    topPadding: 6
+                    Repeater {
+                        model: note.actionCount
+                        QQC2.AbstractButton {
+                            id: action
+                            objectName: "noteAction"
+                            required property int index
+                            width: (parent.width - (note.actionCount - 1) * 4) / note.actionCount
+                            height: 32
+                            hoverEnabled: true
+                            Accessible.name: actionText.text
+                            onClicked: area.notes.invokeAction(area.notes.index(note.index, 0), note.actionNames[index],
+                                                               NotificationManager.Notifications.Close)
+                            background: Rectangle {
+                                radius: Tokens.radiusControl
+                                color: action.down ? Tokens.fillControlPressed : action.hovered ? Tokens.fillControlHover : Tokens.fillControl
+                                FocusRing { target: action }
+                            }
+                            contentItem: Text {
+                                id: actionText
+                                text: note.actionLabels[action.index] || ""
+                                textFormat: Text.PlainText
+                                font: Tokens.body
+                                color: Tokens.textPrimary
+                                elide: Text.ElideRight
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+                }
             }
         }
     }
     Text {
         objectName: "noNotifications"
         visible: !area.notes || area.notes.count === 0
-        anchors.centerIn: list
+        anchors.centerIn: noteList
         text: i18nd("raye_shell_quicksettings", "No new notifications")
         font: Tokens.body
         color: Tokens.textSecondary

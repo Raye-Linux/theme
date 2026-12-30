@@ -23,6 +23,8 @@
 #include <QTest>
 #include <QtMath>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 class TestQuickSettings : public QObject
@@ -683,6 +685,75 @@ private Q_SLOTS:
         // three to a row fill the panel between its margins
         QCOMPARE(3 * t->implicitWidth() + 2 * 8 + 2 * 16, 360.0);
         QTRY_VERIFY(!item(v->panel, u"actionCenterNotifications"_s) || !item(v->panel, u"actionCenterNotifications"_s)->isVisible());
+    }
+
+    // a notification in the Action Center can be closed, answered and opened
+    void theActionCentersNotificationsCanBeUsed()
+    {
+        auto v = view();
+        QVERIFY(v);
+        QQmlComponent c(v->engine.get());
+        c.setData(R"(import QtQuick
+            ListModel {
+                property var calls: []
+                function called(what) { calls = calls.concat([what]) }
+                function index(row, column) { return row }
+                function close(row) { called("close:" + row) }
+                function invokeDefaultAction(row, how) { called("open:" + row) }
+                function invokeAction(row, name, how) { called("action:" + row + ":" + name) }
+                Component.onCompleted: {
+                    append({ applicationName: "Firefox", summary: "Account", body: "Signed in", hasDefaultAction: true, actionNames: "reply", actionLabels: "Reply" })
+                    append({ applicationName: "Files", summary: "Copied", body: "", hasDefaultAction: false, actionNames: "", actionLabels: "" })
+                }
+            })", QUrl());
+        std::unique_ptr<QObject> notes(c.create());
+        QVERIFY2(notes, qPrintable(c.errorString()));
+        v->panel->setProperty("availableHeight", 760);
+        v->panel->setProperty("actionCenter", true);
+        QTRY_VERIFY(item(v->panel, u"actionCenterNotifications"_s));
+        QQuickItem *list = item(v->panel, u"actionCenterNotifications"_s);
+        list->setProperty("notes", QVariant::fromValue(notes.get()));
+        const auto cards = [&] {
+            QList<QQuickItem *> found;
+            QList<QQuickItem *> todo{list};
+            while (!todo.isEmpty()) {
+                QQuickItem *at = todo.takeFirst();
+                if (at->objectName() == u"actionCenterNote")
+                    found << at;
+                todo += at->childItems();
+            }
+            std::sort(found.begin(), found.end(), [](auto *a, auto *b) { return a->y() < b->y(); });
+            return found;
+        };
+        QTRY_COMPARE(cards().size(), 2);
+        QTRY_VERIFY(cards().at(1)->y() > 0);
+        const auto calls = [&] { return notes->property("calls").toStringList(); };
+        const auto click = [&](QQuickItem *on, QPointF at) {
+            QTest::mouseClick(v->window, Qt::LeftButton, {}, on->mapToScene(at).toPoint());
+        };
+        QTest::qWait(400); // the panel's slide
+        QSignalSpy closing(v->panel, SIGNAL(requestClose()));
+
+        QQuickItem *second = cards().at(1);
+        QQuickItem *x = item(second, u"closeNotification"_s);
+        QVERIFY(x && x->isVisible());
+        click(x, QPointF(x->width() / 2, x->height() / 2));
+        QCOMPARE(calls(), QStringList{u"close:1"_s});
+        // nothing behind it: a click does nothing
+        click(second, QPointF(20, 12));
+        QCOMPARE(calls().size(), 1);
+        QCOMPARE(closing.size(), 0);
+        // the app it came from answers, and the panel gets out of the way
+        click(cards().at(0), QPointF(20, 12));
+        QCOMPARE(calls(), (QStringList{u"close:1"_s, u"open:0"_s}));
+        QCOMPARE(closing.size(), 1);
+
+        // the app's own buttons
+        QTRY_VERIFY(item(cards().at(0), u"noteAction"_s));
+        QTest::qWait(50);
+        QQuickItem *button = item(cards().at(0), u"noteAction"_s);
+        click(button, QPointF(button->width() / 2, button->height() / 2));
+        QCOMPARE(calls().last(), u"action:0:reply"_s);
     }
 
     void thePanelIs360WideAroundItsMargin()
