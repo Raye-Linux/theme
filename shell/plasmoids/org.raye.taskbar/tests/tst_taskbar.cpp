@@ -1149,6 +1149,8 @@ private Q_SLOTS:
         QTest::newRow("glass") << QVariantMap{{u"windows7"_s, true}} << u"bottom"_s;
         QTest::newRow("retro") << QVariantMap{{u"windows7"_s, true}, {u"retro"_s, true}} << u"bottom"_s;
         QTest::newRow("window names") << QVariantMap{{u"combine"_s, u"never"_s}} << u"bottom"_s;
+        QTest::newRow("tiles, window names") << QVariantMap{{u"windows10"_s, true}, {u"combine"_s, u"never"_s}} << u"bottom"_s;
+        QTest::newRow("glass, window names") << QVariantMap{{u"windows7"_s, true}, {u"combine"_s, u"never"_s}} << u"bottom"_s;
         QTest::newRow("small icons") << QVariantMap{{u"smallButtons"_s, u"always"_s}} << u"bottom"_s;
         QTest::newRow("top") << QVariantMap{} << u"top"_s;
         QTest::newRow("left") << QVariantMap{} << u"left"_s;
@@ -1171,6 +1173,19 @@ private Q_SLOTS:
         QVERIFY(more);
         QTRY_VERIFY(more->isVisible());
         QTest::qWait(300);
+        // the far end of the last app before it is still that app's
+        const int before = v->bar->property("visibleCount").toInt() - 1;
+        QVERIFY(before >= 0);
+        QQuickItem *app = button(v.get(), before);
+        const QPointF end = side ? QPointF(app->width() / 2, app->height() - 1) : QPointF(app->width() - 1, app->height() / 2);
+        for (const QPointF &at : {QPointF(app->width() / 2, app->height() / 2), end}) {
+            v->fixture->setProperty("calls", QStringList());
+            QTest::mouseClick(v->window, Qt::LeftButton, {}, app->mapToScene(at).toPoint());
+            QCOMPARE(calls(v.get()), QStringList{u"activate %1"_s.arg(before)});
+            QTest::qWait(50);
+            QVERIFY2(!flyoutOf(v.get()), "the click on the last app opened the flyout");
+        }
+        v->fixture->setProperty("calls", QStringList());
         const auto press = [&] { return more->mapToScene(QPointF(more->width() / 2, more->height() / 2)).toPoint(); };
         for (const int held : {10, 400, 120}) {
             QVERIFY(!flyoutOf(v.get()));
