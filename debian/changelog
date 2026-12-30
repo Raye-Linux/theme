@@ -1,9 +1,11 @@
-raye-theme (1.1.1~dev2) resolute; urgency=medium
+raye-theme (1.1.1~dev3) resolute; urgency=medium
 
   * The calendar never covers the top of the taskbar.
   * Start keeps its size when it is dragged with the Windows key held down.
   * The Recycle Bin on the desktop gets its name in the language of the PC
     for accounts made with an older Raye too.
+  * The "..." button of the taskbar opens and closes its list of apps at every
+    click, and no longer takes clicks meant for the buttons beside it.
 
  -- techoraye <techoraye@users.noreply.github.com>  Wed, 30 Dec 2026 12:08:58 +0000
 
