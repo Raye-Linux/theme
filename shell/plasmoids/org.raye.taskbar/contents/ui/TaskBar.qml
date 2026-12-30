@@ -383,11 +383,9 @@ FocusScope {
             y: taskBar.vertical ? taskBar.visibleCount * taskBar.layout.pitch : Math.round((row.height - height) / 2)
             width: taskBar.windows10 && !taskBar.vertical ? Logic.overflowPitch : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
             height: taskBar.windows10 && !taskBar.vertical ? row.height : width
-            // half the gap between two buttons: a button with a window's name
-            // is far wider than this one, and keeps its own clicks
-            // (in the Windows 10 look they touch, but for 2 px beside names)
-            readonly property real alongReach: taskBar.windows10 ? (taskBar.layout.labels ? 1 : 0)
-                                                                 : Math.max(0, (taskBar.layout.pitch - taskBar.layout.buttonWidth) / 2)
+            // half the smallest gap between two buttons, which touch in the
+            // Windows 10 look: the button before this one keeps its clicks
+            readonly property real alongReach: taskBar.windows10 ? 0 : taskBar.windows7 ? 1 : 2
             reachLeft: taskBar.vertical ? ShellTokens.taskbarHeight : alongReach
             reachRight: reachLeft
             reachTop: taskBar.vertical ? alongReach : ShellTokens.taskbarHeight
