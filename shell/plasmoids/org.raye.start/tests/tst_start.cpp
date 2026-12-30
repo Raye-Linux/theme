@@ -2396,6 +2396,34 @@ private Q_SLOTS:
         QVERIFY(seen > 40);
         QVERIFY2(missing.isEmpty(), qPrintable(missing.join(u", "_s)));
     }
+
+    // Win + drag cannot change a window whose smallest and largest size
+    // are the same: they follow what Start holds, larger and smaller
+    void windowKeepsItsSize()
+    {
+        QQmlEngine engine;
+        QQmlComponent c(&engine, QUrl::fromLocalFile(QStringLiteral(RAYE_START_TESTS "/window_fixture.qml")));
+        std::unique_ptr<QObject> o(c.create(engine.rootContext()));
+        QVERIFY2(o, qPrintable(c.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(o.get());
+        auto *content = o->property("content").value<QQuickItem *>();
+        QVERIFY(window && content);
+        window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        for (const QSize &size : {QSize(640, 700), QSize(900, 800), QSize(500, 820), QSize(640, 300)}) {
+            content->setSize(size);
+            QTRY_COMPARE(window->size(), size);
+            // offscreen, the window hears of its new size a moment later
+            QTRY_COMPARE(window->minimumSize(), size);
+            QTRY_COMPARE(window->maximumSize(), size);
+        }
+        window->hide();
+        content->setSize(QSize(700, 600));
+        window->show();
+        QTRY_COMPARE(window->size(), QSize(700, 600));
+        QTRY_COMPARE(window->minimumSize(), window->size());
+        QTRY_COMPARE(window->maximumSize(), window->size());
+    }
 };
 
 QTEST_MAIN(TestStart)

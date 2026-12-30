@@ -359,14 +359,8 @@ PlasmoidItem {
         }
     }
 
-    PlasmaCore.Dialog {
+    StartWindow {
         id: popup
-        location: PlasmaCore.Types.Floating
-        type: PlasmaCore.Dialog.AppletPopup
-        // the panel draws its own acrylic and shadow, so they slide with it
-        backgroundHints: PlasmaCore.Dialog.NoBackground
-        hideOnWindowDeactivate: true
-        visible: false
         onVisibleChanged: {
             if (!visible) {
                 frame.presenting = false
