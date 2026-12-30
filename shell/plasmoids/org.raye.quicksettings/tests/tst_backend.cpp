@@ -239,8 +239,12 @@ private Q_SLOTS:
         QVERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, first), Q_ARG(int, 0)));
         QVERIFY(first);
         QStringList shown;
-        const auto lines = first->childItems().constFirst()->childItems();
-        for (QQuickItem *line : lines) {
+        QList<QQuickItem *> lines{first};
+        for (qsizetype i = 0; i < lines.size(); ++i)
+            lines << lines.at(i)->childItems();
+        for (QQuickItem *line : std::as_const(lines)) {
+            if (!line->inherits("QQuickText"))
+                continue;
             shown << line->property("text").toString();
             // Text.PlainText: what an app sends is never read as HTML
             QCOMPARE(line->property("textFormat").toInt(), int(Qt::PlainText));
