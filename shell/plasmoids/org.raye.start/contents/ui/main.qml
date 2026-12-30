@@ -21,14 +21,13 @@ PlasmoidItem {
 
     Plasmoid.hasConfigurationInterface: false
 
-    preferredRepresentation: compactRepresentation
+    preferredRepresentation: fullRepresentation
     // the popup is this applet's own window, placed in the middle of the screen
     activationTogglesExpanded: false
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    // keeps a hiding taskbar out while Start is open. Not a binding: Plasma's
-    // dialog did not take that one back on closing, and the bar stayed
+    // keeps a hiding taskbar out while Start is open
     readonly property bool holdsBar: popup.visible
-    onHoldsBarChanged: Plasmoid.status = holdsBar ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
+    Plasmoid.status: holdsBar ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
     Plasmoid.icon: "raye-eye"
     toolTipMainText: ""
     toolTipSubText: ""
@@ -114,7 +113,7 @@ PlasmoidItem {
         // finishes at once whatever is still being made in the background
         root.warming = false
         root.menuWanted = true
-        const row = root.compactRepresentationItem
+        const row = root.fullRepresentationItem
         const panelTop = row ? row.mapToGlobal(0, 0).y : screenRect.y + screenRect.height - ShellTokens.taskbarHeight
         const panelHeight = row ? row.height : ShellTokens.taskbarHeight
         frame.edge = root.edge
@@ -234,7 +233,7 @@ PlasmoidItem {
     function openQuickLinks() {
         Registry.used(root)
         closePopup()
-        const row = root.compactRepresentationItem
+        const row = root.fullRepresentationItem
         if (!row)
             return
         quickLinks.active = true
@@ -272,7 +271,7 @@ PlasmoidItem {
     }
 
     function relayout() {
-        const row = root.compactRepresentationItem
+        const row = root.fullRepresentationItem
         if (!row || !row.Window.window)
             return
         // the Windows 10 look starts at the very edge when left aligned;
@@ -307,16 +306,12 @@ PlasmoidItem {
         function onLookChanged() { root.closePopup() }
     }
 
-    // The popup is this applet's own window (below), so the full
-    // representation is empty. It must exist: without one, Plasma takes
-    // the PlasmoidItem itself as the full representation and shows that
-    // empty item in the panel instead of the row of buttons.
-    fullRepresentation: Item {}
-    // The Win key also asks Plasma to expand the applet, which would show
-    // that empty item in a popup of its own over Start: never expanded.
-    onExpandedChanged: if (expanded) Qt.callLater(() => { root.expanded = false })
+    // The popup is its own window, so keep the taskbar row as the full
+    // representation. This avoids Plasma's compact applet popup changing
+    // Plasmoid.status when the Win key expands Start.
+    onExpandedChanged: if (root.expanded) Qt.callLater(() => { root.expanded = false })
 
-    compactRepresentation: StartRow {
+    fullRepresentation: StartRow {
         id: startRow
         first: ShellSettings.taskbarOrder[0] === "start"
         vertical: root.vertical
@@ -406,7 +401,7 @@ PlasmoidItem {
         onTriggered: {
             taskView.active = true
             if (taskView.item) {
-                taskView.item.anchorItem = root.compactRepresentationItem ? root.compactRepresentationItem.taskViewButton : null
+                taskView.item.anchorItem = root.fullRepresentationItem ? root.fullRepresentationItem.taskViewButton : null
                 taskView.item.hovering = true
             }
         }

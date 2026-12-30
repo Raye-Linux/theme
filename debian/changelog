@@ -1,5 +1,7 @@
 raye-theme (1.1.1~dev1) resolute; urgency=medium
 
+  * Keep taskbar auto-hide status bound to Start's own popup after the Win
+    key opens it.
   * Notifications in the Action Center of the Tiles look can be closed one by
     one, opened with a click, and answered with the app's own buttons.
 
