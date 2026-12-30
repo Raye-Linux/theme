@@ -101,13 +101,9 @@ Files: assets/* wallpaper/* plymouth/*/*.png
        icons/* cursors/* sounds/*
 Copyright: 2026 techoraye
 License: CC-BY-SA-4.0
- The Raye eye, the wordmark, the wallpapers, the icons, the pointers and
- the sounds are licensed under the Creative Commons Attribution-ShareAlike
- 4.0 International licence. The name "Raye Linux" and the eye logo
- identify the project: forks that change the system should use their own
- name and logo.
- .
- The full text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Comment: The Raye eye, the wordmark, the wallpapers, the icons, the pointers
+ and the sounds. The name "Raye Linux" and the eye logo identify the project:
+ forks that change the system should use their own name and logo.
 
 Files: sounds/raye-10/stereo/audio-volume-change.oga
        sounds/raye-10/stereo/battery-low.oga
@@ -166,14 +162,19 @@ Files: sounds/raye-10/stereo/audio-volume-change.oga
        sounds/raye/stereo/trash-empty.oga
 Copyright: 2026 elivr6560
 License: CC-BY-SA-4.0
-Comment: Sounds by elivr6560 (team tasks 79 to 81), shortened and set to one
- volume by the project. The author confirmed in writing to the project on
+Comment: Sounds by elivr6560, shortened and set to one volume by the project. The author confirmed in writing to the project on
  30 December 2026 that they made all of them and that Raye Linux may share
  them under CC BY-SA 4.0 with their name in the credits.
 
 Files: sounds-own/*
 Copyright: 2026 techoraye
 License: CC-BY-SA-4.0
+
+License: CC-BY-SA-4.0
+ This work is licensed under the Creative Commons Attribution-ShareAlike
+ 4.0 International licence.
+ .
+ The full text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
