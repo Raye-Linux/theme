@@ -14,7 +14,9 @@ jobs:
   raye-tests:
     name: raye-tests
     runs-on: ubuntu-latest
-    container: ubuntu:26.04
+    container:
+      image: ubuntu:26.04
+      options: --init      # collects ended processes, as a real system does
     timeout-minutes: 90
     defaults:
       run:
