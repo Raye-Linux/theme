@@ -110,10 +110,8 @@ PlasmoidItem {
     readonly property int marginRight: frame.full ? 0 : popupMargin
     readonly property int marginBottom: ShellTokens.startGap
 
-    function openPopup(mode, text) {
-        // finishes at once whatever is still being made in the background
-        root.warming = false
-        root.menuWanted = true
+    // Start in the size and at the place its screen asks for
+    function placePopup() {
         const row = root.compactRepresentationItem
         const panelTop = row ? row.mapToGlobal(0, 0).y : screenRect.y + screenRect.height - ShellTokens.taskbarHeight
         const panelHeight = row ? row.height : ShellTokens.taskbarHeight
@@ -147,6 +145,13 @@ PlasmoidItem {
             popup.x = Menu.popupX(ShellSettings.alignment, screenRect.x, screenRect.width, startX, frame.width) - popupMargin
             popup.y = pos.y - popupMargin
         }
+    }
+
+    function openPopup(mode, text) {
+        // finishes at once whatever is still being made in the background
+        root.warming = false
+        root.menuWanted = true
+        placePopup()
         frame.reset(mode, text)
         frame.present()
         popup.visible = true
@@ -268,7 +273,16 @@ PlasmoidItem {
     Timer {
         id: layoutTimer
         interval: 50
-        onTriggered: root.relayout()
+        onTriggered: {
+            root.relayout()
+            // the screen can change while Start is open on it
+            if (popup.visible) {
+                root.placePopup()
+                // the window manager takes a new place with the next frame
+                if (frame.Window.window)
+                    frame.Window.window.update()
+            }
+        }
     }
 
     function relayout() {
@@ -360,6 +374,8 @@ PlasmoidItem {
             target: startRow.Window.window
             function onWidthChanged() { layoutTimer.restart() }
             function onXChanged() { layoutTimer.restart() }
+            // the taskbar goes to its place on a changed screen after the screen itself
+            function onYChanged() { layoutTimer.restart() }
         }
     }
 

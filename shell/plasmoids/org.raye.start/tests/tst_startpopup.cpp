@@ -30,6 +30,11 @@ public:
     {
         return area;
     }
+    void resizeTo(const QSize &size)
+    {
+        area.setSize(size);
+        Q_EMIT screenGeometryChanged(0);
+    }
 
 protected:
     int screenForContainment(const Plasma::Containment *) const override
@@ -52,11 +57,15 @@ private:
     QQuickWindow *m_panel = nullptr;
     // every time Plasma's own popup came up
     int m_emptyPopups = 0;
+    // every time Start's window was asked for a new frame
+    int m_framesAsked = 0;
 
     bool eventFilter(QObject *watched, QEvent *event) override
     {
         if (event->type() == QEvent::Show && watched->isWindowType() && watched->objectName() == u"popupWindow"_s)
             ++m_emptyPopups;
+        if (event->type() == QEvent::UpdateRequest && watched == startWindow())
+            ++m_framesAsked;
         return false;
     }
 
@@ -157,6 +166,65 @@ private Q_SLOTS:
         QTRY_VERIFY(!startShown());
         QCOMPARE(m_emptyPopups, 0);
         QVERIFY(!m_item->isExpanded());
+    }
+
+    // Start fits the screen it stands on, also when that changes under it.
+    void startFollowsTheScreen()
+    {
+        Q_EMIT m_applet->activated();
+        QTRY_VERIFY(startShown());
+        const QQuickWindow *start = startWindow();
+        const QQuickItem *content = named(start->contentItem(), u"startContent"_s);
+        const qreal before = content->height();
+        const int left = start->x();
+
+        m_panel->setGeometry(0, 552, 1000, 48);
+        m_corona->resizeTo(QSize(1000, 600));
+        QTRY_VERIFY2(content->height() <= 600 - 48, qPrintable(u"%1 high, %2 before"_s.arg(content->height()).arg(before)));
+        QTRY_VERIFY2(start->y() >= 0 && start->y() + start->height() <= 600, qPrintable(u"%1 + %2"_s.arg(start->y()).arg(start->height())));
+        QTRY_COMPARE(start->x(), left - 140);
+        QVERIFY(startShown());
+
+        // and back
+        m_panel->setGeometry(0, 752, 1280, 48);
+        m_corona->resizeTo(QSize(1280, 800));
+        QTRY_COMPARE(content->height(), before);
+        QTRY_COMPARE(start->x(), left);
+        Q_EMIT m_applet->activated();
+        QTRY_VERIFY(!startShown());
+    }
+
+    // The taskbar takes its new place well after the screen has changed, and
+    // only its height on the screen differs: Start still ends up right above it.
+    void startFollowsTheTaskbar()
+    {
+        Q_EMIT m_applet->activated();
+        QTRY_VERIFY(startShown());
+        const QQuickWindow *start = startWindow();
+        const auto gap = [this, start] { return m_panel->y() - (start->y() + start->height()); };
+        const int before = gap();
+
+        m_corona->resizeTo(QSize(1280, 700));
+        QTest::qWait(300);
+        m_panel->setPosition(0, 652);
+        QTRY_COMPARE(gap(), before);
+        QVERIFY(startShown());
+
+        m_corona->resizeTo(QSize(1280, 800));
+        QTest::qWait(300);
+        m_panel->setPosition(0, 752);
+        QTRY_COMPARE(gap(), before);
+
+        // Room for more than Start's largest size: it moves and keeps its
+        // size, and asks for a frame, which the window manager waits for.
+        m_corona->resizeTo(QSize(1280, 900));
+        QTest::qWait(500);
+        const QSize size = start->size();
+        m_framesAsked = 0;
+        m_panel->setPosition(0, 852);
+        QTRY_COMPARE(gap(), before);
+        QTRY_VERIFY(m_framesAsked > 0);
+        QCOMPARE(start->size(), size);
     }
 
     void cleanupTestCase()
