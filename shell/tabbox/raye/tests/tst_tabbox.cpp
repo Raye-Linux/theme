@@ -261,6 +261,61 @@ private Q_SLOTS:
         QCOMPARE(run->grid->property("currentIndex").toInt(), 1);
     }
 
+    // the window of the switcher, or null when it is let go
+    static QObject *shownBy(QObject *switcher)
+    {
+        QObject *instantiator = switcher->property("item").value<QObject *>();
+        return instantiator ? instantiator->property("object").value<QObject *>() : nullptr;
+    }
+
+    // KWin: a new list and selection first, then aboutToShow, then visible
+    static void showAgain(Run *run, int current)
+    {
+        run->switcher->setProperty("currentIndex", current);
+        QMetaObject::invokeMethod(run->switcher.get(), "aboutToShow");
+        run->switcher->setProperty("visible", true);
+        QCoreApplication::processEvents();
+    }
+
+    // Alt+Tab twice in a row: the same window, with the new selection
+    void fastSecondTimeKeepsTheWindow()
+    {
+        auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s), window(u"Three"_s, u"3"_s)}, 1);
+        QVERIFY(run && run->dialog && run->grid);
+        QObject *first = shownBy(run->switcher.get());
+        QVERIFY(first);
+        run->switcher->setProperty("currentIndex", 2);
+        run->switcher->setProperty("visible", false);
+        QCOMPARE(shownBy(run->switcher.get()), first);
+        QVERIFY(!run->dialog->isVisible());
+        // the list changes while it is hidden: KWin's selection stays
+        QMetaObject::invokeMethod(run->model.get(), "clear");
+        for (const char *id : {"4", "5", "6"})
+            QMetaObject::invokeMethod(run->model.get(), "add", Q_ARG(QVariant, window(QLatin1String(id), QLatin1String(id))));
+        QCOMPARE(run->switcher->property("currentIndex").toInt(), 2);
+        showAgain(run.get(), 1);
+        QCOMPARE(shownBy(run->switcher.get()), first);
+        QVERIFY(run->dialog->isVisible());
+        QCOMPARE(run->switcher->property("currentIndex").toInt(), 1);
+        QCOMPARE(run->grid->property("currentIndex").toInt(), 1);
+        QCOMPARE(run->grid->property("count").toInt(), 3);
+    }
+
+    // KWin draws every window that has a thumbnail: none may stay behind
+    void windowIsLetGoAfterAShortTime()
+    {
+        auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s)}, 1);
+        QVERIFY(run && run->dialog);
+        QTest::qWait(2500);
+        QVERIFY2(shownBy(run->switcher.get()), "it went away while it was shown");
+        run->switcher->setProperty("visible", false);
+        QVERIFY(shownBy(run->switcher.get()));
+        QTRY_VERIFY_WITH_TIMEOUT(!shownBy(run->switcher.get()), 6000);
+        showAgain(run.get(), 1);
+        QVERIFY(shownBy(run->switcher.get()));
+        QCOMPARE(run->switcher->property("currentIndex").toInt(), 1);
+    }
+
     void clickSwitchesAndCloseButtonCloses()
     {
         auto run = start({window(u"One"_s, u"1"_s), window(u"Two"_s, u"2"_s)}, 0);

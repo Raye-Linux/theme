@@ -20,8 +20,26 @@ import "layout.js" as Layout
 KWin.TabBoxSwitcher {
     id: tabBox
 
+    // Fast Alt+Tab uses the same window again instead of building it anew,
+    // which showed empty thumbnails for a moment. It is kept for a short time
+    // only: KWin goes on drawing every window that has a thumbnail.
+    property bool kept: false
+    // a property: KWin's switcher takes one object, the Instantiator
+    readonly property Timer keepTimer: Timer {
+        interval: 2000
+        onTriggered: tabBox.kept = false
+    }
+    onVisibleChanged: {
+        if (visible) {
+            keepTimer.stop()
+            kept = true
+        } else {
+            keepTimer.restart()
+        }
+    }
+
     Instantiator {
-        active: true
+        active: tabBox.visible || tabBox.kept
         delegate: PlasmaCore.Dialog {
             location: PlasmaCore.Types.Floating
             visible: tabBox.visible
@@ -118,6 +136,7 @@ KWin.TabBoxSwitcher {
                 height: parent.height - 2 * Layout.outlineRoom + Layout.gap
                 focus: true
                 model: switcher.box.model
+                currentIndex: switcher.box.currentIndex
                 cellWidth: Layout.cardWidth() + Layout.gap
                 cellHeight: Layout.cardHeight() + Layout.gap
                 keyNavigationWraps: true
@@ -125,35 +144,28 @@ KWin.TabBoxSwitcher {
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentHeight > height
 
-                property bool syncingFromBox: false
-
-                function syncFromBox() {
-                    if (currentIndex === switcher.box.currentIndex)
-                        return
-                    syncingFromBox = true
-                    currentIndex = switcher.box.currentIndex
-                    syncingFromBox = false
-                }
-
-                Component.onCompleted: syncFromBox()
-                onCountChanged: syncFromBox()
-
                 delegate: Card {
                     box: switcher.box
                     current: GridView.isCurrentItem
                 }
 
+                // while it is hidden, only KWin says which window is selected
                 onCurrentIndexChanged: {
-                    if (!syncingFromBox && switcher.box.currentIndex !== currentIndex)
+                    if (switcher.box.visible)
                         switcher.box.currentIndex = currentIndex
                 }
             }
 
-            // Tab and Shift+Tab move KWin's selection: follow it
+            // Tab and Shift+Tab move KWin's selection: follow it, and take it
+            // over again when a kept window is shown
             Connections {
                 target: switcher.box
                 function onCurrentIndexChanged() {
-                    grid.syncFromBox()
+                    if (grid.currentIndex !== switcher.box.currentIndex)
+                        grid.currentIndex = switcher.box.currentIndex
+                }
+                function onAboutToShow() {
+                    grid.currentIndex = switcher.box.currentIndex
                 }
             }
         }
@@ -259,37 +271,38 @@ KWin.TabBoxSwitcher {
             width: 24
             height: 24
             radius: Tokens.radiusControl
+            visible: card.closeable && (card.containsMouse || closeArea.containsMouse || Kirigami.Settings.hasTransientTouchInput)
+            color: closeArea.pressed ? Tokens.captionClosePressed : closeArea.containsMouse ? Tokens.captionClose : "transparent"
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                source: "window-close-symbolic"
+                color: closeArea.containsMouse ? "#ffffff" : tabBox.ink.text
+                isMask: true
+            }
+            MouseArea {
+                id: closeArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: card.box.model.close(card.index)
+            }
+            Accessible.role: Accessible.Button
+            Accessible.name: i18nd("raye_shell_tabbox", "Close window")
+        }
 
-visible: card.closeable && (card.containsMouse || closeArea.containsMouse || Kirigami.Settings.hasTransientTouchInput)
-color: closeArea.pressed ? Tokens.captionClosePressed : closeArea.containsMouse ? Tokens.captionClose : "transparent"
-Kirigami.Icon {
-anchors.centerIn: parent
-width: 16
-height: 16
-source: "window-close-symbolic"
-color: closeArea.containsMouse ? "#ffffff" : tabBox.ink.text
-isMask: true
-}
-MouseArea {
-id: closeArea
-anchors.fill: parent
-hoverEnabled: true
-onClicked: card.box.model.close(card.index)
-}
-Accessible.role: Accessible.Button
-Accessible.name: i18nd("raye_shell_tabbox", "Close window")
-}
-// KWin.WindowThumbnail needs a parent of the size it is to fill
-Item {
-x: Layout.cardPadding + Math.round((Layout.thumbWidth - width) / 2)
-y: Layout.cardPadding + Layout.titleHeight + Layout.titleGap + Math.round((Layout.thumbMaxHeight - height) / 2)
-width: card.thumbSize.width
-height: card.thumbSize.height
-KWin.WindowThumbnail {
-id: thumbnail
-anchors.fill: parent
-wId: card.model.windowId
-}
-}
-}
+        // KWin.WindowThumbnail needs a parent of the size it is to fill
+        Item {
+            x: Layout.cardPadding + Math.round((Layout.thumbWidth - width) / 2)
+            y: Layout.cardPadding + Layout.titleHeight + Layout.titleGap + Math.round((Layout.thumbMaxHeight - height) / 2)
+            width: card.thumbSize.width
+            height: card.thumbSize.height
+
+            KWin.WindowThumbnail {
+                id: thumbnail
+                anchors.fill: parent
+                wId: card.model.windowId
+            }
+        }
+    }
 }
