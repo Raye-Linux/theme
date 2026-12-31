@@ -146,7 +146,8 @@ function sessionChoices(sessions) {
 
 // The desktop an account signs in to: the one it used last, else SDDM's
 // last session when it is a Raye one, else the first. null: SDDM's last
-// session is another desktop, keep it.
+// session is another desktop, keep it. GNOME is only taken when the account
+// used it: SDDM answers row 0, GNOME's row, when it has no last session.
 function pickSession(choices, remembered, lastIndex) {
     if (!choices || choices.length === 0)
         return null
@@ -158,6 +159,6 @@ function pickSession(choices, remembered, lastIndex) {
         return choices[0]
     for (i = 0; i < choices.length; ++i)
         if (choices[i].index === lastIndex)
-            return choices[i]
+            return choices[i].key === "gnome" ? choices[0] : choices[i]
     return null
 }

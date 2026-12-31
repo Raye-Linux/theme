@@ -231,4 +231,14 @@ TestCase {
         compare(c.map(function (x) { return x.key }), ["plasma", "gnome"])
         compare(Status.pickSession(c, "gnome.desktop", 1).key, "gnome")
     }
+
+    // SDDM's "last session" is row 0 when there is none, and gnome.desktop is row 0
+    function test_gnomeIsNeverTheDefaultByItself() {
+        var c = Status.sessionChoices([{ file: "/usr/share/wayland-sessions/gnome.desktop" },
+                                       { file: "/usr/share/wayland-sessions/plasma.desktop" }])
+        compare(Status.pickSession(c, "", 0).key, "plasma")
+        compare(Status.pickSession(c, "", -1).key, "plasma")
+        compare(Status.pickSession(c, "gnome.desktop", 0).key, "gnome")
+        compare(Status.pickSession(c, "plasma.desktop", 0).key, "plasma")
+    }
 }
