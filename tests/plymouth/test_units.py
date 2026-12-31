@@ -143,6 +143,16 @@ def tpm_initramfs(tmp_path):
     return dest
 
 
+def still_runs(pid):
+    """False for a process that ended, also when nothing has collected it yet: the
+    first process of a container may never do that, and os.kill(pid, 0) still finds it."""
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text()
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+    return stat.rpartition(")")[2].split()[0] not in ("Z", "X")
+
+
 def test_tpm_watch_stops_with_the_initramfs(tpm_initramfs, tmp_path):
     premount = (tpm_initramfs / "scripts/init-premount/raye-plymouth-tpm").read_text()
     bottom = (tpm_initramfs / "scripts/init-bottom/raye-plymouth").read_text()
@@ -154,13 +164,11 @@ def test_tpm_watch_stops_with_the_initramfs(tpm_initramfs, tmp_path):
     subprocess.run(["sh", "-c", premount.replace("/run/", f"{run}/")], env=env, check=True,
                    timeout=10)
     pid = int((run / "raye-plymouth-tpm.pid").read_text())
-    os.kill(pid, 0)
+    assert still_runs(pid)
     subprocess.run(["sh", "-c", bottom.replace("/run/", f"{run}/")], check=True, timeout=10)
     assert not (run / "raye-plymouth-tpm.pid").exists()
     for _ in range(50):
-        try:
-            os.kill(pid, 0)
-        except ProcessLookupError:
+        if not still_runs(pid):
             break
         subprocess.run(["sleep", "0.05"])
     else:
