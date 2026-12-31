@@ -224,4 +224,11 @@ TestCase {
         compare(c[2].index, 4)
         compare(Status.pickSession(c, "raye-plasma-standard.desktop", 2).key, "plasma-standard")
     }
+
+    function test_gnomeIsOfferedLast() {
+        var c = Status.sessionChoices([{ file: "/usr/share/wayland-sessions/gnome.desktop" },
+                                       { file: "/usr/share/wayland-sessions/plasma.desktop" }])
+        compare(c.map(function (x) { return x.key }), ["plasma", "gnome"])
+        compare(Status.pickSession(c, "gnome.desktop", 1).key, "gnome")
+    }
 }
