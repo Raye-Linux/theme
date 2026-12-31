@@ -1,9 +1,10 @@
-raye-theme (1.1.2) resolute; urgency=medium
+raye-theme (1.1.3) resolute; urgency=medium
 
   * Tapping the Windows key quickly no longer brings up an empty second menu
     next to Start.
   * Start takes its new size and place when the screen changes while it is
     open.
+  * Alt+Tab no longer flickers. Thanks to qnbzTh3zetsu.
 
  -- techoraye <techoraye@users.noreply.github.com>  Thu, 31 Dec 2026 18:10:00 +0000
 
