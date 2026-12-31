@@ -3,7 +3,9 @@
 import QtQuick
 
 QtObject {
-    default property list<QtObject> data
+    // one object, as in KWin: a second one would take the place of the first
+    default property QtObject item
+    signal aboutToShow()
     property bool visible: false
     property var model: null
     property int currentIndex: 0

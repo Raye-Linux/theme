@@ -20,11 +20,29 @@ import "layout.js" as Layout
 KWin.TabBoxSwitcher {
     id: tabBox
 
+    // Fast Alt+Tab uses the same window again instead of building it anew,
+    // which showed empty thumbnails for a moment. It is kept for a short time
+    // only: KWin goes on drawing every window that has a thumbnail.
+    property bool kept: false
+    // a property: KWin's switcher takes one object, the Instantiator
+    readonly property Timer keepTimer: Timer {
+        interval: 2000
+        onTriggered: tabBox.kept = false
+    }
+    onVisibleChanged: {
+        if (visible) {
+            keepTimer.stop()
+            kept = true
+        } else {
+            keepTimer.restart()
+        }
+    }
+
     Instantiator {
-        active: tabBox.visible
+        active: tabBox.visible || tabBox.kept
         delegate: PlasmaCore.Dialog {
             location: PlasmaCore.Types.Floating
-            visible: true
+            visible: tabBox.visible
             flags: Qt.Popup | Qt.X11BypassWindowManagerHint
             backgroundHints: Tokens.windows10 || Tokens.windows7 ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground
             // the plate's own size: the dialog adds its frame around it
@@ -131,15 +149,23 @@ KWin.TabBoxSwitcher {
                     current: GridView.isCurrentItem
                 }
 
-                onCurrentIndexChanged: switcher.box.currentIndex = currentIndex
+                // while it is hidden, only KWin says which window is selected
+                onCurrentIndexChanged: {
+                    if (switcher.box.visible)
+                        switcher.box.currentIndex = currentIndex
+                }
             }
 
-            // Tab and Shift+Tab move KWin's selection: follow it
+            // Tab and Shift+Tab move KWin's selection: follow it, and take it
+            // over again when a kept window is shown
             Connections {
                 target: switcher.box
                 function onCurrentIndexChanged() {
                     if (grid.currentIndex !== switcher.box.currentIndex)
                         grid.currentIndex = switcher.box.currentIndex
+                }
+                function onAboutToShow() {
+                    grid.currentIndex = switcher.box.currentIndex
                 }
             }
         }
