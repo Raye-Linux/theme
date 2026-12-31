@@ -144,21 +144,22 @@ function sessionChoices(sessions) {
     return out
 }
 
-// The desktop an account signs in to: the one it used last, else SDDM's
-// last session when it is a Raye one, else the first. null: SDDM's last
-// session is another desktop, keep it. GNOME is only taken when the account
-// used it: SDDM answers row 0, GNOME's row, when it has no last session.
-function pickSession(choices, remembered, lastIndex) {
+// The desktop an account signs in to: the one it used last. Without one,
+// Raye's own (the first choice), whatever other sessions the PC has. SDDM's
+// last session counts only when it is this account's (otherAccount false)
+// and not row 0, which SDDM also answers when it has none. null: that
+// session is not one of the choices, keep it.
+function pickSession(choices, remembered, lastIndex, otherAccount) {
     if (!choices || choices.length === 0)
         return null
     var i
     for (i = 0; remembered && i < choices.length; ++i)
         if (choices[i].file === remembered)
             return choices[i]
-    if (typeof lastIndex !== "number" || lastIndex < 0)
+    if (otherAccount || typeof lastIndex !== "number" || lastIndex <= 0)
         return choices[0]
     for (i = 0; i < choices.length; ++i)
         if (choices[i].index === lastIndex)
-            return choices[i].key === "gnome" ? choices[0] : choices[i]
+            return choices[i]
     return null
 }

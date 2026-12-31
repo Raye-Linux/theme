@@ -96,7 +96,10 @@ Item {
         for (i = 0; pickedKey !== "" && i < sessionChoices.length; ++i)
             if (sessionChoices[i].key === pickedKey)
                 return sessionChoices[i]
-        return Status.pickSession(sessionChoices, remembered(user), sessions ? sessions.lastIndex : -1)
+        // SDDM's last session is the last account's, not another's
+        var last = users && users.lastUser ? String(users.lastUser) : ""
+        return Status.pickSession(sessionChoices, remembered(user), sessions ? sessions.lastIndex : -1,
+                                  last !== "" && user !== last)
     }
 
     function chooseSession(key) {
