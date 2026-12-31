@@ -313,8 +313,12 @@ PlasmoidItem {
     // empty item in the panel instead of the row of buttons.
     fullRepresentation: Item {}
     // The Win key also asks Plasma to expand the applet, which would show
-    // that empty item in a popup of its own over Start: never expanded.
-    onExpandedChanged: if (expanded) Qt.callLater(() => { root.expanded = false })
+    // that empty item in a popup of its own next to Start. Taken back at
+    // once: a moment later, that popup is already on the screen of a busy PC.
+    onExpandedChanged: {
+        if (root.expanded)
+            root.expanded = false
+    }
 
     compactRepresentation: StartRow {
         id: startRow
