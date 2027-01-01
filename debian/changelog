@@ -1,3 +1,10 @@
+raye-theme (1.1.3~dev1) resolute; urgency=medium
+
+  * The keyboard layout stays beside the system tray. A wrong disk password
+    after the TPM fallback still prompts for another try.
+
+ -- Navefox <341632521+Navefox@users.noreply.github.com>  Fri, 01 Jan 2027 02:48:46 +0000
+
 raye-theme (1.1.1~dev1) resolute; urgency=medium
 
   * Notifications in the Action Center of the Tiles look can be closed one by
@@ -995,3 +1002,4 @@ raye-theme (0.1~dev1) resolute; urgency=medium
     a centred taskbar, the boot screen and the login splash.
 
  -- techoraye <contact.techoraye@pm.me>  Wed, 28 Oct 2026 13:45:00 -0400
+

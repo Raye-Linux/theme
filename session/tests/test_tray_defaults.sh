@@ -86,6 +86,9 @@ $(cat "$3")
         var hidden = store["10:hiddenItems"] !== undefined && store["20:hiddenItems"] !== undefined
             && store["10:hiddenItems"].indexOf("org.kde.plasma.clipboard") >= 0;
         console.log((hidden == ("$5" == "tidy") ? "ok   " : "FAIL ") + "$1 hidden items written: " + hidden);
+        var layout = (store["10:hiddenItems"] === undefined || store["10:hiddenItems"].indexOf("org.kde.plasma.keyboardlayout") < 0)
+            && (store["20:hiddenItems"] === undefined || store["20:hiddenItems"].indexOf("org.kde.plasma.keyboardlayout") < 0);
+        console.log((layout ? "ok   " : "FAIL ") + "$1 keyboard layout stays beside the tray: " + layout);
         Qt.exit(0);
     }
 }
@@ -94,7 +97,7 @@ EOF
         sed -n 's/^.*\(\(ok  \|FAIL\) \)/\1/p' "$work/qml.out" > "$work/qml.res"
         cat "$work/qml.res"
         failures=$((failures + $(grep -c '^FAIL' "$work/qml.res" || true)))
-        [ "$(grep -c '^ok ' "$work/qml.res" || true)" -eq 3 ] || { bad "$1: qml check did not run"; cat "$work/qml.out"; }
+        [ "$(grep -c '^ok ' "$work/qml.res" || true)" -eq 4 ] || { bad "$1: qml check did not run"; cat "$work/qml.out"; }
     else
         bad "$1: qml6 failed"; cat "$work/qml.out"
     fi
