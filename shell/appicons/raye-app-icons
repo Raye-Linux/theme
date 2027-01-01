@@ -563,8 +563,8 @@ def main():
         # the taskbar and Start read the app list from this cache; a rule
         # pointing at an entry the cache does not have yet would find nothing
         try:
-            # with the menu of Raye: this also runs in a GNOME session, and
-            # the account has one list for all its desktops
+            # with Raye's menu, whatever started this: a list made without
+            # its name has no apps
             env = dict(os.environ)
             if env.get("RAYE_PROFILE") != "standard":
                 env["XDG_MENU_PREFIX"] = "raye-"

@@ -31,6 +31,18 @@ Item {
         id: pinnedModel
         favorites: backend.pins
     }
+    // The model drops the pins it finds no app for, all of them while the
+    // app list is empty, and does not look again by itself.
+    function findPins() {
+        if (pinnedModel.count > 0 || pins.length === 0)
+            return
+        pinnedModel.favorites = []
+        pinnedModel.favorites = Qt.binding(() => backend.pins)
+    }
+    Connections {
+        target: Launcher
+        function onAppsChanged() { Qt.callLater(backend.findPins) }
+    }
 
     function isPinned(id) { return Menu.isPinned(pins, id) }
     function pin(id) { ShellSettings.startPinned = Menu.pin(pins, id) }

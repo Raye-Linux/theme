@@ -158,6 +158,7 @@ PlasmoidItem {
         // finishes at once whatever is still being made in the background
         root.warming = false
         root.menuWanted = true
+        backendLoader.item?.findPins()
         placePopup()
         frame.reset(mode, text)
         frame.present()
