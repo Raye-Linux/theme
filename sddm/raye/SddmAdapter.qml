@@ -12,7 +12,7 @@
 //      picture (the lock picture from theme.conf, "" = the Raye one)
 //      busy (a sign-in runs), signedIn, message (from PAM)
 //      sessionChoices [{ key, index, file }] the Raye desktops ("plasma",
-//      "hyprland", "raye-desktop", "plasma-standard"), showSessions (more than one), sessionKey (the one the
+//      "hyprland", "raye-desktop", "plasma-standard", "gnome"), showSessions (more than one), sessionKey (the one the
 //      account signs in to, "" = SDDM's last session)
 //      failed(), succeeded()
 // Do:  login(password), loginAs(name, password), sleep(), hibernate(),
@@ -96,7 +96,10 @@ Item {
         for (i = 0; pickedKey !== "" && i < sessionChoices.length; ++i)
             if (sessionChoices[i].key === pickedKey)
                 return sessionChoices[i]
-        return Status.pickSession(sessionChoices, remembered(user), sessions ? sessions.lastIndex : -1)
+        // SDDM's last session is the last account's, not another's
+        var last = users && users.lastUser ? String(users.lastUser) : ""
+        return Status.pickSession(sessionChoices, remembered(user), sessions ? sessions.lastIndex : -1,
+                                  last !== "" && user !== last)
     }
 
     function chooseSession(key) {

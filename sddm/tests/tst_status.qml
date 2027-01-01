@@ -200,8 +200,8 @@ TestCase {
         compare(Status.pickSession(c, "", 2).key, "plasma")
         // a remembered session that is gone
         compare(Status.pickSession(c, "gnome.desktop", 1).key, "hyprland")
-        // SDDM's last is another desktop: leave it to SDDM
-        compare(Status.pickSession(c, "", 0), null)
+        // row 0 is also what SDDM answers when it has no last session
+        compare(Status.pickSession(c, "", 0).key, "plasma")
         compare(Status.pickSession(c, "", -1).key, "plasma")
         compare(Status.pickSession([], "raye-hyprland.desktop", 1), null)
     }
@@ -223,5 +223,37 @@ TestCase {
         compare(c[2].key, "plasma-standard")
         compare(c[2].index, 4)
         compare(Status.pickSession(c, "raye-plasma-standard.desktop", 2).key, "plasma-standard")
+    }
+
+    function test_gnomeIsOfferedLast() {
+        var c = Status.sessionChoices([{ file: "/usr/share/wayland-sessions/gnome.desktop" },
+                                       { file: "/usr/share/wayland-sessions/plasma.desktop" }])
+        compare(c.map(function (x) { return x.key }), ["plasma", "gnome"])
+        compare(Status.pickSession(c, "gnome.desktop", 1).key, "gnome")
+    }
+
+    // SDDM's "last session" is row 0 when there is none, and gnome.desktop is row 0
+    function test_gnomeIsNeverTheDefaultByItself() {
+        var c = Status.sessionChoices([{ file: "/usr/share/wayland-sessions/gnome.desktop" },
+                                       { file: "/usr/share/wayland-sessions/plasma.desktop" }])
+        compare(Status.pickSession(c, "", 0).key, "plasma")
+        compare(Status.pickSession(c, "", -1).key, "plasma")
+        compare(Status.pickSession(c, "gnome.desktop", 0).key, "gnome")
+        compare(Status.pickSession(c, "plasma.desktop", 0).key, "plasma")
+    }
+
+    // any other session on the PC never becomes a new account's default
+    function test_anUnknownSessionIsNeverANewAccountsDefault() {
+        var c = Status.sessionChoices([{ file: "/usr/share/wayland-sessions/aaa-invented.desktop" },
+                                       { file: "/usr/share/wayland-sessions/plasma.desktop" },
+                                       { file: "/usr/share/wayland-sessions/raye-hyprland.desktop" },
+                                       { file: "/usr/share/wayland-sessions/zzz-invented.desktop" }])
+        compare(Status.pickSession(c, "", 0).key, "plasma")
+        // another account's last session, whatever it is
+        compare(Status.pickSession(c, "", 3, true).key, "plasma")
+        compare(Status.pickSession(c, "", 2, true).key, "plasma")
+        // this account's own last one: a choice is taken, another is left to SDDM
+        compare(Status.pickSession(c, "", 2, false).key, "hyprland")
+        compare(Status.pickSession(c, "", 3, false), null)
     }
 }

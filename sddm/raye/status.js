@@ -110,12 +110,13 @@ function picture(value) {
 
 // The Raye desktops among SDDM's sessions, by file name: Plasma, Plasma's
 // shell on Hyprland, Raye's own desktop, and KDE Plasma as KDE ships it
-// (raye-plasma-standard).
+// (raye-plasma-standard), and GNOME as GNOME ships it (raye-gnome).
 // Other sessions are not offered here.
-var RAYE_SESSIONS = ["plasma", "hyprland", "raye-desktop", "plasma-standard"]
+var RAYE_SESSIONS = ["plasma", "hyprland", "raye-desktop", "plasma-standard", "gnome"]
 var SESSION_FILES = { "plasma.desktop": "plasma", "raye-hyprland.desktop": "hyprland",
                       "raye-desktop.desktop": "raye-desktop",
-                      "raye-plasma-standard.desktop": "plasma-standard" }
+                      "raye-plasma-standard.desktop": "plasma-standard",
+                      "gnome.desktop": "gnome" }
 
 function sessionKey(file) {
     if (typeof file !== "string")
@@ -143,17 +144,19 @@ function sessionChoices(sessions) {
     return out
 }
 
-// The desktop an account signs in to: the one it used last, else SDDM's
-// last session when it is a Raye one, else the first. null: SDDM's last
-// session is another desktop, keep it.
-function pickSession(choices, remembered, lastIndex) {
+// The desktop an account signs in to: the one it used last. Without one,
+// Raye's own (the first choice), whatever other sessions the PC has. SDDM's
+// last session counts only when it is this account's (otherAccount false)
+// and not row 0, which SDDM also answers when it has none. null: that
+// session is not one of the choices, keep it.
+function pickSession(choices, remembered, lastIndex, otherAccount) {
     if (!choices || choices.length === 0)
         return null
     var i
     for (i = 0; remembered && i < choices.length; ++i)
         if (choices[i].file === remembered)
             return choices[i]
-    if (typeof lastIndex !== "number" || lastIndex < 0)
+    if (otherAccount || typeof lastIndex !== "number" || lastIndex <= 0)
         return choices[0]
     for (i = 0; i < choices.length; ++i)
         if (choices[i].index === lastIndex)
