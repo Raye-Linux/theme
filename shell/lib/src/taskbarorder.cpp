@@ -10,8 +10,6 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-// places kept for apps that are neither pinned nor open
-constexpr int RememberedApps = 50;
 constexpr int RememberedWindows = 200;
 
 QStringList keysOf(const QStringList &desktopIds)
@@ -143,7 +141,7 @@ void TaskbarOrder::setShown(const QObject *bar, const QStringList &keys)
     }
     m_shown.insert(bar, QSet<QString>(keys.begin(), keys.end()));
     m_order.removeIf([this](const QString &key) {
-        if (inUse(key) || (m_saved.contains(key) && !m_unpinned.contains(key)))
+        if (inUse(key))
             return false;
         m_unpinned.remove(key);
         return true;
@@ -205,9 +203,8 @@ void TaskbarOrder::setPinned(const QStringList &desktopIds)
 void TaskbarOrder::save(const QStringList &pinned)
 {
     QStringList kept;
-    int remembered = 0;
     for (const QString &key : std::as_const(m_order)) {
-        if (inUse(key) || ++remembered <= RememberedApps)
+        if (inUse(key))
             kept << key;
     }
     m_order = kept;
