@@ -15,7 +15,7 @@
 # the theme, /run and plymouthd.conf it mounts are seen by nobody else.
 # In a chroot (where / is no mount point) start it from outside instead:
 #   unshare -m --propagation private chroot <dir> .../run.sh
-# It refuses to mount anything while a mount could leak out.
+# It mounts nothing in the first process's mount namespace.
 # Display :${RAYE_DISPLAY:-120}.
 set -eu
 
@@ -27,13 +27,12 @@ sizes=${*:-1280x800 1920x1080 dual}
 
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 mkdir -p "$out"
-if grep -q ' shared:' /proc/self/mountinfo; then
-    if [ "${RAYE_PLYMOUTH_NS:-}" != 1 ] && unshare -m --propagation private true 2>/dev/null; then
-        # shellcheck disable=SC2086
-        exec env RAYE_PLYMOUTH_NS=1 unshare -m --propagation private sh "$0" "$out" $sizes
-    fi
-    echo "mounts here are shared: start me in a private mount namespace" >&2
-    exit 1
+# Always a mount namespace other than the first process's, checked before
+# anything is mounted: mounts that are private already still are everyone's.
+if [ "$(readlink /proc/self/ns/mnt)" = "$(readlink /proc/1/ns/mnt)" ]; then
+    [ "${RAYE_PLYMOUTH_NS:-}" != 1 ] || { echo "no private mount namespace: stopping" >&2; exit 1; }
+    # shellcheck disable=SC2086
+    exec env RAYE_PLYMOUTH_NS=1 unshare -m --propagation private sh "$0" "$out" $sizes
 fi
 
 work=$(mktemp -d /tmp/raye-plymouth.XXXXXX)
