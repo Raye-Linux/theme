@@ -16,6 +16,7 @@ set -u
 state=${XDG_STATE_HOME:-$HOME/.local/state}/raye
 done_file=$state/tray-defaults-done
 phone_file=$state/tray-phone
+layout_file=$state/tray-layout-shown
 paired=${XDG_CONFIG_HOME:-$HOME/.config}/kdeconnect/trusted_devices
 
 if [ -e "$paired" ]; then
@@ -25,10 +26,13 @@ else
 fi
 tidy=yes
 [ -e "$done_file" ] && tidy=no
-[ "$tidy" = no ] && [ "$(cat "$phone_file" 2>/dev/null)" = "$phone" ] && exit 0
+show_layout=false
+[ "$tidy" = no ] && [ ! -e "$layout_file" ] && show_layout=true
+[ "$tidy" = no ] && [ "$show_layout" = false ] && [ "$(cat "$phone_file" 2>/dev/null)" = "$phone" ] && exit 0
 
 script='
 var tidy = '$([ "$tidy" = yes ] && echo true || echo false)';
+var showLayout = '$show_layout';
 var phone = "'$phone'";
 var hide = ["org.kde.plasma.brightness", "org.kde.kscreen",
             "org.kde.plasma.clipboard",
@@ -51,6 +55,16 @@ for (var i = 0; i < all.length; ++i) {
         box.currentConfigGroup = ["General"];
         if (tidy)
             box.writeConfig("hiddenItems", hide);
+        if (showLayout) {
+            var h = box.readConfig("hiddenItems");
+            if (typeof h == "string")
+                h = h.length ? h.split(",") : [];
+            var k = h.indexOf("org.kde.plasma.keyboardlayout");
+            if (k >= 0) {
+                h.splice(k, 1);
+                box.writeConfig("hiddenItems", h.join(","));
+            }
+        }
         var items = box.readConfig("extraItems");
         if (typeof items == "string")
             items = items.length ? items.split(",") : [];
@@ -79,6 +93,7 @@ while [ $i -lt 30 ]; do
             --method org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1; then
         mkdir -p "$state"
         touch "$done_file"
+        touch "$layout_file"
         echo "$phone" > "$phone_file"
         exit 0
     fi

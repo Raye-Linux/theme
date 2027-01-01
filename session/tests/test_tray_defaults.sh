@@ -56,10 +56,13 @@ QtObject {
             };
         }
         var lists = "$2".split("|");
+        var hiddenLists = "${6:--|-}".split("|");
         // the first tray keeps its settings itself (Plasma 6.6), the second
         // one on a containment of its own (older Plasma)
         var own = box(10, lists[0]);
         var inner = box(20, lists[1]);
+        if (hiddenLists[0] != "-") own.writeConfig("hiddenItems", hiddenLists[0]);
+        if (hiddenLists[1] != "-") inner.writeConfig("hiddenItems", hiddenLists[1]);
         own.readConfig = (function (read) {
             return function (k) { return this.currentConfigGroup.length == 0 && k == "SystrayContainmentId" ? "" : read.call(this, k); };
         })(own.readConfig);
@@ -111,6 +114,7 @@ run
 grep -q 'var tidy = true;' "$work/sent.js" && ok "first login tidies" || bad "first login tidies"
 grep -q 'var phone = "hidden";' "$work/sent.js" && ok "no phone: item hidden" || bad "no phone: item hidden"
 [ -e "$state/tray-defaults-done" ] && ok "done mark written" || bad "done mark written"
+[ -e "$state/tray-layout-shown" ] && ok "layout migration mark written" || bad "layout migration mark written"
 [ "$(cat "$state/tray-phone")" = hidden ] && ok "phone state kept" || bad "phone state kept"
 qml_check "hide" "$full|" "$work/sent.js" "org.kde.plasma.battery,org.kde.plasma.volume|-" tidy
 
@@ -139,6 +143,11 @@ touch "$state/tray-defaults-done"
 run
 grep -q 'var tidy = false;' "$work/sent.js" && grep -q 'var phone = "hidden";' "$work/sent.js" \
     && ok "older account: item taken out once" || bad "older account: item taken out once"
+grep -q "var showLayout = 'true';" "$work/sent.js" && ok "older account: layout migration runs once" || bad "older account: layout migration runs once"
+qml_check "older account migration" "$full|$full" "$work/sent.js" \
+    "org.kde.plasma.battery,org.kde.plasma.volume|org.kde.plasma.battery,org.kde.plasma.volume" keep \
+    "org.kde.plasma.keyboardlayout,org.kde.plasma.clipboard|org.kde.plasma.keyboardlayout,org.kde.plasma.clipboard"
+[ -e "$state/tray-layout-shown" ] && ok "older account: layout migration mark written" || bad "older account: layout migration mark written"
 run
 [ ! -e "$work/sent.js" ] && ok "older account, later login: no call" || bad "older account, later login: no call"
 
