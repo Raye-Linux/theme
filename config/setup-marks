@@ -16,5 +16,8 @@ raye/tray-phone
 raye/light-mode
 # the toolbars and panels of Files
 dolphinstaterc
+# the activity in use: the reset makes a new one, and a desktop whose
+# activity is gone shows no icons
+kactivitymanagerdstaterc
 
 # stays raye/first-login-done: the greeting is for the first time only
