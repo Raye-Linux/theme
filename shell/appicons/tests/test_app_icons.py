@@ -7,6 +7,7 @@ import os
 import stat
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 loader = importlib.machinery.SourceFileLoader(
@@ -195,6 +196,31 @@ class FixAll(unittest.TestCase):
 
     def test_missing_folder_is_not_an_error(self):
         self.assertEqual(tool.fix_all([self.h.path("nope")], [self.h.system]), [])
+
+
+class AppListMenu(unittest.TestCase):
+    """The list is made again with Raye's menu, from a GNOME session too."""
+
+    def menu_name(self, **session):
+        h = Home()
+        self.addCleanup(h.tmp.cleanup)
+        h.entry("web.desktop", app("Exec=true\nIcon=/gone/x.png\n"))
+        env = {"PATH": "/usr/bin:/bin", "HOME": h.path("home"), "XDG_DATA_DIRS": h.system, **session}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(tool.subprocess, "run") as run:
+            tool.main()
+        calls = [c for c in run.call_args_list if c.args[0] == ["kbuildsycoca6"]]
+        self.assertEqual(len(calls), 1)
+        return calls[0].kwargs["env"].get("XDG_MENU_PREFIX")
+
+    def test_without_a_name(self):
+        self.assertEqual(self.menu_name(), "raye-")
+
+    def test_in_a_gnome_session(self):
+        self.assertEqual(self.menu_name(XDG_MENU_PREFIX="gnome-"), "raye-")
+
+    def test_the_standard_desktop_keeps_its_own(self):
+        self.assertEqual(self.menu_name(XDG_MENU_PREFIX="plasma-", RAYE_PROFILE="standard"), "plasma-")
 
 
 if __name__ == "__main__":

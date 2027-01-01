@@ -68,11 +68,18 @@ PlasmoidItem {
         interval: 10000
         onTriggered: {
             frame.prepare()
+            AppList.rebuildIfEmpty()
             if (root.menuWanted)
                 return
             root.warming = true
             root.menuWanted = true
         }
+    }
+    // Start without a single app: looked at once it has slid in
+    Timer {
+        id: appListTimer
+        interval: 500
+        onTriggered: AppList.rebuildIfEmpty()
     }
     // the list of every app, for All, once the rest is made
     Timer {
@@ -156,6 +163,7 @@ PlasmoidItem {
         frame.present()
         popup.visible = true
         popup.requestActivate()
+        appListTimer.restart()
     }
 
     function closePopup() {

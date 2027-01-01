@@ -10,6 +10,7 @@ trap 'rm -rf "$work"' EXIT INT TERM
 
 mkdir -p "$work/config/menus" "$work/data/desktop-directories" "$work/data/applications"
 cp "$src/raye-applications.menu" "$work/config/menus/"
+cp -P "$src/applications.menu" "$work/config/menus/"
 cp "$src"/desktop-directories/*.directory "$work/data/desktop-directories/"
 cp "$src"/tests/fixtures/applications/*.desktop "$work/data/applications/"
 
@@ -31,6 +32,24 @@ for lang in en fr; do
         echo "raye-menu-categories failed ($lang):"; cat "$work/err-$lang.txt"; exit 1; }
     if ! diff -u "$src/tests/expected-$lang.txt" "$work/out-$lang.txt"; then
         echo "menu categories differ from tests/expected-$lang.txt ($lang)"
+        status=1
+    fi
+done
+
+# The list is one file for the whole account: a program started without the
+# session's menu name (a service, a GNOME session) makes it for Start too.
+for prefix in "" gnome-; do
+    home="$work/home-other$prefix"
+    mkdir -p "$home"
+    own() {
+        env -i PATH=/usr/bin:/bin HOME="$home" XDG_RUNTIME_DIR="$home" \
+            XDG_CONFIG_DIRS="$work/config" XDG_DATA_DIRS="$work/data" XDG_CURRENT_DESKTOP=KDE \
+            LANG=en_US.UTF-8 LANGUAGE=en LC_ALL=en_US.UTF-8 QT_QPA_PLATFORM=offscreen "$@"
+    }
+    own ${prefix:+XDG_MENU_PREFIX=$prefix} kbuildsycoca6 --noincremental > /dev/null 2>&1
+    own XDG_MENU_PREFIX=raye- "$tool" > "$work/out-other.txt" 2>&1 || :
+    if ! diff -u "$src/tests/expected-en.txt" "$work/out-other.txt"; then
+        echo "the list made with the menu name '$prefix' is not Raye's"
         status=1
     fi
 done

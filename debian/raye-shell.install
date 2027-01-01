@@ -27,6 +27,7 @@ usr/lib/systemd/user/graphical-session.target.wants/raye-whatsnew.timer
 ? usr/share/applications/org.raye.*
 ? etc/xdg/rayeshellrc
 ? etc/xdg/menus/raye-applications.menu
+? etc/xdg/menus/applications.menu
 ? usr/share/desktop-directories/raye-*
 ? etc/xdg/plasma-workspace/env/raye-menu.sh
 ? usr/libexec/raye-taskbar-sync
