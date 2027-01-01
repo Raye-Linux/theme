@@ -60,6 +60,11 @@ Q_SIGNALS:
 private:
     explicit TaskbarOrder(ShellSettings *settings);
     void read();
+    // pinned, or on a bar now
+    bool inUse(const QString &key) const;
+    // the pins from now on; true when one was taken away. Its place was the
+    // pin's, so it is lost: at once, or when the app closes.
+    bool changePins(const QStringList &pins);
     void save(const QStringList &pinned);
 
     ShellSettings *m_settings;
@@ -67,6 +72,8 @@ private:
     QStringList m_pins;
     QStringList m_saved;
     QStringList m_windows;
+    // unpinned and not dragged since
+    QSet<QString> m_unpinned;
     QHash<const QObject *, QSet<QString>> m_shown;
     bool m_saving = false;
 };

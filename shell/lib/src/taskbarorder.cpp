@@ -126,9 +126,9 @@ void TaskbarOrder::read()
         if (m_pins.isEmpty() || m_pins.contains(key) || !m_order.contains(key))
             stayed << key;
     }
-    m_pins = pins;
+    const bool unpinned = changePins(pins);
     m_order = TaskbarOrderLogic::withPins(m_order, stayed);
-    if (stayed.size() != pins.size())
+    if (unpinned || stayed.size() != pins.size())
         save(TaskbarOrderLogic::arranged(ids, m_order));
     if (m_order != before)
         Q_EMIT changed();
@@ -143,13 +143,35 @@ void TaskbarOrder::setShown(const QObject *bar, const QStringList &keys)
     }
     m_shown.insert(bar, QSet<QString>(keys.begin(), keys.end()));
     m_order.removeIf([this](const QString &key) {
-        return !m_saved.contains(key) && !m_pins.contains(key)
-            && std::none_of(m_shown.cbegin(), m_shown.cend(), [&](const QSet<QString> &shown) { return shown.contains(key); });
+        return !m_saved.contains(key) && !inUse(key);
     });
     for (const QString &key : keys) {
         if (!key.isEmpty() && !m_order.contains(key))
             m_order << key;
     }
+}
+
+bool TaskbarOrder::inUse(const QString &key) const
+{
+    return m_pins.contains(key)
+        || std::any_of(m_shown.cbegin(), m_shown.cend(), [&](const QSet<QString> &shown) { return shown.contains(key); });
+}
+
+bool TaskbarOrder::changePins(const QStringList &pins)
+{
+    const QStringList before = m_pins;
+    m_pins = pins;
+    bool unpinned = false;
+    for (const QString &key : before) {
+        if (pins.contains(key))
+            continue;
+        unpinned = true;
+        m_unpinned.insert(key);
+        if (!inUse(key))
+            m_order.removeAll(key);
+    }
+    m_unpinned.subtract(QSet<QString>(pins.begin(), pins.end()));
+    return unpinned;
 }
 
 void TaskbarOrder::move(const QString &key, const QString &other, bool after)
@@ -158,6 +180,7 @@ void TaskbarOrder::move(const QString &key, const QString &other, bool after)
     if (order == m_order)
         return;
     m_order = order;
+    m_unpinned.remove(key);
     save(TaskbarOrderLogic::arranged(m_settings->taskbarPinned(), m_order));
     Q_EMIT changed();
 }
@@ -165,7 +188,7 @@ void TaskbarOrder::move(const QString &key, const QString &other, bool after)
 void TaskbarOrder::setPinned(const QStringList &desktopIds)
 {
     const QStringList before = m_order;
-    m_pins = keysOf(desktopIds);
+    changePins(keysOf(desktopIds));
     for (const QString &key : std::as_const(m_pins)) {
         if (!m_order.contains(key))
             m_order << key;
@@ -180,12 +203,14 @@ void TaskbarOrder::save(const QStringList &pinned)
     QStringList kept;
     int remembered = 0;
     for (const QString &key : std::as_const(m_order)) {
-        const bool inUse = m_pins.contains(key)
-            || std::any_of(m_shown.cbegin(), m_shown.cend(), [&](const QSet<QString> &shown) { return shown.contains(key); });
-        if (inUse || ++remembered <= RememberedApps)
+        if (inUse(key) || ++remembered <= RememberedApps)
             kept << key;
     }
     m_order = kept;
+    // in its place while it is open, not kept for the next time
+    kept.removeIf([this](const QString &key) {
+        return m_unpinned.contains(key);
+    });
     m_pins = keysOf(pinned);
     m_saving = true;
     m_settings->setTaskbarApps(pinned, kept);

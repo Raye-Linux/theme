@@ -290,6 +290,65 @@ private Q_SLOTS:
         QCOMPARE(onDisk("Pinned"), u"a.desktop x.desktop b.desktop c.desktop"_s);
     }
 
+    // Its place was the pin's: once unpinned and closed, the app opens at
+    // the end, like one never pinned. However it is unpinned.
+    void unpinnedLosesThePlaceOfThePin_data()
+    {
+        QTest::addColumn<bool>("fromTheBar");
+        QTest::addColumn<bool>("open");
+        QTest::newRow("bar, closed") << true << false;
+        QTest::newRow("bar, open") << true << true;
+        QTest::newRow("Start, closed") << false << false;
+        QTest::newRow("Start, open") << false << true;
+    }
+    void unpinnedLosesThePlaceOfThePin()
+    {
+        QFETCH(bool, fromTheBar);
+        QFETCH(bool, open);
+        write("Pinned=a.desktop,b.desktop,c.desktop\nAppsOrder=a,b,c\n");
+        const QStringList left{u"b.desktop"_s, u"c.desktop"_s};
+        {
+            const auto settings = session();
+            Bar one(settings.get(), {u"a"_s, u"b"_s, u"c"_s, u"x"_s});
+            if (fromTheBar) {
+                // Plasma's model drops the button first, then tells the bar
+                if (!open)
+                    one.tasks.close(u"a"_s);
+                one.model.setPinned(left);
+            } else {
+                settings->setTaskbarPinned(left);
+                if (!open)
+                    one.tasks.close(u"a"_s);
+            }
+            if (open) {
+                QCOMPARE(one.shown(), u"a b c x"_s);
+                one.tasks.close(u"a"_s);
+            }
+            one.tasks.open(u"a"_s);
+            QCOMPARE(one.shown(), u"b c x a"_s);
+            QCOMPARE(onDisk("Pinned"), u"b.desktop c.desktop"_s);
+            one.tasks.close(u"a"_s);
+        }
+        // nor does it come back with the next session
+        const auto settings = session();
+        Bar next(settings.get(), {u"b"_s, u"c"_s, u"x"_s});
+        next.tasks.open(u"a"_s);
+        QCOMPARE(next.shown(), u"b c x a"_s);
+    }
+
+    // dragged after it was unpinned: that place is its own
+    void unpinnedThenDraggedKeepsItsPlace()
+    {
+        const auto settings = session();
+        Bar one(settings.get(), {u"a"_s, u"b"_s, u"c"_s, u"x"_s});
+        one.model.setPinned({u"b.desktop"_s, u"c.desktop"_s});
+        one.model.move(0, 1);
+        QCOMPARE(one.shown(), u"b a c x"_s);
+        one.tasks.close(u"a"_s);
+        one.tasks.open(u"a"_s);
+        QCOMPARE(one.shown(), u"b a c x"_s);
+    }
+
     // a pin whose app is not installed has no button, and is never lost
     void pinWithoutAButtonStays()
     {
