@@ -35,6 +35,7 @@ var hide = ["org.kde.plasma.brightness", "org.kde.kscreen",
             "org.kde.plasma.devicenotifier", "org.kde.plasma.printmanager",
             "org.kde.plasma.cameraindicator"].join(",");
 var all = panels();
+var done = 0;
 for (var i = 0; i < all.length; ++i) {
     var trays = all[i].widgets("org.kde.plasma.systemtray");
     for (var j = 0; j < trays.length; ++j) {
@@ -69,14 +70,17 @@ for (var i = 0; i < all.length; ++i) {
                 box.writeConfig("extraItems", items.join(","));
         }
         box.reloadConfig();
+        ++done;
     }
-}'
+}
+print("trays: " + done);'
 
-# plasmashell may still be starting: give it up to a minute
+# plasmashell may still be starting: give it up to a minute. It answers
+# before it has made its panels, so an answer without a tray is not enough.
 i=0
 while [ $i -lt 30 ]; do
     if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
-            --method org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1; then
+            --method org.kde.PlasmaShell.evaluateScript "$script" 2>/dev/null | grep -q 'trays: [1-9]'; then
         mkdir -p "$state"
         touch "$done_file"
         echo "$phone" > "$phone_file"
@@ -85,5 +89,5 @@ while [ $i -lt 30 ]; do
     i=$((i + 1))
     sleep 2
 done
-echo "raye-tray-defaults: plasmashell did not answer, will try at next login" >&2
+echo "raye-tray-defaults: no tray to set up, will try at next login" >&2
 exit 1

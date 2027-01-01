@@ -28,6 +28,14 @@ cat > "$work/bin/gdbus" <<'EOF'
 #!/bin/sh
 for last; do :; done
 printf '%s' "$last" > "$GDBUS_LOG"
+echo call >> "$GDBUS_LOG.calls"
+# plasmashell answers before it has made its panels: no tray yet
+if [ -s "$GDBUS_LOG.early" ]; then
+    sed -i 1d "$GDBUS_LOG.early"
+    echo "('trays: 0\n',)"
+else
+    echo "('trays: 2\n',)"
+fi
 EOF
 chmod +x "$work/bin/gdbus"
 
@@ -104,6 +112,15 @@ EOF
 }
 
 full="org.kde.kdeconnect,org.kde.plasma.battery,org.kde.plasma.volume"
+
+# 0. plasmashell answers, but has no tray yet: asked again, and only then done
+echo early > "$work/sent.js.early"
+run
+[ "$(grep -c call "$work/sent.js.calls")" -eq 2 ] && ok "no tray yet: asked again" || bad "no tray yet: asked again"
+qml_check "trays counted" "$full|$full" "$work/sent.js" \
+    "org.kde.plasma.battery,org.kde.plasma.volume|org.kde.plasma.battery,org.kde.plasma.volume" tidy
+grep -q 'trays: 2' "$work/qml.out" && ok "the trays are counted" || bad "the trays are counted"
+rm -r "$work/home"
 
 # 1. first login, no phone
 run
