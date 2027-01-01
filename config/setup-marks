@@ -7,9 +7,13 @@
 
 # Win+R, Win+Shift+S and the others (raye-shortcut-defaults)
 raye/shortcut-defaults
+# Win and the arrows, given to Raye's own snapping (org.raye.snap)
+raye/snap-arrow-keys
 # which tray items are under the arrow (raye-tray-defaults)
 raye/tray-defaults-done
 raye/tray-phone
+# effects and search index off on a PC with little memory (raye-light-mode)
+raye/light-mode
 # the toolbars and panels of Files
 dolphinstaterc
 
