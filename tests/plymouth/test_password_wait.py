@@ -56,6 +56,27 @@ def test_disk_open_forgets_the_question(script):
     assert not asking(p)
 
 
+def test_wrong_password_after_tpm_failure_asks_again(script):
+    p = tpm_boot(script)
+    p.callback("DisplayPassword", ASK, 0.0)
+    p.message("raye:tpm-failed")
+    p.frames(2)
+    assert asking(p)
+
+    count = 0
+    for key in "wrong-password":
+        count += 1
+        p.callback("DisplayPassword", ASK, float(count))
+        p.callback("KeyboardInput", key)
+    p.callback("DisplayNormal")
+    p.frames(2)
+    p.callback("DisplayPassword", ASK, 0.0)
+    p.frames(2)
+
+    assert asking(p)
+    assert p.globals["wrong"]
+
+
 @pytest.mark.parametrize("mode", ["updates", "system-upgrade", "firmware-upgrade", "boot"])
 def test_update_screen_forgets_the_question(script, mode):
     p = tpm_boot(script)
