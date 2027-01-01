@@ -1099,6 +1099,60 @@ private Q_SLOTS:
         QVERIFY(blurCalls().constLast().enable);
     }
 
+    // The notification centre slides with a Translate, which tells nobody
+    // that it moved: the blur stayed 40 px beside the cards (#bugs)
+    void blurFollowsATranslate()
+    {
+        blurCalls().clear();
+        BlurBehind::setCompositor(
+            [] {
+                return true;
+            },
+            [](QWindow *w, bool on, const QRegion &r) {
+                blurCalls().append({w, on, r});
+            });
+        const auto restore = qScopeGuard([] {
+            BlurBehind::setCompositor(nullptr, nullptr);
+        });
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData(R"(
+            import QtQuick
+            Item {
+                id: cards
+                property real offset: 40
+                property alias surface: surface
+                width: 200; height: 200
+                transform: Translate { y: cards.offset }
+                Behavior on offset { NumberAnimation { duration: 150 } }
+                Rectangle { id: surface; width: 100; height: 50 }
+            })", QUrl());
+        QScopedPointer<QQuickItem> cards(qobject_cast<QQuickItem *>(component.create()));
+        QVERIFY2(cards, qPrintable(component.errorString()));
+        QQuickWindow window;
+        window.resize(200, 200);
+        cards->setParentItem(window.contentItem());
+        BlurBehind blur;
+        blur.setItem(cards->property("surface").value<QQuickItem *>());
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QTRY_VERIFY(!blurCalls().isEmpty());
+        QTRY_COMPARE(blurCalls().constLast().region.boundingRect(), QRect(0, 40, 100, 50));
+        cards->setProperty("offset", 0);
+        QTRY_COMPARE(blurCalls().constLast().region.boundingRect(), QRect(0, 0, 100, 50));
+        QVERIFY(blurCalls().constLast().enable);
+        // at rest nothing more is sent, frame after frame
+        QTest::qWait(100);
+        const int requests = blur.requests();
+        const qsizetype calls = blurCalls().size();
+        for (int i = 0; i < 5; ++i) {
+            window.update();
+            QTest::qWait(20);
+        }
+        QCOMPARE(blur.requests(), requests);
+        QCOMPARE(blurCalls().size(), calls);
+    }
+
     // The notification centre is two cards in one window, each with its own
     // acrylic. The compositor keeps one blur region per window, so each
     // card asking for its own shape threw the other's away: the upper card

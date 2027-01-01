@@ -234,6 +234,18 @@ void BlurBehind::flush()
         apply();
 }
 
+QRect BlurBehind::sceneRect() const
+{
+    return m_item->mapRectToScene(QRectF(0, 0, m_item->width(), m_item->height())).toAlignedRect();
+}
+
+void BlurBehind::follow()
+{
+    if (m_active && m_item && sceneRect() != m_told)
+        m_pending = true;
+    flush();
+}
+
 void BlurBehind::apply()
 {
     m_pending = false;
@@ -254,7 +266,7 @@ void BlurBehind::apply()
             sent().remove(window);
         });
         if (auto *quick = qobject_cast<QQuickWindow *>(window))
-            m_frames = connect(quick, &QQuickWindow::afterAnimating, this, &BlurBehind::flush);
+            m_frames = connect(quick, &QQuickWindow::afterAnimating, this, &BlurBehind::follow);
     }
     m_window = window;
     const bool want = m_enabled && m_item && m_item->isVisible() && window && m_transparency && s_canBlur();
@@ -264,8 +276,8 @@ void BlurBehind::apply()
         setActive(false);
         return;
     }
-    const QRectF r = m_item->mapRectToScene(QRectF(0, 0, m_item->width(), m_item->height()));
-    shapes()[window].insert(this, roundedRegion(r.toAlignedRect(), m_radius));
+    m_told = sceneRect();
+    shapes()[window].insert(this, roundedRegion(m_told, m_radius));
     tellWindow(window, again || !m_active);
     setActive(true);
 }

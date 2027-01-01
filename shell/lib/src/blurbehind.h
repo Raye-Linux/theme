@@ -74,6 +74,9 @@ private:
     void schedule();
     void apply();
     void flush();
+    // before each frame: a Translate moves the surface without a signal
+    void follow();
+    QRect sceneRect() const;
     void watchAncestors();
     void setActive(bool active);
     void refreshAvailable();
@@ -90,6 +93,8 @@ private:
     bool m_again = true;
     bool m_transparency = true;
     QMetaObject::Connection m_frames;
+    // where the surface was when the window was last told
+    QRect m_told;
     int m_requests = 0;
     KSharedConfig::Ptr m_globals;
     KConfigWatcher::Ptr m_watcher;
