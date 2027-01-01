@@ -1,3 +1,16 @@
+raye-theme (1.1.5) resolute; urgency=medium
+
+  * After "Reset your settings", Raye's keyboard shortcuts, Win and the arrows
+    and the icons beside the clock are those of a new account.
+  * An app taken off the taskbar opens at the end of the row, not at its old
+    place.
+  * The blur of the notifications and the calendar follows them as they slide
+    in.
+  * New accounts with several keyboard layouts see the layout beside the
+    clock.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 01 Jan 2027 10:50:35 +0000
+
 raye-theme (1.1.4) resolute; urgency=medium
 
   * The sign-in screen offers GNOME on a PC where it is installed.
