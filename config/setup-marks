@@ -1,0 +1,16 @@
+# What says "this account was already set up", one name a line, under
+# ~/.local/state. "Reset your settings" in Raye Settings takes all of them
+# away, and the undo brings them back: the next sign-in then does what the
+# first one of a new account did. A script that sets up an account once and
+# leaves a mark belongs here, or on a "stays" line when a reset must not
+# run it again.
+
+# Win+R, Win+Shift+S and the others (raye-shortcut-defaults)
+raye/shortcut-defaults
+# which tray items are under the arrow (raye-tray-defaults)
+raye/tray-defaults-done
+raye/tray-phone
+# the toolbars and panels of Files
+dolphinstaterc
+
+# stays raye/first-login-done: the greeting is for the first time only

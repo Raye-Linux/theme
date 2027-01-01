@@ -45,6 +45,14 @@ def test_first_sign_in_gets_every_default(tmp_path):
     assert read(user, "kwin", key="Overview") == "Meta+W\tMeta+Tab,Meta+W,Toggle Overview"
 
 
+def test_a_file_taken_away_gets_every_default_again(tmp_path):
+    user = run(tmp_path)
+    first = user.read_text()
+    user.unlink()
+    run(tmp_path)
+    assert user.exists() and user.read_text() == first
+
+
 def test_the_empty_entry_of_the_clash_is_fixed(tmp_path):
     user = run(tmp_path, "[services][org.raye.run.desktop]\n_launch=\n")
     assert read(user, "services", "org.raye.run.desktop", key="_launch") == "Meta+R"
