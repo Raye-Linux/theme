@@ -31,7 +31,7 @@ script='
 var tidy = '$([ "$tidy" = yes ] && echo true || echo false)';
 var phone = "'$phone'";
 var hide = ["org.kde.plasma.brightness", "org.kde.kscreen",
-            "org.kde.plasma.clipboard", "org.kde.plasma.keyboardlayout",
+            "org.kde.plasma.clipboard",
             "org.kde.plasma.devicenotifier", "org.kde.plasma.printmanager",
             "org.kde.plasma.cameraindicator"].join(",");
 var all = panels();
