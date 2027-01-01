@@ -2,8 +2,11 @@ raye-theme (1.1.7) resolute; urgency=medium
 
   * Flatpak apps can be added to the desktop from Start, and newly installed
     Flatpak apps get their desktop shortcut like other apps.
+  * Build the English locale for the package tests and pass the build-local
+    locale path to the menu test, which otherwise cleared it and fell back to
+    the C locale, leaving Qt's warning in the menu output.
 
- -- iTzR1g <aymane.alae.90@gmail.com>  Fri, 01 Jan 2027 20:13:00 +0000
+ -- iTzR1g <aymane.alae.90@gmail.com>  Fri, 01 Jan 2027 21:01:00 +0000
 
 raye-theme (1.1.6) resolute; urgency=medium
 

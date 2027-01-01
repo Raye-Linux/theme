@@ -8,6 +8,16 @@ src=$2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT INT TERM
 
+# The package build keeps its locales in a folder named by LOCPATH; a clean
+# environment for the menu tools still needs that folder to find them.
+clean_env() {
+    if [ -n "${LOCPATH-}" ]; then
+        env -i PATH=/usr/bin:/bin LOCPATH="$LOCPATH" "$@"
+    else
+        env -i PATH=/usr/bin:/bin "$@"
+    fi
+}
+
 mkdir -p "$work/config/menus" "$work/data/desktop-directories" "$work/data/applications"
 cp "$src/raye-applications.menu" "$work/config/menus/"
 cp -P "$src/applications.menu" "$work/config/menus/"
@@ -22,7 +32,7 @@ for lang in en fr; do
     esac
     home="$work/home-$lang"
     mkdir -p "$home"
-    env -i PATH=/usr/bin:/bin HOME="$home" \
+    clean_env HOME="$home" \
         XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
         XDG_CACHE_HOME="$home/.cache" XDG_RUNTIME_DIR="$home" \
         XDG_CONFIG_DIRS="$work/config" XDG_DATA_DIRS="$work/data" \
@@ -42,7 +52,7 @@ for prefix in "" gnome-; do
     home="$work/home-other$prefix"
     mkdir -p "$home"
     own() {
-        env -i PATH=/usr/bin:/bin HOME="$home" XDG_RUNTIME_DIR="$home" \
+        clean_env HOME="$home" XDG_RUNTIME_DIR="$home" \
             XDG_CONFIG_DIRS="$work/config" XDG_DATA_DIRS="$work/data" XDG_CURRENT_DESKTOP=KDE \
             LANG=en_US.UTF-8 LANGUAGE=en LC_ALL=en_US.UTF-8 QT_QPA_PLATFORM=offscreen "$@"
     }
