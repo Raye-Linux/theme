@@ -336,6 +336,39 @@ private Q_SLOTS:
         QCOMPARE(next.shown(), u"b c x a"_s);
     }
 
+    // the bars drop the button while the change is still being written, as
+    // the taskbar does
+    void unpinnedWhileTheBarsListen_data()
+    {
+        QTest::addColumn<bool>("fromTheBar");
+        QTest::newRow("bar") << true;
+        QTest::newRow("Start") << false;
+    }
+    void unpinnedWhileTheBarsListen()
+    {
+        QFETCH(bool, fromTheBar);
+        write("Pinned=a.desktop,b.desktop,c.desktop\nAppsOrder=a,b,c\n");
+        const auto settings = session();
+        Bar one(settings.get(), {u"a"_s, u"b"_s, u"c"_s, u"x"_s});
+        Bar two(settings.get(), {u"a"_s, u"b"_s, u"c"_s, u"x"_s});
+        for (Bar *bar : {&one, &two}) {
+            connect(settings.get(), &ShellSettings::taskbarChanged, &bar->tasks, [bar, &settings] {
+                if (!settings->taskbarPinned().contains(u"a.desktop"_s))
+                    bar->tasks.close(u"a"_s);
+            });
+        }
+        const QStringList left{u"b.desktop"_s, u"c.desktop"_s};
+        if (fromTheBar)
+            one.model.setPinned(left);
+        else
+            settings->setTaskbarPinned(left);
+        QCOMPARE(one.shown(), u"b c x"_s);
+        for (Bar *bar : {&one, &two})
+            bar->tasks.open(u"a"_s);
+        QCOMPARE(one.shown(), u"b c x a"_s);
+        QCOMPARE(two.shown(), one.shown());
+    }
+
     // dragged after it was unpinned: that place is its own
     void unpinnedThenDraggedKeepsItsPlace()
     {
