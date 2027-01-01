@@ -369,6 +369,24 @@ private Q_SLOTS:
         QCOMPARE(two.shown(), one.shown());
     }
 
+    // closed and opened again it is an app like any other: a drag saves
+    // its place with those of the rest
+    void unpinnedIsForgottenOnceClosed()
+    {
+        const auto settings = session();
+        Bar one(settings.get(), {u"a"_s, u"b"_s, u"c"_s, u"x"_s});
+        one.model.setPinned({u"b.desktop"_s, u"c.desktop"_s});
+        one.tasks.close(u"a"_s);
+        one.tasks.open(u"a"_s);
+        one.tasks.open(u"y"_s);
+        QCOMPARE(one.shown(), u"b c x a y"_s);
+        one.model.move(2, 0);
+        QCOMPARE(one.shown(), u"x b c a y"_s);
+        one.tasks.close(u"a"_s);
+        one.tasks.open(u"a"_s);
+        QCOMPARE(one.shown(), u"x b c a y"_s);
+    }
+
     // dragged after it was unpinned: that place is its own
     void unpinnedThenDraggedKeepsItsPlace()
     {

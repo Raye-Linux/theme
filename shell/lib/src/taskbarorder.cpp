@@ -143,7 +143,10 @@ void TaskbarOrder::setShown(const QObject *bar, const QStringList &keys)
     }
     m_shown.insert(bar, QSet<QString>(keys.begin(), keys.end()));
     m_order.removeIf([this](const QString &key) {
-        return !inUse(key) && (!m_saved.contains(key) || m_unpinned.contains(key));
+        if (inUse(key) || (m_saved.contains(key) && !m_unpinned.contains(key)))
+            return false;
+        m_unpinned.remove(key);
+        return true;
     });
     for (const QString &key : keys) {
         if (!key.isEmpty() && !m_order.contains(key))
@@ -166,8 +169,9 @@ bool TaskbarOrder::changePins(const QStringList &pins)
         if (pins.contains(key))
             continue;
         unpinned = true;
-        m_unpinned.insert(key);
-        if (!inUse(key))
+        if (inUse(key))
+            m_unpinned.insert(key);
+        else
             m_order.removeAll(key);
     }
     m_unpinned.subtract(QSet<QString>(pins.begin(), pins.end()));
