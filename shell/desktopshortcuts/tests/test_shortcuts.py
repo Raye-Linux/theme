@@ -5,6 +5,7 @@ import importlib.util
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _loader = importlib.machinery.SourceFileLoader("shortcut", os.path.join(HERE, "..", "raye-desktop-shortcut"))
@@ -215,6 +216,96 @@ class RecycleBin(Base):
         self.assertEqual(self.read(), OLD_BIN)
 
 
+class FlatpakExport(unittest.TestCase):
+    """A Flatpak app's launcher lives in flatpak's export folder, outside the
+    two Debian application folders, often as a symlink into its installed app."""
+
+    ENTRY = ("[Desktop Entry]\nType=Application\nName=%s\n"
+             "Exec=/usr/bin/flatpak run --command=%s %s\nX-Flatpak=%s\n")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        self.home = os.path.join(self.root, "home")
+        self.data = os.path.join(self.home, ".local/share")
+        self.flatpak = os.path.join(self.data, "flatpak")
+        self.system_flatpak = os.path.join(self.root, "var/lib/flatpak")
+        self.desktop = os.path.join(self.root, "Desktop")
+        os.makedirs(os.path.join(self.data, "applications"))
+        os.makedirs(self.desktop)
+        self.environment = {
+            "HOME": self.home,
+            "XDG_DATA_HOME": self.data,
+            "XDG_CONFIG_HOME": os.path.join(self.root, "config"),
+            "XDG_STATE_HOME": os.path.join(self.root, "state"),
+            "RAYE_DESKTOP_DIR": self.desktop,
+            "FLATPAK_SYSTEM_DIR": self.system_flatpak,
+        }
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def export(self, app_id, user=True, symlink=False):
+        base = os.path.join(self.flatpak if user else self.system_flatpak, "exports/share/applications")
+        os.makedirs(base, exist_ok=True)
+        path = os.path.join(base, app_id + ".desktop")
+        text = self.ENTRY % (app_id, app_id, app_id, app_id)
+        if symlink:
+            target = os.path.join(self.root, "store", app_id + ".desktop")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w") as f:
+                f.write(text)
+            os.symlink(target, path)
+        else:
+            with open(path, "w") as f:
+                f.write(text)
+        return path
+
+    def test_add_finds_flatpak_apps_and_copies_the_launcher(self):
+        self.export("org.example.System", user=False)
+        self.export("org.example.User", symlink=True)
+        with mock.patch.dict(os.environ, self.environment, clear=True):
+            env = shortcut.default_env()
+            self.assertTrue(shortcut.add(env, "org.example.System.desktop"))
+            self.assertTrue(shortcut.add(env, "org.example.User"))
+        self.assertEqual(sorted(os.listdir(self.desktop)),
+                         ["org.example.System.desktop", "org.example.User.desktop"])
+        target = os.path.join(self.desktop, "org.example.User.desktop")
+        self.assertFalse(os.path.islink(target))
+        with open(target) as f:
+            self.assertIn("X-Flatpak=org.example.User", f.read())
+
+    def test_xdg_data_dirs_are_searched(self):
+        share = os.path.join(self.root, "extra-share")
+        folder = os.path.join(share, "applications")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "org.example.Extra.desktop"), "w") as f:
+            f.write(self.ENTRY % ("Extra", "extra", "extra", "extra"))
+        environment = dict(self.environment, XDG_DATA_DIRS=share)
+        with mock.patch.dict(os.environ, environment, clear=True):
+            env = shortcut.default_env()
+            self.assertTrue(shortcut.add(env, "org.example.Extra"))
+        self.assertIn("org.example.Extra.desktop", os.listdir(self.desktop))
+
+    def test_flatpak_default_folders_are_used_when_named_nowhere(self):
+        environment = dict(self.environment)
+        environment.pop("FLATPAK_SYSTEM_DIR")
+        with mock.patch.dict(os.environ, environment, clear=True):
+            env = shortcut.default_env()
+        self.assertIn(os.path.join(self.flatpak, "exports/share/applications"), env.apps_dirs)
+        self.assertIn("/var/lib/flatpak/exports/share/applications", env.apps_dirs)
+
+    def test_sync_adds_a_new_flatpak_app(self):
+        with mock.patch.dict(os.environ, self.environment, clear=True):
+            env = shortcut.default_env()
+            env.auto_states = os.path.join(self.root, "extended_states")
+            env.owner = lambda path: None
+            shortcut.sync(env)
+            self.export("org.example.New")
+            shortcut.sync(env)
+        self.assertIn("org.example.New.desktop", os.listdir(self.desktop))
+
+
 class Setting(unittest.TestCase):
     def test_default_is_on_and_the_key_turns_it_off(self):
         with tempfile.TemporaryDirectory() as d:
@@ -237,6 +328,12 @@ class Watcher(unittest.TestCase):
         pre = [l for l in service.splitlines() if l.startswith("ExecStartPre=")]
         self.assertEqual(len(pre), 1)
         self.assertIn('[ -z "$$TRIGGER_PATH" ] || sleep 2', pre[0])
+
+    def test_flatpak_app_folders_are_watched(self):
+        with open(os.path.join(HERE, "..", "raye-desktop-shortcuts.path")) as f:
+            lines = f.read().splitlines()
+        self.assertIn("PathChanged=/var/lib/flatpak/exports/share/applications", lines)
+        self.assertIn("PathChanged=%h/.local/share/flatpak/exports/share/applications", lines)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,9 @@
     raye-desktop-shortcut remove <desktop id>
     raye-desktop-shortcut sync
 
-add copies the launcher to the Desktop folder and marks it
-(X-Raye-Shortcut=true); remove deletes only a file carrying that mark. sync
+add copies the launcher from the XDG application folders, Flatpak's export
+folders included, to the Desktop folder and marks it (X-Raye-Shortcut=true);
+remove deletes only a file carrying that mark. sync
 runs when the applications folders change: apps that appeared get a shortcut
 while Settings > Personalization > Start > "Add new apps to the desktop"
 (rayeshellrc, [Desktop] AddNewApps, default on) is on, and the shortcut of an
@@ -113,7 +114,20 @@ def default_env():
         except (OSError, subprocess.SubprocessError):
             desktop = ""
     desktop = desktop or os.path.join(home, "Desktop")
-    return Env([os.path.join(data, "applications"), "/usr/share/applications"],
+
+    # Installed apps live in the XDG data folders. Flatpak's launchers are in
+    # its export folders, which a service started outside the session may not
+    # have in XDG_DATA_DIRS.
+    system = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    flatpak_user = os.environ.get("FLATPAK_USER_DIR") or os.path.join(data, "flatpak")
+    flatpak_system = os.environ.get("FLATPAK_SYSTEM_DIR") or "/var/lib/flatpak"
+    roots = []
+    for root in ([data] + [d for d in system.split(":") if d]
+                 + [os.path.join(flatpak_user, "exports/share"),
+                    os.path.join(flatpak_system, "exports/share")]):
+        if root not in roots:
+            roots.append(root)
+    return Env([os.path.join(root, "applications") for root in roots],
                desktop, os.path.join(state, "raye/desktop-shortcuts.json"),
                read_enabled(["/etc/xdg/rayeshellrc", os.path.join(config, "rayeshellrc")]))
 
