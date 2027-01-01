@@ -18,6 +18,10 @@ lock=${XDG_RUNTIME_DIR:-/tmp}/raye-taskbar-sync.lock
 run_script() {
     out=$(busctl --user call org.kde.plasmashell /PlasmaShell \
         org.kde.PlasmaShell evaluateScript s "$(cat "$script")") || return 1
+    # a tray that got its items back: raye-tray-defaults looks at the phone again
+    case $out in
+    *raye-taskbar-tray:*) rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/raye/tray-phone" ;;
+    esac
     # every Start button gets the main one's pinned apps
     starts=$(printf '%s' "$out" | grep -o 'raye-taskbar-starts:[0-9 ]*' | cut -d: -f2)
     # shellcheck disable=SC2086

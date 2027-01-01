@@ -32,6 +32,9 @@ var RAYE_CLOCK = "org.raye.clock";
 var TRAY_NOTIFICATIONS = "org.kde.plasma.notifications";
 var BELL_GROUP = ["Raye"];
 var BELL_TAKEN = "BellTaken";
+// an empty tray got its items back: once, after that it is a choice
+var TRAY_FILLED = "TrayFilled";
+var PHONE = "org.kde.kdeconnect";
 // the Raye USB icon takes the place of Plasma's "Disks & Devices"
 var RAYE_DEVICES = "org.raye.devices";
 var STOCK_DEVICES = "org.kde.plasma.devicenotifier";
@@ -338,6 +341,37 @@ function dropTrayBell(panel) {
         removeFrom(box, "extraItems");
         removeFrom(box, "hiddenItems");
         removeFrom(box, "shownItems");
+    }
+}
+
+// Plasma turns an item on the first time it sees it and notes it in
+// knownItems. So a tray that knows items but has none on stays empty, its
+// arrow too, at every sign-in. The items come back, without those Raye
+// shows elsewhere; the phone is left to raye-tray-defaults, which knows
+// whether one is paired.
+function fillEmptyTray(panel, hasRayeClock) {
+    var gone = [PHONE];
+    if (hasRayeClock)
+        gone.push(TRAY_NOTIFICATIONS);
+    if (firstWidget(panel, RAYE_QUICK_SETTINGS))
+        gone = gone.concat(QUICK_SETTINGS_REPLACES);
+    var trays = panel.widgets(TRAY);
+    for (var i = 0; i < trays.length; ++i) {
+        var box = trayBox(trays[i]);
+        if (!box)
+            continue;
+        box.currentConfigGroup = ["General"];
+        if (listOf(box.readConfig("extraItems", "")).length > 0)
+            continue;
+        var items = listOf(box.readConfig("knownItems", "")).filter(function (t) { return gone.indexOf(t) < 0; });
+        box.currentConfigGroup = BELL_GROUP;
+        if (items.length == 0 || String(box.readConfig(TRAY_FILLED, "")) == "true")
+            continue;
+        setConfig(box, BELL_GROUP, TRAY_FILLED, "true");
+        setConfig(box, ["General"], "extraItems", items);
+        if (box.reloadConfig)
+            box.reloadConfig();
+        print("raye-taskbar-tray: filled\n");
     }
 }
 
@@ -669,6 +703,7 @@ function sync() {
             dropTrayBell(now[a]);
         else
             restoreTrayBell(now[a]);
+        fillEmptyTray(now[a], hasRayeClock);
         useRayeDevices(now[a]);
         useRayeKeyboard(now[a]);
     }

@@ -426,6 +426,26 @@ private Q_SLOTS:
                  u"org.kde.plasma.clipboard"_s);
     }
 
+    // Plasma adds an item to the tray the first time it sees it, never
+    // again: an empty list stays an empty tray at every sign-in
+    void anEmptyTrayGetsItsItemsBackOnce()
+    {
+        const QString tray = u"var t = m.widgets('org.kde.plasma.systemtray')[0];"_s;
+        const QString known = u"t.set('General','knownItems','org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.notifications,"
+                              "org.kde.plasma.clipboard,org.kde.kdeconnect,org.kde.kscreen');"_s;
+        const QString items = u"m.widgets('org.kde.plasma.systemtray')[0].get('General','extraItems')"_s;
+        const QString back = u"org.kde.plasma.clipboard,org.kde.kscreen"_s;
+        QCOMPARE(run(QS_SCENE + tray + known + u"t.set('General','extraItems','');"_s, items), back);
+        // the bell was the last one in it: taking it out must not empty it
+        QCOMPARE(run(QS_SCENE + tray + known + u"t.set('General','extraItems','org.kde.plasma.notifications');"_s, items), back);
+        // emptied by the person after that: theirs
+        QCOMPARE(run(QS_SCENE + tray + known + u"t.set('General','extraItems',''); t.set('Raye','TrayFilled','true');"_s, items), QString());
+        // a new tray, which Plasma is about to fill itself
+        QCOMPARE(run(QS_SCENE + tray + u"t.set('General','extraItems','');"_s, items), QString());
+        // one item left is a choice
+        QCOMPARE(run(QS_SCENE + tray + known + u"t.set('General','extraItems','org.kde.kscreen');"_s, items), u"org.kde.kscreen"_s);
+    }
+
     // A bar already on screen takes the pill where it is dropped, on the
     // clock: it shows before the clock at once, not only at the next sign-in
     void quickSettingsIsDroppedBeforeTheClockOnABarOnScreen()
