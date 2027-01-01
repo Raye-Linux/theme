@@ -1,3 +1,11 @@
+raye-theme (1.1.6) resolute; urgency=medium
+
+  * An empty Start menu and an empty All apps list are noticed and filled
+    again, with the pinned apps.
+  * An empty tray beside the clock gets its icons back, once per account.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 01 Jan 2027 15:10:00 +0000
+
 raye-theme (1.1.5) resolute; urgency=medium
 
   * After "Reset your settings", Raye's keyboard shortcuts, Win and the arrows
