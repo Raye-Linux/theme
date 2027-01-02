@@ -26,6 +26,7 @@ Item {
 
     readonly property bool isGroup: !!model.isGroup
     readonly property bool isJob: model.type === jobType
+    readonly property bool jobGoing: isJob && model.jobState !== 0   // .JobStateStopped
     readonly property bool inGroup: !!model.isInGroup
     readonly property var actionNames: list(model.actionNames)
     readonly property var actionLabels: list(model.actionLabels)
@@ -126,13 +127,14 @@ Item {
             }
             FlyoutButton {
                 id: closeButton
+                objectName: "closeButton"
                 width: 28
                 height: 28
                 icon.name: "window-close-symbolic"
-                toolTipText: item.isJob ? i18nd("raye_shell_clock", "Cancel") : i18nd("raye_shell_clock", "Clear")
-                visible: item.isJob ? !!item.model.killable && item.model.jobState !== 0 : true
+                toolTipText: item.jobGoing ? i18nd("raye_shell_clock", "Cancel") : i18nd("raye_shell_clock", "Clear")
+                visible: !item.jobGoing || !!item.model.killable
                 opacity: hover.hovered || item.isJob || activeFocus ? 1 : 0
-                onClicked: item.isJob ? item.controller.killJob(item.index) : item.controller.close(item.index)
+                onClicked: item.jobGoing ? item.controller.killJob(item.index) : item.controller.close(item.index)
             }
         }
 

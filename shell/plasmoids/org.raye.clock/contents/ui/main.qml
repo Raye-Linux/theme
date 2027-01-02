@@ -135,13 +135,7 @@ PlasmoidItem {
             notifications.close(index(row))
         }
         function clearAll() {
-            notifications.clear(NotificationManager.Notifications.ClearExpired)
-            for (let row = notifications.count - 1; row >= 0; --row) {
-                const idx = index(row)
-                if (notifications.data(idx, NotificationManager.Notifications.TypeRole) === NotificationManager.Notifications.NotificationType
-                    && !notifications.data(idx, NotificationManager.Notifications.IsGroupRole))
-                    notifications.close(idx)
-            }
+            Logic.clearAll(notifications, NotificationManager.Notifications)
         }
         function invokeDefault(row) {
             notifications.invokeDefaultAction(index(row), NotificationManager.Notifications.Close)
