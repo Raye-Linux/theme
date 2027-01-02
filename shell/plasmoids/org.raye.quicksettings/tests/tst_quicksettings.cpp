@@ -16,6 +16,7 @@
 #include <QJSValue>
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QQmlListReference>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
@@ -1349,6 +1350,43 @@ private Q_SLOTS:
         QCOMPARE(v->backend->property("volume").toInt(), 30);
         QMetaObject::invokeMethod(row, "iconClicked");
         QVERIFY(v->backend->property("muted").toBool());
+    }
+
+    // The menu of the button on the taskbar: its own three pages, then the
+    // two entries every other menu of the taskbar ends with
+    void theButtonsMenuEndsLikeTheOthers()
+    {
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(RAYE_THEME_QML_DIR));
+        engine.addImportPath(QStringLiteral(RAYE_SHELL_QML_DIR));
+        KLocalization::setupLocalizedContext(&engine);
+        QQmlComponent c(&engine, QUrl::fromLocalFile(QStringLiteral(RAYE_QS_DIR "/contents/ui/PillMenu.qml")));
+        std::unique_ptr<QObject> menu(c.create());
+        QVERIFY2(menu, qPrintable(c.errorString()));
+        QSignalSpy pages(menu.get(), SIGNAL(openSettings(QString)));
+        QSignalSpy manager(menu.get(), SIGNAL(openTaskManager()));
+        QVERIFY(pages.isValid() && manager.isValid());
+
+        QStringList texts;
+        QList<QObject *> entries;
+        const QQmlListReference rows(menu.get(), "rows");
+        for (qsizetype i = 0; i < rows.count(); ++i) {
+            QObject *row = rows.at(i);
+            const QString text = row->property("text").toString();
+            texts << (text.isEmpty() ? u"-"_s : text);
+            if (!text.isEmpty())
+                entries << row;
+        }
+        QCOMPARE(texts, (QStringList{u"Network and internet settings"_s, u"Sound settings"_s, u"Power and battery settings"_s, u"-"_s,
+                                     u"Task Manager"_s, u"Taskbar settings"_s}));
+
+        for (QObject *entry : std::as_const(entries))
+            QVERIFY(QMetaObject::invokeMethod(entry, "triggered"));
+        QStringList asked;
+        for (const QList<QVariant> &page : std::as_const(pages))
+            asked << page.first().toString();
+        QCOMPARE(asked, (QStringList{u"network"_s, u"system/sound"_s, u"system/power"_s, u"personalization/taskbar"_s}));
+        QCOMPARE(manager.count(), 1);
     }
 
     // holding the slider is told to the backend, so the sound waits

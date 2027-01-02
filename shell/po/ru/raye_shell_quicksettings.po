@@ -98,6 +98,12 @@ msgstr "VPN-подключений пока нет"
 msgid "Power and battery settings"
 msgstr "Параметры питания и батареи"
 
+msgid "Task Manager"
+msgstr "Диспетчер задач"
+
+msgid "Taskbar settings"
+msgstr "Параметры панели задач"
+
 msgid "Edit quick settings"
 msgstr "Изменить быстрые параметры"
 

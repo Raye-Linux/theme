@@ -143,6 +143,18 @@ function age(created, now) {
     return { kind: "date" }
 }
 
+// "Clear all": what has expired goes at once, the rest row by row from the
+// last one. A copy or download that has finished is a row like the others;
+// Plasma keeps one that still runs. kinds: NotificationManager.Notifications.
+function clearAll(notes, kinds) {
+    notes.clear(kinds.ClearExpired)
+    for (let row = notes.count - 1; row >= 0; --row) {
+        const at = notes.index(row, 0)
+        if (!notes.data(at, kinds.IsGroupRole))
+            notes.close(at)
+    }
+}
+
 // Do not disturb is on until a time in the future, or an app asked for it.
 function dndActive(inhibitedUntil, now, byApplication) {
     if (byApplication)

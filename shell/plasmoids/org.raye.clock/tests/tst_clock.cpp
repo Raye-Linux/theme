@@ -11,6 +11,7 @@
 #include <KLocalizedQmlContext>
 #include <KSharedConfig>
 
+#include <QAbstractItemModel>
 #include <QAccessible>
 #include <QDir>
 #include <QDirIterator>
@@ -591,6 +592,58 @@ private Q_SLOTS:
         // the month's own question to the calendar is not a click
         asked.removeIf([](const QString &c) { return c.startsWith(u"agenda "_s); });
         QCOMPARE(asked, (QStringList{u"clearAll"_s, u"toggleDnd"_s}));
+    }
+
+    // "Clear all" left a copy or download that had finished, as long as its
+    // toast had not run out: always so under Do not disturb, where no toast
+    // is shown. Plasma keeps a job that still runs when it is closed.
+    void clearAllTakesFinishedJobsToo()
+    {
+        const QJSValue notes = m_js.evaluate(uR"(({
+            asked: [], count: 5, groups: [true, false, false, false, false], types: [1, 1, 2, 2, 1],
+            index: function (row, parent) { return row },
+            data: function (idx, role) { return role === 7 ? this.groups[idx] : role === 8 ? this.types[idx] : undefined },
+            clear: function (flags) { this.asked.push("clear " + flags) },
+            close: function (idx) { this.asked.push("close " + idx) },
+        }))"_s);
+        QVERIFY2(!notes.isError(), qPrintable(notes.toString()));
+        QJSValue kinds = m_js.newObject();
+        kinds.setProperty(u"ClearExpired"_s, 2);
+        kinds.setProperty(u"IsGroupRole"_s, 7);
+        kinds.setProperty(u"TypeRole"_s, 8);
+        kinds.setProperty(u"NotificationType"_s, 1);
+        kinds.setProperty(u"JobType"_s, 2);
+        QVERIFY(!call("clearAll", {notes, kinds}).isError());
+        QCOMPARE(notes.property(u"asked"_s).toVariant().toStringList(),
+                 (QStringList{u"clear 2"_s, u"close 4"_s, u"close 3"_s, u"close 2"_s, u"close 1"_s}));
+    }
+
+    // a job that still runs is cancelled, a finished one is taken away
+    void aFinishedJobHasItsOwnClose()
+    {
+        auto v = view(u"centre"_s);
+        QVERIFY(v);
+        QQuickItem *list = child(v->item, u"notificationList"_s);
+        QVERIFY(list);
+        auto *model = list->property("model").value<QAbstractItemModel *>();
+        QVERIFY(model);
+        const auto button = [&]() -> QQuickItem * {
+            QQuickItem *row = nullptr;
+            QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 2));
+            return row ? child(row, u"closeButton"_s) : nullptr;
+        };
+        QTRY_VERIFY(button() && button()->isVisible());
+        click(v.get(), button());
+        QTRY_VERIFY(calls(v.get()).contains(u"kill 2"_s));
+
+        const int state = model->roleNames().key("jobState", -1);
+        QVERIFY(state >= 0);
+        QVERIFY(QMetaObject::invokeMethod(model, "setProperty", Q_ARG(int, 2), Q_ARG(QString, u"jobState"_s), Q_ARG(QVariant, 0)));
+        QVERIFY(QMetaObject::invokeMethod(model, "setProperty", Q_ARG(int, 2), Q_ARG(QString, u"killable"_s), Q_ARG(QVariant, false)));
+        QTRY_VERIFY(button()->isVisible());
+        QCOMPARE(button()->property("toolTipText").toString(), u"Clear"_s);
+        click(v.get(), button());
+        QTRY_VERIFY(calls(v.get()).contains(u"close 2"_s));
     }
 
     void calendarAndFocus()
