@@ -12,7 +12,8 @@ runs when the applications folders change: apps that appeared get a shortcut
 while Settings > Personalization > Start > "Add new apps to the desktop"
 (rayeshellrc, [Desktop] AddNewApps, default on) is on, and the shortcut of an
 app that went away is removed. A package that only came because another needs
-it gets none. The first run only notes what is installed.
+it gets none. The first run only notes what is installed, and so does the
+first look into a folder that was not searched before.
 
 sync also gives the Recycle Bin that Raye put on the desktop of an older
 account the names it has in more languages now. One changed by the person is
@@ -20,6 +21,7 @@ left as it is.
 """
 
 import configparser
+import copy
 import hashlib
 import json
 import os
@@ -39,13 +41,16 @@ SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
 
 class Env:
-    def __init__(self, apps_dirs, desktop, state, enabled, auto_states=AUTO_STATES, owner=None):
+    def __init__(self, apps_dirs, desktop, state, enabled, auto_states=AUTO_STATES, owner=None,
+                 old_dirs=None):
         self.apps_dirs = apps_dirs
         self.desktop = desktop
         self.state = state
         self.enabled = enabled
         self.auto_states = auto_states
         self.owner = owner or package_of
+        # searched by a Raye that did not write its folders into the list
+        self.old_dirs = apps_dirs if old_dirs is None else old_dirs
 
 
 def package_of(path):
@@ -129,7 +134,8 @@ def default_env():
             roots.append(root)
     return Env([os.path.join(root, "applications") for root in roots],
                desktop, os.path.join(state, "raye/desktop-shortcuts.json"),
-               read_enabled(["/etc/xdg/rayeshellrc", os.path.join(config, "rayeshellrc")]))
+               read_enabled(["/etc/xdg/rayeshellrc", os.path.join(config, "rayeshellrc")]),
+               old_dirs=[os.path.join(data, "applications"), "/usr/share/applications"])
 
 
 def normal(desktop_id):
@@ -227,9 +233,9 @@ def refresh_bin(env, source=BIN):
         sys.stderr.write("raye-desktop-shortcut: Recycle Bin: %s\n" % error)
 
 
-def installed(env):
+def installed(folders):
     ids = set()
-    for folder in env.apps_dirs:
+    for folder in folders:
         try:
             ids.update(n for n in os.listdir(folder) if n.endswith(".desktop") and SAFE_ID.match(n))
         except OSError:
@@ -237,30 +243,47 @@ def installed(env):
     return ids
 
 
+def read_list(env):
+    """The apps seen before and the folders they were in, or (None, [])."""
+    try:
+        with open(env.state) as f:
+            state = json.load(f)
+        seen, folders = set(state["seen"]), state.get("folders", env.old_dirs)
+        if isinstance(folders, list) and all(isinstance(d, str) for d in folders):
+            return seen, folders
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None, []
+
+
 def sync(env):
     """Until nothing changed meanwhile: a change during a run starts none."""
-    while sync_once(env) != installed(env):
+    # a folder searched once stays searched: XDG_DATA_DIRS is not the same in
+    # every session, and an app is gone only when its file is
+    remembered = [d for d in read_list(env)[1] if d not in env.apps_dirs]
+    env = copy.copy(env)
+    env.apps_dirs = env.apps_dirs + remembered
+    while sync_once(env) != installed(env.apps_dirs):
         pass
 
 
 def sync_once(env):
-    now = installed(env)
-    seen = None
-    try:
-        seen = set(json.load(open(env.state))["seen"])
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
+    now = installed(env.apps_dirs)
+    seen, folders = read_list(env)
     if seen is not None:
         for name in sorted(seen - now):
             remove(env, name)
+        # what a folder held before it was first searched is not new
+        first_look = installed([d for d in env.apps_dirs if d not in folders])
+        noted = seen | (first_look - installed(folders))
         if env.enabled:
-            for name in sorted(now - seen):
+            for name in sorted(now - noted):
                 source = find(env, name)
                 if source and shows(source) and not came_with_another(env, source):
                     add(env, name)
     os.makedirs(os.path.dirname(env.state), exist_ok=True)
     with open(env.state, "w") as f:
-        json.dump({"seen": sorted(now)}, f)
+        json.dump({"seen": sorted(now), "folders": env.apps_dirs}, f)
     return now
 
 

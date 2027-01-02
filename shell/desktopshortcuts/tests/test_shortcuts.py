@@ -2,6 +2,7 @@
 
 import importlib.machinery
 import importlib.util
+import json
 import os
 import tempfile
 import unittest
@@ -131,6 +132,64 @@ class Sync(Base):
         self.app("Kate", "OnlyShowIn=KDE;\n")
         shortcut.sync(self.env)
         self.assertEqual(self.on_desktop(), ["Kate.desktop"])
+
+    def folder(self, name, *apps):
+        path = os.path.join(self.tmp.name, name)
+        os.makedirs(path, exist_ok=True)
+        for app in apps:
+            with open(os.path.join(path, app + ".desktop"), "w") as f:
+                f.write(ENTRY % (app, app.lower(), ""))
+        return path
+
+    def test_apps_of_a_folder_looked_at_for_the_first_time_are_only_noted(self):
+        self.app("Kate")
+        shortcut.sync(self.env)
+        flatpak = self.folder("flatpak", "Old")
+        self.env.apps_dirs = [self.apps, flatpak]
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), [])
+        self.folder("flatpak", "New")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["New.desktop"])
+
+    def test_the_first_app_of_a_folder_that_did_not_exist_gets_one(self):
+        self.env.apps_dirs = [self.apps, os.path.join(self.tmp.name, "flatpak")]
+        shortcut.sync(self.env)
+        self.folder("flatpak", "New")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["New.desktop"])
+
+    def test_a_list_of_an_older_raye_knows_only_its_two_folders(self):
+        # what Raye wrote before it looked at Flatpak's folders
+        self.app("Kate")
+        self.env.old_dirs = [self.apps]
+        with open(self.env.state, "w") as f:
+            json.dump({"seen": ["Kate.desktop"]}, f)
+        self.env.apps_dirs = [self.apps, self.folder("flatpak", "Old")]
+        self.app("Gimp")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Gimp.desktop"])
+
+    def test_a_folder_missing_from_the_environment_once_changes_nothing(self):
+        extra = self.folder("extra")
+        self.env.apps_dirs = [self.apps, extra]
+        shortcut.sync(self.env)
+        self.folder("extra", "Tool")
+        shortcut.sync(self.env)
+        self.env.apps_dirs = [self.apps]
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Tool.desktop"])
+        os.remove(os.path.join(extra, "Tool.desktop"))
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), [])
+
+    def test_a_damaged_list_of_folders_only_notes(self):
+        self.app("Kate")
+        for text in ('{"seen": [], "folders": 3}', '{"seen": [], "folders": [3]}', '[]'):
+            with open(self.env.state, "w") as f:
+                f.write(text)
+            shortcut.sync(self.env)
+            self.assertEqual(self.on_desktop(), [])
 
     def test_new_app_gets_nothing_when_off(self):
         self.app("Kate")
