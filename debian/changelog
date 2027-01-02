@@ -1,12 +1,14 @@
 raye-theme (1.1.7) resolute; urgency=medium
 
   * Flatpak apps can be added to the desktop from Start, and newly installed
-    Flatpak apps get their desktop shortcut like other apps.
-  * Build the English locale for the package tests and pass the build-local
-    locale path to the menu test, which otherwise cleared it and fell back to
-    the C locale, leaving Qt's warning in the menu output.
+    Flatpak apps get their desktop shortcut like other apps. Thanks to
+    iTzR1g. Those already installed do not appear there by themselves.
+  * The menu of the network, sound and battery button ends with Task Manager
+    and Taskbar settings, like the other menus of the taskbar.
+  * "Clear all" also takes copies and downloads that have finished, and each
+    of them has its own close button.
 
- -- iTzR1g <aymane.alae.90@gmail.com>  Fri, 01 Jan 2027 21:01:00 +0000
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 02 Jan 2027 15:00:00 +0000
 
 raye-theme (1.1.6) resolute; urgency=medium
 
