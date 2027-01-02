@@ -98,6 +98,12 @@ msgstr "Aún no hay conexiones VPN"
 msgid "Power and battery settings"
 msgstr "Configuración de energía y batería"
 
+msgid "Task Manager"
+msgstr "Administrador de tareas"
+
+msgid "Taskbar settings"
+msgstr "Configuración de la barra de tareas"
+
 msgid "Edit quick settings"
 msgstr "Editar configuración rápida"
 

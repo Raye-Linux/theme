@@ -163,26 +163,16 @@ PlasmoidItem {
         }
     }
 
-    // right-click on the pill: the settings behind its three glyphs
+    // right-click on the pill
     Loader {
         id: pillMenuLoader
         active: false
-        sourceComponent: PanelMenu {
-            RayeMenuItem {
-                text: i18nd("raye_shell_quicksettings", "Network and internet settings")
-                icon.name: "network-wired-symbolic"
-                onTriggered: Launcher.openSettings("network")
-            }
-            RayeMenuItem {
-                text: i18nd("raye_shell_quicksettings", "Sound settings")
-                icon.name: "audio-volume-high-symbolic"
-                onTriggered: Launcher.openSettings("system/sound")
-            }
-            RayeMenuItem {
-                text: i18nd("raye_shell_quicksettings", "Power and battery settings")
-                icon.name: "battery-080-symbolic"
-                onTriggered: Launcher.openSettings("system/power")
-            }
+        sourceComponent: PillMenu {
+            onOpenSettings: page => Launcher.openSettings(page)
+            // Raye's own first, the KDE monitor only if it is not there:
+            // raye-taskmanager is a package of its own and may be absent
+            onOpenTaskManager: Launcher.launch("org.raye.taskmanager.desktop")
+                               || Launcher.launch("org.kde.plasma-systemmonitor.desktop")
         }
     }
 
